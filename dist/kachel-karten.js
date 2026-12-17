@@ -6,7 +6,7 @@
  *   custom:kachel-schalter  custom:kachel-szene     custom:kachel-player (breit)
  *   custom:kachel-toggle
  */
-const VERSION = "1.5.7";
+const VERSION = "1.5.9";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -79,7 +79,7 @@ ha-card.glow{background:linear-gradient(135deg,rgba(var(--k-rgb),.32) 0%,rgba(va
 .buttons{position:relative;display:flex;gap:12px;padding:0 12px 12px;pointer-events:none}
 .buttons:empty{display:none}
 button,.source{position:relative;flex:1 1 0;min-width:0;height:var(--k-btn);margin:0;padding:0;border:none;background:none;box-sizing:border-box;
-  border-radius:var(--ha-card-features-border-radius,var(--ha-border-radius-lg,12px));overflow:hidden;color:var(--primary-text-color);
+  border-radius:calc(var(--ha-card-features-border-radius,var(--ha-border-radius-lg,12px)) - 2px);overflow:hidden;color:var(--primary-text-color);
   display:flex;align-items:center;justify-content:center;font:inherit;font-size:14px;font-weight:500;cursor:pointer;pointer-events:auto;
   touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;--mdc-icon-size:20px;outline:none}
 button::before,.source::before{content:"";position:absolute;inset:0;background:var(--disabled-color,#888);opacity:.2;transition:opacity .15s}
@@ -106,12 +106,11 @@ ha-card:not(.row) .buttons{margin:0 var(--k-b) var(--k-b)}
   font-size:12px;line-height:1.2;letter-spacing:normal;color:var(--primary-text-color);opacity:.6;pointer-events:none}
 .corner[hidden],.row .corner,.player .corner{display:none}
 /* Schalter Ein/Aus: quadratisch, farbiger Balken links = aus, rechts = ein */
-button.toggle,.row button.toggle{--sw:var(--state-inactive-color,#9e9e9e);flex:none;width:var(--k-tg,36px);height:var(--k-tg,36px);
-  margin:calc((var(--k-btn) - var(--k-tg,36px)) / 2) 0;justify-content:flex-start;border-radius:10px}
+button.toggle,.row button.toggle{--sw:var(--state-inactive-color,#9e9e9e);flex:none;width:var(--k-btn);justify-content:flex-start}
 button.toggle.on,.row button.toggle.on{--sw:rgb(var(--k-rgb))}
 button.toggle::before{background:var(--sw);opacity:.2;transition:background .18s}
-button.toggle .knob{position:absolute;left:4px;top:4px;width:calc(var(--k-tg,36px) * .3);height:calc(100% - 8px);border-radius:6px;background:var(--sw);transition:transform .18s ease-in-out,background .18s ease-in-out}
-button.toggle.on .knob{transform:translateX(calc(var(--k-tg,36px) * .7 - 8px))}
+button.toggle .knob{position:absolute;left:4px;top:4px;width:calc(var(--k-btn) * .27);height:calc(100% - 8px);border-radius:6px;background:var(--sw);transition:transform .18s ease-in-out,background .18s ease-in-out}
+button.toggle.on .knob{transform:translateX(calc(var(--k-btn) * .73 - 8px))}
 /* Auswahl-Button nur mit Symbol (Stimmungen) */
 .source.mini{justify-content:center;gap:4px;padding:0 8px}
 /* Breite Player-Karte */
@@ -482,12 +481,10 @@ class KachelSchalter extends KachelBase {
 class KachelToggle extends KachelBase {
   static domains = ["input_boolean", "switch", "light", "automation", "fan", "siren", "humidifier"];
   static color = "green";
-  static defaults = { state_content: ["state"], toggle_size: 36 };
-  static schema() { return [{ name: "toggle_size", selector: px(24, 48) }]; }
+  static defaults = { state_content: ["state"] };
   static suits(hass, id) { return super.suits(hass, id) && domainOf(id) !== "light"; }
   disconnectedCallback() { clearTimeout(this._wait); this._want = undefined; }
   buttons(st) {
-    this._card.style.setProperty("--k-tg", `${this._c.toggle_size}px`);
     const gone = GONE.includes(st.state), real = st.state === "on";
     if (this._want === real) { clearTimeout(this._wait); this._want = undefined; }
     const on = this._want ?? real;
@@ -926,7 +923,6 @@ class KachelKlima extends KachelBase {
 const LABELS = {
   show_album: "Album anzeigen",
   compact: "Kompakte Höhe",
-  toggle_size: "Größe des Schalters",
   corner: "Oben rechts anzeigen", corner_text: "Text oben rechts",
   favorites: "Lieblingssender (Schnellwahl)", show_shuffle: "Zufallswiedergabe", show_repeat: "Wiederholen",
   headline: "Textaufbau", show_area: "Raum anzeigen", count_on: "Anzahl eingeschalteter Lichter zeigen",
