@@ -6,7 +6,7 @@
  *   custom:kachel-schalter  custom:kachel-szene     custom:kachel-player (breit)
  *   custom:kachel-toggle
  */
-const VERSION = "1.5.6";
+const VERSION = "1.5.7";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -103,7 +103,7 @@ ha-card:not(.row) .buttons{margin:0 var(--k-b) var(--k-b)}
 .tight .corner{top:13px}
 /* Beschriftung oben rechts (Raum oder eigener Text) */
 .corner{position:absolute;top:14px;right:14px;max-width:calc(100% - 84px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-  font-size:12px;line-height:1.2;letter-spacing:.4px;color:var(--primary-text-color);opacity:.6;pointer-events:none}
+  font-size:12px;line-height:1.2;letter-spacing:normal;color:var(--primary-text-color);opacity:.6;pointer-events:none}
 .corner[hidden],.row .corner,.player .corner{display:none}
 /* Schalter Ein/Aus: quadratisch, farbiger Balken links = aus, rechts = ein */
 button.toggle,.row button.toggle{--sw:var(--state-inactive-color,#9e9e9e);flex:none;width:var(--k-tg,36px);height:var(--k-tg,36px);
