@@ -6,7 +6,7 @@
  *   custom:kachel-schalter  custom:kachel-szene     custom:kachel-player (breit)
  *   custom:kachel-toggle
  */
-const VERSION = "1.5.2";
+const VERSION = "1.5.6";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -98,8 +98,8 @@ ha-card:not(.row){--k-b:calc(-1 * var(--ha-card-border-width,1px))}
 ha-card:not(.row) .content{margin:var(--k-b) var(--k-b) 0}
 ha-card:not(.row) .buttons{margin:0 var(--k-b) var(--k-b)}
 /* Kompakt: weniger Höhe, Buttons bleiben gleich groß */
-.tight .content{padding-top:9px;padding-bottom:9px}
-.tight .info{margin-top:4px}
+.tight .content{padding-top:9px;padding-bottom:7px}
+.tight .info{margin-top:3px}
 .tight .corner{top:13px}
 /* Beschriftung oben rechts (Raum oder eigener Text) */
 .corner{position:absolute;top:14px;right:14px;max-width:calc(100% - 84px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
@@ -110,8 +110,8 @@ button.toggle,.row button.toggle{--sw:var(--state-inactive-color,#9e9e9e);flex:n
   margin:calc((var(--k-btn) - var(--k-tg,36px)) / 2) 0;justify-content:flex-start;border-radius:10px}
 button.toggle.on,.row button.toggle.on{--sw:rgb(var(--k-rgb))}
 button.toggle::before{background:var(--sw);opacity:.2;transition:background .18s}
-button.toggle .knob{width:50%;height:100%;border-radius:12px;background:var(--sw);transition:transform .18s ease-in-out,background .18s ease-in-out}
-button.toggle.on .knob{transform:translateX(100%)}
+button.toggle .knob{position:absolute;left:4px;top:4px;width:calc(var(--k-tg,36px) * .3);height:calc(100% - 8px);border-radius:6px;background:var(--sw);transition:transform .18s ease-in-out,background .18s ease-in-out}
+button.toggle.on .knob{transform:translateX(calc(var(--k-tg,36px) * .7 - 8px))}
 /* Auswahl-Button nur mit Symbol (Stimmungen) */
 .source.mini{justify-content:center;gap:4px;padding:0 8px}
 /* Breite Player-Karte */
@@ -152,8 +152,8 @@ button.toggle.on .knob{transform:translateX(100%)}
 .vol input::-moz-range-progress{height:6px;border-radius:3px;background:rgb(var(--k-rgb))}
 .vol input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px rgba(var(--k-rgb),.6)}
 /* Horizontal: Symbol + Text links, quadratische Buttons rechts */
-.row{display:flex;align-items:center;min-height:56px}
-.row .content{flex:1;min-width:0;flex-direction:row;align-items:center;padding:10px 0 10px 10px}
+.row{display:flex;align-items:center;box-sizing:border-box;height:max(60px,calc(var(--k-btn) + 12px))!important}
+.row .content{flex:1;min-width:0;flex-direction:row;align-items:center;padding:0 0 0 10px}
 .row .icon{margin:0}
 .row .temp{font-size:18px;letter-spacing:-.6px}
 .row .info{flex:1;min-width:0;width:auto;margin:0;padding:0 10px}
