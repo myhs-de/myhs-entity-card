@@ -4,8 +4,9 @@
  *   custom:kachel-licht     custom:kachel-klima     custom:kachel-audio
  *   custom:kachel-tv        custom:kachel-rollo     custom:kachel-schloss
  *   custom:kachel-schalter  custom:kachel-szene     custom:kachel-player (breit)
+ *   custom:kachel-toggle
  */
-const VERSION = "1.3.1";
+const VERSION = "1.4.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -51,7 +52,7 @@ function themeColor(st) {
 
 /* ---------- Standardwerte ---------- */
 const LOOK = {
-  layout: "vertical", headline: "name", show_area: false,
+  layout: "vertical", headline: "name", show_area: false, corner: "none",
   show_picture: true, show_state: true, glow: true, haptic: true,
   icon_size: 28, name_size: 16, state_size: 12, button_height: 42,
 };
@@ -96,6 +97,17 @@ button[disabled]{pointer-events:none}
 ha-card:not(.row){--k-b:calc(-1 * var(--ha-card-border-width,1px))}
 ha-card:not(.row) .content{margin:var(--k-b) var(--k-b) 0}
 ha-card:not(.row) .buttons{margin:0 var(--k-b) var(--k-b)}
+/* Beschriftung oben rechts (Raum oder eigener Text) */
+.corner{position:absolute;top:14px;right:14px;max-width:calc(100% - 84px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:12px;line-height:1.2;letter-spacing:.4px;color:var(--primary-text-color);opacity:.6;pointer-events:none}
+.corner[hidden],.row .corner,.player .corner{display:none}
+/* Schieberegler Ein/Aus, unten links */
+button.toggle,.row button.toggle{flex:none;width:calc(var(--k-btn) * 1.75);justify-content:flex-start;padding:4px}
+button.toggle::before{transition:background .2s,opacity .2s}
+button.toggle.on::before{background:rgb(var(--k-rgb));opacity:.85}
+button.toggle .knob{width:calc(var(--k-btn) - 8px);height:calc(var(--k-btn) - 8px);border-radius:calc(var(--ha-card-features-border-radius,var(--ha-border-radius-lg,12px)) - 4px);
+  background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35);transition:transform .2s ease;opacity:.75}
+button.toggle.on .knob{transform:translateX(calc(var(--k-btn) * .75));opacity:1}
 /* Auswahl-Button nur mit Symbol (Stimmungen) */
 .source.mini{justify-content:center;gap:4px;padding:0 8px}
 /* Breite Player-Karte */
@@ -172,6 +184,9 @@ class KachelBase extends HTMLElement {
     if (!config) throw new Error("Ungültige Konfiguration");
     this._raw = config;
     this._c = { ...LOOK, ...this.constructor.defaults, ...config };
+    for (const k of LISTS) {
+      if (k in config && !Array.isArray(config[k])) this._c[k] = config[k] ? [config[k]] : [];
+    }
     this._key = null;
     if (!this._card) this._build();
     this._update(true);
@@ -240,11 +255,11 @@ class KachelBase extends HTMLElement {
   _build() {
     const root = this.attachShadow({ mode: "open" });
     root.innerHTML = `<style>${CSS}</style><ha-card><div class="tap"><ha-ripple></ha-ripple></div>
-      <div class="content"><div class="icon"></div><div class="info"><div class="name"></div><div class="state"></div></div></div>
+      <div class="content"><div class="icon"></div><div class="info"><div class="name"></div><div class="state"></div></div></div><div class="corner" hidden></div>
       <div class="buttons"></div></ha-card>`;
     const $ = (s) => root.querySelector(s);
     this._card = $("ha-card");
-    this._e = { tap: $(".tap"), icon: $(".icon"), name: $(".name"), state: $(".state"), buttons: $(".buttons"), ripple: $("ha-ripple") };
+    this._e = { tap: $(".tap"), icon: $(".icon"), name: $(".name"), state: $(".state"), buttons: $(".buttons"), ripple: $("ha-ripple"), corner: $(".corner") };
     this._press(this._e.tap, () => this._cardAction("tap"), () => this._cardAction("hold"),
       () => this._has("hold_action"));
     this._e.tap.addEventListener("keydown", (ev) => {
@@ -291,6 +306,10 @@ class KachelBase extends HTMLElement {
     e.ripple.disabled = !tappable;
     if (tappable) { e.tap.tabIndex = 0; e.tap.setAttribute("role", "button"); }
     else { e.tap.removeAttribute("tabindex"); e.tap.removeAttribute("role"); }
+
+    const corner = c.corner === "text" ? c.corner_text : c.corner === "area" && st ? this.area(st)?.name : "";
+    e.corner.textContent = corner || "";
+    e.corner.hidden = !corner;
 
     if (!st) {
       this._card.classList.remove("glow");
@@ -359,7 +378,8 @@ class KachelBase extends HTMLElement {
     list.forEach((b, i) => {
       const el = this._e.buttons.children[i];
       if (b.options) return this._fillSource(el, b);
-      if (b.icon) { if (el.firstChild.icon !== b.icon) el.firstChild.icon = b.icon; }
+      if (b.toggle) { el.classList.toggle("on", b.on); el.setAttribute("aria-checked", String(b.on)); }
+      else if (b.icon) { if (el.firstChild.icon !== b.icon) el.firstChild.icon = b.icon; }
       else if (el.firstChild.textContent !== b.text) el.firstChild.textContent = b.text;
       el.classList.toggle("dim", !!b.dim);
       el.disabled = !!b.disabled;
@@ -371,6 +391,7 @@ class KachelBase extends HTMLElement {
     const el = document.createElement("button");
     el.type = "button";
     el.append(document.createElement(b.icon ? "ha-icon" : "span"));
+    if (b.toggle) { el.className = "toggle"; el.setAttribute("role", "switch"); el.firstChild.className = "knob"; }
     this._press(el,
       () => { this.haptic("light"); this._defs[i].tap(); },
       () => { this.haptic("medium"); this._defs[i].hold(); },
@@ -444,6 +465,26 @@ class KachelSchalter extends KachelBase {
   buttons(st) {
     return [{ id: "t", icon: this._c.button_icon, label: "Ein/Aus",
       tap: () => this.call(`${domainOf(st.entity_id)}.toggle`, {}, { entity_id: st.entity_id }) }];
+  }
+}
+
+class KachelToggle extends KachelBase {
+  static domains = ["input_boolean", "switch", "light", "automation", "fan", "siren", "humidifier"];
+  static color = "green";
+  static defaults = { state_content: ["state"] };
+  static suits(hass, id) { return super.suits(hass, id) && domainOf(id) !== "light"; }
+  disconnectedCallback() { clearTimeout(this._wait); this._want = undefined; }
+  buttons(st) {
+    const gone = GONE.includes(st.state), real = st.state === "on";
+    if (this._want === real) { clearTimeout(this._wait); this._want = undefined; }
+    const on = this._want ?? real;
+    return [{ id: "tg", toggle: true, on, label: `${this._name(st)} ein/aus`, dim: gone, disabled: gone, tap: () => {
+      this._want = !on;                 // sofort umschalten; ohne Rückmeldung nach 4 s zurück
+      clearTimeout(this._wait);
+      this._wait = setTimeout(() => { this._want = undefined; this._update(true); }, 4000);
+      this.call(`${domainOf(st.entity_id)}.turn_${on ? "off" : "on"}`, {}, { entity_id: st.entity_id });
+      this._update(true);
+    } }];
   }
 }
 
@@ -867,6 +908,7 @@ class KachelKlima extends KachelBase {
 /*  Visueller Editor                                                       */
 /* ======================================================================= */
 const LABELS = {
+  corner: "Oben rechts anzeigen", corner_text: "Text oben rechts",
   favorites: "Lieblingssender (Schnellwahl)", show_shuffle: "Zufallswiedergabe", show_repeat: "Wiederholen",
   headline: "Textaufbau", show_area: "Raum anzeigen", count_on: "Anzahl eingeschalteter Lichter zeigen",
   moods: "Stimmungen (Szenen/Skripte)", mood_icon: "Symbol Stimmungen", previous_icon: "Symbol Zurück", next_icon: "Symbol Weiter",
@@ -891,6 +933,7 @@ const LABELS = {
   minus_icon: "Symbol −", plus_icon: "Symbol +",
 };
 const HELP = {
+  corner: "Raum = Bereich, dem die Entität oder ihr Gerät in Home Assistant zugeordnet ist.",
   favorites: "Erscheinen als Buttons unten in der Karte. Reihenfolge durch Ziehen ändern.",
   count_on: "Nur bei Lichtgruppen, z. B. „3 an“.",
   moods: "Erscheinen als Auswahl-Button neben Ein/Aus. Leer lassen = kein Button.",
@@ -900,6 +943,7 @@ const HELP = {
   mode_entity: "Leer lassen = − und + verstellen die Soll-Temperatur.",
   remote_device: "Leer lassen = keine Kanal-Buttons.",
 };
+const LISTS = ["extra_entities", "sources", "favorites", "moods", "stages"];
 const px = (min, max) => ({ number: { min, max, step: 1, mode: "slider", unit_of_measurement: "px" } });
 
 /* ha-form wird von Home Assistant erst bei Bedarf geladen */
@@ -916,8 +960,11 @@ class KachelEditor extends HTMLElement {
   setConfig(config) { this._config = config; this._render(); }
   set hass(h) { this._hass = h; this._render(); }
 
+  connectedCallback() { this._render(); }
+
   async _render() {
-    if (!this._config || !this._hass || !this.card) return;
+    // Im Code-Editor ist das Formular nicht sichtbar: dann auch nichts berechnen
+    if (!this.isConnected || !this._config || !this._hass || !this.card) return;
     if (!this._form) {
       await loadForm();
       if (!this._form) {
@@ -936,7 +983,11 @@ class KachelEditor extends HTMLElement {
   _base() { return { ...LOOK, ...this.card.defaults }; }
   _data() {
     const size = this._config.layout === "horizontal" ? { button_height: 36 } : {};
-    return { ...this._base(), ...size, ...this._config, ...this.card.editorData?.(this._config, this._hass) };
+    const data = { ...this._config };
+    for (const k of LISTS) {              // halbfertiger Code: Einzelwert statt Liste
+      if (k in data && !Array.isArray(data[k])) data[k] = data[k] ? [data[k]] : [];
+    }
+    return { ...this._base(), ...size, ...data, ...this.card.editorData?.(this._config, this._hass) };
   }
   _schema() {
     const K = this.card, c = this._config;
@@ -947,6 +998,10 @@ class KachelEditor extends HTMLElement {
         { value: "name", label: "Name groß" }, { value: "state", label: "Zustand groß" }] } } },
       { name: "layout", selector: { select: { mode: "box", options: [
         { value: "vertical", label: "Kachel (Buttons unten)" }, { value: "horizontal", label: "Zeile (Buttons rechts)" }] } } }]),
+      ...(K.fixed || c.layout === "horizontal" ? [] : [
+        { name: "corner", selector: { select: { mode: "dropdown", options: [
+          { value: "none", label: "Nichts" }, { value: "area", label: "Raum (automatisch)" }, { value: "text", label: "Eigener Text" }] } } },
+        ...(c.corner === "text" ? [{ name: "corner_text", selector: { text: {} } }] : [])]),
       ...K.schema(c, this._hass),
       { type: "expandable", name: "", flatten: true, title: "Tippen & Pop-up", icon: "mdi:gesture-tap", schema: [
         { name: "tap_action", selector: { ui_action: { default_action: "none" } } },
@@ -981,6 +1036,7 @@ class KachelEditor extends HTMLElement {
       }
       out[k] = v;
     }
+    if (JSON.stringify(out) === JSON.stringify(this._config)) return;   // nichts geändert: nicht erneut melden
     this._config = out;
     this._render();
     fire(this, "config-changed", { config: out });
@@ -1000,6 +1056,7 @@ for (const [type, cls, name, description] of [
   ["kachel-rollo", KachelRollo, "Kachel Beschattung", "Hoch und Runter, Tipp während der Fahrt stoppt"],
   ["kachel-schloss", KachelSchloss, "Kachel Türschloss", "Verriegeln und Entriegeln"],
   ["kachel-schalter", KachelSchalter, "Kachel Schalter", "Steckdose, Schalter oder Automation"],
+  ["kachel-toggle", KachelToggle, "Kachel Toggle", "Schieberegler für Ein/Aus unten links"],
   ["kachel-szene", KachelSzene, "Kachel Szene / Skript", "Szene oder Skript starten"],
 ]) {
   define(type, cls);
