@@ -6,7 +6,7 @@
  *   custom:kachel-schalter  custom:kachel-szene     custom:kachel-player (breit)
  *   custom:kachel-toggle
  */
-const VERSION = "1.5.0";
+const VERSION = "1.5.2";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -98,9 +98,9 @@ ha-card:not(.row){--k-b:calc(-1 * var(--ha-card-border-width,1px))}
 ha-card:not(.row) .content{margin:var(--k-b) var(--k-b) 0}
 ha-card:not(.row) .buttons{margin:0 var(--k-b) var(--k-b)}
 /* Kompakt: weniger Höhe, Buttons bleiben gleich groß */
-.tight .content{padding-top:8px;padding-bottom:6px}
-.tight .info{margin-top:2px}
-.tight .corner{top:12px}
+.tight .content{padding-top:9px;padding-bottom:9px}
+.tight .info{margin-top:4px}
+.tight .corner{top:13px}
 /* Beschriftung oben rechts (Raum oder eigener Text) */
 .corner{position:absolute;top:14px;right:14px;max-width:calc(100% - 84px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   font-size:12px;line-height:1.2;letter-spacing:.4px;color:var(--primary-text-color);opacity:.6;pointer-events:none}
@@ -120,6 +120,12 @@ button.toggle.on .knob{transform:translateX(100%)}
 .player .icon img{width:100%;height:100%;border-radius:0}
 .player .info{flex:1;min-width:0;width:auto;margin:0;padding:0}
 .player .sub{font-size:12px;letter-spacing:.4px;opacity:.65;line-height:1.5}
+.player.tight .content{padding:12px 14px 10px}
+.player.tight .info{margin-top:0}
+.player.tight .icon{width:56px;height:56px}
+.player.tight .sub{line-height:1.35}
+.player.tight .time{padding-bottom:2px}
+.player.tight .foot,.player.tight .extra{padding-bottom:12px}
 .bar{position:relative;height:3px;margin:0 16px 14px;border-radius:2px;overflow:hidden;pointer-events:none}
 .bar::before{content:"";position:absolute;inset:0;background:var(--disabled-color,#888);opacity:.3}
 .bar i{position:absolute;inset:0;background:rgb(var(--k-rgb));transform-origin:left;transform:scaleX(0)}
@@ -305,7 +311,7 @@ class KachelBase extends HTMLElement {
     s.setProperty("--k-state", this._raw.state_size ? `${c.state_size}px` : "var(--ha-tile-info-secondary-font-size, var(--ha-font-size-s, 12px))");
     s.setProperty("--k-btn", `${this._raw.button_height || (this.wide ? 36 : 42)}px`);
     this._card.classList.toggle("row", this.wide);
-    this._card.classList.toggle("tight", !!c.compact && !this.wide && !this.constructor.fixed);
+    this._card.classList.toggle("tight", !!c.compact && !this.wide);
     const tappable = this._has("tap_action") || this._has("hold_action");
     e.tap.classList.toggle("on", tappable);
     e.ripple.disabled = !tappable;
@@ -607,12 +613,12 @@ class KachelPlayer extends KachelAudio {
   static fixed = true;                  // immer volle Breite, keine Wahl Kachel/Zeile
   static icons = { icon: "local:music-note", play_icon: "local:control-play", pause_icon: "local:control-pause" };
   static defaults = { ...KachelAudio.defaults, icon: "mdi:music", show_area: true, previous_icon: "mdi:skip-previous", next_icon: "mdi:skip-next",
-    show_shuffle: true, show_repeat: true };
+    show_shuffle: true, show_repeat: true, show_album: true };
   static schema(c, hass) {
     const list = hass?.states[c.entity]?.attributes.source_list || [];
     return [
       { name: "favorites", selector: { select: { multiple: true, reorder: true, mode: "dropdown", custom_value: true, options: list } } },
-      { type: "grid", name: "", schema: [{ name: "show_shuffle", selector: { boolean: {} } }, { name: "show_repeat", selector: { boolean: {} } }] },
+      { type: "grid", name: "", schema: [{ name: "show_shuffle", selector: { boolean: {} } }, { name: "show_repeat", selector: { boolean: {} } }, { name: "show_album", selector: { boolean: {} } }] },
       ...super.schema({ ...c, layout: undefined }, hass).map((x) => (x.title !== "Button-Symbole" ? x : { ...x, schema: [
       { type: "grid", name: "", schema: ["previous_icon", "play_icon", "pause_icon", "next_icon"].map((name) => ({ name, selector: { icon: {} } })) }] }))];
   }
@@ -676,7 +682,10 @@ class KachelPlayer extends KachelAudio {
   _showVol(p) { this._e.num.textContent = p; this._e.inp.style.setProperty("--v", `${p}%`); }
   lines(st) {
     const a = st.attributes, live = !["idle", "off", "standby", ...GONE].includes(st.state);
-    if (live && a.media_title) return [a.media_title, a.media_artist || a.media_channel || a.media_album_name || a.source || ""];
+    if (live && a.media_title) {
+      const who = a.media_artist || a.media_channel || "", album = this._c.show_album && a.media_album_name !== a.media_title ? a.media_album_name : "";
+      return [a.media_title, [who, album].filter(Boolean).join(" · ") || a.source || ""];
+    }
     return [this._name(st), this._c.show_state ? this._hass.formatEntityState(st) : ""];
   }
   buttons(st) {
@@ -915,6 +924,7 @@ class KachelKlima extends KachelBase {
 /*  Visueller Editor                                                       */
 /* ======================================================================= */
 const LABELS = {
+  show_album: "Album anzeigen",
   compact: "Kompakte Höhe",
   toggle_size: "Größe des Schalters",
   corner: "Oben rechts anzeigen", corner_text: "Text oben rechts",
@@ -1021,7 +1031,7 @@ class KachelEditor extends HTMLElement {
           ...Object.entries(COLORS).map(([value, [label]]) => ({ value, label }))] } } },
         { name: "state_content", selector: { ui_state_content: {} }, context: { filter_entity: "entity" } },
         { type: "grid", name: "", schema: [
-          ...[...(K.fixed || c.layout === "horizontal" ? [] : ["compact"]), "show_state", "show_area", "show_picture", "glow", "haptic"].map((name) => ({ name, selector: { boolean: {} } })),
+          ...[...(c.layout === "horizontal" ? [] : ["compact"]), "show_state", "show_area", "show_picture", "glow", "haptic"].map((name) => ({ name, selector: { boolean: {} } })),
           { name: "icon_size", selector: px(20, 60) }, { name: "button_height", selector: px(32, 64) },
           { name: "name_size", selector: px(12, 24) }, { name: "state_size", selector: px(10, 20) }] }] }];
   }
