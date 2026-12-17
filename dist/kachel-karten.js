@@ -6,7 +6,7 @@
  *   custom:kachel-schalter  custom:kachel-szene     custom:kachel-player (breit)
  *   custom:kachel-toggle
  */
-const VERSION = "1.6.1";
+const VERSION = "1.6.2";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -140,6 +140,11 @@ button.toggle.on .knob{transform:translateX(calc(var(--k-btn) * .73 - 8px))}
 .extra button.sq{width:34px;padding:0}
 .extra button.on::before{background:rgb(var(--k-rgb));opacity:.45}
 .seek[hidden],.vol[hidden],.extra[hidden]{display:none}
+/* Radio/Live: kein Ende bekannt, daher wandernder Balken statt Fortschritt */
+.seek.live:not(.run) .bar i{transform:none!important;opacity:.45}
+.seek.live.run .bar i{opacity:1;width:35%;right:auto;border-radius:2px;animation:k-live 3.2s ease-in-out infinite alternate}
+@keyframes k-live{from{transform:translateX(0)}to{transform:translateX(186%)}}
+@media (prefers-reduced-motion:reduce){.seek.live.run .bar i{animation:none;width:auto;right:0}}
 .foot{position:relative;display:flex;align-items:center;gap:16px;padding:0 14px 14px;pointer-events:none}
 .foot .buttons{flex:1 1 50%;gap:8px;padding:0;margin:0!important}
 /* Lautstärke links, Wiedergabe und Quelle rechts */
@@ -777,8 +782,16 @@ class KachelPlayer extends KachelAudio {
     this._timer = undefined;
     const st = this._hass && this._c && this.st(this._c.entity), a = st?.attributes;
     if (!this._e) return;
-    const ok = !!a && ["playing", "paused", "buffering"].includes(st.state) && a.media_duration > 0 && a.media_position != null;
-    this._e.seek.hidden = !ok;
+    const on = !!a && ["playing", "paused", "buffering"].includes(st.state);
+    const ok = on && a.media_duration > 0 && a.media_position != null, live = on && !ok;
+    this._e.seek.hidden = !ok && !live;
+    this._e.seek.classList.toggle("live", live);
+    this._e.seek.classList.toggle("run", live && st.state !== "paused");
+    if (live) {
+      this._e.seek.classList.remove("can");
+      this._e.time.firstChild.textContent = "Live";
+      this._e.time.lastChild.textContent = "";
+    }
     if (!ok) return;
     this._e.seek.classList.toggle("can", !!((this.attr(this._ids()[0], "supported_features") || 0) & 2));
     const clock = (t) => { const x = Math.floor(t), h = Math.floor(x / 3600), m = Math.floor(x / 60) % 60, p = (v) => String(v).padStart(2, "0");
