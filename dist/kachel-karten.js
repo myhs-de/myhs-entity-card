@@ -6,7 +6,7 @@
  *   custom:kachel-schalter  custom:kachel-szene     custom:kachel-player (breit)
  *   custom:kachel-toggle
  */
-const VERSION = "1.4.0";
+const VERSION = "1.4.1";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -101,13 +101,12 @@ ha-card:not(.row) .buttons{margin:0 var(--k-b) var(--k-b)}
 .corner{position:absolute;top:14px;right:14px;max-width:calc(100% - 84px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   font-size:12px;line-height:1.2;letter-spacing:.4px;color:var(--primary-text-color);opacity:.6;pointer-events:none}
 .corner[hidden],.row .corner,.player .corner{display:none}
-/* Schieberegler Ein/Aus, unten links */
-button.toggle,.row button.toggle{flex:none;width:calc(var(--k-btn) * 1.75);justify-content:flex-start;padding:4px}
-button.toggle::before{transition:background .2s,opacity .2s}
-button.toggle.on::before{background:rgb(var(--k-rgb));opacity:.85}
-button.toggle .knob{width:calc(var(--k-btn) - 8px);height:calc(var(--k-btn) - 8px);border-radius:calc(var(--ha-card-features-border-radius,var(--ha-border-radius-lg,12px)) - 4px);
-  background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35);transition:transform .2s ease;opacity:.75}
-button.toggle.on .knob{transform:translateX(calc(var(--k-btn) * .75));opacity:1}
+/* Schalter Ein/Aus: quadratisch, farbiger Balken links = aus, rechts = ein */
+button.toggle,.row button.toggle{--sw:var(--state-inactive-color,#9e9e9e);flex:none;width:var(--k-btn);justify-content:flex-start;border-radius:10px}
+button.toggle.on,.row button.toggle.on{--sw:rgb(var(--k-rgb))}
+button.toggle::before{background:var(--sw);opacity:.2;transition:background .18s}
+button.toggle .knob{width:50%;height:100%;border-radius:12px;background:var(--sw);transition:transform .18s ease-in-out,background .18s ease-in-out}
+button.toggle.on .knob{transform:translateX(100%)}
 /* Auswahl-Button nur mit Symbol (Stimmungen) */
 .source.mini{justify-content:center;gap:4px;padding:0 8px}
 /* Breite Player-Karte */
@@ -1056,7 +1055,7 @@ for (const [type, cls, name, description] of [
   ["kachel-rollo", KachelRollo, "Kachel Beschattung", "Hoch und Runter, Tipp während der Fahrt stoppt"],
   ["kachel-schloss", KachelSchloss, "Kachel Türschloss", "Verriegeln und Entriegeln"],
   ["kachel-schalter", KachelSchalter, "Kachel Schalter", "Steckdose, Schalter oder Automation"],
-  ["kachel-toggle", KachelToggle, "Kachel Toggle", "Schieberegler für Ein/Aus unten links"],
+  ["kachel-toggle", KachelToggle, "Kachel Toggle", "Schalter für Ein/Aus unten links"],
   ["kachel-szene", KachelSzene, "Kachel Szene / Skript", "Szene oder Skript starten"],
 ]) {
   define(type, cls);
