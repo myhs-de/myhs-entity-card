@@ -6,7 +6,7 @@
  *   custom:kachel-schalter  custom:kachel-szene     custom:kachel-player (breit)
  *   custom:kachel-toggle
  */
-const VERSION = "1.5.9";
+const VERSION = "1.6.1";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -142,6 +142,9 @@ button.toggle.on .knob{transform:translateX(calc(var(--k-btn) * .73 - 8px))}
 .seek[hidden],.vol[hidden],.extra[hidden]{display:none}
 .foot{position:relative;display:flex;align-items:center;gap:16px;padding:0 14px 14px;pointer-events:none}
 .foot .buttons{flex:1 1 50%;gap:8px;padding:0;margin:0!important}
+/* Lautstärke links, Wiedergabe und Quelle rechts */
+.player.vb .foot button{flex:0 0 var(--k-btn)}
+.player.vb .foot .source{flex:0 1 calc(var(--k-btn) * 1.45)}
 .vol{flex:1 1 50%;min-width:0;display:flex;align-items:center;gap:10px;pointer-events:auto;color:var(--primary-text-color);--mdc-icon-size:20px}
 .vol span{font-size:13px;min-width:26px;text-align:right;font-variant-numeric:tabular-nums}
 .vol input{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:var(--k-btn);margin:0;background:none;cursor:pointer;touch-action:pan-y;outline:none}
@@ -387,6 +390,7 @@ class KachelBase extends HTMLElement {
     this._defs = list;
     list.forEach((b, i) => {
       const el = this._e.buttons.children[i];
+      el.style.marginLeft = b.push ? "auto" : "";
       if (b.options) return this._fillSource(el, b);
       if (b.toggle) { el.classList.toggle("on", b.on); el.setAttribute("aria-checked", String(b.on)); }
       else if (b.icon) { if (el.firstChild.icon !== b.icon) el.firstChild.icon = b.icon; }
@@ -413,7 +417,7 @@ class KachelBase extends HTMLElement {
     el.className = b.icon ? "source mini" : "source";
     el.innerHTML = `${b.icon ? "<ha-icon></ha-icon>" : "<span></span>"}<ha-icon icon="mdi:chevron-down"></ha-icon><select></select>`;
     const sel = el.querySelector("select");
-    sel.addEventListener("change", () => { if (sel.value) { this.haptic("light"); this._defs[i].choose(sel.value); if (b.icon) sel.value = ""; } });
+    sel.addEventListener("change", () => { if (sel.value) { this.haptic("light"); this._defs[i].choose(sel.value); if (b.icon && !b.keep) sel.value = ""; } });
     return el;
   }
   _fillSource(el, b) {
@@ -608,16 +612,20 @@ class KachelAudio extends KachelBase {
 /* --- Breite Media-Karte: Cover, Titel, Fortschritt, Titelsprung, Lautstärkeregler --- */
 class KachelPlayer extends KachelAudio {
   static fixed = true;                  // immer volle Breite, keine Wahl Kachel/Zeile
-  static icons = { icon: "local:music-note", play_icon: "local:control-play", pause_icon: "local:control-pause" };
+  static icons = KachelAudio.icons;
   static defaults = { ...KachelAudio.defaults, icon: "mdi:music", show_area: true, previous_icon: "mdi:skip-previous", next_icon: "mdi:skip-next",
-    show_shuffle: true, show_repeat: true, show_album: true };
+    show_shuffle: true, show_repeat: true, show_album: true,
+    volume_style: "buttons", show_skip: false, show_source: true, source_icon: "mdi:radio" };
   static schema(c, hass) {
     const list = hass?.states[c.entity]?.attributes.source_list || [];
     return [
       { name: "favorites", selector: { select: { multiple: true, reorder: true, mode: "dropdown", custom_value: true, options: list } } },
       { type: "grid", name: "", schema: [{ name: "show_shuffle", selector: { boolean: {} } }, { name: "show_repeat", selector: { boolean: {} } }, { name: "show_album", selector: { boolean: {} } }] },
-      ...super.schema({ ...c, layout: undefined }, hass).map((x) => (x.title !== "Button-Symbole" ? x : { ...x, schema: [
-      { type: "grid", name: "", schema: ["previous_icon", "play_icon", "pause_icon", "next_icon"].map((name) => ({ name, selector: { icon: {} } })) }] }))];
+      { name: "volume_style", selector: { select: { mode: "box", options: [
+        { value: "buttons", label: "Leiser/Lauter-Buttons" }, { value: "slider", label: "Schieberegler" }] } } },
+      { type: "grid", name: "", schema: [{ name: "show_source", selector: { boolean: {} } }, { name: "show_skip", selector: { boolean: {} } }] },
+      ...super.schema({ ...c, layout: undefined, source_when_idle: c.show_source }, hass).filter((x) => x.name !== "source_when_idle").map((x) => (x.title !== "Button-Symbole" ? x : { ...x, schema: [
+      { type: "grid", name: "", schema: ["play_icon", "pause_icon", "down_icon", "up_icon", "source_icon", ...(c.show_skip ? ["previous_icon", "next_icon"] : [])].map((name) => ({ name, selector: { icon: {} } })) }] }))];
   }
   get wide() { return false; }
   getCardSize() { return 3; }
@@ -686,15 +694,21 @@ class KachelPlayer extends KachelAudio {
     return [this._name(st), this._c.show_state ? this._hass.formatEntityState(st) : ""];
   }
   buttons(st) {
-    const c = this._c, idle = super.buttons(st);
-    if (idle[0]?.options) return idle;
-    const id = this._ids(), lead = this.st(id[0]), feat = lead?.attributes.supported_features || 0;
-    const play = lead?.state === "playing", jump = (s) => () => this.call(`media_player.${s}`, {}, { entity_id: id[0] });
-    const no = (bit) => !(feat & bit);
+    const c = this._c, ids = this._ids(), lead = this.st(ids[0]), a = lead?.attributes || {}, feat = a.supported_features || 0;
+    const all = { entity_id: ids.length > 1 ? ids : ids[0] }, one = { entity_id: ids[0] };
+    const play = lead?.state === "playing", gone = !lead || GONE.includes(lead.state), no = (bit) => !(feat & bit);
+    const run = (s, target = one) => () => this.call(`media_player.${s}`, {}, target);
+    const list = c.sources?.length ? c.sources : a.source_list || st.attributes.source_list || [];
+    const keys = c.show_volume && c.volume_style !== "slider";
     return [
-      { id: "b", icon: c.previous_icon, label: "Zurück", dim: no(16), disabled: no(16), tap: jump("media_previous_track") },
-      { ...idle[0], icon: play ? c.pause_icon : c.play_icon },
-      { id: "n", icon: c.next_icon, label: "Weiter", dim: no(32), disabled: no(32), tap: jump("media_next_track") }];
+      keys && { id: "-", icon: c.down_icon, label: "Leiser", dim: !play || a.volume_level === 0, disabled: gone, tap: run("volume_down", all) },
+      keys && { id: "+", icon: c.up_icon, label: "Lauter", dim: !play || a.volume_level === 1, disabled: gone, tap: run("volume_up", all) },
+      c.show_skip && { id: "b", icon: c.previous_icon, label: "Zurück", push: keys, dim: no(16), disabled: no(16), tap: run("media_previous_track") },
+      { id: "p", icon: play ? c.pause_icon : c.play_icon, label: play ? "Pause" : "Wiedergabe", push: keys && !c.show_skip, dim: gone, disabled: gone,
+        tap: run("media_play_pause", all) },
+      c.show_skip && { id: "n", icon: c.next_icon, label: "Weiter", dim: no(32), disabled: no(32), tap: run("media_next_track") },
+      c.show_source && !gone && list.length > 0 && { id: "src", icon: c.source_icon, label: "Quelle", options: list, value: a.source, keep: true,
+        choose: (source) => this.call("media_player.select_source", { source }, one) }];
   }
   _update(force) {
     const before = this._last;
@@ -702,10 +716,11 @@ class KachelPlayer extends KachelAudio {
     if (!this._hass || !this._c || (!force && before === this._last)) return;
     const st = this.st(this._c.entity), e = this._e;
     const title = st && e.name.textContent !== this._name(st);
-    const sub = st ? [title ? this._name(st) : "", this._c.show_area ? this.area(st)?.name : ""].filter(Boolean) : [];
-    e.sub.textContent = (sub.length > 1 && sub[0].includes(sub[1]) ? sub.slice(0, 1) : sub).join(" · ");
-    const vol = this.attr(this._ids()[0], "volume_level");
-    e.vol.hidden = !this._c.show_volume || vol === undefined || vol === null;
+    const vol = this.attr(this._ids()[0], "volume_level"), keys = this._c.show_volume && this._c.volume_style !== "slider";
+    const room = st && this._c.show_area ? this.area(st)?.name : "", own = title ? this._name(st) : "";
+    e.sub.textContent = [own, room && !(st && this._name(st).includes(room)) ? room : "", keys && typeof vol === "number" ? `${Math.round(vol * 100)} %` : ""].filter(Boolean).join(" · ");
+    this._card.classList.toggle("vb", !!keys);
+    e.vol.hidden = keys || !this._c.show_volume || vol === undefined || vol === null;
     if (!e.vol.hidden && !this._drag) {
       clearTimeout(this._later);
       const set = () => { const v = Math.round((this.attr(this._ids()[0], "volume_level") ?? 0) * 100); if (!this._drag) { e.inp.value = v; this._showVol(v); } };
@@ -921,6 +936,7 @@ class KachelKlima extends KachelBase {
 /*  Visueller Editor                                                       */
 /* ======================================================================= */
 const LABELS = {
+  volume_style: "Lautstärke", show_source: "Quellen-Button", show_skip: "Titel zurück/weiter", source_icon: "Symbol Quelle",
   show_album: "Album anzeigen",
   compact: "Kompakte Höhe",
   corner: "Oben rechts anzeigen", corner_text: "Text oben rechts",
