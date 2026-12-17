@@ -6,7 +6,7 @@
  *   custom:kachel-schalter  custom:kachel-szene     custom:kachel-player (breit)
  *   custom:kachel-toggle
  */
-const VERSION = "1.4.2";
+const VERSION = "1.5.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -52,7 +52,7 @@ function themeColor(st) {
 
 /* ---------- Standardwerte ---------- */
 const LOOK = {
-  layout: "vertical", headline: "name", show_area: false, corner: "none",
+  layout: "vertical", headline: "name", show_area: false, corner: "none", compact: true,
   show_picture: true, show_state: true, glow: true, haptic: true,
   icon_size: 28, name_size: 16, state_size: 12, button_height: 42,
 };
@@ -97,6 +97,10 @@ button[disabled]{pointer-events:none}
 ha-card:not(.row){--k-b:calc(-1 * var(--ha-card-border-width,1px))}
 ha-card:not(.row) .content{margin:var(--k-b) var(--k-b) 0}
 ha-card:not(.row) .buttons{margin:0 var(--k-b) var(--k-b)}
+/* Kompakt: weniger Höhe, Buttons bleiben gleich groß */
+.tight .content{padding-top:8px;padding-bottom:6px}
+.tight .info{margin-top:2px}
+.tight .corner{top:12px}
 /* Beschriftung oben rechts (Raum oder eigener Text) */
 .corner{position:absolute;top:14px;right:14px;max-width:calc(100% - 84px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   font-size:12px;line-height:1.2;letter-spacing:.4px;color:var(--primary-text-color);opacity:.6;pointer-events:none}
@@ -301,6 +305,7 @@ class KachelBase extends HTMLElement {
     s.setProperty("--k-state", this._raw.state_size ? `${c.state_size}px` : "var(--ha-tile-info-secondary-font-size, var(--ha-font-size-s, 12px))");
     s.setProperty("--k-btn", `${this._raw.button_height || (this.wide ? 36 : 42)}px`);
     this._card.classList.toggle("row", this.wide);
+    this._card.classList.toggle("tight", !!c.compact && !this.wide && !this.constructor.fixed);
     const tappable = this._has("tap_action") || this._has("hold_action");
     e.tap.classList.toggle("on", tappable);
     e.ripple.disabled = !tappable;
@@ -910,6 +915,7 @@ class KachelKlima extends KachelBase {
 /*  Visueller Editor                                                       */
 /* ======================================================================= */
 const LABELS = {
+  compact: "Kompakte Höhe",
   toggle_size: "Größe des Schalters",
   corner: "Oben rechts anzeigen", corner_text: "Text oben rechts",
   favorites: "Lieblingssender (Schnellwahl)", show_shuffle: "Zufallswiedergabe", show_repeat: "Wiederholen",
@@ -1015,7 +1021,7 @@ class KachelEditor extends HTMLElement {
           ...Object.entries(COLORS).map(([value, [label]]) => ({ value, label }))] } } },
         { name: "state_content", selector: { ui_state_content: {} }, context: { filter_entity: "entity" } },
         { type: "grid", name: "", schema: [
-          ...["show_state", "show_area", "show_picture", "glow", "haptic"].map((name) => ({ name, selector: { boolean: {} } })),
+          ...[...(K.fixed || c.layout === "horizontal" ? [] : ["compact"]), "show_state", "show_area", "show_picture", "glow", "haptic"].map((name) => ({ name, selector: { boolean: {} } })),
           { name: "icon_size", selector: px(20, 60) }, { name: "button_height", selector: px(32, 64) },
           { name: "name_size", selector: px(12, 24) }, { name: "state_size", selector: px(10, 20) }] }] }];
   }
