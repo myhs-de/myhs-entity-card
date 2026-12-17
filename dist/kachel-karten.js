@@ -6,7 +6,7 @@
  *   custom:kachel-schalter  custom:kachel-szene     custom:kachel-player (breit)
  *   custom:kachel-toggle
  */
-const VERSION = "1.4.1";
+const VERSION = "1.4.2";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -102,7 +102,8 @@ ha-card:not(.row) .buttons{margin:0 var(--k-b) var(--k-b)}
   font-size:12px;line-height:1.2;letter-spacing:.4px;color:var(--primary-text-color);opacity:.6;pointer-events:none}
 .corner[hidden],.row .corner,.player .corner{display:none}
 /* Schalter Ein/Aus: quadratisch, farbiger Balken links = aus, rechts = ein */
-button.toggle,.row button.toggle{--sw:var(--state-inactive-color,#9e9e9e);flex:none;width:var(--k-btn);justify-content:flex-start;border-radius:10px}
+button.toggle,.row button.toggle{--sw:var(--state-inactive-color,#9e9e9e);flex:none;width:var(--k-tg,36px);height:var(--k-tg,36px);
+  margin:calc((var(--k-btn) - var(--k-tg,36px)) / 2) 0;justify-content:flex-start;border-radius:10px}
 button.toggle.on,.row button.toggle.on{--sw:rgb(var(--k-rgb))}
 button.toggle::before{background:var(--sw);opacity:.2;transition:background .18s}
 button.toggle .knob{width:50%;height:100%;border-radius:12px;background:var(--sw);transition:transform .18s ease-in-out,background .18s ease-in-out}
@@ -470,10 +471,12 @@ class KachelSchalter extends KachelBase {
 class KachelToggle extends KachelBase {
   static domains = ["input_boolean", "switch", "light", "automation", "fan", "siren", "humidifier"];
   static color = "green";
-  static defaults = { state_content: ["state"] };
+  static defaults = { state_content: ["state"], toggle_size: 36 };
+  static schema() { return [{ name: "toggle_size", selector: px(24, 48) }]; }
   static suits(hass, id) { return super.suits(hass, id) && domainOf(id) !== "light"; }
   disconnectedCallback() { clearTimeout(this._wait); this._want = undefined; }
   buttons(st) {
+    this._card.style.setProperty("--k-tg", `${this._c.toggle_size}px`);
     const gone = GONE.includes(st.state), real = st.state === "on";
     if (this._want === real) { clearTimeout(this._wait); this._want = undefined; }
     const on = this._want ?? real;
@@ -907,6 +910,7 @@ class KachelKlima extends KachelBase {
 /*  Visueller Editor                                                       */
 /* ======================================================================= */
 const LABELS = {
+  toggle_size: "Größe des Schalters",
   corner: "Oben rechts anzeigen", corner_text: "Text oben rechts",
   favorites: "Lieblingssender (Schnellwahl)", show_shuffle: "Zufallswiedergabe", show_repeat: "Wiederholen",
   headline: "Textaufbau", show_area: "Raum anzeigen", count_on: "Anzahl eingeschalteter Lichter zeigen",
