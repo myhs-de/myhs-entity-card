@@ -8,7 +8,7 @@
  *   custom:kachel-person    custom:kachel-luft      custom:kachel-kalender
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  */
-const VERSION = "1.10.4";
+const VERSION = "1.11.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -62,7 +62,7 @@ for (const t of ["pointerdown", "touchstart"]) window.addEventListener?.(t, () =
 
 /* ---------- Standardwerte ---------- */
 const LOOK = {
-  layout: "vertical", headline: "name", show_area: false, corner: "none", compact: true,
+  layout: "vertical", headline: "name", show_area: false, corner: "none", compact: true, button_style: "background",
   show_picture: true, show_state: true, glow: true, haptic: true,
   icon_size: 28, name_size: 16, state_size: 12, button_height: 42,
 };
@@ -122,6 +122,13 @@ button.toggle.on,.row button.toggle.on{--sw:rgb(var(--k-rgb))}
 button.toggle::before{background:var(--sw);opacity:.2;transition:background .18s}
 button.toggle .knob{position:absolute;left:4px;top:4px;width:calc(var(--k-btn) * .27);height:calc(100% - 8px);border-radius:6px;background:var(--sw);transition:transform .18s ease-in-out,background .18s ease-in-out}
 button.toggle.on .knob{transform:translateX(calc(var(--k-btn) * .73 - 8px))}
+/* Button-Flächen in der Hintergrundfarbe des Dashboards; im Theme änderbar über kachel-button-color */
+.bgbtn{--k-bb:var(--kachel-button-color,var(--primary-background-color,#111))}
+.bgbtn button:not(.toggle)::before,.bgbtn .source::before{background:var(--k-bb);opacity:1}
+.bgbtn button.toggle::before{background:var(--k-bb);opacity:1}
+.bgbtn button.toggle.on::before{background:linear-gradient(rgba(var(--k-rgb),.2),rgba(var(--k-rgb),.2)),var(--k-bb)}
+.bgbtn button:not(.toggle):active::before{opacity:.6}
+.bgbtn .extra button.on::before{background:rgb(var(--k-rgb));opacity:.45}
 /* Auswahl-Button nur mit Symbol (Stimmungen) */
 .source.mini{justify-content:center;gap:4px;padding:0 8px}
 /* Breite Player-Karte */
@@ -412,6 +419,7 @@ class KachelBase extends HTMLElement {
     s.setProperty("--k-name", `${c.name_size}px`);
     s.setProperty("--k-state", this._raw.state_size ? `${c.state_size}px` : "var(--ha-tile-info-secondary-font-size, var(--ha-font-size-s, 12px))");
     s.setProperty("--k-btn", `${this._raw.button_height || (this.wide ? 36 : 42)}px`);
+    this._card.classList.toggle("bgbtn", c.button_style !== "gray");
     this._card.classList.toggle("row", this.wide);
     this._card.classList.toggle("round", ["person", "device_tracker"].includes(domainOf(c.entity)));
     this._card.classList.toggle("tight", !!c.compact && !this.wide);
@@ -1709,6 +1717,7 @@ class KachelKlima extends KachelBase {
 /*  Visueller Editor                                                       */
 /* ======================================================================= */
 const LABELS = {
+  button_style: "Farbe der Buttons",
   button_action: "Aktion des Buttons",
   show_bar: "Fortschrittsbalken anzeigen", bar_min: "Balken leer bei", bar_max: "Balken voll bei", progress_entity: "Sensor mit Fortschritt in %", total_minutes: "Übliche Gesamtdauer",
   info_entities: "Zusatzwerte", show_since: "Anzeigen, seit wann", medium_above: "Mäßig ab", bad_above: "Schlecht ab",
@@ -1834,6 +1843,8 @@ class KachelEditor extends HTMLElement {
         { name: "color", selector: { select: { mode: "dropdown", options: [
           { value: "auto", label: "Automatisch (Theme)" },
           ...Object.entries(COLORS).map(([value, [label]]) => ({ value, label }))] } } },
+        { name: "button_style", selector: { select: { mode: "dropdown", options: [
+          { value: "background", label: "Hintergrundfarbe" }, { value: "gray", label: "Grau" }] } } },
         { name: "state_content", selector: { ui_state_content: {} }, context: { filter_entity: "entity" } },
         { type: "grid", name: "", schema: [
           ...[...(c.layout === "horizontal" ? [] : ["compact"]), "show_state", "show_area", "show_picture", "glow", "haptic"].map((name) => ({ name, selector: { boolean: {} } })),
