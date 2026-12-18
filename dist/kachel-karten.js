@@ -8,7 +8,7 @@
  *   custom:kachel-person    custom:kachel-luft      custom:kachel-kalender
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  */
-const VERSION = "1.9.0";
+const VERSION = "1.9.1";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -22,6 +22,7 @@ const COLORS = {
   cyan: ["Türkis", "0,188,212"],
   green: ["Grün", "76,175,80"],
   light_green: ["Hellgrün", "139,195,74"],
+  brown: ["Braun", "141,110,99"],
 };
 const rgbOf = (c) => `var(--custom_rgb_${c}, ${COLORS[c][1]})`;
 const colorOf = (c) => `var(--custom_${c}, rgb(${rgbOf(c)}))`;
@@ -204,7 +205,7 @@ button.both .fill[hidden]{display:none}
 ha-card.photo{min-height:147px}
 .photo .cam{position:absolute;inset:0;margin:0;aspect-ratio:auto;border-radius:0}
 .photo .content{position:absolute;left:0;right:0;bottom:0;z-index:1;margin:0;padding:28px 8px 10px;background:linear-gradient(transparent,rgba(0,0,0,.65))}
-.photo .content .icon{display:none}
+.photo .content .icon,.row .cam,.row .list{display:none}
 .photo .content .info{margin:0}
 .photo .content .info div{color:#fff}
 .photo .corner{z-index:1;color:#fff;opacity:.9;text-shadow:0 1px 3px rgba(0,0,0,.8)}
@@ -654,18 +655,20 @@ const numOf = (v) => (v === null || v === "" || v === undefined || !Number.isFin
 class KachelSensor extends KachelBase {
   static domains = ["sensor", "binary_sensor", "input_select", "select", "input_number", "number", "counter"];
   static suits(hass, id) { return super.suits(hass, id) && !["input_number", "number", "counter"].includes(domainOf(id)); }
-  static defaults = { state_content: ["state"], select_icon: "mdi:format-list-bulleted", glow_always: false, show_bar: true };
+  static defaults = { state_content: ["state"], select_icon: "mdi:format-list-bulleted", glow_always: false, show_bar: true, button_icon: "mdi:chevron-right" };
   static schema(c, hass) {
     if (["input_select", "select"].includes(domainOf(c.entity))) {
       const options = hass?.states[c.entity]?.attributes.options || [];
       return [{ name: "options", selector: { select: { multiple: true, mode: "dropdown", options } } },
         ...(c.layout === "horizontal" ? [{ name: "select_icon", selector: { icon: {} } }] : []), { name: "glow_always", selector: { boolean: {} } }];
     }
-    if (domainOf(c.entity) === "binary_sensor") return [];
+    const extra = this.noRow ? [] : [{ type: "expandable", name: "", flatten: true, title: "Eigener Button", icon: "mdi:gesture-tap-button", schema: [
+      { name: "button_action", selector: { ui_action: { default_action: "none" } } }, { name: "button_icon", selector: { icon: {} } }] }];
+    if (domainOf(c.entity) === "binary_sensor") return extra;
     const box = { number: { mode: "box", step: "any" } };
     return [{ type: "grid", name: "", schema: [{ name: "warn_below", selector: box }, { name: "warn_above", selector: box }] }, { name: "glow_always", selector: { boolean: {} } },
       ...(this.noRow ? [] : [{ name: "show_bar", selector: { boolean: {} } }, ...(c.show_bar !== false && hass?.states[c.entity]?.attributes.unit_of_measurement !== "%"
-        ? [{ type: "grid", name: "", schema: [{ name: "bar_min", selector: box }, { name: "bar_max", selector: box }] }] : [])])];
+        ? [{ type: "grid", name: "", schema: [{ name: "bar_min", selector: box }, { name: "bar_max", selector: box }] }] : [])]), ...extra];
   }
   connectedCallback() { this.classList.add("fill"); }
   /* Prozentwerte von selbst, andere Werte mit Leer/Voll aus dem Editor */
@@ -686,7 +689,11 @@ class KachelSensor extends KachelBase {
   }
   buttons(st) {
     const d = domainOf(st.entity_id);
-    if (d !== "input_select" && d !== "select") return [this.meter(st)];
+    if (d !== "input_select" && d !== "select") {
+      const act = this._has("button_action") && { id: "own", icon: this._c.button_icon, label: "Ausführen",
+        tap: () => this.action({ entity: st.entity_id, tap_action: this._c.button_action }) };
+      return [this.meter(st), act];
+    }
     if (GONE.includes(st.state) && st.state === "unavailable") return [];
     const all = st.attributes.options || [], own = [].concat(this._c.options || []).filter((o) => all.includes(o));
     const list = own.length ? own : all;
@@ -925,7 +932,7 @@ class KachelPerson extends KachelInfo {
 
 /* Richtwerte: [ab hier mäßig, ab hier schlecht] – im Editor änderbar */
 const AIR_LIMITS = { carbon_dioxide: [1000, 2000], pm25: [15, 50], pm10: [45, 100], aqi: [50, 100], volatile_organic_compounds_parts: [300, 1000], carbon_monoxide: [9, 30] };
-const AIR_WORDS = [/^(good|very[ _]good|excellent|ok|gut|sehr gut|ausgezeichnet|optimal)$/i, /^(fair|moderate|medium|inferior|acceptable|mittel|mäßig|maessig|ausreichend)$/i,
+const AIR_WORDS = [/^(good|very[ _]good|excellent|ok|gut|sehr gut|ausgezeichnet|optimal|ausgewogen|angenehm|komfortabel|zu warm)$/i, /^(fair|moderate|medium|inferior|acceptable|mittel|mäßig|maessig|ausreichend|zu .*)$/i,
   /^(bad|poor|very[ _]poor|unhealthy.*|hazardous|extremely[ _]poor|schlecht|sehr schlecht)$/i];
 class KachelLuft extends KachelInfo {
   static domains = ["sensor", "air_quality"];
@@ -1103,9 +1110,7 @@ const SIZE_FIELD = { name: "size", selector: { select: { mode: "box", options: [
   { value: "small", label: "Kachel (halbe Breite)" }, { value: "wide", label: "Breit (volle Breite)" }] } } };
 /* gemeinsame Basis für Karten, die klein oder breit sein können */
 class KachelFlex extends KachelInfo {
-  static noRow = true;
-  get wide() { return false; }
-  get _big() { return this._c?.size === "wide"; }
+  get _big() { return this._c?.size === "wide" && !this.wide; }
   getGridOptions() { return this._big ? { columns: 12, rows: "auto", min_columns: 6 } : super.getGridOptions(); }
   setConfig(config) { super.setConfig(config); this._span(); if (this.isConnected) this._start(); }
   connectedCallback() { super.connectedCallback(); this._span(); this._start(); }
@@ -1121,8 +1126,8 @@ class KachelKalender extends KachelFlex {
   static color = "blue";
   static defaults = { size: "small", count: 4, days: 14 };
   static schema(c) {
-    return [SIZE_FIELD, { name: "extra_calendars", selector: { entity: { domain: "calendar", multiple: true } } },
-      { type: "grid", name: "", schema: [...(c.size === "wide" ? [{ name: "count", selector: { number: { min: 1, max: 15, mode: "box" } } }] : []),
+    return [...(c.layout === "horizontal" ? [] : [SIZE_FIELD]), { name: "extra_calendars", selector: { entity: { domain: "calendar", multiple: true } } },
+      { type: "grid", name: "", schema: [...(c.size === "wide" && c.layout !== "horizontal" ? [{ name: "count", selector: { number: { min: 1, max: 15, mode: "box" } } }] : []),
         { name: "days", selector: { number: { min: 1, max: 365, mode: "box", unit_of_measurement: "Tage" } } }] }];
   }
   _ids() { return [...new Set([this._c.entity, ...(this._c.extra_calendars || [])])].filter((id) => this.st(id)); }
@@ -1172,7 +1177,7 @@ class KachelKalender extends KachelFlex {
     if (!this._events) return "Wird geladen …";
     const n = this._next();
     if (!n.length) return `Keine Termine in ${numOf(this._c.days) || 14} Tagen`;
-    return this._big ? (n.length === 1 ? "1 Termin" : `${n.length} Termine`) : n[0].text;
+    return this._big ? (n.length === 1 ? "1 Termin" : `${n.length} Termine`) : this.wide ? `${this._when(n[0])} · ${n[0].text}` : n[0].text;
   }
   buttons() { return []; }
   _update(force) {
@@ -1181,7 +1186,7 @@ class KachelKalender extends KachelFlex {
     this._seen = ids;
     super._update(force);
     if (!this._e?.list) return;
-    const first = !this._big && this._hass && this._c ? this._next()[0] : undefined;
+    const first = !this._big && !this.wide && this._hass && this._c ? this._next()[0] : undefined;
     this._e.note.textContent = first ? this._when(first) : "";
     this._e.note.hidden = !first;
     const n = this._big ? this._next().slice(0, Math.max(1, numOf(this._c.count) || 4)) : [], sig = JSON.stringify(n.map((ev) => [this._when(ev), ev.text]));
@@ -1201,10 +1206,11 @@ class KachelKalender extends KachelFlex {
 
 /* --- Kamera: Standbild, das sich regelmäßig erneuert; Livebild beim Antippen --- */
 class KachelKamera extends KachelFlex {
+  setConfig(config) { super.setConfig(config?.layout === "horizontal" ? { show_picture: true, ...config } : config); }
   static domains = ["camera"];
   static color = "blue";
   static defaults = { state_content: ["state"], size: "wide", refresh: 10, show_picture: false };
-  static schema() { return [SIZE_FIELD, { name: "refresh", selector: { number: { min: 2, max: 300, mode: "box", unit_of_measurement: "s" } } }]; }
+  static schema(c) { return c.layout === "horizontal" ? [] : [SIZE_FIELD, { name: "refresh", selector: { number: { min: 2, max: 300, mode: "box", unit_of_measurement: "s" } } }]; }
   activeColor() { return COLORS[this._c.color] ? undefined : "blue"; }
   glowing(st) { return st.state === "recording"; }
   buttons() { return []; }
@@ -1217,8 +1223,9 @@ class KachelKamera extends KachelFlex {
     Object.assign(this._e, { cam, shot: cam.firstChild, none: cam.lastChild });
   }
   _start() {
-    this._card?.classList.toggle("photo", !this._big);
+    this._card?.classList.toggle("photo", !this._big && !this.wide);
     clearInterval(this._every);
+    if (this.wide) return;               // Zeile: kleines Bild statt Symbol genügt
     if (!this._watch && "IntersectionObserver" in window) {
       this._watch = new IntersectionObserver((list) => { const on = list[list.length - 1].isIntersecting, was = this._seen; this._seen = on; if (on && !was) this._shoot(); });
       this._watch.observe(this);
@@ -1234,7 +1241,7 @@ class KachelKamera extends KachelFlex {
   }
   _shoot() {
     const st = this._hass && this._c && this.st(this._c.entity), e = this._e, url = st?.attributes.entity_picture;
-    if (!e?.cam) return;
+    if (!e?.cam || this.wide) return;
     if (!url || st.state === "unavailable") { e.shot.hidden = true; e.none.hidden = false; e.none.textContent = "Kamera nicht erreichbar"; return; }
     if (this._loading && Date.now() - this._loading < 15000) return;
     this._loading = Date.now();
@@ -1291,6 +1298,7 @@ class KachelRollo extends KachelBase {
 }
 
 class KachelSchloss extends KachelBase {
+  setConfig(config) { super.setConfig(config?.button_icon && !config.unlock_icon ? { ...config, unlock_icon: config.button_icon } : config); }
   static icons = { icon: "local:door-lock", lock_icon: "local:lock-close-1", unlock_icon: "local:lock-open-1" };
   static domains = ["lock"];
   static color = "green";
@@ -1547,12 +1555,19 @@ class KachelPlayer extends KachelAudio {
 }
 
 class KachelTv extends KachelBase {
+  setConfig(config) {                   // frühere Schreibweise hdmi_icon / youtube_icon weiter verstehen
+    if (config && (config.hdmi_icon || config.youtube_icon) && !config.source_1 && !config.source_2) {
+      config = { ...config, ...(config.hdmi_icon ? { source_1: "HDMI", source_1_icon: config.hdmi_icon } : {}),
+        ...(config.youtube_icon ? { source_2: "YouTube", source_2_icon: config.youtube_icon } : {}) };
+    }
+    super.setConfig(config);
+  }
   static icons = { icon: "local:tv-screen-1", power_icon: "local:onnoff", channel_up_icon: "local:arrow-up-2", channel_down_icon: "local:arrow-down-2" };
   static domains = ["media_player"];
   static color = "blue";
   static defaults = { state_content: ["state", "source"], power_icon: "mdi:power",
     channel_up_icon: "mdi:arrow-up", channel_down_icon: "mdi:arrow-down",
-    channel_up_command: "MEDIA_NEXT", channel_down_command: "MEDIA_PREVIOUS" };
+    channel_up_command: "MEDIA_NEXT", channel_down_command: "MEDIA_PREVIOUS", show_source: false, source_icon: "mdi:playlist-play" };
   static schema(c, hass) {
     const list = [...(hass?.states[c.entity]?.attributes.source_list || [])];
     return [
@@ -1561,6 +1576,8 @@ class KachelTv extends KachelBase {
         ...[1, 2, 3].map((n) => ({ type: "grid", name: "", schema: [
           { name: `source_${n}`, selector: { select: { mode: "dropdown", custom_value: true, options: list } } },
           { name: `source_${n}_icon`, selector: { icon: {} } }] }))] },
+      { name: "show_source", selector: { boolean: {} } },
+      ...(c.show_source ? [{ name: "source_icon", selector: { icon: {} } }] : []),
       { type: "expandable", name: "", flatten: true, title: "Kanal hoch/runter (wenn eingeschaltet)", icon: "mdi:remote-tv", schema: [
         { name: "remote_device", selector: { device: { entity: { domain: "remote" } } } },
         { type: "grid", name: "", schema: [
@@ -1576,6 +1593,8 @@ class KachelTv extends KachelBase {
       ...(off ? [] : [1, 2, 3].filter((n) => c[`source_${n}`]).map((n) => ({
         id: `s${n}`, icon: c[`source_${n}_icon`] || "mdi:video-input-hdmi", label: c[`source_${n}`],
         tap: () => this.call("media_player.select_source", { source: c[`source_${n}`] }, id) }))),
+      !off && c.show_source && st.attributes.source_list?.length > 0 && { id: "src", icon: c.source_icon, label: "Quelle", options: st.attributes.source_list,
+        value: st.attributes.source, keep: true, choose: (source) => this.call("media_player.select_source", { source }, id) },
       !off && c.remote_device && { id: "cu", icon: c.channel_up_icon, label: "Kanal hoch", tap: cmd(c.channel_up_command) },
       !off && c.remote_device && { id: "cd", icon: c.channel_down_icon, label: "Kanal runter", tap: cmd(c.channel_down_command) }];
   }
@@ -1587,7 +1606,8 @@ const CLEAN_MODES = ["Reinigen"];
 const DEFAULT_ORDER = ["Nacht", "Essen", "Fernsehen", "Eco", "Komfort"];
 
 function climateStages(c, hass) {
-  if (c.stages?.length) return c.stages;
+  const own = (c.stages || []).filter((o) => o !== (c.off_mode || "Aus"));   // "Aus" ist das untere Ende, keine Stufe
+  if (own.length) return own;
   const opts = (hass?.states[c.mode_entity]?.attributes.options || []).filter((o) => !OFF_MODES.includes(o) && !CLEAN_MODES.includes(o));
   const rank = (o) => (DEFAULT_ORDER.indexOf(o) + 1) || 99;
   return [...opts].sort((a, b) => rank(a) - rank(b));
@@ -1687,6 +1707,7 @@ class KachelKlima extends KachelBase {
 /*  Visueller Editor                                                       */
 /* ======================================================================= */
 const LABELS = {
+  button_action: "Aktion des Buttons",
   show_bar: "Fortschrittsbalken anzeigen", bar_min: "Balken leer bei", bar_max: "Balken voll bei", progress_entity: "Sensor mit Fortschritt in %", total_minutes: "Übliche Gesamtdauer",
   info_entities: "Zusatzwerte", show_since: "Anzeigen, seit wann", medium_above: "Mäßig ab", bad_above: "Schlecht ab",
   show_scale: "Farbskala anzeigen", show_buttons: "Buttons anzeigen", arm_mode: "Scharf schalten als", arm_icon: "Symbol scharf",
