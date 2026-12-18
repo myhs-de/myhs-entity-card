@@ -8,7 +8,7 @@
  *   custom:kachel-person    custom:kachel-luft      custom:kachel-kalender
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  */
-const VERSION = "1.10.0";
+const VERSION = "1.10.1";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -238,9 +238,9 @@ ha-card.photo{min-height:147px}
 .row .content{flex:1;min-width:0;flex-direction:row;align-items:center;padding:0 0 0 10px}
 .row .icon{margin:0}
 .row .name{font-weight:var(--ha-font-weight-medium,500)}
-.row .temp{font-size:18px;letter-spacing:-.6px}
+.row .temp{font-size:18px;letter-spacing:-.6px;margin-left:4px}
 .row .info{flex:1;min-width:0;width:auto;margin:0;padding:0 10px}
-.row .buttons{flex:none;gap:8px;padding:0 10px 0 0}
+.row .buttons{flex:none;gap:8px;padding:0 14px 0 0}
 .row button{flex:none;width:var(--k-btn)}
 `;
 
