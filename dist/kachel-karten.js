@@ -8,7 +8,7 @@
  *   custom:kachel-person    custom:kachel-luft      custom:kachel-kalender
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  */
-const VERSION = "1.10.3";
+const VERSION = "1.10.4";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -55,6 +55,11 @@ function themeColor(st) {
   return `var(--state-${d}-${slug(st.state)}-color, var(--state-${d}-${a}-color, var(--state-${a}-color)))`;
 }
 
+/* Fokus-Rahmen nur bei Tastaturbedienung, nicht nach Tippen oder wenn ein Pop-up den Fokus zurückgibt */
+let byKeyboard = false;
+window.addEventListener?.("keydown", (ev) => { if (ev.key === "Tab" || ev.key.startsWith("Arrow")) byKeyboard = true; }, true);
+for (const t of ["pointerdown", "touchstart"]) window.addEventListener?.(t, () => { byKeyboard = false; }, { capture: true, passive: true });
+
 /* ---------- Standardwerte ---------- */
 const LOOK = {
   layout: "vertical", headline: "name", show_area: false, corner: "none", compact: true,
@@ -70,7 +75,7 @@ ha-card.glow{background:linear-gradient(135deg,rgba(var(--k-rgb),.32) 0%,rgba(va
   var(--card-background-color,var(--ha-card-background,#fff))}
 .tap{position:absolute;inset:0;outline:none}
 .tap.on{cursor:pointer}
-.tap:focus-visible{box-shadow:inset 0 0 0 2px var(--k-color)}
+.keys .tap:focus-visible{box-shadow:inset 0 0 0 2px var(--k-color)}
 .content{position:relative;pointer-events:none;display:flex;flex-direction:column;align-items:flex-start;padding:10px 8px}
 .icon{display:flex;align-items:center;justify-content:center;width:max(36px,var(--k-icon));height:max(36px,var(--k-icon));
   margin:0 0 0 7px;color:var(--k-color);--mdc-icon-size:var(--k-icon);transition:color .18s ease-in-out;flex:none}
@@ -89,7 +94,7 @@ button,.source{position:relative;flex:1 1 0;min-width:0;height:var(--k-btn);marg
   touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;--mdc-icon-size:20px;outline:none}
 button::before,.source::before{content:"";position:absolute;inset:0;background:var(--disabled-color,#888);opacity:.2;transition:opacity .15s}
 button:active::before{opacity:.38}
-button:focus-visible,.source:focus-within{box-shadow:inset 0 0 0 2px var(--k-color)}
+.keys button:focus-visible,.keys .source:focus-within{box-shadow:inset 0 0 0 2px var(--k-color)}
 button>*{position:relative;pointer-events:none}
 button>span:not(.knob){max-width:100%;box-sizing:border-box;padding:0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 button.dim>*{opacity:.35}
@@ -232,7 +237,7 @@ ha-card.photo{min-height:147px}
 .vol input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .vol input::-moz-range-track{height:6px;border-radius:3px;background:rgba(128,128,128,.35)}
 .vol input::-moz-range-progress{height:6px;border-radius:3px;background:rgb(var(--k-rgb))}
-.vol input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px rgba(var(--k-rgb),.6)}
+.keys .vol input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px rgba(var(--k-rgb),.6)}
 /* Horizontal: Symbol + Text links, quadratische Buttons rechts */
 .row{display:flex;align-items:center;box-sizing:border-box;height:max(60px,calc(var(--k-btn) + 12px))!important}
 .row .content{flex:1;min-width:0;flex-direction:row;align-items:center;padding:0 0 0 10px}
@@ -366,6 +371,7 @@ class KachelBase extends HTMLElement {
     const $ = (s) => root.querySelector(s);
     this._card = $("ha-card");
     this._e = { tap: $(".tap"), icon: $(".icon"), name: $(".name"), state: $(".state"), buttons: $(".buttons"), ripple: $("ha-ripple"), corner: $(".corner"), left: $(".left") };
+    this._card.addEventListener("focusin", () => this._card.classList.toggle("keys", byKeyboard));
     this._press(this._e.tap, () => this._cardAction("tap"), () => this._cardAction("hold"),
       () => this._has("hold_action"));
     this._e.tap.addEventListener("keydown", (ev) => {
