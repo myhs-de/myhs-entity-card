@@ -8,7 +8,7 @@
  *   custom:kachel-person    custom:kachel-luft      custom:kachel-kalender
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  */
-const VERSION = "1.9.1";
+const VERSION = "1.9.2";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -91,7 +91,7 @@ button::before,.source::before{content:"";position:absolute;inset:0;background:v
 button:active::before{opacity:.38}
 button:focus-visible,.source:focus-within{box-shadow:inset 0 0 0 2px var(--k-color)}
 button>*{position:relative;pointer-events:none}
-button>span{max-width:100%;box-sizing:border-box;padding:0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button>span:not(.knob){max-width:100%;box-sizing:border-box;padding:0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 button.dim>*{opacity:.35}
 button[disabled]{pointer-events:none}
 .source{justify-content:space-between;padding:0 10px 0 14px}
