@@ -4,9 +4,9 @@
  *   custom:kachel-licht     custom:kachel-klima     custom:kachel-audio
  *   custom:kachel-tv        custom:kachel-rollo     custom:kachel-schloss
  *   custom:kachel-schalter  custom:kachel-szene     custom:kachel-player (breit)
- *   custom:kachel-toggle
+ *   custom:kachel-toggle    custom:kachel-sensor    custom:kachel-verlauf
  */
-const VERSION = "1.6.2";
+const VERSION = "1.7.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -145,6 +145,24 @@ button.toggle.on .knob{transform:translateX(calc(var(--k-btn) * .73 - 8px))}
 .seek.live.run .bar i{opacity:1;width:35%;right:auto;border-radius:2px;animation:k-live 3.2s ease-in-out infinite alternate}
 @keyframes k-live{from{transform:translateX(0)}to{transform:translateX(186%)}}
 @media (prefers-reduced-motion:reduce){.seek.live.run .bar i{animation:none;width:auto;right:0}}
+/* Karten ohne Buttons: so hoch wie die Nachbarkarte im Raster */
+:host(.fill){height:100%}
+:host(.fill) ha-card:not(.row){height:100%}
+.row .source.mini{flex:none;width:var(--k-btn);height:var(--k-btn);padding:0}
+.row .source.mini ha-icon:last-of-type{display:none}
+/* Kurvenverlauf */
+.chart{position:relative;height:calc(var(--k-btn) + 12px);touch-action:pan-y;cursor:pointer;overflow:hidden}
+.chart{margin:0 var(--k-b,0) var(--k-b,0)}
+.chart.big{height:110px}
+.chart svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.chart .line{fill:none;stroke:rgb(var(--k-rgb));stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.chart .area{fill:url(#k-fill);stroke:none}
+.chart stop{stop-color:rgb(var(--k-rgb))}
+.chart .mark{position:absolute;top:0;bottom:0;width:1px;background:var(--primary-text-color);opacity:.5;pointer-events:none}
+.chart .dot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:rgb(var(--k-rgb));box-shadow:0 0 0 2px #fff;pointer-events:none}
+.chart .none{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;opacity:.6;color:var(--primary-text-color)}
+.axis{position:relative;display:flex;justify-content:space-between;gap:12px;padding:0 16px 6px;font-size:11px;line-height:1.3;opacity:.65;color:var(--primary-text-color);font-variant-numeric:tabular-nums;pointer-events:none}
+.chart [hidden],.axis[hidden]{display:none}
 .foot{position:relative;display:flex;align-items:center;gap:16px;padding:0 14px 14px;pointer-events:none}
 .foot .buttons{flex:1 1 50%;gap:8px;padding:0;margin:0!important}
 /* Lautstärke links, Wiedergabe und Quelle rechts */
@@ -162,6 +180,7 @@ button.toggle.on .knob{transform:translateX(calc(var(--k-btn) * .73 - 8px))}
 .row{display:flex;align-items:center;box-sizing:border-box;height:max(60px,calc(var(--k-btn) + 12px))!important}
 .row .content{flex:1;min-width:0;flex-direction:row;align-items:center;padding:0 0 0 10px}
 .row .icon{margin:0}
+.row .name{font-weight:var(--ha-font-weight-medium,500)}
 .row .temp{font-size:18px;letter-spacing:-.6px}
 .row .info{flex:1;min-width:0;width:auto;margin:0;padding:0 10px}
 .row .buttons{flex:none;gap:8px;padding:0 10px 0 0}
@@ -428,7 +447,7 @@ class KachelBase extends HTMLElement {
   _fillSource(el, b) {
     const sel = el.querySelector("select"), sig = JSON.stringify(b.options);
     if (b.icon) el.firstChild.icon = b.icon;
-    else el.querySelector("span").textContent = b.value || b.label;
+    else el.querySelector("span").textContent = b.show || b.value || b.label;
     sel.setAttribute("aria-label", b.label);
     if (el._sig !== sig) {
       el._sig = sig;
@@ -504,6 +523,234 @@ class KachelToggle extends KachelBase {
       this.call(`${domainOf(st.entity_id)}.turn_${on ? "off" : "on"}`, {}, { entity_id: st.entity_id });
       this._update(true);
     } }];
+  }
+}
+
+/* --- Sensoren und Auswahlfelder --- */
+const CLASS_COLORS = { temperature: "orange", humidity: "blue", moisture: "blue", power: "green", energy: "green", battery: "green", current: "green",
+  voltage: "green", carbon_dioxide: "light_green", aqi: "light_green", pm25: "light_green", volatile_organic_compounds: "light_green", illuminance: "yellow",
+  motion: "pink", occupancy: "pink", presence: "pink", door: "amber", window: "amber", opening: "amber", smoke: "red", gas: "red", problem: "red", safety: "red" };
+const numOf = (v) => (v === null || v === "" || v === undefined || !Number.isFinite(+v) ? undefined : +v);
+
+class KachelSensor extends KachelBase {
+  static domains = ["sensor", "binary_sensor", "input_select", "select", "input_number", "number", "counter"];
+  static defaults = { state_content: ["state"], headline: "state", select_icon: "mdi:format-list-bulleted" };
+  static preset(hass, entity) {
+    const list = ["input_select", "select"].includes(domainOf(entity));
+    return { ...super.preset(hass, entity), ...(list ? { headline: "name" } : {}) };
+  }
+  static schema(c, hass) {
+    if (["input_select", "select"].includes(domainOf(c.entity))) {
+      const options = hass?.states[c.entity]?.attributes.options || [];
+      return [{ name: "options", selector: { select: { multiple: true, mode: "dropdown", options } } },
+        ...(c.layout === "horizontal" ? [{ name: "select_icon", selector: { icon: {} } }] : [])];
+    }
+    if (domainOf(c.entity) === "binary_sensor") return [];
+    const box = { number: { mode: "box", step: "any" } };
+    return [{ type: "grid", name: "", schema: [{ name: "warn_below", selector: box }, { name: "warn_above", selector: box }] }];
+  }
+  connectedCallback() { this.classList.add("fill"); }
+  _warn(st) {
+    const v = numOf(st.state), lo = numOf(this._c.warn_below), hi = numOf(this._c.warn_above);
+    return v !== undefined && ((lo !== undefined && v < lo) || (hi !== undefined && v > hi));
+  }
+  glowing(st) { return domainOf(st.entity_id) === "binary_sensor" ? st.state === "on" : this._warn(st); }
+  activeColor(st) {
+    if (this._warn(st)) return "red";
+    return COLORS[this._c.color] ? undefined : CLASS_COLORS[st.attributes.device_class] || this.constructor.color;
+  }
+  buttons(st) {
+    const d = domainOf(st.entity_id);
+    if (d !== "input_select" && d !== "select") return [];
+    if (GONE.includes(st.state) && st.state === "unavailable") return [];
+    const all = st.attributes.options || [], own = [].concat(this._c.options || []).filter((o) => all.includes(o));
+    const list = own.length ? own : all;
+    return [{ id: this.wide ? "oz" : "o", ...(this.wide ? { icon: this._c.select_icon, keep: true } : {}), options: list, label: "Auswählen", show: "Auswählen",
+      value: st.state, names: Object.fromEntries(list.map((o) => [o, this._hass.formatEntityState(st, o)])),
+      choose: (option) => this.call(`${d}.select_option`, { option }, { entity_id: st.entity_id }) }];
+  }
+}
+
+/* --- Kurvenverlauf --- */
+const HISTORY = new Map();              // kurzer Zwischenspeicher, damit die Kurve beim Ansichtswechsel sofort da ist
+class KachelVerlauf extends KachelSensor {
+  static domains = ["sensor", "input_number", "number", "counter"];
+  static noRow = true;
+  static defaults = { state_content: ["state"], headline: "state", hours: 24, size: "small" };
+  static suits(hass, id) {
+    const st = hass?.states[id];
+    return super.suits(hass, id) && numOf(st?.state) !== undefined && (!!st.attributes.unit_of_measurement || domainOf(id) !== "sensor");
+  }
+  static getStubConfig(hass) {
+    const ids = Object.keys(hass?.states || {}).filter((id) => this.suits(hass, id));
+    return this.preset(hass, ids.find((id) => hass.states[id].attributes.device_class === "temperature") || ids[0] || "");
+  }
+  static schema(c, hass) {
+    return [
+      { name: "size", selector: { select: { mode: "box", options: [
+        { value: "small", label: "Kachel (halbe Breite)" }, { value: "wide", label: "Breit (volle Breite)" }] } } },
+      { name: "hours", selector: { select: { mode: "dropdown", options: [[6, "6 Stunden"], [12, "12 Stunden"], [24, "24 Stunden"], [48, "2 Tage"], [168, "7 Tage"], [720, "30 Tage"]]
+        .map(([v, label]) => ({ value: String(v), label })) } } },
+      ...super.schema({ ...c, layout: undefined }, hass)];
+  }
+  get wide() { return false; }
+  get _big() { return this._c?.size === "wide"; }
+  get _hours() { return Math.min(8760, Math.max(1, numOf(this._c.hours) || 24)); }
+  getGridOptions() { return this._big ? { columns: 12, rows: "auto", min_columns: 6 } : super.getGridOptions(); }
+
+  setConfig(config) { super.setConfig(config); this._span(); if (this.isConnected) this._load(); }
+  connectedCallback() {
+    super.connectedCallback();
+    this._span();
+    this._load();
+    clearInterval(this._every);
+    this._every = setInterval(() => { if (!document.hidden) this._load(); }, 300000);
+  }
+  disconnectedCallback() { clearInterval(this._every); }
+  _span() {
+    const box = this.parentElement;
+    if (this._c && box?.localName === "hui-card") box.style.gridColumn = this._big ? "1 / -1" : "";
+  }
+  _build() {
+    super._build();
+    const chart = document.createElement("div"), axis = document.createElement("div");
+    chart.className = "chart"; axis.className = "axis";
+    chart.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="k-fill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-opacity=".38"/><stop offset="1" stop-opacity=".02"/></linearGradient></defs><path class="area"/><path class="line"/></svg>
+      <div class="mark" hidden></div><div class="dot" hidden></div><div class="none" hidden></div>`;
+    axis.innerHTML = "<span></span><span></span>";
+    this._e.buttons.after(axis, chart);
+    const $ = (q) => chart.querySelector(q);
+    Object.assign(this._e, { chart, axis, line: $(".line"), area: $(".area"), mark: $(".mark"), dot: $(".dot"), none: $(".none") });
+    let x0 = 0, moved = false;
+    chart.addEventListener("pointerdown", (ev) => { x0 = ev.clientX; moved = false; this._scrub(ev); });
+    chart.addEventListener("pointermove", (ev) => { if (Math.abs(ev.clientX - x0) > 8) moved = true; this._scrub(ev); });
+    for (const t of ["pointerleave", "pointercancel"]) chart.addEventListener(t, () => this._scrub());
+    chart.addEventListener("pointerup", (ev) => { if (ev.pointerType !== "mouse") this._scrub(); });
+    chart.addEventListener("click", (ev) => { ev.stopPropagation(); if (!moved) this._cardAction("tap"); });
+  }
+  _update(force) {
+    const before = this._last;
+    super._update(force);
+    if (!this._hass || !this._c || (!force && before === this._last)) return;
+    const st = this.st(this._c.entity), v = st && numOf(st.state);
+    if (this._raws && v !== undefined) this._raws.push([Date.now(), v]);
+    if (this.isConnected && !this._raws && !this._busy) this._load();
+    this._draw();
+  }
+
+  /* Bis 2 Tage: genauer Verlauf. Länger: Stundenmittel aus der Langzeitstatistik, falls vorhanden */
+  async _load() {
+    const id = this._c?.entity, hours = this._hours_safe(), h = this._hass;
+    if (!h?.callWS || !id || !h.states[id]) return;
+    const key = `${id}|${hours}`, old = HISTORY.get(key);
+    if (this._key2 !== key) { this._key2 = key; this._raws = old?.rows.slice(); this._draw(); }
+    if (old && Date.now() - old.at < 60000) return;
+    if (this._busy === key) return;
+    this._busy = key;
+    const start = new Date(Date.now() - hours * 3600000).toISOString();
+    let rows = [];
+    try {
+      if (hours > 48) {
+        const r = await h.callWS({ type: "recorder/statistics_during_period", start_time: start, statistic_ids: [id], period: "hour", types: ["mean", "state"] });
+        rows = (r[id] || []).map((x) => [+new Date(x.start), numOf(x.mean ?? x.state) ?? null]);
+      }
+      if (!rows.length) {
+        const r = await h.callWS({ type: "history/history_during_period", start_time: start, entity_ids: [id], minimal_response: true, no_attributes: true, significant_changes_only: false });
+        rows = (r[id] || []).map((x) => [(x.lc ?? x.lu) * 1000, numOf(x.s) ?? null]);
+      }
+      HISTORY.set(key, { at: Date.now(), rows });
+      if (this._key2 === key) { this._raws = rows.slice(); this._failed = false; }
+    } catch (e) {
+      console.warn("Kachel Verlauf: Verlauf konnte nicht geladen werden", id, e);
+      if (this._key2 === key) { this._raws = this._raws || []; this._failed = true; }
+    }
+    if (this._busy === key) this._busy = undefined;
+    this._draw();
+  }
+  _hours_safe() { return this._c ? this._hours : 24; }
+
+  /* Zeitabschnitte mit zeitgewichtetem Mittel; null = Lücke */
+  _bins() {
+    const n = this._big ? 120 : 60, end = Date.now(), from = end - this._hours * 3600000, w = (end - from) / n;
+    const rows = this._raws || [], out = [];
+    let i = 0, cur = null;
+    while (i < rows.length && rows[i][0] <= from) cur = rows[i++][1];
+    for (let b = 0; b < n; b++) {
+      const stop = from + (b + 1) * w;
+      let t = from + b * w, sum = 0, dur = 0;
+      const add = (to) => { if (cur !== null) { sum += cur * (to - t); dur += to - t; } t = to; };
+      while (i < rows.length && rows[i][0] < stop) { add(Math.max(t, rows[i][0])); cur = rows[i++][1]; }
+      add(stop);
+      out.push({ t: from + (b + 0.5) * w, v: dur > 0 ? sum / dur : null });
+    }
+    return out;
+  }
+  _fmt(st, v) {
+    const p = this._hass.entities?.[st.entity_id]?.display_precision ?? Math.min(2, (String(st.state).split(".")[1] || "").length);
+    return this._hass.formatEntityState(st, v.toFixed(p));
+  }
+  _draw() {
+    const e = this._e, st = this._hass && this._c && this.st(this._c.entity);
+    if (!e?.chart) return;
+    e.chart.classList.toggle("big", this._big);
+    const bins = st && this._raws ? this._bins() : [], vals = bins.filter((b) => b.v !== null).map((b) => b.v);
+    this._points = vals.length > 1 ? bins : undefined;
+    e.none.hidden = vals.length > 1 || !this._raws;
+    e.none.textContent = this._failed ? "Verlauf nicht verfügbar" : "Noch kein Verlauf";
+    e.axis.hidden = !this._big || vals.length < 2;
+    if (vals.length < 2) { e.line.setAttribute("d", ""); e.area.setAttribute("d", ""); this._scrub(); return; }
+    let lo = Math.min(...vals), hi = Math.max(...vals);
+    const least = Math.max(Math.abs(hi) * 0.02, 0.2), pad = Math.max(0, (least - (hi - lo)) / 2);   // ruhige Werte nicht aufblasen
+    lo -= pad; hi += pad;
+    const step = 100 / (bins.length - 1), f = (x) => +x.toFixed(2);
+    bins.forEach((b, i) => { b.x = i * step; b.y = b.v === null ? null : 88 - ((b.v - lo) / (hi - lo)) * 78; });
+    let line = "", area = "", seg = [];
+    const flush = () => {
+      if (seg.length > 1) {
+        let d = `M${f(seg[0].x)} ${f(seg[0].y)}`;
+        for (let i = 1; i < seg.length - 1; i++) d += `Q${f(seg[i].x)} ${f(seg[i].y)} ${f((seg[i].x + seg[i + 1].x) / 2)} ${f((seg[i].y + seg[i + 1].y) / 2)}`;
+        const z = seg[seg.length - 1];
+        d += `L${f(z.x)} ${f(z.y)}`;
+        line += d;
+        area += `${d}L${f(z.x)} 100L${f(seg[0].x)} 100Z`;
+      }
+      seg = [];
+    };
+    for (const b of bins) if (b.v === null) flush(); else seg.push(b);
+    flush();
+    e.line.setAttribute("d", line);
+    e.area.setAttribute("d", area);
+    const h = this._hours;
+    e.axis.firstChild.textContent = `Min ${this._fmt(st, Math.min(...vals))} · Max ${this._fmt(st, Math.max(...vals))}`;
+    e.axis.lastChild.textContent = h > 48 ? `${Math.round(h / 24)} Tage` : `${h} Std.`;
+  }
+  /* Finger oder Maus auf der Kurve: Wert und Uhrzeit oben anzeigen */
+  _scrub(ev) {
+    const e = this._e, st = this.st(this._c.entity), pts = this._points;
+    let p;
+    if (ev && pts) {
+      const box = e.chart.getBoundingClientRect();
+      p = pts[Math.min(pts.length - 1, Math.max(0, Math.round(((ev.clientX - box.left) / box.width) * (pts.length - 1))))];
+      if (p.v === null) p = undefined;
+    }
+    e.mark.hidden = e.dot.hidden = !p;
+    if (p) {
+      e.mark.style.left = e.dot.style.left = `${p.x}%`;
+      e.dot.style.top = `${p.y}%`;
+      const when = new Date(p.t).toLocaleString(this._hass.locale?.language, this._hours > 24
+        ? { weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" } : { hour: "2-digit", minute: "2-digit" });
+      e.name.textContent = this._fmt(st, p.v);
+      e.state.textContent = when;
+      e.state.hidden = false;
+      this._over = true;
+    } else if (this._over && st) {
+      this._over = false;
+      const [big, small] = this.lines(st);
+      e.name.textContent = big;
+      e.state.textContent = small;
+      e.state.hidden = !small;
+    }
   }
 }
 
@@ -949,6 +1196,8 @@ class KachelKlima extends KachelBase {
 /*  Visueller Editor                                                       */
 /* ======================================================================= */
 const LABELS = {
+  options: "Nur diese Optionen anbieten", select_icon: "Button-Symbol", warn_below: "Warnen unter", warn_above: "Warnen über",
+  size: "Größe", hours: "Zeitraum",
   volume_style: "Lautstärke", show_source: "Quellen-Button", show_skip: "Titel zurück/weiter", source_icon: "Symbol Quelle",
   show_album: "Album anzeigen",
   compact: "Kompakte Höhe",
@@ -977,6 +1226,8 @@ const LABELS = {
   minus_icon: "Symbol −", plus_icon: "Symbol +",
 };
 const HELP = {
+  options: "Leer lassen = alle Optionen.",
+  warn_above: "Karte wird rot. Leer lassen = keine Warnung.",
   corner: "Raum = Bereich, dem die Entität oder ihr Gerät in Home Assistant zugeordnet ist.",
   favorites: "Erscheinen als Buttons unten in der Karte. Reihenfolge durch Ziehen ändern.",
   count_on: "Nur bei Lichtgruppen, z. B. „3 an“.",
@@ -1031,7 +1282,10 @@ class KachelEditor extends HTMLElement {
     for (const k of LISTS) {              // halbfertiger Code: Einzelwert statt Liste
       if (k in data && !Array.isArray(data[k])) data[k] = data[k] ? [data[k]] : [];
     }
-    return { ...this._base(), ...size, ...data, ...this.card.editorData?.(this._config, this._hass) };
+    if (typeof data.hours === "number") data.hours = String(data.hours);
+    const base = this._base();
+    if (typeof base.hours === "number") base.hours = String(base.hours);
+    return { ...base, ...size, ...data, ...this.card.editorData?.(this._config, this._hass) };
   }
   _schema() {
     const K = this.card, c = this._config;
@@ -1040,8 +1294,8 @@ class KachelEditor extends HTMLElement {
       { type: "grid", name: "", schema: [{ name: "name", selector: { text: {} } }, { name: "icon", selector: { icon: {} } }] },
       ...(K.fixed ? [] : [{ name: "headline", selector: { select: { mode: "box", options: [
         { value: "name", label: "Name groß" }, { value: "state", label: "Zustand groß" }] } } },
-      { name: "layout", selector: { select: { mode: "box", options: [
-        { value: "vertical", label: "Kachel (Buttons unten)" }, { value: "horizontal", label: "Zeile (Buttons rechts)" }] } } }]),
+      ...(K.noRow ? [] : [{ name: "layout", selector: { select: { mode: "box", options: [
+        { value: "vertical", label: "Kachel (Buttons unten)" }, { value: "horizontal", label: "Zeile (Buttons rechts)" }] } } }])]),
       ...(K.fixed || c.layout === "horizontal" ? [] : [
         { name: "corner", selector: { select: { mode: "dropdown", options: [
           { value: "none", label: "Nichts" }, { value: "area", label: "Raum (automatisch)" }, { value: "text", label: "Eigener Text" }] } } },
@@ -1078,7 +1332,8 @@ class KachelEditor extends HTMLElement {
         if (Object.keys(own).length) out.scripts = own;
         continue;
       }
-      out[k] = v;
+      out[k] = k === "hours" ? +v : v;
+      if (k === "hours" && +v === base.hours) delete out[k];
     }
     if (JSON.stringify(out) === JSON.stringify(this._config)) return;   // nichts geändert: nicht erneut melden
     this._config = out;
@@ -1101,6 +1356,8 @@ for (const [type, cls, name, description] of [
   ["kachel-schloss", KachelSchloss, "Kachel Türschloss", "Verriegeln und Entriegeln"],
   ["kachel-schalter", KachelSchalter, "Kachel Schalter", "Steckdose, Schalter oder Automation"],
   ["kachel-toggle", KachelToggle, "Kachel Toggle", "Schalter für Ein/Aus unten links"],
+  ["kachel-sensor", KachelSensor, "Kachel Sensor / Auswahl", "Sensorwert mit Warngrenzen oder Auswahlfeld (input_select)"],
+  ["kachel-verlauf", KachelVerlauf, "Kachel Verlauf", "Wert mit Kurve, z. B. Temperatur der letzten 24 Stunden"],
   ["kachel-szene", KachelSzene, "Kachel Szene / Skript", "Szene oder Skript starten"],
 ]) {
   define(type, cls);
