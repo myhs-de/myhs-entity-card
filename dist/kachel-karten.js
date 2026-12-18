@@ -8,7 +8,7 @@
  *   custom:kachel-person    custom:kachel-luft      custom:kachel-kalender
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  */
-const VERSION = "1.9.2";
+const VERSION = "1.10.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -163,34 +163,32 @@ button.both>:first-child{flex:none;opacity:.75}
 /* mehrere Felder nebeneinander: enger, Breite nach Inhalt */
 button.both:not(:only-child){flex:1 1 auto;gap:4px;padding:0 6px;font-size:13px;--mdc-icon-size:16px}
 .buttons:has(.both:not(:only-child)){gap:8px}
-.scale:not(:only-child){padding:0 10px}
 .scale~button.both:not(:only-child){flex:0 1 auto;padding:0 9px}
 /* Farbskala der Luftqualität */
-.scale{position:relative;flex:1 1 0;min-width:0;height:var(--k-btn);display:flex;align-items:center;padding:0 14px;box-sizing:border-box;overflow:hidden;
-  border-radius:calc(var(--ha-card-features-border-radius,var(--ha-border-radius-lg,12px)) - 2px)}
-.scale::before{content:"";position:absolute;inset:0;background:var(--disabled-color,#888);opacity:.2}
-.scale div{position:relative;flex:1;height:6px;display:flex;gap:3px}
-.scale i{flex:1;border-radius:3px;opacity:.35;transition:opacity .3s}
+.scale{flex:1 1 0;min-width:0;height:var(--k-btn);display:flex;align-items:center;padding:0 4px;box-sizing:border-box}
+.scale div{position:relative;flex:1;height:8px;display:flex;gap:3px}
+.scale i{flex:1;border-radius:4px;opacity:.35;transition:opacity .3s}
 .scale i.on{opacity:1}
 .scale b{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;border:3px solid rgb(var(--k-rgb));box-sizing:border-box;
   box-shadow:0 1px 4px rgba(0,0,0,.45);transition:left .5s ease}
 .info .note{margin-top:3px;font-size:12px;line-height:1.2;letter-spacing:.4px;opacity:.65}
 .info .note[hidden]{display:none}
 /* Fortschritt: als Balken im Feld oder als Linie am unteren Kartenrand */
-.meter{position:relative;flex:1 1 0;min-width:0;height:var(--k-btn);display:flex;align-items:center;padding:0 14px;box-sizing:border-box;overflow:hidden;
-  border-radius:calc(var(--ha-card-features-border-radius,var(--ha-border-radius-lg,12px)) - 2px)}
-.meter::before{content:"";position:absolute;inset:0;background:var(--disabled-color,#888);opacity:.2}
-.meter div{position:relative;flex:1;height:8px;border-radius:4px;overflow:hidden;background:rgba(128,128,128,.35)}
-.meter i{position:absolute;inset:0;border-radius:4px;background:rgb(var(--k-rgb));transition:transform .5s ease}
+.meter{flex:1 1 0;min-width:0;height:var(--k-btn);display:flex;align-items:center;padding:0 4px;box-sizing:border-box}
+.meter div{position:relative;flex:1;height:8px;border-radius:4px;overflow:hidden;background:rgba(128,128,128,.28)}
+.meter i{position:absolute;inset:0;border-radius:4px;background:linear-gradient(90deg,rgba(var(--k-rgb),.55),rgb(var(--k-rgb)));transition:transform .5s ease}
 .left{position:absolute;left:0;right:0;bottom:0;height:5px;overflow:hidden;background:rgba(128,128,128,.3);pointer-events:none}
 .left i{position:absolute;inset:0;background:rgb(var(--k-rgb));border-radius:0 3px 3px 0;transition:transform .5s ease}
 .left[hidden]{display:none}
-button.both .fill{position:absolute;inset:0;transform:none;transition:transform .5s ease;opacity:.45;padding:0}
-button.both .fill[hidden]{display:none}
+button.both::before{display:none}
+button.both:active{opacity:.6}
+button.both{justify-content:flex-start;padding:0 4px!important}
+button.both>span{flex:none;max-width:100%}
+button.both .fill{order:2;position:relative;flex:1;min-width:0;height:8px;margin-left:4px;border-radius:4px;overflow:hidden;background:rgba(128,128,128,.28);opacity:1}
+button.both .fill u{position:absolute;inset:0;border-radius:4px;transition:transform .5s ease}
+button.both .fill[hidden],button.both:not(:only-child) .fill{display:none}
 /* Kalenderliste und Kamerabild */
-.list{position:relative;margin:0 calc(12px + var(--k-b,0px)) calc(12px + var(--k-b,0px));padding:4px 12px;pointer-events:none;overflow:hidden;font-size:13px;color:var(--primary-text-color);
-  border-radius:calc(var(--ha-card-features-border-radius,var(--ha-border-radius-lg,12px)) - 2px)}
-.list::before{content:"";position:absolute;inset:0;background:var(--disabled-color,#888);opacity:.2}
+.list{position:relative;margin:0 calc(16px + var(--k-b,0px)) calc(8px + var(--k-b,0px));pointer-events:none;overflow:hidden;font-size:13px;color:var(--primary-text-color)}
 .list div{position:relative;display:flex;gap:12px;padding:7px 0;line-height:1.3}
 .list div+div{border-top:1px solid rgba(128,128,128,.25)}
 .list span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -211,13 +209,10 @@ ha-card.photo{min-height:147px}
 .photo .corner{z-index:1;color:#fff;opacity:.9;text-shadow:0 1px 3px rgba(0,0,0,.8)}
 .round .icon img{border-radius:50%}
 /* Kurvenverlauf */
-.chart{position:relative;height:var(--k-btn);touch-action:pan-y;cursor:pointer;overflow:hidden;
-  border-radius:calc(var(--ha-card-features-border-radius,var(--ha-border-radius-lg,12px)) - 2px)}
-.chart::before{content:"";position:absolute;inset:0;background:var(--disabled-color,#888);opacity:.2}
-.chart{margin:0 calc(12px + var(--k-b,0px)) calc(12px + var(--k-b,0px))}
+.chart{position:relative;height:calc(var(--k-btn) + 12px);margin:0 var(--k-b,0px) var(--k-b,0px);touch-action:pan-y;cursor:pointer;overflow:hidden}
 .chart.big{height:110px}
 .chart svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.chart .line{fill:none;stroke:rgb(var(--k-rgb));stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.chart .line{fill:none;stroke:rgb(var(--k-rgb));stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .chart .area{fill:url(#k-fill);stroke:none}
 .chart stop{stop-color:rgb(var(--k-rgb))}
 .chart .mark{position:absolute;top:0;bottom:0;width:1px;background:var(--primary-text-color);opacity:.5;pointer-events:none}
@@ -524,7 +519,7 @@ class KachelBase extends HTMLElement {
       else if (b.field) {
         const icon = el.firstChild, fill = el.querySelector(".fill");
         fill.hidden = b.fill === undefined;
-        if (b.fill !== undefined) { fill.style.transform = `translateX(${(b.fill - 100).toFixed(2)}%)`; fill.style.background = `rgb(${rgbOf(b.tone)})`; }
+        if (b.fill !== undefined) { const u = fill.firstChild; u.style.transform = `translateX(${(b.fill - 100).toFixed(2)}%)`; u.style.background = `linear-gradient(90deg,rgba(${rgbOf(b.tone)},.55),rgb(${rgbOf(b.tone)}))`; }
         if (b.stateObj) Object.assign(icon, { hass: this._hass, stateObj: b.stateObj }); else if (icon.icon !== b.icon) icon.icon = b.icon;
         if (el.lastChild.textContent !== b.text) el.lastChild.textContent = b.text;
       } else if (b.icon) { if (el.firstChild.icon !== b.icon) el.firstChild.icon = b.icon; }
@@ -543,6 +538,7 @@ class KachelBase extends HTMLElement {
       el.className = "both";
       const fill = document.createElement("i");
       fill.className = "fill";
+      fill.append(document.createElement("u"));
       el.firstChild.after(fill);
       el.append(document.createElement("span"));
     }
@@ -748,7 +744,7 @@ class KachelVerlauf extends KachelSensor {
     const chart = document.createElement("div"), axis = document.createElement("div");
     chart.className = "chart"; axis.className = "axis";
     chart.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="k-fill" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-opacity=".38"/><stop offset="1" stop-opacity=".02"/></linearGradient></defs><path class="area"/><path class="line"/></svg>
+      <stop offset="0" stop-opacity=".45"/><stop offset="1" stop-opacity=".04"/></linearGradient></defs><path class="area"/><path class="line"/></svg>
       <div class="mark" hidden></div><div class="dot" hidden></div><div class="none" hidden></div>`;
     axis.innerHTML = "<span></span><span></span>";
     this._e.buttons.after(axis, chart);
