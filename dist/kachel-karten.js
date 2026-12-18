@@ -5,8 +5,10 @@
  *   custom:kachel-tv        custom:kachel-rollo     custom:kachel-schloss
  *   custom:kachel-schalter  custom:kachel-szene     custom:kachel-player (breit)
  *   custom:kachel-toggle    custom:kachel-sensor    custom:kachel-verlauf
+ *   custom:kachel-person    custom:kachel-luft      custom:kachel-kalender
+ *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  */
-const VERSION = "1.7.0";
+const VERSION = "1.9.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -41,6 +43,8 @@ function isActive(st) {
   if (d === "cover") return s !== "closed";
   if (d === "lock") return s !== "locked";
   if (d === "media_player") return s !== "standby" && s !== "off";
+  if (d === "alarm_control_panel") return s !== "disarmed";
+  if (d === "person" || d === "device_tracker") return s !== "not_home";
   return s !== "off";
 }
 
@@ -86,6 +90,7 @@ button::before,.source::before{content:"";position:absolute;inset:0;background:v
 button:active::before{opacity:.38}
 button:focus-visible,.source:focus-within{box-shadow:inset 0 0 0 2px var(--k-color)}
 button>*{position:relative;pointer-events:none}
+button>span{max-width:100%;box-sizing:border-box;padding:0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 button.dim>*{opacity:.35}
 button[disabled]{pointer-events:none}
 .source{justify-content:space-between;padding:0 10px 0 14px}
@@ -150,9 +155,65 @@ button.toggle.on .knob{transform:translateX(calc(var(--k-btn) * .73 - 8px))}
 :host(.fill) ha-card:not(.row){height:100%}
 .row .source.mini{flex:none;width:var(--k-btn);height:var(--k-btn);padding:0}
 .row .source.mini ha-icon:last-of-type{display:none}
+/* Feld mit Symbol und Text */
+button.both{gap:7px;padding:0 10px;--mdc-icon-size:18px}
+button.both>span{padding:0}
+button.both>:first-child{flex:none;opacity:.75}
+/* mehrere Felder nebeneinander: enger, Breite nach Inhalt */
+button.both:not(:only-child){flex:1 1 auto;gap:4px;padding:0 6px;font-size:13px;--mdc-icon-size:16px}
+.buttons:has(.both:not(:only-child)){gap:8px}
+.scale:not(:only-child){padding:0 10px}
+.scale~button.both:not(:only-child){flex:0 1 auto;padding:0 9px}
+/* Farbskala der Luftqualität */
+.scale{position:relative;flex:1 1 0;min-width:0;height:var(--k-btn);display:flex;align-items:center;padding:0 14px;box-sizing:border-box;overflow:hidden;
+  border-radius:calc(var(--ha-card-features-border-radius,var(--ha-border-radius-lg,12px)) - 2px)}
+.scale::before{content:"";position:absolute;inset:0;background:var(--disabled-color,#888);opacity:.2}
+.scale div{position:relative;flex:1;height:6px;display:flex;gap:3px}
+.scale i{flex:1;border-radius:3px;opacity:.35;transition:opacity .3s}
+.scale i.on{opacity:1}
+.scale b{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;border:3px solid rgb(var(--k-rgb));box-sizing:border-box;
+  box-shadow:0 1px 4px rgba(0,0,0,.45);transition:left .5s ease}
+.info .note{margin-top:3px;font-size:12px;line-height:1.2;letter-spacing:.4px;opacity:.65}
+.info .note[hidden]{display:none}
+/* Fortschritt: als Balken im Feld oder als Linie am unteren Kartenrand */
+.meter{position:relative;flex:1 1 0;min-width:0;height:var(--k-btn);display:flex;align-items:center;padding:0 14px;box-sizing:border-box;overflow:hidden;
+  border-radius:calc(var(--ha-card-features-border-radius,var(--ha-border-radius-lg,12px)) - 2px)}
+.meter::before{content:"";position:absolute;inset:0;background:var(--disabled-color,#888);opacity:.2}
+.meter div{position:relative;flex:1;height:8px;border-radius:4px;overflow:hidden;background:rgba(128,128,128,.35)}
+.meter i{position:absolute;inset:0;border-radius:4px;background:rgb(var(--k-rgb));transition:transform .5s ease}
+.left{position:absolute;left:0;right:0;bottom:0;height:5px;overflow:hidden;background:rgba(128,128,128,.3);pointer-events:none}
+.left i{position:absolute;inset:0;background:rgb(var(--k-rgb));border-radius:0 3px 3px 0;transition:transform .5s ease}
+.left[hidden]{display:none}
+button.both .fill{position:absolute;inset:0;transform:none;transition:transform .5s ease;opacity:.45;padding:0}
+button.both .fill[hidden]{display:none}
+/* Kalenderliste und Kamerabild */
+.list{position:relative;margin:0 calc(12px + var(--k-b,0px)) calc(12px + var(--k-b,0px));padding:4px 12px;pointer-events:none;overflow:hidden;font-size:13px;color:var(--primary-text-color);
+  border-radius:calc(var(--ha-card-features-border-radius,var(--ha-border-radius-lg,12px)) - 2px)}
+.list::before{content:"";position:absolute;inset:0;background:var(--disabled-color,#888);opacity:.2}
+.list div{position:relative;display:flex;gap:12px;padding:7px 0;line-height:1.3}
+.list div+div{border-top:1px solid rgba(128,128,128,.25)}
+.list span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list span:first-child{flex:0 0 112px;opacity:.7;font-variant-numeric:tabular-nums}
+.list span:last-child{flex:1;min-width:0;font-weight:500}
+.cam{position:relative;aspect-ratio:16/9;margin:0 calc(12px + var(--k-b,0px)) calc(12px + var(--k-b,0px));overflow:hidden;pointer-events:none;
+  border-radius:calc(var(--ha-card-features-border-radius,var(--ha-border-radius-lg,12px)) - 2px);background:rgba(128,128,128,.2)}
+.cam img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam .none{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;opacity:.6;color:var(--primary-text-color)}
+.list[hidden],.cam [hidden]{display:none}
+/* kleine Kamera: Bild füllt die Kachel, Text unten darauf */
+ha-card.photo{min-height:147px}
+.photo .cam{position:absolute;inset:0;margin:0;aspect-ratio:auto;border-radius:0}
+.photo .content{position:absolute;left:0;right:0;bottom:0;z-index:1;margin:0;padding:28px 8px 10px;background:linear-gradient(transparent,rgba(0,0,0,.65))}
+.photo .content .icon{display:none}
+.photo .content .info{margin:0}
+.photo .content .info div{color:#fff}
+.photo .corner{z-index:1;color:#fff;opacity:.9;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.round .icon img{border-radius:50%}
 /* Kurvenverlauf */
-.chart{position:relative;height:calc(var(--k-btn) + 12px);touch-action:pan-y;cursor:pointer;overflow:hidden}
-.chart{margin:0 var(--k-b,0) var(--k-b,0)}
+.chart{position:relative;height:var(--k-btn);touch-action:pan-y;cursor:pointer;overflow:hidden;
+  border-radius:calc(var(--ha-card-features-border-radius,var(--ha-border-radius-lg,12px)) - 2px)}
+.chart::before{content:"";position:absolute;inset:0;background:var(--disabled-color,#888);opacity:.2}
+.chart{margin:0 calc(12px + var(--k-b,0px)) calc(12px + var(--k-b,0px))}
 .chart.big{height:110px}
 .chart svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .chart .line{fill:none;stroke:rgb(var(--k-rgb));stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
@@ -237,6 +298,19 @@ class KachelBase extends HTMLElement {
   stateText(st) { return this.contentText(st, this._c.state_content); }
   activeColor() { return undefined; }   // feste Farbe abhängig vom Zustand
   iconText() { return undefined; }
+  iconName() { return undefined; }      // Symbol abhängig vom Zustand
+  active(st) { return isActive(st); }
+  level() { return undefined; }         // Füllstand 0–100 für den Fortschrittsbalken
+  get edge() { return this.wide; }      // Balken als Linie am Rand statt im Feld
+  meter(st) {
+    const p = this._c.show_bar && !this.edge ? this.level(st) : undefined;
+    return p === undefined ? undefined : { id: "mt", meter: p, label: `${Math.round(p)} %` };
+  }
+  _line(st) {
+    const p = st && this._c.show_bar && this.edge ? this.level(st) : undefined;
+    this._e.left.hidden = p === undefined;
+    if (p !== undefined) this._e.left.firstChild.style.transform = `translateX(${(p - 100).toFixed(2)}%)`;
+  }
 
   /* --- Hilfen --- */
   st(id) { return id ? this._hass.states[id] : undefined; }
@@ -292,10 +366,10 @@ class KachelBase extends HTMLElement {
     const root = this.attachShadow({ mode: "open" });
     root.innerHTML = `<style>${CSS}</style><ha-card><div class="tap"><ha-ripple></ha-ripple></div>
       <div class="content"><div class="icon"></div><div class="info"><div class="name"></div><div class="state"></div></div></div><div class="corner" hidden></div>
-      <div class="buttons"></div></ha-card>`;
+      <div class="buttons"></div><div class="left" hidden><i></i></div></ha-card>`;
     const $ = (s) => root.querySelector(s);
     this._card = $("ha-card");
-    this._e = { tap: $(".tap"), icon: $(".icon"), name: $(".name"), state: $(".state"), buttons: $(".buttons"), ripple: $("ha-ripple"), corner: $(".corner") };
+    this._e = { tap: $(".tap"), icon: $(".icon"), name: $(".name"), state: $(".state"), buttons: $(".buttons"), ripple: $("ha-ripple"), corner: $(".corner"), left: $(".left") };
     this._press(this._e.tap, () => this._cardAction("tap"), () => this._cardAction("hold"),
       () => this._has("hold_action"));
     this._e.tap.addEventListener("keydown", (ev) => {
@@ -337,6 +411,7 @@ class KachelBase extends HTMLElement {
     s.setProperty("--k-state", this._raw.state_size ? `${c.state_size}px` : "var(--ha-tile-info-secondary-font-size, var(--ha-font-size-s, 12px))");
     s.setProperty("--k-btn", `${this._raw.button_height || (this.wide ? 36 : 42)}px`);
     this._card.classList.toggle("row", this.wide);
+    this._card.classList.toggle("round", ["person", "device_tracker"].includes(domainOf(c.entity)));
     this._card.classList.toggle("tight", !!c.compact && !this.wide);
     const tappable = this._has("tap_action") || this._has("hold_action");
     e.tap.classList.toggle("on", tappable);
@@ -348,6 +423,7 @@ class KachelBase extends HTMLElement {
     e.corner.textContent = corner || "";
     e.corner.hidden = !corner;
 
+    this._line(st);
     if (!st) {
       this._card.classList.remove("glow");
       s.setProperty("--k-color", "var(--state-unavailable-color, #999)");
@@ -364,7 +440,7 @@ class KachelBase extends HTMLElement {
     const base = COLORS[key] ? key : this.constructor.color;
     s.setProperty("--k-rgb", rgbOf(base));
     s.setProperty("--k-color", COLORS[key]
-      ? (isActive(st) || glow ? colorOf(key) : "var(--state-inactive-color)") : themeColor(st));
+      ? (this.active(st) || glow ? colorOf(key) : "var(--state-inactive-color)") : themeColor(st));
     this._card.classList.toggle("glow", !!(c.glow && glow));
     e.tap.setAttribute("aria-label", name);
     const [big, small] = this.lines(st);
@@ -376,7 +452,7 @@ class KachelBase extends HTMLElement {
     const txt = this.iconText(st);
     if (txt) this._icon("temp", txt);
     else if (pic) this._icon("img", { src: h.hassUrl ? h.hassUrl(pic) : pic });
-    else if (c.icon) this._icon("ha-icon", { icon: c.icon });
+    else if (this.iconName(st) || c.icon) this._icon("ha-icon", { icon: this.iconName(st) || c.icon });
     else this._icon("ha-state-icon", { hass: h, stateObj: st });
     this._drawButtons(this.buttons(st).filter(Boolean));
   }
@@ -404,20 +480,53 @@ class KachelBase extends HTMLElement {
     } else Object.assign(el, props);
   }
 
+  /* Schalter (Toggle): auch für andere Karten nutzbar */
+  switchButton(st) {
+    const gone = GONE.includes(st.state), real = st.state === "on";
+    if (this._want === real) { clearTimeout(this._wait); this._want = undefined; }
+    const on = this._want ?? real;
+    return { id: "tg", toggle: true, on, label: `${this._name(st)} ein/aus`, dim: gone, disabled: gone, tap: () => {
+      this._want = !on;                 // sofort umschalten; ohne Rückmeldung nach 4 s zurück
+      clearTimeout(this._wait);
+      this._wait = setTimeout(() => { this._want = undefined; this._update(true); }, 4000);
+      this.call(`${domainOf(st.entity_id)}.turn_${on ? "off" : "on"}`, {}, { entity_id: st.entity_id });
+      this._update(true);
+    } };
+  }
+
   /* Buttons bleiben im DOM stehen, solange sich ihre Anordnung nicht ändert (kein Flackern) */
   _drawButtons(list) {
     const key = list.map((b) => b.id).join("|");
     if (key !== this._key) {
       this._key = key;
-      this._e.buttons.replaceChildren(...list.map((b, i) => (b.options ? this._makeSource(i, b) : this._makeButton(i, b))));
+      this._e.buttons.replaceChildren(...list.map((b, i) => (b.scale ? this._makeScale() : b.meter !== undefined ? this._makeMeter() : b.options ? this._makeSource(i, b) : this._makeButton(i, b))));
     }
     this._defs = list;
     list.forEach((b, i) => {
       const el = this._e.buttons.children[i];
       el.style.marginLeft = b.push ? "auto" : "";
+      if (b.meter !== undefined) {
+        el.setAttribute("aria-label", b.label);
+        el.title = b.label;
+        el.querySelector("i").style.transform = `translateX(${(b.meter - 100).toFixed(2)}%)`;
+        return undefined;
+      }
+      if (b.scale) {
+        el.setAttribute("aria-label", b.label);
+        el.title = b.label;
+        el.firstChild.lastChild.style.left = `${b.scale.at}%`;
+        [...el.querySelectorAll("i")].forEach((x, k) => x.classList.toggle("on", k === b.scale.level));
+        return undefined;
+      }
       if (b.options) return this._fillSource(el, b);
       if (b.toggle) { el.classList.toggle("on", b.on); el.setAttribute("aria-checked", String(b.on)); }
-      else if (b.icon) { if (el.firstChild.icon !== b.icon) el.firstChild.icon = b.icon; }
+      else if (b.field) {
+        const icon = el.firstChild, fill = el.querySelector(".fill");
+        fill.hidden = b.fill === undefined;
+        if (b.fill !== undefined) { fill.style.transform = `translateX(${(b.fill - 100).toFixed(2)}%)`; fill.style.background = `rgb(${rgbOf(b.tone)})`; }
+        if (b.stateObj) Object.assign(icon, { hass: this._hass, stateObj: b.stateObj }); else if (icon.icon !== b.icon) icon.icon = b.icon;
+        if (el.lastChild.textContent !== b.text) el.lastChild.textContent = b.text;
+      } else if (b.icon) { if (el.firstChild.icon !== b.icon) el.firstChild.icon = b.icon; }
       else if (el.firstChild.textContent !== b.text) el.firstChild.textContent = b.text;
       el.classList.toggle("dim", !!b.dim);
       el.disabled = !!b.disabled;
@@ -428,12 +537,33 @@ class KachelBase extends HTMLElement {
   _makeButton(i, b) {
     const el = document.createElement("button");
     el.type = "button";
-    el.append(document.createElement(b.icon ? "ha-icon" : "span"));
+    el.append(document.createElement(b.stateObj ? "ha-state-icon" : b.icon ? "ha-icon" : "span"));
+    if (b.field) {
+      el.className = "both";
+      const fill = document.createElement("i");
+      fill.className = "fill";
+      el.firstChild.after(fill);
+      el.append(document.createElement("span"));
+    }
     if (b.toggle) { el.className = "toggle"; el.setAttribute("role", "switch"); el.firstChild.className = "knob"; }
     this._press(el,
       () => { this.haptic("light"); this._defs[i].tap(); },
       () => { this.haptic("medium"); this._defs[i].hold(); },
       () => !!this._defs[i].hold);
+    return el;
+  }
+  _makeMeter() {
+    const el = document.createElement("div");
+    el.className = "meter";
+    el.setAttribute("role", "img");
+    el.innerHTML = "<div><i></i></div>";
+    return el;
+  }
+  _makeScale() {
+    const el = document.createElement("div");
+    el.className = "scale";
+    el.setAttribute("role", "img");
+    el.innerHTML = `<div>${["light_green", "amber", "red"].map((c) => `<i style="background:rgb(${rgbOf(c)})"></i>`).join("")}<b></b></div>`;
     return el;
   }
   _makeSource(i, b) {
@@ -512,18 +642,7 @@ class KachelToggle extends KachelBase {
   static defaults = { state_content: ["state"] };
   static suits(hass, id) { return super.suits(hass, id) && domainOf(id) !== "light"; }
   disconnectedCallback() { clearTimeout(this._wait); this._want = undefined; }
-  buttons(st) {
-    const gone = GONE.includes(st.state), real = st.state === "on";
-    if (this._want === real) { clearTimeout(this._wait); this._want = undefined; }
-    const on = this._want ?? real;
-    return [{ id: "tg", toggle: true, on, label: `${this._name(st)} ein/aus`, dim: gone, disabled: gone, tap: () => {
-      this._want = !on;                 // sofort umschalten; ohne Rückmeldung nach 4 s zurück
-      clearTimeout(this._wait);
-      this._wait = setTimeout(() => { this._want = undefined; this._update(true); }, 4000);
-      this.call(`${domainOf(st.entity_id)}.turn_${on ? "off" : "on"}`, {}, { entity_id: st.entity_id });
-      this._update(true);
-    } }];
-  }
+  buttons(st) { return [this.switchButton(st)]; }
 }
 
 /* --- Sensoren und Auswahlfelder --- */
@@ -534,34 +653,40 @@ const numOf = (v) => (v === null || v === "" || v === undefined || !Number.isFin
 
 class KachelSensor extends KachelBase {
   static domains = ["sensor", "binary_sensor", "input_select", "select", "input_number", "number", "counter"];
-  static defaults = { state_content: ["state"], headline: "state", select_icon: "mdi:format-list-bulleted" };
-  static preset(hass, entity) {
-    const list = ["input_select", "select"].includes(domainOf(entity));
-    return { ...super.preset(hass, entity), ...(list ? { headline: "name" } : {}) };
-  }
+  static suits(hass, id) { return super.suits(hass, id) && !["input_number", "number", "counter"].includes(domainOf(id)); }
+  static defaults = { state_content: ["state"], select_icon: "mdi:format-list-bulleted", glow_always: false, show_bar: true };
   static schema(c, hass) {
     if (["input_select", "select"].includes(domainOf(c.entity))) {
       const options = hass?.states[c.entity]?.attributes.options || [];
       return [{ name: "options", selector: { select: { multiple: true, mode: "dropdown", options } } },
-        ...(c.layout === "horizontal" ? [{ name: "select_icon", selector: { icon: {} } }] : [])];
+        ...(c.layout === "horizontal" ? [{ name: "select_icon", selector: { icon: {} } }] : []), { name: "glow_always", selector: { boolean: {} } }];
     }
     if (domainOf(c.entity) === "binary_sensor") return [];
     const box = { number: { mode: "box", step: "any" } };
-    return [{ type: "grid", name: "", schema: [{ name: "warn_below", selector: box }, { name: "warn_above", selector: box }] }];
+    return [{ type: "grid", name: "", schema: [{ name: "warn_below", selector: box }, { name: "warn_above", selector: box }] }, { name: "glow_always", selector: { boolean: {} } },
+      ...(this.noRow ? [] : [{ name: "show_bar", selector: { boolean: {} } }, ...(c.show_bar !== false && hass?.states[c.entity]?.attributes.unit_of_measurement !== "%"
+        ? [{ type: "grid", name: "", schema: [{ name: "bar_min", selector: box }, { name: "bar_max", selector: box }] }] : [])])];
   }
   connectedCallback() { this.classList.add("fill"); }
+  /* Prozentwerte von selbst, andere Werte mit Leer/Voll aus dem Editor */
+  level(st) {
+    const v = numOf(st.state), pct = st.attributes.unit_of_measurement === "%", lo = numOf(this._c.bar_min) ?? 0, hi = numOf(this._c.bar_max) ?? (pct ? 100 : undefined);
+    if (v === undefined || domainOf(st.entity_id) === "binary_sensor" || hi === undefined || hi <= lo) return undefined;
+    return Math.min(100, Math.max(0, ((v - lo) / (hi - lo)) * 100));
+  }
   _warn(st) {
     const v = numOf(st.state), lo = numOf(this._c.warn_below), hi = numOf(this._c.warn_above);
     return v !== undefined && ((lo !== undefined && v < lo) || (hi !== undefined && v > hi));
   }
-  glowing(st) { return domainOf(st.entity_id) === "binary_sensor" ? st.state === "on" : this._warn(st); }
+  glowing(st) { return (this._c.glow_always && !GONE.includes(st.state)) || (domainOf(st.entity_id) === "binary_sensor" ? st.state === "on" : this._warn(st)); }
   activeColor(st) {
     if (this._warn(st)) return "red";
+    if (!COLORS[this._c.color] && st.attributes.device_class === "battery" && numOf(st.state) <= 20) return "red";
     return COLORS[this._c.color] ? undefined : CLASS_COLORS[st.attributes.device_class] || this.constructor.color;
   }
   buttons(st) {
     const d = domainOf(st.entity_id);
-    if (d !== "input_select" && d !== "select") return [];
+    if (d !== "input_select" && d !== "select") return [this.meter(st)];
     if (GONE.includes(st.state) && st.state === "unavailable") return [];
     const all = st.attributes.options || [], own = [].concat(this._c.options || []).filter((o) => all.includes(o));
     const list = own.length ? own : all;
@@ -576,10 +701,10 @@ const HISTORY = new Map();              // kurzer Zwischenspeicher, damit die Ku
 class KachelVerlauf extends KachelSensor {
   static domains = ["sensor", "input_number", "number", "counter"];
   static noRow = true;
-  static defaults = { state_content: ["state"], headline: "state", hours: 24, size: "small" };
+  static defaults = { state_content: ["state"], hours: 24, size: "small", glow_always: false, show_bar: false };
   static suits(hass, id) {
     const st = hass?.states[id];
-    return super.suits(hass, id) && numOf(st?.state) !== undefined && (!!st.attributes.unit_of_measurement || domainOf(id) !== "sensor");
+    return KachelBase.suits.call(this, hass, id) && numOf(st?.state) !== undefined && (!!st.attributes.unit_of_measurement || domainOf(id) !== "sensor");
   }
   static getStubConfig(hass) {
     const ids = Object.keys(hass?.states || {}).filter((id) => this.suits(hass, id));
@@ -751,6 +876,372 @@ class KachelVerlauf extends KachelSensor {
       e.state.textContent = small;
       e.state.hidden = !small;
     }
+  }
+}
+
+/* ======================================================================= */
+/*  Weitere Karten: Person, Luftqualität, Alarm, Timer, Kalender, Kamera   */
+/* ======================================================================= */
+const clockOf = (d, lang) => d.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" });
+const dayNo = (d) => Math.round(new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12).getTime() / 86400000);
+const dayOf = (d, lang) => {
+  const n = dayNo(d) - dayNo(new Date());
+  return n === 0 ? "Heute" : n === 1 ? "Morgen" : n === -1 ? "Gestern" : d.toLocaleDateString(lang, { weekday: "short", day: "numeric", month: "numeric" });
+};
+const INFO_FIELD = { name: "info_entities", selector: { entity: { multiple: true } } };
+
+/* Karten ohne feste Buttons: unten können Zusatzwerte stehen */
+class KachelInfo extends KachelBase {
+  static preset(hass, entity) { return { ...super.preset(hass, entity), tap_action: { action: "more-info" } }; }
+  connectedCallback() { this.classList.add("fill"); }
+  watched() { return this._c.info_entities || []; }
+  get lang() { return this._hass.locale?.language; }
+  infos() {
+    if (this.wide) return [];
+    return (this._c.info_entities || []).filter((id) => this.st(id)).slice(0, 3).map((id) => {
+      const text = this._hass.formatEntityState(this.st(id));
+      const p = this._c.show_bar && this.attr(id, "unit_of_measurement") === "%" ? numOf(this.is(id)) : undefined, dc = this.attr(id, "device_class");
+      return { id: `i${id}`, field: true, stateObj: this.st(id), text, fill: p === undefined ? undefined : Math.min(100, Math.max(0, p)),
+        tone: dc === "battery" ? (p <= 20 ? "red" : p <= 40 ? "amber" : "green") : CLASS_COLORS[dc] || "blue", label: `${this.attr(id, "friendly_name") || id}: ${text}`, tap: () => fire(this, "hass-more-info", { entityId: id }) };
+    });
+  }
+  buttons() { return this.infos(); }
+}
+
+class KachelPerson extends KachelInfo {
+  static domains = ["person", "device_tracker"];
+  static color = "pink";
+  static defaults = { show_since: true, show_bar: true };
+  static schema() { return [INFO_FIELD, { name: "show_since", selector: { boolean: {} } }, { name: "show_bar", selector: { boolean: {} } }]; }
+  glowing(st) { return st.state === "home"; }
+  activeColor() { return COLORS[this._c.color] ? undefined : "pink"; }
+  stateText(st) {
+    if (this._c.state_content) return this.contentText(st, this._c.state_content);
+    const d = new Date(st.last_changed), text = this._hass.formatEntityState(st);
+    if (!this._c.show_since || GONE.includes(st.state) || Number.isNaN(+d)) return text;
+    return `${text} · seit ${dayNo(d) === dayNo(new Date()) ? clockOf(d, this.lang) : dayOf(d, this.lang)}`;
+  }
+}
+
+/* Richtwerte: [ab hier mäßig, ab hier schlecht] – im Editor änderbar */
+const AIR_LIMITS = { carbon_dioxide: [1000, 2000], pm25: [15, 50], pm10: [45, 100], aqi: [50, 100], volatile_organic_compounds_parts: [300, 1000], carbon_monoxide: [9, 30] };
+const AIR_WORDS = [/^(good|very[ _]good|excellent|ok|gut|sehr gut|ausgezeichnet|optimal)$/i, /^(fair|moderate|medium|inferior|acceptable|mittel|mäßig|maessig|ausreichend)$/i,
+  /^(bad|poor|very[ _]poor|unhealthy.*|hazardous|extremely[ _]poor|schlecht|sehr schlecht)$/i];
+class KachelLuft extends KachelInfo {
+  static domains = ["sensor", "air_quality"];
+  static color = "light_green";
+  static defaults = { state_content: ["state"], show_scale: true, show_bar: true };
+  static suits(hass, id) { return domainOf(id) === "air_quality" || hass?.states[id]?.attributes.device_class in AIR_LIMITS; }
+  static getStubConfig(hass) { return this.preset(hass, Object.keys(hass?.states || {}).find((id) => this.suits(hass, id)) || ""); }
+  static schema() {
+    const box = { number: { mode: "box", step: "any" } };
+    return [{ name: "info_entities", selector: { entity: { domain: "sensor", multiple: true } } },
+      { type: "grid", name: "", schema: [{ name: "medium_above", selector: box }, { name: "bad_above", selector: box }] },
+      { name: "show_scale", selector: { boolean: {} } }];
+  }
+  /* 0 = gut, 1 = mäßig, 2 = schlecht, undefined = nicht bewertbar */
+  _rate(id) {
+    const st = this.st(id);
+    if (!st || GONE.includes(st.state)) return undefined;
+    const v = numOf(st.state);
+    if (v === undefined) { const i = AIR_WORDS.findIndex((r) => r.test(st.state)); return i < 0 ? undefined : i; }
+    const std = AIR_LIMITS[domainOf(id) === "air_quality" ? "pm25" : st.attributes.device_class] || [], own = id === this._c.entity;
+    const mid = (own ? numOf(this._c.medium_above) : undefined) ?? std[0], bad = (own ? numOf(this._c.bad_above) : undefined) ?? std[1];
+    if (mid === undefined && bad === undefined) return undefined;
+    return bad !== undefined && v > bad ? 2 : mid !== undefined && v > mid ? 1 : 0;
+  }
+  _level() {
+    const own = this._rate(this._c.entity);
+    const all = [own, ...(this._c.info_entities || []).map((id) => this._rate(id))].filter((x) => x !== undefined);
+    const worst = all.length ? Math.max(...all) : undefined;
+    return worst === 0 && own === undefined ? undefined : worst;   // Hauptwert fehlt: nicht "gut" behaupten
+  }
+  glowing() { return this._level() !== undefined; }
+  activeColor() { const l = this._level(); return l === 2 ? "red" : l === 1 ? "amber" : COLORS[this._c.color] ? undefined : "light_green"; }
+  /* Punkt auf der Skala: jedes Drittel steht für gut, mäßig, schlecht */
+  _at(st) {
+    const own = this._rate(st.entity_id), v = numOf(st.state);
+    if (v === undefined) return [16.7, 50, 83.3][own];
+    const std = AIR_LIMITS[domainOf(st.entity_id) === "air_quality" ? "pm25" : st.attributes.device_class] || [];
+    const bad = numOf(this._c.bad_above) ?? std[1] ?? (numOf(this._c.medium_above) ?? std[0]) * 2, mid = numOf(this._c.medium_above) ?? std[0] ?? bad / 2;
+    const part = own === 0 ? v / mid : own === 1 ? (v - mid) / (bad - mid) : (v - bad) / bad;
+    return Math.min(97, Math.max(3, (own + Math.min(1, Math.max(0, part || 0))) * 33.33));
+  }
+  buttons(st) {
+    const own = this._rate(st.entity_id), more = this.infos();
+    if (this.wide || !this._c.show_scale || own === undefined) return more;
+    return [{ id: "sc", scale: { level: own, at: this._at(st) }, label: `Luftqualität: ${["gut", "mäßig", "schlecht"][own]}` }, ...more.slice(0, 1)];
+  }
+  stateText(st) {
+    const l = this._level(), text = this.contentText(st, this._c.state_content);
+    return l === undefined || numOf(st.state) === undefined ? text.charAt(0).toUpperCase() + text.slice(1) : `${["Gut", "Mäßig", "Schlecht"][l]} · ${text}`;
+  }
+}
+
+class KachelAlarm extends KachelInfo {
+  static domains = ["alarm_control_panel"];
+  static color = "green";
+  static icons = {};
+  static defaults = { state_content: ["state"], show_bar: true, show_buttons: false, arm_mode: "arm_away", arm_icon: "mdi:shield-lock", disarm_icon: "mdi:shield-off" };
+  iconName() { return this._c.icon || "mdi:shield"; }
+  static schema(c) {
+    return [{ name: "show_buttons", selector: { boolean: {} } },
+      ...(c.show_buttons ? [{ name: "arm_mode", selector: { select: { mode: "dropdown", options: [
+        { value: "arm_away", label: "Abwesend" }, { value: "arm_home", label: "Zu Hause" }, { value: "arm_night", label: "Nacht" }, { value: "arm_vacation", label: "Urlaub" }] } } },
+      { type: "grid", name: "", schema: [{ name: "arm_icon", selector: { icon: {} } }, { name: "disarm_icon", selector: { icon: {} } }] }] : [INFO_FIELD])];
+  }
+  glowing(st) { return st.state !== "disarmed" && !GONE.includes(st.state); }
+  activeColor(st) {
+    if (st.state === "triggered") return "red";
+    if (["arming", "pending", "disarming"].includes(st.state)) return "amber";
+    return COLORS[this._c.color] ? undefined : "green";
+  }
+  buttons(st) {
+    const c = this._c, off = st.state === "disarmed", gone = GONE.includes(st.state), id = st.entity_id;
+    if (!c.show_buttons) return this.infos();
+    const more = () => fire(this, "hass-more-info", { entityId: id });   // Code-Eingabe übernimmt Home Assistant
+    const go = (service, code, ask) => () => (code ? more() : this.action({ entity: id, tap_action: { action: "perform-action",
+      perform_action: `alarm_control_panel.${service}`, target: { entity_id: id }, ...(ask ? { confirmation: { text: ask } } : {}) } }));
+    return [
+      { id: "a", icon: c.arm_icon, label: "Scharf schalten", dim: !off, disabled: gone || !off,
+        tap: go(`alarm_${c.arm_mode}`, st.attributes.code_format && st.attributes.code_arm_required !== false) },
+      { id: "d", icon: c.disarm_icon, label: "Unscharf schalten", dim: off, disabled: gone || off,
+        tap: go("alarm_disarm", st.attributes.code_format, `${this._name(st)} wirklich unscharf schalten?`) }];
+  }
+}
+
+/* --- Timer, auch Sensoren mit Fertig-Zeitpunkt (z. B. Waschmaschine) --- */
+const secondsOf = (x) => String(x || "").split(":").reduce((a, v) => a * 60 + (+v || 0), 0);
+const spanOf = (x) => {
+  const t = Math.max(0, Math.round(x)), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, p = (v) => String(v).padStart(2, "0");
+  return h ? `${h}:${p(m)}:${p(t % 60)}` : `${m}:${p(t % 60)}`;
+};
+class KachelTimer extends KachelInfo {
+  static domains = ["timer", "sensor"];
+  static color = "amber";
+  static icons = { start_icon: "local:control-play", pause_icon: "local:control-pause" };
+  static defaults = { start_icon: "mdi:play", pause_icon: "mdi:pause", cancel_icon: "mdi:stop", show_bar: true };
+  static suits(hass, id) { return domainOf(id) === "timer" || (domainOf(id) === "sensor" && hass?.states[id]?.attributes.device_class === "timestamp"); }
+  static getStubConfig(hass) { return this.preset(hass, Object.keys(hass?.states || {}).find((id) => domainOf(id) === "timer") || ""); }
+  static schema(c) {
+    return domainOf(c.entity) === "sensor" ? [{ name: "show_bar", selector: { boolean: {} } },
+      ...(c.show_bar === false ? [] : [{ name: "progress_entity", selector: { entity: { domain: "sensor" } } },
+        ...(c.progress_entity ? [] : [{ name: "total_minutes", selector: { number: { min: 1, mode: "box", unit_of_measurement: "min" } } }])]), INFO_FIELD]
+      : [{ name: "show_bar", selector: { boolean: {} } }, { type: "grid", name: "", schema: ["start_icon", "pause_icon", "cancel_icon"].map((name) => ({ name, selector: { icon: {} } })) }];
+  }
+  connectedCallback() { super.connectedCallback(); this._tick(); }
+  disconnectedCallback() { clearInterval(this._every); this._every = undefined; }
+  watched() { return [...super.watched(), this._c.progress_entity]; }
+  get edge() { return this.wide || domainOf(this._c.entity) === "timer"; }
+  /* Anteil der abgelaufenen Zeit */
+  level(st) {
+    const a = st.attributes, t = this._end(st);
+    if (domainOf(st.entity_id) === "sensor") {
+      if (!this._runs(st)) return undefined;
+      const p = numOf(this.is(this._c.progress_entity)), total = (numOf(this._c.total_minutes) || 0) * 60;
+      return p !== undefined ? Math.min(100, Math.max(0, p)) : total ? Math.min(100, Math.max(0, 100 - (t - Date.now()) / 10 / total)) : undefined;
+    }
+    const total = secondsOf(a.duration), rest = st.state === "paused" ? secondsOf(a.remaining) : st.state === "active" && t ? Math.max(0, (t - Date.now()) / 1000) : undefined;
+    return rest === undefined || !total ? undefined : Math.min(100, Math.max(0, 100 - (rest / total) * 100));
+  }
+  _end(st) {
+    const e = domainOf(st.entity_id) === "timer" ? (st.state === "active" ? st.attributes.finishes_at : undefined) : st.state;
+    const t = e ? +new Date(e) : NaN;
+    return Number.isNaN(t) ? undefined : t;
+  }
+  _runs(st) { const t = this._end(st); return t !== undefined && t > Date.now(); }
+  active(st) { return st.state === "paused" || this._runs(st); }
+  glowing(st) { return domainOf(st.entity_id) === "timer" ? st.state === "active" : this._runs(st); }
+  activeColor() { return COLORS[this._c.color] ? undefined : "amber"; }
+  stateText(st) {
+    if (this._c.state_content) return this.contentText(st, this._c.state_content);
+    const t = this._end(st), a = st.attributes;
+    if (st.state === "unavailable") return this._hass.formatEntityState(st);
+    if (domainOf(st.entity_id) === "sensor") {
+      if (t === undefined) return "Nicht aktiv";
+      return t > Date.now() ? `Noch ${spanOf((t - Date.now()) / 1000)} · ${this._until(t)}` : `Fertig seit ${dayNo(new Date(t)) === dayNo(new Date()) ? clockOf(new Date(t), this.lang) : dayOf(new Date(t), this.lang)}`;
+    }
+    if (st.state === "active") return t === undefined ? "Läuft" : `Noch ${spanOf((t - Date.now()) / 1000)} · ${this._until(t)}`;
+    if (st.state === "paused") return `Pausiert · ${spanOf(secondsOf(a.remaining))}`;
+    return `Bereit · ${spanOf(secondsOf(a.duration))}`;
+  }
+  _until(t) { const d = new Date(t); return dayNo(d) === dayNo(new Date()) ? `bis ${clockOf(d, this.lang)}` : `bis ${dayOf(d, this.lang)}, ${clockOf(d, this.lang)}`; }
+  buttons(st) {
+    if (domainOf(st.entity_id) !== "timer") return [this.meter(st), ...this.infos()];
+    const c = this._c, on = st.state === "active", idle = st.state === "idle", gone = GONE.includes(st.state), id = { entity_id: st.entity_id };
+    return [
+      { id: "s", icon: on ? c.pause_icon : c.start_icon, label: on ? "Pause" : "Starten", dim: gone, disabled: gone, tap: () => this.call(`timer.${on ? "pause" : "start"}`, {}, id) },
+      { id: "x", icon: c.cancel_icon, label: "Abbrechen", dim: gone || idle, disabled: gone || idle, tap: () => this.call("timer.cancel", {}, id) }];
+  }
+  _update(force) {
+    const before = this._last;
+    super._update(force);
+    if (this._hass && this._c && (force || before !== this._last)) this._tick();
+  }
+  /* Sekundentakt nur, solange wirklich etwas läuft */
+  _tick() {
+    clearInterval(this._every);
+    this._every = undefined;
+    const st = this._hass && this._c && this.st(this._c.entity);
+    if (!this._e) return;
+    const draw = () => {
+      this._line(st);
+      const m = this.meter(st), el = m && this._e.buttons.querySelector(".meter i");
+      if (el) el.style.transform = `translateX(${(m.meter - 100).toFixed(2)}%)`;
+      const [big, small] = this.lines(st);
+      this._e.name.textContent = big;
+      this._e.state.textContent = small;
+    };
+    if (!st) return;
+    draw();
+    if (this.isConnected && this._runs(st)) this._every = setInterval(() => { if (this._runs(st)) draw(); else this._update(true); }, 1000);
+  }
+}
+
+/* --- Kalender --- */
+const SIZE_FIELD = { name: "size", selector: { select: { mode: "box", options: [
+  { value: "small", label: "Kachel (halbe Breite)" }, { value: "wide", label: "Breit (volle Breite)" }] } } };
+/* gemeinsame Basis für Karten, die klein oder breit sein können */
+class KachelFlex extends KachelInfo {
+  static noRow = true;
+  get wide() { return false; }
+  get _big() { return this._c?.size === "wide"; }
+  getGridOptions() { return this._big ? { columns: 12, rows: "auto", min_columns: 6 } : super.getGridOptions(); }
+  setConfig(config) { super.setConfig(config); this._span(); if (this.isConnected) this._start(); }
+  connectedCallback() { super.connectedCallback(); this._span(); this._start(); }
+  _span() {
+    const box = this.parentElement;
+    if (this._c && box?.localName === "hui-card") box.style.gridColumn = this._big ? "1 / -1" : "";
+  }
+  _start() {}
+}
+
+class KachelKalender extends KachelFlex {
+  static domains = ["calendar"];
+  static color = "blue";
+  static defaults = { size: "small", count: 4, days: 14 };
+  static schema(c) {
+    return [SIZE_FIELD, { name: "extra_calendars", selector: { entity: { domain: "calendar", multiple: true } } },
+      { type: "grid", name: "", schema: [...(c.size === "wide" ? [{ name: "count", selector: { number: { min: 1, max: 15, mode: "box" } } }] : []),
+        { name: "days", selector: { number: { min: 1, max: 365, mode: "box", unit_of_measurement: "Tage" } } }] }];
+  }
+  _ids() { return [...new Set([this._c.entity, ...(this._c.extra_calendars || [])])].filter((id) => this.st(id)); }
+  watched() { return this._c.extra_calendars || []; }
+  glowing() { const n = this._next()[0]; return !!n && n.from <= Date.now(); }
+  active() { return this._next().length > 0; }
+  activeColor() { return COLORS[this._c.color] ? undefined : "blue"; }
+  _build() {
+    super._build();
+    this._e.list = document.createElement("div");
+    this._e.list.className = "list";
+    this._e.list.hidden = true;
+    this._e.buttons.after(this._e.list);
+    this._e.note = document.createElement("div");
+    this._e.note.className = "note";
+    this._e.state.after(this._e.note);
+  }
+  _start() {
+    clearInterval(this._every);
+    this._every = setInterval(() => { if (!document.hidden) this._load(); }, 600000);
+    this._load();
+  }
+  disconnectedCallback() { clearInterval(this._every); }
+  async _load() {
+    if (!this._hass?.callApi || !this._c) return;
+    const ids = this._ids(), key = `${ids}|${this._c.days}`, from = new Date(), to = new Date(+from + (numOf(this._c.days) || 14) * 86400000);
+    const q = `start=${encodeURIComponent(from.toISOString())}&end=${encodeURIComponent(to.toISOString())}`;
+    this._loadKey = key;
+    const got = await Promise.all(ids.map((id) => this._hass.callApi("GET", `calendars/${id}?${q}`).catch(() => null)));
+    if (this._loadKey !== key) return;
+    this._error = ids.length > 0 && got.every((x) => x === null);
+    const at = (x, all) => (all ? new Date(`${x}T00:00:00`) : new Date(x));
+    this._events = got.flatMap((x) => x || []).map((ev) => {
+      const a = ev.start?.dateTime || ev.start?.date || ev.start, b = ev.end?.dateTime || ev.end?.date || ev.end, all = /^\d{4}-\d\d-\d\d$/.test(a);
+      return { text: ev.summary || "Ohne Titel", all, from: +at(a, all), to: +at(b, all) };
+    }).filter((ev) => !Number.isNaN(ev.from)).sort((a, b) => a.from - b.from);
+    this._update(true);
+  }
+  _next() { return (this._events || []).filter((ev) => ev.to > Date.now()); }
+  _when(ev) {
+    const d = new Date(ev.from);
+    if (ev.from <= Date.now()) return ev.all ? "Heute" : `Bis ${clockOf(new Date(ev.to), this.lang)}`;
+    return ev.all ? dayOf(d, this.lang) : `${dayOf(d, this.lang)}, ${clockOf(d, this.lang)}`;
+  }
+  stateText(st) {
+    if (this._error || st.state === "unavailable") return "Nicht erreichbar";
+    if (!this._events) return "Wird geladen …";
+    const n = this._next();
+    if (!n.length) return `Keine Termine in ${numOf(this._c.days) || 14} Tagen`;
+    return this._big ? (n.length === 1 ? "1 Termin" : `${n.length} Termine`) : n[0].text;
+  }
+  buttons() { return []; }
+  _update(force) {
+    const ids = this._hass && this._c ? this._ids().map((id) => this.st(id)) : [];
+    const changed = this._seen && ids.some((x, i) => x !== this._seen[i]);
+    this._seen = ids;
+    super._update(force);
+    if (!this._e?.list) return;
+    const first = !this._big && this._hass && this._c ? this._next()[0] : undefined;
+    this._e.note.textContent = first ? this._when(first) : "";
+    this._e.note.hidden = !first;
+    const n = this._big ? this._next().slice(0, Math.max(1, numOf(this._c.count) || 4)) : [], sig = JSON.stringify(n.map((ev) => [this._when(ev), ev.text]));
+    this._e.list.hidden = !n.length;
+    if (sig !== this._listSig) {
+      this._listSig = sig;
+      this._e.list.replaceChildren(...n.map((ev) => {
+        const row = document.createElement("div"), a = document.createElement("span"), b = document.createElement("span");
+        a.textContent = this._when(ev); b.textContent = ev.text;
+        row.append(a, b);
+        return row;
+      }));
+    }
+    if (changed || (ids.length && !this._events && !this._loadKey && this.isConnected)) this._load();
+  }
+}
+
+/* --- Kamera: Standbild, das sich regelmäßig erneuert; Livebild beim Antippen --- */
+class KachelKamera extends KachelFlex {
+  static domains = ["camera"];
+  static color = "blue";
+  static defaults = { state_content: ["state"], size: "wide", refresh: 10, show_picture: false };
+  static schema() { return [SIZE_FIELD, { name: "refresh", selector: { number: { min: 2, max: 300, mode: "box", unit_of_measurement: "s" } } }]; }
+  activeColor() { return COLORS[this._c.color] ? undefined : "blue"; }
+  glowing(st) { return st.state === "recording"; }
+  buttons() { return []; }
+  _build() {
+    super._build();
+    const cam = document.createElement("div");
+    cam.className = "cam";
+    cam.innerHTML = `<img alt="" hidden><div class="none">Bild wird geladen …</div>`;
+    this._e.buttons.after(cam);
+    Object.assign(this._e, { cam, shot: cam.firstChild, none: cam.lastChild });
+  }
+  _start() {
+    this._card?.classList.toggle("photo", !this._big);
+    clearInterval(this._every);
+    if (!this._watch && "IntersectionObserver" in window) {
+      this._watch = new IntersectionObserver((list) => { const on = list[list.length - 1].isIntersecting, was = this._seen; this._seen = on; if (on && !was) this._shoot(); });
+      this._watch.observe(this);
+    }
+    this._every = setInterval(() => { if (!document.hidden && this._seen !== false) this._shoot(); }, Math.max(2, numOf(this._c?.refresh) || 10) * 1000);
+    this._shoot();
+  }
+  disconnectedCallback() { clearInterval(this._every); this._watch?.disconnect(); this._watch = undefined; this._seen = undefined; }
+  _update(force) {
+    const before = this._last;
+    super._update(force);
+    if (this._hass && this._c && this.isConnected && (!before || force)) this._shoot();
+  }
+  _shoot() {
+    const st = this._hass && this._c && this.st(this._c.entity), e = this._e, url = st?.attributes.entity_picture;
+    if (!e?.cam) return;
+    if (!url || st.state === "unavailable") { e.shot.hidden = true; e.none.hidden = false; e.none.textContent = "Kamera nicht erreichbar"; return; }
+    if (this._loading && Date.now() - this._loading < 15000) return;
+    this._loading = Date.now();
+    const img = new Image(), src = `${this._hass.hassUrl ? this._hass.hassUrl(url) : url}${url.includes("?") ? "&" : "?"}k=${Date.now()}`;
+    img.onload = () => { this._loading = 0; e.shot.src = src; e.shot.hidden = false; e.none.hidden = true; };
+    img.onerror = () => { this._loading = 0; if (e.shot.hidden) { e.none.hidden = false; e.none.textContent = "Kein Bild"; } };
+    img.src = src;
   }
 }
 
@@ -1196,6 +1687,12 @@ class KachelKlima extends KachelBase {
 /*  Visueller Editor                                                       */
 /* ======================================================================= */
 const LABELS = {
+  show_bar: "Fortschrittsbalken anzeigen", bar_min: "Balken leer bei", bar_max: "Balken voll bei", progress_entity: "Sensor mit Fortschritt in %", total_minutes: "Übliche Gesamtdauer",
+  info_entities: "Zusatzwerte", show_since: "Anzeigen, seit wann", medium_above: "Mäßig ab", bad_above: "Schlecht ab",
+  show_scale: "Farbskala anzeigen", show_buttons: "Buttons anzeigen", arm_mode: "Scharf schalten als", arm_icon: "Symbol scharf",
+  disarm_icon: "Symbol unscharf", start_icon: "Symbol Starten", cancel_icon: "Symbol Abbrechen",
+  extra_calendars: "Weitere Kalender", count: "Anzahl Termine", days: "Zeitraum", refresh: "Bild erneuern alle",
+  glow_always: "Farbverlauf immer anzeigen",
   options: "Nur diese Optionen anbieten", select_icon: "Button-Symbol", warn_below: "Warnen unter", warn_above: "Warnen über",
   size: "Größe", hours: "Zeitraum",
   volume_style: "Lautstärke", show_source: "Quellen-Button", show_skip: "Titel zurück/weiter", source_icon: "Symbol Quelle",
@@ -1226,6 +1723,12 @@ const LABELS = {
   minus_icon: "Symbol −", plus_icon: "Symbol +",
 };
 const HELP = {
+  bar_max: "Zum Beispiel 3000 bei Watt. Leer lassen = kein Balken.",
+  progress_entity: "Falls dein Gerät den Fortschritt selbst meldet.",
+  total_minutes: "Daraus wird der Balken berechnet. Leer lassen = kein Balken.",
+  info_entities: "Bis zu drei Werte unten in der Kachel, z. B. Handy-Akku. Antippen zeigt Details.",
+  medium_above: "Leer lassen = üblicher Richtwert für die Messgröße.",
+  show_buttons: "Ist ein Code nötig, öffnet sich die Code-Eingabe von Home Assistant.",
   options: "Leer lassen = alle Optionen.",
   warn_above: "Karte wird rot. Leer lassen = keine Warnung.",
   corner: "Raum = Bereich, dem die Entität oder ihr Gerät in Home Assistant zugeordnet ist.",
@@ -1238,7 +1741,7 @@ const HELP = {
   mode_entity: "Leer lassen = − und + verstellen die Soll-Temperatur.",
   remote_device: "Leer lassen = keine Kanal-Buttons.",
 };
-const LISTS = ["extra_entities", "sources", "favorites", "moods", "stages"];
+const LISTS = ["extra_entities", "sources", "favorites", "moods", "stages", "info_entities", "extra_calendars"];
 const px = (min, max) => ({ number: { min, max, step: 1, mode: "slider", unit_of_measurement: "px" } });
 
 /* ha-form wird von Home Assistant erst bei Bedarf geladen */
@@ -1358,6 +1861,12 @@ for (const [type, cls, name, description] of [
   ["kachel-toggle", KachelToggle, "Kachel Toggle", "Schalter für Ein/Aus unten links"],
   ["kachel-sensor", KachelSensor, "Kachel Sensor / Auswahl", "Sensorwert mit Warngrenzen oder Auswahlfeld (input_select)"],
   ["kachel-verlauf", KachelVerlauf, "Kachel Verlauf", "Wert mit Kurve, z. B. Temperatur der letzten 24 Stunden"],
+  ["kachel-person", KachelPerson, "Kachel Person", "Zu Hause oder unterwegs, seit wann, mit Zusatzwerten"],
+  ["kachel-luft", KachelLuft, "Kachel Luftqualität", "Bewertung mit Farbskala von gut bis schlecht"],
+  ["kachel-timer", KachelTimer, "Kachel Timer", "Restzeit mit Start, Pause und Abbrechen"],
+  ["kachel-kalender", KachelKalender, "Kachel Kalender", "Nächster Termin oder breite Terminliste"],
+  ["kachel-kamera", KachelKamera, "Kachel Kamera", "Kamerabild, Livebild beim Antippen"],
+  ["kachel-alarm", KachelAlarm, "Kachel Alarm", "Zustand der Alarmanlage, Buttons optional"],
   ["kachel-szene", KachelSzene, "Kachel Szene / Skript", "Szene oder Skript starten"],
 ]) {
   define(type, cls);
