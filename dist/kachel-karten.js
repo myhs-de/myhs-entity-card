@@ -8,7 +8,7 @@
  *   custom:kachel-person    custom:kachel-luft      custom:kachel-kalender
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  */
-const VERSION = "1.12.1";
+const VERSION = "1.12.2";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -125,10 +125,11 @@ button.toggle.on .knob{transform:translateX(calc(var(--k-btn) * .73 - 8px))}
 /* Button-Flächen in der Hintergrundfarbe des Dashboards; im Theme änderbar über kachel-button-color und kachel-button-opacity */
 .bgbtn{--k-bb:var(--kachel-button-color,var(--primary-background-color,#111))}
 /* helles Design: Hintergrund und Karte sind fast gleich hell, daher Buttons etwas dunkler */
-.bgbtn.bright{--k-bb:var(--kachel-button-color,linear-gradient(rgba(0,0,0,.07),rgba(0,0,0,.07)),linear-gradient(var(--primary-background-color,#fafafa),var(--primary-background-color,#fafafa)))}
-.bgbtn button::before,.bgbtn .source::before,.bgbtn button.toggle::before{background:var(--k-bb);opacity:var(--k-bo,var(--kachel-button-opacity,1))}
+.bgbtn.bright{--k-bb:var(--kachel-button-color,linear-gradient(rgba(0,0,0,.11),rgba(0,0,0,.11)),linear-gradient(var(--primary-background-color,#fafafa),var(--primary-background-color,#fafafa)))}
+.bgbtn button::before,.bgbtn .source::before,.bgbtn button.toggle::before{background:var(--k-bb);opacity:var(--k-bo,var(--kachel-button-opacity,.4))}
+.bgbtn.bright button::before,.bgbtn.bright .source::before,.bgbtn.bright button.toggle::before{opacity:var(--k-bl,var(--kachel-button-opacity,.72))}
 .bgbtn button.toggle.on::before{background:linear-gradient(rgba(var(--k-rgb),.2),rgba(var(--k-rgb),.2)),var(--k-bb)}
-.bgbtn button:not(.toggle):active::before{opacity:calc(var(--k-bo,var(--kachel-button-opacity,1)) * .6)}
+.bgbtn button:not(.toggle):active::before,.bgbtn.bright button:not(.toggle):active::before{opacity:calc(var(--k-bo,var(--kachel-button-opacity,.4)) * .6)}
 .bgbtn .extra button.on::before{background:rgb(var(--k-rgb));opacity:.45}
 /* Auswahl-Button nur mit Symbol (Stimmungen) */
 .source.mini{justify-content:center;gap:4px;padding:0 8px}
@@ -429,8 +430,12 @@ class KachelBase extends HTMLElement {
     this._card.classList.toggle("bgbtn", c.button_style === "background");
     if (c.button_style === "background") requestAnimationFrame(() => this._tone());
     const clear = c.button_transparency;      // 0 = deckend, 100 = unsichtbar
-    if (clear === undefined || clear === null || clear === "" || !Number.isFinite(+clear)) s.removeProperty("--k-bo");
-    else s.setProperty("--k-bo", String(1 - Math.min(100, Math.max(0, +clear)) / 100));
+    if (clear === undefined || clear === null || clear === "" || !Number.isFinite(+clear)) { s.removeProperty("--k-bo"); s.removeProperty("--k-bl"); }
+    else {
+      const t = Math.min(100, Math.max(0, +clear)) / 100;
+      s.setProperty("--k-bo", String(1 - t));
+      s.setProperty("--k-bl", (1 - t ** 2.5).toFixed(3));   // hell: schwächer ausblenden, sonst verschwinden die Buttons
+    }
     this._card.classList.toggle("row", this.wide);
     this._card.classList.toggle("round", ["person", "device_tracker"].includes(domainOf(c.entity)));
     this._card.classList.toggle("tight", !!c.compact && !this.wide);
@@ -1826,7 +1831,7 @@ class KachelEditor extends HTMLElement {
   _base() { return { ...LOOK, ...this.card.defaults }; }
   _data() {
     const size = this._config.layout === "horizontal" ? { button_height: 36, icon_size: 24 } : {};
-    size.button_transparency = this._config.button_style === "background" ? 0 : 80;
+    size.button_transparency = this._config.button_style === "background" ? 60 : 80;
     const data = { ...this._config };
     for (const k of LISTS) {              // halbfertiger Code: Einzelwert statt Liste
       if (k in data && !Array.isArray(data[k])) data[k] = data[k] ? [data[k]] : [];
