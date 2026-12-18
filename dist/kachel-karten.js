@@ -8,7 +8,7 @@
  *   custom:kachel-person    custom:kachel-luft      custom:kachel-kalender
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  */
-const VERSION = "1.10.1";
+const VERSION = "1.10.3";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -238,9 +238,9 @@ ha-card.photo{min-height:147px}
 .row .content{flex:1;min-width:0;flex-direction:row;align-items:center;padding:0 0 0 10px}
 .row .icon{margin:0}
 .row .name{font-weight:var(--ha-font-weight-medium,500)}
-.row .temp{font-size:18px;letter-spacing:-.6px;margin-left:4px}
+.row .temp{font-size:18px;letter-spacing:-.6px;margin-left:6px}
 .row .info{flex:1;min-width:0;width:auto;margin:0;padding:0 10px}
-.row .buttons{flex:none;gap:8px;padding:0 14px 0 0}
+.row .buttons{flex:none;gap:8px;padding:0 12px 0 0}
 .row button{flex:none;width:var(--k-btn)}
 `;
 
@@ -402,7 +402,7 @@ class KachelBase extends HTMLElement {
     this._last = now;
 
     const st = this.st(c.entity), e = this._e, s = this._card.style;
-    s.setProperty("--k-icon", `${c.icon_size}px`);
+    s.setProperty("--k-icon", `${this._raw.icon_size || (this.wide ? 24 : 28)}px`);
     s.setProperty("--k-name", `${c.name_size}px`);
     s.setProperty("--k-state", this._raw.state_size ? `${c.state_size}px` : "var(--ha-tile-info-secondary-font-size, var(--ha-font-size-s, 12px))");
     s.setProperty("--k-btn", `${this._raw.button_height || (this.wide ? 36 : 42)}px`);
@@ -1797,7 +1797,7 @@ class KachelEditor extends HTMLElement {
   }
   _base() { return { ...LOOK, ...this.card.defaults }; }
   _data() {
-    const size = this._config.layout === "horizontal" ? { button_height: 36 } : {};
+    const size = this._config.layout === "horizontal" ? { button_height: 36, icon_size: 24 } : {};
     const data = { ...this._config };
     for (const k of LISTS) {              // halbfertiger Code: Einzelwert statt Liste
       if (k in data && !Array.isArray(data[k])) data[k] = data[k] ? [data[k]] : [];
@@ -1843,8 +1843,8 @@ class KachelEditor extends HTMLElement {
       const v = value[k];
       if (v === undefined || v === null || v === "" || (Array.isArray(v) && !v.length && k !== "state_content")) continue;
       const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-      if (k in base && same(v, base[k]) && k !== "button_height") continue;
-      if (k === "button_height" && !(k in this._config) && same(v, shown[k])) continue;
+      if (k in base && same(v, base[k]) && !["button_height", "icon_size"].includes(k)) continue;
+      if (["button_height", "icon_size"].includes(k) && !(k in this._config) && same(v, shown[k])) continue;
       if (k in auto && !(k in this._config) && same(v, shown[k])) continue;   // nur automatisch erkannt
       if (k === "color" && v === "auto") continue;
       if (k === "scripts") {
