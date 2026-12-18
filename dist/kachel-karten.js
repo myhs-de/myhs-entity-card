@@ -8,7 +8,7 @@
  *   custom:kachel-person    custom:kachel-luft      custom:kachel-kalender
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  */
-const VERSION = "1.11.2";
+const VERSION = "1.12.1";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -92,8 +92,8 @@ button,.source{position:relative;flex:1 1 0;min-width:0;height:var(--k-btn);marg
   border-radius:calc(var(--ha-card-features-border-radius,var(--ha-border-radius-lg,12px)) - 2px);overflow:hidden;color:var(--primary-text-color);
   display:flex;align-items:center;justify-content:center;font:inherit;font-size:14px;font-weight:500;cursor:pointer;pointer-events:auto;
   touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;--mdc-icon-size:20px;outline:none}
-button::before,.source::before{content:"";position:absolute;inset:0;background:var(--disabled-color,#888);opacity:.2;transition:opacity .15s}
-button:active::before{opacity:.38}
+button::before,.source::before{content:"";position:absolute;inset:0;background:var(--disabled-color,#888);opacity:var(--k-bo,.2);transition:opacity .15s}
+button:active::before{opacity:calc(var(--k-bo,.2) + .18)}
 .keys button:focus-visible,.keys .source:focus-within{box-shadow:inset 0 0 0 2px var(--k-color)}
 button>*{position:relative;pointer-events:none}
 button>span:not(.knob){max-width:100%;box-sizing:border-box;padding:0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -119,15 +119,16 @@ ha-card:not(.row) .buttons{margin:0 var(--k-b) var(--k-b)}
 /* Schalter Ein/Aus: quadratisch, farbiger Balken links = aus, rechts = ein */
 button.toggle,.row button.toggle{--sw:var(--state-inactive-color,#9e9e9e);flex:none;width:var(--k-btn);justify-content:flex-start}
 button.toggle.on,.row button.toggle.on{--sw:rgb(var(--k-rgb))}
-button.toggle::before{background:var(--sw);opacity:.2;transition:background .18s}
+button.toggle::before{background:var(--sw);opacity:var(--k-bo,.2);transition:background .18s}
 button.toggle .knob{position:absolute;left:4px;top:4px;width:calc(var(--k-btn) * .27);height:calc(100% - 8px);border-radius:6px;background:var(--sw);transition:transform .18s ease-in-out,background .18s ease-in-out}
 button.toggle.on .knob{transform:translateX(calc(var(--k-btn) * .73 - 8px))}
-/* Button-Flächen in der Hintergrundfarbe des Dashboards; im Theme änderbar über kachel-button-color */
-.bgbtn{--k-bb:linear-gradient(rgba(255,255,255,var(--kachel-button-lighter,.03)),rgba(255,255,255,var(--kachel-button-lighter,.03))),linear-gradient(var(--kachel-button-color,var(--primary-background-color,#111)),var(--kachel-button-color,var(--primary-background-color,#111)))}   /* immer etwas heller als der Hintergrund */
-.bgbtn button:not(.toggle)::before,.bgbtn .source::before{background:var(--k-bb);opacity:1}
-.bgbtn button.toggle::before{background:var(--k-bb);opacity:1}
+/* Button-Flächen in der Hintergrundfarbe des Dashboards; im Theme änderbar über kachel-button-color und kachel-button-opacity */
+.bgbtn{--k-bb:var(--kachel-button-color,var(--primary-background-color,#111))}
+/* helles Design: Hintergrund und Karte sind fast gleich hell, daher Buttons etwas dunkler */
+.bgbtn.bright{--k-bb:var(--kachel-button-color,linear-gradient(rgba(0,0,0,.07),rgba(0,0,0,.07)),linear-gradient(var(--primary-background-color,#fafafa),var(--primary-background-color,#fafafa)))}
+.bgbtn button::before,.bgbtn .source::before,.bgbtn button.toggle::before{background:var(--k-bb);opacity:var(--k-bo,var(--kachel-button-opacity,1))}
 .bgbtn button.toggle.on::before{background:linear-gradient(rgba(var(--k-rgb),.2),rgba(var(--k-rgb),.2)),var(--k-bb)}
-.bgbtn button:not(.toggle):active::before{opacity:.6}
+.bgbtn button:not(.toggle):active::before{opacity:calc(var(--k-bo,var(--kachel-button-opacity,1)) * .6)}
 .bgbtn .extra button.on::before{background:rgb(var(--k-rgb));opacity:.45}
 /* Auswahl-Button nur mit Symbol (Stimmungen) */
 .source.mini{justify-content:center;gap:4px;padding:0 8px}
@@ -385,6 +386,12 @@ class KachelBase extends HTMLElement {
       if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); this._cardAction("tap"); }
     });
   }
+  /* Hell oder dunkel? Entscheidend ist die Schriftfarbe, damit es auch bei eigenen Themes stimmt */
+  _tone() {
+    if (!this.isConnected) return;
+    const m = getComputedStyle(this._e.name).color.match(/[\d.]+/g);
+    if (m) this._card.classList.toggle("bright", m[0] * 0.299 + m[1] * 0.587 + m[2] * 0.114 < 128);
+  }
   _has(a) { const x = this._c[a]; return !!x && x.action !== "none"; }
   _cardAction(which) {
     if (!this._has(`${which}_action`)) return;
@@ -410,7 +417,7 @@ class KachelBase extends HTMLElement {
   _update(force) {
     const h = this._hass, c = this._c;
     if (!h || !c) return;
-    const now = [h.formatEntityState, h.entities, h.areas, ...[c.entity, ...this.watched()].map((id) => this.st(id))];
+    const now = [h.formatEntityState, h.entities, h.areas, c.button_style === "background" ? h.themes : 0, ...[c.entity, ...this.watched()].map((id) => this.st(id))];
     if (!force && this._last && now.length === this._last.length && now.every((v, i) => v === this._last[i])) return;
     this._last = now;
 
@@ -420,6 +427,10 @@ class KachelBase extends HTMLElement {
     s.setProperty("--k-state", this._raw.state_size ? `${c.state_size}px` : "var(--ha-tile-info-secondary-font-size, var(--ha-font-size-s, 12px))");
     s.setProperty("--k-btn", `${this._raw.button_height || (this.wide ? 36 : 42)}px`);
     this._card.classList.toggle("bgbtn", c.button_style === "background");
+    if (c.button_style === "background") requestAnimationFrame(() => this._tone());
+    const clear = c.button_transparency;      // 0 = deckend, 100 = unsichtbar
+    if (clear === undefined || clear === null || clear === "" || !Number.isFinite(+clear)) s.removeProperty("--k-bo");
+    else s.setProperty("--k-bo", String(1 - Math.min(100, Math.max(0, +clear)) / 100));
     this._card.classList.toggle("row", this.wide);
     this._card.classList.toggle("round", ["person", "device_tracker"].includes(domainOf(c.entity)));
     this._card.classList.toggle("tight", !!c.compact && !this.wide);
@@ -1717,6 +1728,7 @@ class KachelKlima extends KachelBase {
 /*  Visueller Editor                                                       */
 /* ======================================================================= */
 const LABELS = {
+  button_transparency: "Transparenz der Buttons",
   button_style: "Farbe der Buttons",
   button_action: "Aktion des Buttons",
   show_bar: "Fortschrittsbalken anzeigen", bar_min: "Balken leer bei", bar_max: "Balken voll bei", progress_entity: "Sensor mit Fortschritt in %", total_minutes: "Übliche Gesamtdauer",
@@ -1755,6 +1767,7 @@ const LABELS = {
   minus_icon: "Symbol −", plus_icon: "Symbol +",
 };
 const HELP = {
+  button_transparency: "0 % = deckend, 100 % = unsichtbar.",
   bar_max: "Zum Beispiel 3000 bei Watt. Leer lassen = kein Balken.",
   progress_entity: "Falls dein Gerät den Fortschritt selbst meldet.",
   total_minutes: "Daraus wird der Balken berechnet. Leer lassen = kein Balken.",
@@ -1813,6 +1826,7 @@ class KachelEditor extends HTMLElement {
   _base() { return { ...LOOK, ...this.card.defaults }; }
   _data() {
     const size = this._config.layout === "horizontal" ? { button_height: 36, icon_size: 24 } : {};
+    size.button_transparency = this._config.button_style === "background" ? 0 : 80;
     const data = { ...this._config };
     for (const k of LISTS) {              // halbfertiger Code: Einzelwert statt Liste
       if (k in data && !Array.isArray(data[k])) data[k] = data[k] ? [data[k]] : [];
@@ -1845,6 +1859,7 @@ class KachelEditor extends HTMLElement {
           ...Object.entries(COLORS).map(([value, [label]]) => ({ value, label }))] } } },
         { name: "button_style", selector: { select: { mode: "dropdown", options: [
           { value: "gray", label: "Grau" }, { value: "background", label: "Hintergrundfarbe" }] } } },
+        { name: "button_transparency", selector: { number: { min: 0, max: 100, step: 5, mode: "slider", unit_of_measurement: "%" } } },
         { name: "state_content", selector: { ui_state_content: {} }, context: { filter_entity: "entity" } },
         { type: "grid", name: "", schema: [
           ...[...(c.layout === "horizontal" ? [] : ["compact"]), "show_state", "show_area", "show_picture", "glow", "haptic"].map((name) => ({ name, selector: { boolean: {} } })),
@@ -1855,13 +1870,15 @@ class KachelEditor extends HTMLElement {
   _changed(value) {
     const base = this._base(), auto = this.card.editorData?.(value, this._hass) || {};
     const shown = this._data(), out = {};
+    // Farbe gewechselt: Transparenz wieder auf den Standard der neuen Farbe
+    if ((value.button_style || "gray") !== (this._config.button_style || "gray")) value = { ...value, button_transparency: undefined };
     const order = [...new Set(["type", ...Object.keys(this._config), ...Object.keys(value)])].filter((k) => k in value);
     for (const k of order) {
       const v = value[k];
       if (v === undefined || v === null || v === "" || (Array.isArray(v) && !v.length && k !== "state_content")) continue;
       const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
       if (k in base && same(v, base[k]) && !["button_height", "icon_size"].includes(k)) continue;
-      if (["button_height", "icon_size"].includes(k) && !(k in this._config) && same(v, shown[k])) continue;
+      if (["button_height", "icon_size", "button_transparency"].includes(k) && !(k in this._config) && same(v, shown[k])) continue;
       if (k in auto && !(k in this._config) && same(v, shown[k])) continue;   // nur automatisch erkannt
       if (k === "color" && v === "auto") continue;
       if (k === "scripts") {
