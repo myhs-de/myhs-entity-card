@@ -8,7 +8,7 @@
  *   custom:kachel-person    custom:kachel-luft      custom:kachel-kalender
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  */
-const VERSION = "1.12.2";
+const VERSION = "1.13.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -168,8 +168,7 @@ button.toggle.on .knob{transform:translateX(calc(var(--k-btn) * .73 - 8px))}
 /* Karten ohne Buttons: so hoch wie die Nachbarkarte im Raster */
 :host(.fill){height:100%}
 :host(.fill) ha-card:not(.row){height:100%}
-.row .source.mini{flex:none;width:var(--k-btn);height:var(--k-btn);padding:0}
-.row .source.mini ha-icon:last-of-type{display:none}
+.row .source.mini{flex:none;width:calc(var(--k-btn) * 1.45);height:var(--k-btn);padding:0}
 /* Feld mit Symbol und Text */
 button.both{gap:7px;padding:0 10px;--mdc-icon-size:18px}
 button.both>span{padding:0}
@@ -723,7 +722,7 @@ class KachelSensor extends KachelBase {
     if (GONE.includes(st.state) && st.state === "unavailable") return [];
     const all = st.attributes.options || [], own = [].concat(this._c.options || []).filter((o) => all.includes(o));
     const list = own.length ? own : all;
-    return [{ id: this.wide ? "oz" : "o", ...(this.wide ? { icon: this._c.select_icon, keep: true } : {}), options: list, label: "Auswählen", show: "Auswählen",
+    return [{ id: "o", icon: this._c.select_icon, keep: true, options: list, label: "Auswählen", show: "Auswählen",
       value: st.state, names: Object.fromEntries(list.map((o) => [o, this._hass.formatEntityState(st, o)])),
       choose: (option) => this.call(`${d}.select_option`, { option }, { entity_id: st.entity_id }) }];
   }
@@ -1372,7 +1371,7 @@ class KachelAudio extends KachelBase {
     const c = this._c, lead = c.control_entity || c.entity;
     const all = st.attributes.source_list || [];
     if (!this.wide && st.state === "idle" && c.source_when_idle && all.length) {
-      return [{ id: "src", options: c.sources?.length ? c.sources : all, value: st.attributes.source, label: "Quelle",
+      return [{ id: "src", icon: c.source_icon || "mdi:radio", keep: true, options: c.sources?.length ? c.sources : all, value: st.attributes.source, label: "Quelle",
         choose: (source) => this.call("media_player.select_source", { source }, { entity_id: c.entity }) }];
     }
     const ids = [...new Set([lead, ...(c.extra_entities || [])])];
