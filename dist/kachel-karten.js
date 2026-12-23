@@ -8,7 +8,7 @@
  *   custom:kachel-person    custom:kachel-luft      custom:kachel-kalender
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  */
-const VERSION = "1.14.0";
+const VERSION = "1.14.1";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -253,8 +253,9 @@ ha-card.photo{min-height:147px}
 .row .icon{margin:0}
 .row .name{font-weight:var(--ha-font-weight-medium,500)}
 /* Textaufbau „Zustand unten groß“: Name oben klein und dünn, Zustand darunter groß und fett */
-ha-card.flip .name{font-size:var(--k-state);font-weight:var(--ha-font-weight-normal,400);line-height:var(--ha-line-height-condensed,1.2);letter-spacing:.4px}
-ha-card.flip .state{font-size:var(--k-name);font-weight:600;line-height:var(--ha-line-height-normal,1.6);letter-spacing:.1px}
+/* Zeilenhöhen so verteilt, dass der Text genau mittig sitzt */
+ha-card.flip .name{font-size:var(--k-state);font-weight:var(--ha-font-weight-normal,400);line-height:calc(var(--k-state) + 9.6px);letter-spacing:.4px}
+ha-card.flip .state{font-size:var(--k-name);font-weight:600;line-height:calc(var(--k-name) + 2.4px);letter-spacing:.1px}
 ha-card.row.flip .state{font-weight:var(--ha-font-weight-medium,500)}
 .row .temp{font-size:18px;letter-spacing:-.6px;margin-left:6px}
 .row .info{flex:1;min-width:0;width:auto;margin:0;padding:0 10px}
