@@ -8,7 +8,7 @@
  *   custom:kachel-person    custom:kachel-luft      custom:kachel-kalender
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  */
-const VERSION = "1.27.0";
+const VERSION = "1.28.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -84,8 +84,11 @@ ha-card.glow{background:linear-gradient(135deg,rgba(var(--k-rgb),.32) 0%,rgba(va
 .icon{display:flex;align-items:center;justify-content:center;width:max(36px,var(--k-icon));height:max(36px,var(--k-icon));
   margin:0 0 0 7px;color:var(--k-color);--mdc-icon-size:var(--k-icon);transition:color .18s ease-in-out;flex:none}
 .icon img{width:36px;height:36px;object-fit:cover;border-radius:min(8px,var(--ha-border-radius-sm,4px))}
-.temp{font-weight:600;font-size:22px;line-height:1;white-space:nowrap;letter-spacing:-.3px}
-.temp small{font-size:.72em;font-weight:600}
+/* Soll-Temperatur als Symbol: große Zahl, ° oben, Nachkommastelle unten und blasser */
+.temp{display:flex;align-items:stretch;font-weight:400;font-size:30px;line-height:.78;white-space:nowrap;letter-spacing:-1px;padding-top:2px}
+.temp .f{display:flex;flex-direction:column;justify-content:space-between;margin-left:1px;font-size:.5em;letter-spacing:0}
+.temp .f b{font-weight:400;font-size:1.35em;line-height:.6}
+.temp .f small{font-size:1em;line-height:.78;opacity:.6}
 .info{width:100%;box-sizing:border-box;padding:0 8px;margin-top:7px;text-align:left}
 .info div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--primary-text-color)}
 .name{font-size:var(--k-name);font-weight:600;line-height:var(--ha-line-height-normal,1.6);letter-spacing:.1px}
@@ -263,7 +266,7 @@ ha-card.photo{min-height:147px}
 ha-card.flip .name{font-size:var(--k-state);font-weight:var(--ha-font-weight-normal,400);line-height:calc(var(--k-state) + 7.6px);letter-spacing:.4px}
 ha-card.flip .state{font-size:var(--k-name);font-weight:600;line-height:calc(var(--k-name) + 4.4px);letter-spacing:.1px}
 ha-card.row.flip .state{font-weight:var(--ha-font-weight-medium,500)}
-.row .temp{font-size:18px;letter-spacing:-.6px;margin-left:6px}
+.row .temp{font-size:24px;margin-left:4px}
 .row .info{flex:1;min-width:0;width:auto;margin:0;padding:0 10px}
 .row .buttons{flex:none;gap:8px;padding:0 12px 0 0}
 .row button{flex:none;width:var(--k-btn)}
@@ -576,15 +579,16 @@ class KachelBase extends HTMLElement {
       if (kind === "temp") el.className = "temp";
       if (kind === "img") el.alt = "";
       box.style.justifyContent = kind === "temp" ? "flex-start" : "";
-      box.style.width = kind === "temp" && !this.wide ? "auto" : "";
+      box.style.width = kind === "temp" ? (this.wide ? "52px" : "auto") : "";   // horizontal: feste Breite, damit Namen bündig bleiben
       box.style.marginLeft = kind === "temp" && !this.wide ? "8px" : "";
       box.replaceChildren(el);
     }
     const el = box.firstChild;
     if (kind === "temp") {
-      const small = document.createElement("small");
-      small.textContent = props[1];
-      el.replaceChildren(props[0], small);
+      const f = document.createElement("span"), deg = document.createElement("b"), small = document.createElement("small");
+      f.className = "f"; deg.textContent = "°"; small.textContent = props[1];
+      f.append(deg, small);
+      el.replaceChildren(props[0], f);
     } else if (kind === "img") {
       if (el.getAttribute("src") !== props.src) el.src = props.src;
     } else Object.assign(el, props);
@@ -1842,7 +1846,7 @@ class KachelKlima extends KachelBase {
     const t = st.attributes.temperature;
     if (!this._c.temperature_as_icon || typeof t !== "number" || GONE.includes(st.state) || this._isOff(st)) return undefined;
     const [a, b] = t.toFixed(1).split(".");
-    return [a, b === "0" ? "°" : `,${b}°`];
+    return [a, b === "0" ? "" : `.${b}`];
   }
   /* Heizt / kühlt gerade oder Solltemperatur erreicht */
   stateIcon(st) {
