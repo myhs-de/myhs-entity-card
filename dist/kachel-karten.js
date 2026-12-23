@@ -8,7 +8,7 @@
  *   custom:kachel-person    custom:kachel-luft      custom:kachel-kalender
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  */
-const VERSION = "1.13.1";
+const VERSION = "1.14.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -252,6 +252,10 @@ ha-card.photo{min-height:147px}
 .row .content{flex:1;min-width:0;flex-direction:row;align-items:center;padding:0 0 0 10px}
 .row .icon{margin:0}
 .row .name{font-weight:var(--ha-font-weight-medium,500)}
+/* Textaufbau „Zustand unten groß“: Name oben klein und dünn, Zustand darunter groß und fett */
+ha-card.flip .name{font-size:var(--k-state);font-weight:var(--ha-font-weight-normal,400);line-height:var(--ha-line-height-condensed,1.2);letter-spacing:.4px}
+ha-card.flip .state{font-size:var(--k-name);font-weight:600;line-height:var(--ha-line-height-normal,1.6);letter-spacing:.1px}
+ha-card.row.flip .state{font-weight:var(--ha-font-weight-medium,500)}
 .row .temp{font-size:18px;letter-spacing:-.6px;margin-left:6px}
 .row .info{flex:1;min-width:0;width:auto;margin:0;padding:0 10px}
 .row .buttons{flex:none;gap:8px;padding:0 12px 0 0}
@@ -366,6 +370,7 @@ class KachelBase extends HTMLElement {
   lines(st) {
     const c = this._c, name = this._name(st), state = c.show_state ? this.stateText(st) : "";
     const room = c.show_area ? this.area(st)?.name : "";
+    if (c.headline === "below" && state) return [[name, room && !name.includes(room) ? room : ""].filter(Boolean).join(" · "), state];
     const [big, small] = c.headline === "state" && state ? [state, name] : [name, state];
     return [big, [small, room && !name.includes(room) && room !== small ? room : ""].filter(Boolean).join(" · ")];
   }
@@ -473,6 +478,7 @@ class KachelBase extends HTMLElement {
     e.name.textContent = big;
     e.state.textContent = small;
     e.state.hidden = !small;
+    this._card.classList.toggle("flip", c.headline === "below" && !!small);
 
     const pic = c.show_picture && (st.attributes.entity_picture_local || st.attributes.entity_picture);
     const txt = this.iconText(st);
@@ -1847,7 +1853,7 @@ class KachelEditor extends HTMLElement {
       { name: "entity", required: true, selector: { entity: { domain: K.domains } } },
       { type: "grid", name: "", schema: [{ name: "name", selector: { text: {} } }, { name: "icon", selector: { icon: {} } }] },
       ...(K.fixed ? [] : [{ name: "headline", selector: { select: { mode: "box", options: [
-        { value: "name", label: "Name groß" }, { value: "state", label: "Zustand groß" }] } } },
+        { value: "name", label: "Name groß" }, { value: "state", label: "Zustand groß" }, { value: "below", label: "Zustand unten groß" }] } } },
       ...(K.noRow ? [] : [{ name: "layout", selector: { select: { mode: "box", options: [
         { value: "vertical", label: "Kachel (Buttons unten)" }, { value: "horizontal", label: "Zeile (Buttons rechts)" }] } } }])]),
       ...(K.fixed || c.layout === "horizontal" ? [] : [
