@@ -8,7 +8,7 @@
  *   custom:kachel-person    custom:kachel-luft      custom:kachel-kalender
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  */
-const VERSION = "1.14.3";
+const VERSION = "1.15.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -343,11 +343,13 @@ class KachelBase extends HTMLElement {
     window.dispatchEvent(ev);
   }
 
+  /* Eigener Text je Zustand (state_texts: { on: "Läuft" }) */
+  ownState(st) { const t = this._c.state_texts?.[st?.state]; return t ? String(t) : undefined; }
   contentText(st, content) {
     const h = this._hass, reg = h.entities?.[st.entity_id], dev = h.devices?.[reg?.device_id];
     const area = this.area(st);
     const parts = [].concat(content ?? "state").map((k) => {
-      if (k === "state") return h.formatEntityState(st);
+      if (k === "state") return this.ownState(st) ?? h.formatEntityState(st);
       if (k === "name") return this._name(st);
       if (k === "area_name") return area?.name;
       if (k === "floor_name") return h.floors?.[area?.floor_id]?.name;
@@ -369,7 +371,9 @@ class KachelBase extends HTMLElement {
   }
   /* Große und kleine Textzeile */
   lines(st) {
-    const c = this._c, name = this._name(st), state = c.show_state ? this.stateText(st) : "";
+    const c = this._c, name = this._name(st), own = this.ownState(st);
+    let state = c.show_state ? this.stateText(st) : "";
+    if (state && own && !state.includes(own)) state = own;   // Karten mit eigenem Zustandstext
     const room = c.show_area ? this.area(st)?.name : "";
     if (c.headline === "below" && state) return [[name, room && !name.includes(room) ? room : ""].filter(Boolean).join(" · "), state];
     const [big, small] = c.headline === "state" && state ? [state, name] : [name, state];
@@ -1824,7 +1828,11 @@ class KachelEditor extends HTMLElement {
       await loadForm();
       if (!this._form) {
         this._form = document.createElement("ha-form");
-        this._form.computeLabel = (s) => LABELS[s.name] ?? s.title ?? s.name;
+        this._form.computeLabel = (s) => {
+          if (!s.name?.startsWith("st__")) return LABELS[s.name] ?? s.title ?? s.name;
+          const x = s.name.slice(4), st = this._hass?.states[this._config.entity];
+          return `Statt „${st ? this._hass.formatEntityState(st, x) : x}“`;
+        };
         this._form.computeHelper = (s) => HELP[s.name];
         this._form.addEventListener("value-changed", (ev) => { ev.stopPropagation(); this._changed(ev.detail.value); });
         this.append(this._form);
@@ -1846,6 +1854,8 @@ class KachelEditor extends HTMLElement {
     if (typeof data.hours === "number") data.hours = String(data.hours);
     const base = this._base();
     if (typeof base.hours === "number") base.hours = String(base.hours);
+    for (const [k, v] of Object.entries(data.state_texts || {})) data[`st__${k}`] = v;
+    delete data.state_texts;
     return { ...base, ...size, ...data, ...this.card.editorData?.(this._config, this._hass) };
   }
   _schema() {
@@ -1876,7 +1886,9 @@ class KachelEditor extends HTMLElement {
         { type: "grid", name: "", schema: [
           ...[...(c.layout === "horizontal" ? [] : ["compact"]), "show_state", "show_area", "show_picture", "glow", "haptic"].map((name) => ({ name, selector: { boolean: {} } })),
           { name: "icon_size", selector: px(20, 60) }, { name: "button_height", selector: px(32, 64) },
-          { name: "name_size", selector: px(12, 24) }, { name: "state_size", selector: px(10, 20) }] }] }];
+          { name: "name_size", selector: px(12, 24) }, { name: "state_size", selector: px(10, 20) }] }] },
+      ...(stateList(this._hass, c.entity).length ? [{ type: "expandable", name: "", flatten: true, title: "Eigene Zustandstexte", icon: "mdi:form-textbox", schema: [
+        { type: "grid", name: "", schema: stateList(this._hass, c.entity).map((x) => ({ name: `st__${x}`, selector: { text: {} } })) }] }] : [])];
   }
   /* Nur speichern, was vom Standard abweicht – so bleibt der YAML-Code kurz */
   _changed(value) {
@@ -1884,6 +1896,11 @@ class KachelEditor extends HTMLElement {
     const shown = this._data(), out = {};
     // Farbe gewechselt: Transparenz wieder auf den Standard der neuen Farbe
     if ((value.button_style || "gray") !== (this._config.button_style || "gray")) value = { ...value, button_transparency: undefined };
+    // Eigene Zustandstexte wieder zu state_texts zusammenfassen (Reihenfolge wie bisher)
+    const texts = {};
+    for (const k of Object.keys(value)) if (k.startsWith("st__")) { if (value[k]) texts[k.slice(4)] = value[k]; }
+    value = Object.fromEntries(Object.entries(value).filter(([k]) => !k.startsWith("st__")));
+    if (Object.keys(texts).length) value.state_texts = texts; else delete value.state_texts;
     const order = [...new Set(["type", ...Object.keys(this._config), ...Object.keys(value)])].filter((k) => k in value);
     for (const k of order) {
       const v = value[k];
@@ -1893,6 +1910,7 @@ class KachelEditor extends HTMLElement {
       if (["button_height", "icon_size", "button_transparency"].includes(k) && !(k in this._config) && same(v, shown[k])) continue;
       if (k in auto && !(k in this._config) && same(v, shown[k])) continue;   // nur automatisch erkannt
       if (k === "color" && v === "auto") continue;
+      if (k === "state_texts") { out[k] = v; continue; }
       if (k === "scripts") {
         const own = Object.fromEntries(Object.entries(v).filter(([m, s]) => s && s !== climateScript({ ...value, scripts: {} }, this._hass, m)));
         if (Object.keys(own).length) out.scripts = own;
@@ -1909,6 +1927,23 @@ class KachelEditor extends HTMLElement {
 }
 
 /* ---------- Anmelden ---------- */
+/* Zustände, für die ein eigener Text eingetragen werden kann */
+function stateList(hass, id) {
+  const st = hass?.states[id], d = domainOf(id || "");
+  if (!st) return [];
+  const on = ["on", "off"], by = {
+    cover: ["open", "closed", "opening", "closing"], lock: ["locked", "unlocked", "locking", "unlocking", "open", "jammed"],
+    media_player: ["playing", "paused", "idle", "on", "off", "standby"], person: ["home", "not_home"], device_tracker: ["home", "not_home"],
+    alarm_control_panel: ["disarmed", "armed_home", "armed_away", "armed_night", "arming", "pending", "triggered"],
+    timer: ["active", "paused", "idle"], vacuum: ["cleaning", "docked", "returning", "idle", "paused", "error"],
+    climate: st.attributes.hvac_modes || [], water_heater: st.attributes.operation_list || [],
+    input_select: st.attributes.options || [], select: st.attributes.options || [],
+    sun: ["above_horizon", "below_horizon"], update: on, binary_sensor: on, light: on, switch: on, input_boolean: on, fan: on,
+    automation: on, siren: on, humidifier: on, remote: on, script: on };
+  const list = by[d] || (isNaN(parseFloat(st.state)) && !GONE.includes(st.state) ? [st.state] : []);
+  return [...new Set([...list, "unavailable"])];
+}
+
 const define = (tag, cls) => { if (!customElements.get(tag)) customElements.define(tag, cls); };
 define("kachel-karten-editor", KachelEditor);
 window.customCards = window.customCards || [];
