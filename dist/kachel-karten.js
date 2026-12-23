@@ -8,7 +8,7 @@
  *   custom:kachel-person    custom:kachel-luft      custom:kachel-kalender
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  */
-const VERSION = "1.23.0";
+const VERSION = "1.24.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -670,10 +670,11 @@ class KachelLicht extends KachelBase {
     return [
       { name: "button_icon", selector: { icon: {} } },
       { name: "count_on", selector: { boolean: {} } },
+      { name: "mood_entity", selector: { entity: {} } },
       { name: "moods", selector: { entity: { domain: ["scene", "script"], multiple: true } } },
       ...(c.moods?.length ? [{ name: "mood_icon", selector: { icon: {} } }, { name: "show_mood", selector: { boolean: {} } }] : [])];
   }
-  watched() { return [...this._members(), ...(this._c.moods || [])]; }
+  watched() { return [this._c.mood_entity, ...this._members(), ...(this._c.moods || [])]; }
   /* Zuletzt gestartete Stimmung, solange das Licht seitdem nicht aus- und wieder eingeschaltet wurde */
   extraText(st) {
     if (!this._c.show_mood || st.state !== "on") return "";
@@ -686,6 +687,8 @@ class KachelLicht extends KachelBase {
     return Array.isArray(ids) ? ids : [];
   }
   stateText(st) {
+    const v = st.state === "on" && this.is(this._c.mood_entity), mood = v && this._c.mood_names?.[v];
+    if (mood) return String(mood);        // aktive Stimmung statt „An · 60 %“
     const ids = this._members();
     if (ids.length && st.state === "on") return `${ids.filter((id) => this.is(id) === "on").length} an`;
     return super.stateText(st);
