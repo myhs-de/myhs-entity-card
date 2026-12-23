@@ -21,6 +21,11 @@ Kachelkarten für Home Assistant mit visuellem Editor auf Deutsch.
 
 Die Karten stehen dann unter „Karte hinzufügen“ (Suche: „Kachel“).
 
+## Neu in 1.23.0
+
+- **Toggle (Licht):** Stimmungs-Button neben dem Schalter (`show_moods: true`)
+- **Klima / Heizung:** Symbol vor dem Zustand – heizt, kühlt oder Temperatur erreicht (`show_action: true`)
+
 ## Neu in 1.22.0
 
 - **Toggle (Licht):** aktive Stimmung als Zustand (`mood_entity`, `mood_names: { scene.kueche_hell: Hell }`)

@@ -8,7 +8,7 @@
  *   custom:kachel-person    custom:kachel-luft      custom:kachel-kalender
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  */
-const VERSION = "1.22.0";
+const VERSION = "1.23.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -251,6 +251,7 @@ ha-card.photo{min-height:147px}
 .keys .vol input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px rgba(var(--k-rgb),.6)}
 /* Horizontal: Symbol + Text links, quadratische Buttons rechts */
 .row{display:flex;align-items:center;box-sizing:border-box;height:max(60px,calc(var(--k-btn) + 12px))!important}
+.state ha-icon{--mdc-icon-size:1.2em;display:inline-flex;vertical-align:-.22em;margin-right:5px}
 .row .content{flex:1;min-width:0;flex-direction:row;align-items:center;padding:0 0 0 10px}
 .row .icon{margin:0}
 .row .name{font-weight:var(--ha-font-weight-medium,500)}
@@ -315,6 +316,7 @@ class KachelBase extends HTMLElement {
   stateText(st) { return this.contentText(st, this._c.state_content); }
   activeColor() { return undefined; }   // feste Farbe abhängig vom Zustand
   iconText() { return undefined; }
+  stateIcon() { return undefined; }
   iconName() { return undefined; }      // Symbol abhängig vom Zustand
   active(st) { return isActive(st); }
   level() { return undefined; }         // Füllstand 0–100 für den Fortschrittsbalken
@@ -504,6 +506,13 @@ class KachelBase extends HTMLElement {
     const [big, small] = this.lines(st);
     e.name.textContent = big;
     e.state.textContent = small;
+    const mark = small ? this.stateIcon(st) : undefined;       // kleines Symbol vor dem Zustand
+    if (mark) {
+      const el = document.createElement("ha-icon");
+      el.icon = mark.icon;
+      el.style.color = colorOf(mark.color);
+      e.state.prepend(el);
+    }
     e.state.hidden = !small;
     this._card.classList.toggle("flip", c.headline === "below" && c.show_name !== false && !!small);
 
@@ -706,8 +715,9 @@ class KachelSchalter extends KachelBase {
 class KachelToggle extends KachelBase {
   static domains = ["input_boolean", "switch", "light", "automation", "fan", "siren", "humidifier"];
   static color = "green";
-  static defaults = { state_content: ["state"] };
-  static schema(c) { return domainOf(c.entity) === "light" ? [{ name: "mood_entity", selector: { entity: {} } }] : []; }
+  static defaults = { state_content: ["state"], show_moods: false, mood_icon: "mdi:palette-outline" };
+  static schema(c) { return domainOf(c.entity) === "light" ? [{ name: "mood_entity", selector: { entity: {} } },
+    ...(c.mood_names ? [{ name: "show_moods", selector: { boolean: {} } }] : []), ...(c.show_moods ? [{ name: "mood_icon", selector: { icon: {} } }] : [])] : []; }
   static suits(hass, id) { return super.suits(hass, id) && domainOf(id) !== "light"; }
   watched() { return [this._c.mood_entity]; }
   /* Licht an und Stimmung bekannt: Name der Stimmung statt „An · 60 %“ */
@@ -716,7 +726,18 @@ class KachelToggle extends KachelBase {
     return name ? String(name) : super.stateText(st);
   }
   disconnectedCallback() { clearTimeout(this._wait); this._want = undefined; }
-  buttons(st) { return [this.switchButton(st)]; }
+  buttons(st) {
+    const c = this._c, names = c.mood_names || {}, own = domainOf(c.mood_entity);
+    const flip = ["switch", "input_boolean"].includes(own);       // Stimmung über einen Schalter (on/off) oder über Szenen/Skripte
+    const list = !c.show_moods || st.state === "unavailable" ? [] : Object.keys(names).filter((k) => (flip ? ["on", "off"].includes(k) : ["scene", "script"].includes(domainOf(k)) && this.st(k)));
+    return [this.switchButton(st), list.length > 0 && { id: "m", icon: c.mood_icon, keep: true, label: "Stimmung", options: list, names,
+      value: st.state === "on" ? this.is(c.mood_entity) : "",
+      choose: (k) => {
+        if (!flip) return this.call(`${domainOf(k)}.turn_on`, {}, { entity_id: k });
+        this.call(`${own}.turn_${k}`, {}, { entity_id: c.mood_entity });
+        if (st.state !== "on") this.call("light.turn_on", {}, { entity_id: st.entity_id });
+      } }];
+  }
 }
 
 /* --- Sensoren und Auswahlfelder --- */
@@ -1741,7 +1762,8 @@ class KachelKlima extends KachelBase {
     return { ...super.preset(hass, entity), ...(id ? { mode_entity: id } : {}), ...(clean ? { hold_plus_mode: clean } : {}) };
   }
   static color = "blue";
-  static defaults = { minus_icon: "mdi:minus", plus_icon: "mdi:plus", off_mode: "Aus", temperature_as_icon: false };
+  static defaults = { minus_icon: "mdi:minus", plus_icon: "mdi:plus", off_mode: "Aus", temperature_as_icon: false, show_action: false,
+    heat_icon: "mdi:fire", cool_icon: "mdi:snowflake", ok_icon: "mdi:check-circle" };
   static schema(c, hass) {
     const opts = hass?.states[c.mode_entity]?.attributes.options || [];
     const modes = c.mode_entity
@@ -1756,6 +1778,8 @@ class KachelKlima extends KachelBase {
         { type: "expandable", name: "scripts", title: "Skripte je Modus", icon: "mdi:script-text-play", schema:
           modes.map((m) => ({ name: m, selector: { entity: { domain: "script" } } })) }] : []),
       { name: "temperature_as_icon", selector: { boolean: {} } },
+      { name: "show_action", selector: { boolean: {} } },
+      ...(c.show_action ? [{ type: "grid", name: "", schema: ["heat_icon", "cool_icon", "ok_icon"].map((name) => ({ name, selector: { icon: {} } })) }] : []),
       { type: "grid", name: "", schema: [{ name: "minus_icon", selector: { icon: {} } }, { name: "plus_icon", selector: { icon: {} } }] }];
   }
   static editorData(c, hass) {          // automatisch gefundene Skripte und Stufen im Editor anzeigen
@@ -1789,6 +1813,15 @@ class KachelKlima extends KachelBase {
     const [a, b] = t.toFixed(1).split(".");
     return [a, b === "0" ? "°" : `,${b}°`];
   }
+  /* Heizt / kühlt gerade oder Solltemperatur erreicht */
+  stateIcon(st) {
+    const c = this._c, a = st.attributes, now = a.current_temperature, want = a.temperature;
+    if (!c.show_action || GONE.includes(st.state) || this._isOff(st)) return undefined;
+    const known = a.hvac_action, both = typeof now === "number" && typeof want === "number";
+    if (known ? ["heating", "preheating"].includes(known) : st.state === "heat" && both && now < want) return { icon: c.heat_icon, color: "orange" };
+    if (known ? known === "cooling" : st.state === "cool" && both && now > want) return { icon: c.cool_icon, color: "blue" };
+    return known || both ? { icon: c.ok_icon, color: "green" } : undefined;
+  }
   _run(mode) {
     const script = climateScript(this._c, this._hass, mode), id = { entity_id: this._c.entity };
     if (script) return this.call(script, {}, id);
@@ -1819,6 +1852,7 @@ class KachelKlima extends KachelBase {
 /*  Visueller Editor                                                       */
 /* ======================================================================= */
 const LABELS = {
+  show_moods: "Stimmungs-Button anzeigen", show_action: "Heizt/Kühlt/Erreicht als Symbol", heat_icon: "Symbol Heizen", cool_icon: "Symbol Kühlen", ok_icon: "Symbol Temperatur erreicht",
   mood_entity: "Aktive Stimmung (Entität)",
   alarm_modes: "Buttons für diese Modi", armed_home_icon: "Symbol Zuhause", armed_away_icon: "Symbol Abwesend", armed_night_icon: "Symbol Nacht",
   armed_vacation_icon: "Symbol Urlaub", disarmed_icon: "Symbol Unscharf",
