@@ -8,7 +8,7 @@
  *   custom:kachel-person    custom:kachel-luft      custom:kachel-kalender
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  */
-const VERSION = "1.19.0";
+const VERSION = "1.19.1";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -396,8 +396,7 @@ class KachelBase extends HTMLElement {
       if (more.length) state = [state, ...more].filter(Boolean).join(" · ");
     }
     const room = c.show_area ? this.area(st)?.name : "";
-    if (c.show_name === false)   // ohne Name: Zustand groß; bei Kacheln bleibt die zweite Zeile als Platzhalter, damit die Karte gleich hoch bleibt
-      return [state, (room && room !== state ? room : "") || (c.layout === "horizontal" ? "" : "\u00a0")];
+    if (c.show_name === false) return [state, room && room !== state ? room : ""];   // ohne Name: Zustand groß, Kachel wird niedriger
     if (c.headline === "below" && state) return [[name, room && !name.includes(room) ? room : ""].filter(Boolean).join(" · "), state];
     const [big, small] = c.headline === "state" && state ? [state, name] : [name, state];
     return [big, [small, room && !name.includes(room) && room !== small ? room : ""].filter(Boolean).join(" · ")];
