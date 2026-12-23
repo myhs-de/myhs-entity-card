@@ -8,7 +8,7 @@
  *   custom:kachel-person    custom:kachel-luft      custom:kachel-kalender
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  */
-const VERSION = "1.19.1";
+const VERSION = "1.20.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -718,16 +718,22 @@ const CLASS_COLORS = { temperature: "orange", humidity: "blue", moisture: "blue"
   motion: "pink", occupancy: "pink", presence: "pink", door: "amber", window: "amber", opening: "amber", smoke: "red", gas: "red", problem: "red", safety: "red" };
 const numOf = (v) => (v === null || v === "" || v === undefined || !Number.isFinite(+v) ? undefined : +v);
 
+/* Auswahlliste aus Attributen: Domain → [Liste, aktueller Wert, Dienst, Feld] */
+const PICKS = { media_player: ["source_list", "source", "media_player.select_source", "source"], light: ["effect_list", "effect", "light.turn_on", "effect"] };
+
 class KachelSensor extends KachelBase {
-  static domains = ["sensor", "binary_sensor", "input_select", "select", "input_number", "number", "counter"];
+  static domains = ["sensor", "binary_sensor", "input_select", "select", "input_number", "number", "counter", "update"];
+  static anyEntity = true;
   static suits(hass, id) { return super.suits(hass, id) && !["input_number", "number", "counter"].includes(domainOf(id)); }
-  static defaults = { state_content: ["state"], select_icon: "mdi:format-list-bulleted", glow_always: false, show_bar: true, button_icon: "mdi:chevron-right" };
+  static defaults = { state_content: ["state"], select_icon: "mdi:format-list-bulleted", glow_always: false, show_bar: true, button_icon: "mdi:chevron-right", show_options: false };
   static schema(c, hass) {
     if (["input_select", "select"].includes(domainOf(c.entity))) {
       const options = hass?.states[c.entity]?.attributes.options || [];
       return [{ name: "options", selector: { select: { multiple: true, mode: "dropdown", options } } },
         ...(c.layout === "horizontal" ? [{ name: "select_icon", selector: { icon: {} } }] : []), { name: "glow_always", selector: { boolean: {} } }];
     }
+    if (PICKS[domainOf(c.entity)]) return [{ name: "show_options", selector: { boolean: {} } }, ...(c.show_options ? [{ name: "select_icon", selector: { icon: {} } }] : [])];
+    if (domainOf(c.entity) === "update") return [{ name: "button_icon", selector: { icon: {} } }];
     const extra = this.noRow ? [] : [{ type: "expandable", name: "", flatten: true, title: "Eigener Button", icon: "mdi:gesture-tap-button", schema: [
       { name: "button_action", selector: { ui_action: { default_action: "none" } } }, { name: "button_icon", selector: { icon: {} } }] }];
     if (domainOf(c.entity) === "binary_sensor") return extra;
@@ -747,14 +753,25 @@ class KachelSensor extends KachelBase {
     const v = numOf(st.state), lo = numOf(this._c.warn_below), hi = numOf(this._c.warn_above);
     return v !== undefined && ((lo !== undefined && v < lo) || (hi !== undefined && v > hi));
   }
-  glowing(st) { return (this._c.glow_always && !GONE.includes(st.state)) || (domainOf(st.entity_id) === "binary_sensor" ? st.state === "on" : this._warn(st)); }
+  glowing(st) { return (this._c.glow_always && !GONE.includes(st.state)) || (["binary_sensor", "update"].includes(domainOf(st.entity_id)) ? st.state === "on" : this._warn(st)); }
   activeColor(st) {
     if (this._warn(st)) return "red";
     if (!COLORS[this._c.color] && st.attributes.device_class === "battery" && numOf(st.state) <= 20) return "red";
     return COLORS[this._c.color] ? undefined : CLASS_COLORS[st.attributes.device_class] || this.constructor.color;
   }
   buttons(st) {
-    const d = domainOf(st.entity_id);
+    const d = domainOf(st.entity_id), pick = this._c.show_options && PICKS[d];
+    if (pick) {
+      const [list, value, service, field] = pick, options = st.attributes[list] || [];
+      return [options.length > 0 && { id: this.wide ? "pz" : "p", ...(this.wide ? { icon: this._c.select_icon, keep: true } : {}), options, label: "Auswählen", show: "Auswählen",
+        value: st.attributes[value], choose: (x) => this.call(service, { [field]: x }, { entity_id: st.entity_id }) }];
+    }
+    if (d === "update") {
+      const off = st.state !== "on" || !!st.attributes.in_progress;
+      return [{ id: "up", icon: this._c.button_icon, label: "Installieren", dim: off, disabled: off,
+        tap: () => this.action({ entity: st.entity_id, tap_action: { action: "perform-action", perform_action: "update.install", target: { entity_id: st.entity_id },
+          confirmation: { text: `${this._name(st)} jetzt installieren?` } } }) }];
+    }
     if (d !== "input_select" && d !== "select") {
       const act = this._has("button_action") && { id: "own", icon: this._c.button_icon, label: "Ausführen",
         tap: () => this.action({ entity: st.entity_id, tap_action: this._c.button_action }) };
@@ -774,6 +791,7 @@ const HISTORY = new Map();              // kurzer Zwischenspeicher, damit die Ku
 class KachelVerlauf extends KachelSensor {
   static domains = ["sensor", "input_number", "number", "counter"];
   static noRow = true;
+  static anyEntity = false;
   static defaults = { state_content: ["state"], hours: 24, size: "small", glow_always: false, show_bar: false };
   static suits(hass, id) {
     const st = hass?.states[id];
@@ -1349,14 +1367,17 @@ class KachelRollo extends KachelBase {
       { name: "glow_when", selector: { select: { mode: "dropdown", options: [
         { value: "closed", label: "Geschlossen" }, { value: "open", label: "Offen" }] } } },
       { type: "grid", name: "", schema: [
-        { name: "up_icon", selector: { icon: {} } }, { name: "down_icon", selector: { icon: {} } }] }];
+        { name: "up_icon", selector: { icon: {} } }, { name: "down_icon", selector: { icon: {} } }] },
+      { name: "covers", selector: { entity: { multiple: true, domain: "cover" } } }];
   }
+  watched() { return this._c.covers || []; }
   glowing(st) { return st.state === this._c.glow_when; }
   buttons(st) {
-    const id = { entity_id: st.entity_id }, pos = st.attributes.current_position;
-    const moving = ["opening", "closing"].includes(st.state);
-    const top = st.state === "open" && (pos == null || pos >= 100), bottom = st.state === "closed";
-    const go = (s) => () => this.call(`cover.${moving ? "stop_cover" : s}`, {}, id);
+    const own = (this._c.covers || []).map((x) => this.st(x)).filter(Boolean), all = own.length ? own : [st];   // Gruppe: einzelne Antriebe beachten
+    const id = { entity_id: st.entity_id }, ids = { entity_id: all.map((x) => x.entity_id) };
+    const moving = all.some((x) => ["opening", "closing"].includes(x.state));
+    const top = all.every((x) => x.state === "open" && (x.attributes.current_position == null || x.attributes.current_position >= 100)), bottom = all.every((x) => x.state === "closed");
+    const go = (s) => () => this.call(`cover.${moving ? "stop_cover" : s}`, {}, moving ? ids : id);
     return [
       { id: "u", icon: this._c.up_icon, label: moving ? "Stopp" : "Hoch", dim: top, disabled: top, tap: go("open_cover") },
       { id: "d", icon: this._c.down_icon, label: moving ? "Stopp" : "Runter", dim: bottom, disabled: bottom, tap: go("close_cover") }];
@@ -1780,6 +1801,7 @@ class KachelKlima extends KachelBase {
 /*  Visueller Editor                                                       */
 /* ======================================================================= */
 const LABELS = {
+  show_options: "Auswahlliste anzeigen (Quelle bzw. Effekt)", covers: "Einzelne Antriebe der Gruppe",
   button_transparency: "Transparenz der Buttons",
   button_style: "Farbe der Buttons",
   button_action: "Aktion des Buttons",
@@ -1819,6 +1841,7 @@ const LABELS = {
   minus_icon: "Symbol −", plus_icon: "Symbol +",
 };
 const HELP = {
+  covers: "Nur bei Gruppen: Tipp während der Fahrt stoppt alle. Leer lassen = nur diese Entität.",
   state_entities: "Ihr Zustand wird hinten angehängt, z. B. aktuelle Szene (input_select) oder Temperatur.",
   show_mood: "Zeigt die zuletzt gestartete Stimmung, bis das Licht aus- und wieder eingeschaltet wird.",
   button_transparency: "0 % = deckend, 100 % = unsichtbar.",
@@ -1840,7 +1863,7 @@ const HELP = {
   mode_entity: "Leer lassen = − und + verstellen die Soll-Temperatur.",
   remote_device: "Leer lassen = keine Kanal-Buttons.",
 };
-const LISTS = ["state_entities", "extra_entities", "sources", "favorites", "moods", "stages", "info_entities", "extra_calendars"];
+const LISTS = ["state_entities", "extra_entities", "sources", "favorites", "moods", "stages", "info_entities", "extra_calendars", "covers"];
 const px = (min, max) => ({ number: { min, max, step: 1, mode: "slider", unit_of_measurement: "px" } });
 
 /* ha-form wird von Home Assistant erst bei Bedarf geladen */
@@ -1899,7 +1922,7 @@ class KachelEditor extends HTMLElement {
   _schema() {
     const K = this.card, c = this._config;
     return [
-      { name: "entity", required: true, selector: { entity: { domain: K.domains } } },
+      { name: "entity", required: true, selector: { entity: K.anyEntity ? {} : { domain: K.domains } } },
       { type: "grid", name: "", schema: [{ name: "name", selector: { text: {} } }, { name: "icon", selector: { icon: {} } }] },
       ...(K.fixed ? [] : [{ name: "headline", selector: { select: { mode: "box", options: [
         { value: "name", label: "Name groß" }, { value: "state", label: "Zustand groß" }, { value: "below", label: "Zustand unten groß" }] } } },

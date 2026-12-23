@@ -21,6 +21,11 @@ Kachelkarten für Home Assistant mit visuellem Editor auf Deutsch.
 
 Die Karten stehen dann unter „Karte hinzufügen“ (Suche: „Kachel“).
 
+## Neu in 1.20.0
+
+- **Sensor / Auswahl:** Update-Entitäten mit Installieren-Button, Auswahlliste für Quellen und Lichteffekte (`show_options: true`)
+- **Beschattung:** Gruppen mit einzelnen Antrieben (`covers`), Tipp während der Fahrt stoppt alle
+
 ## Beispiel
 
 ```yaml
