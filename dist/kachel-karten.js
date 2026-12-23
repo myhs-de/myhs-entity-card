@@ -8,7 +8,7 @@
  *   custom:kachel-person    custom:kachel-luft      custom:kachel-kalender
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  */
-const VERSION = "1.21.0";
+const VERSION = "1.22.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -707,7 +707,14 @@ class KachelToggle extends KachelBase {
   static domains = ["input_boolean", "switch", "light", "automation", "fan", "siren", "humidifier"];
   static color = "green";
   static defaults = { state_content: ["state"] };
+  static schema(c) { return domainOf(c.entity) === "light" ? [{ name: "mood_entity", selector: { entity: {} } }] : []; }
   static suits(hass, id) { return super.suits(hass, id) && domainOf(id) !== "light"; }
+  watched() { return [this._c.mood_entity]; }
+  /* Licht an und Stimmung bekannt: Name der Stimmung statt „An · 60 %“ */
+  stateText(st) {
+    const v = st.state === "on" && this.is(this._c.mood_entity), name = v && this._c.mood_names?.[v];
+    return name ? String(name) : super.stateText(st);
+  }
   disconnectedCallback() { clearTimeout(this._wait); this._want = undefined; }
   buttons(st) { return [this.switchButton(st)]; }
 }
@@ -1812,6 +1819,7 @@ class KachelKlima extends KachelBase {
 /*  Visueller Editor                                                       */
 /* ======================================================================= */
 const LABELS = {
+  mood_entity: "Aktive Stimmung (Entität)",
   alarm_modes: "Buttons für diese Modi", armed_home_icon: "Symbol Zuhause", armed_away_icon: "Symbol Abwesend", armed_night_icon: "Symbol Nacht",
   armed_vacation_icon: "Symbol Urlaub", disarmed_icon: "Symbol Unscharf",
   show_options: "Auswahlliste anzeigen (Quelle bzw. Effekt)", covers: "Einzelne Antriebe der Gruppe",
@@ -1854,6 +1862,7 @@ const LABELS = {
   minus_icon: "Symbol −", plus_icon: "Symbol +",
 };
 const HELP = {
+  mood_entity: "Zum Beispiel ein Sensor mit der aktiven Szene. Die Anzeigenamen stehen im Code unter mood_names.",
   covers: "Nur bei Gruppen: Tipp während der Fahrt stoppt alle. Leer lassen = nur diese Entität.",
   state_entities: "Ihr Zustand wird hinten angehängt, z. B. aktuelle Szene (input_select) oder Temperatur.",
   show_mood: "Zeigt die zuletzt gestartete Stimmung, bis das Licht aus- und wieder eingeschaltet wird.",

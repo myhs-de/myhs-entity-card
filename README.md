@@ -21,6 +21,10 @@ Kachelkarten für Home Assistant mit visuellem Editor auf Deutsch.
 
 Die Karten stehen dann unter „Karte hinzufügen“ (Suche: „Kachel“).
 
+## Neu in 1.22.0
+
+- **Toggle (Licht):** aktive Stimmung als Zustand (`mood_entity`, `mood_names: { scene.kueche_hell: Hell }`)
+
 ## Neu in 1.21.0
 
 - **Alarm:** ein Button je Modus (`show_buttons: true`, `alarm_modes`), der aktuelle Modus ist ausgegraut
