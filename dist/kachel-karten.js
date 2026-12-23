@@ -8,7 +8,7 @@
  *   custom:kachel-person    custom:kachel-luft      custom:kachel-kalender
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  */
-const VERSION = "1.25.0";
+const VERSION = "1.26.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -28,6 +28,8 @@ const rgbOf = (c) => `var(--custom_rgb_${c}, ${COLORS[c][1]})`;
 const colorOf = (c) => `var(--custom_${c}, rgb(${rgbOf(c)}))`;
 
 const GONE = ["unavailable", "unknown"];
+/* Hauptschalter von Adaptive Lighting (nicht die Schlafmodus-/Farbe-/Helligkeit-Schalter) */
+const isAdaptive = (id) => /^switch\.adaptive_lighting_(?!(sleep_mode|adapt_color|adapt_brightness)_)/.test(id);
 const PCT = ["brightness", "volume_level", "current_position", "current_tilt_position", "percentage"];
 const PCT_TIME = 3000;                       // so lange bleibt der Prozentwert nach einer Änderung sichtbar
 const TV_OFF = ["off", "standby", ...GONE];
@@ -353,6 +355,12 @@ class KachelBase extends HTMLElement {
     for (const id of [].concat(this._c.mood_entity || [])) {
       const v = this.is(id);
       if (!v || GONE.includes(v)) continue;
+      if (isAdaptive(id)) {                                   // Adaptive Lighting: an und dieses Licht nicht manuell übersteuert → „Adaptiv“
+        const manual = [].concat(this.attr(id, "manual_control") || []);
+        const mine = [st.entity_id, ...[].concat(st.attributes.entity_id || [])];
+        if (v === "on" && !manual.some((x) => mine.includes(x))) return String(this._c.mood_names?.adaptive || "Adaptiv");
+        continue;
+      }
       const name = this._c.mood_names?.[v] || (["select", "input_select"].includes(domainOf(id)) ? v : "");
       if (name) return String(name);
     }
@@ -1915,7 +1923,7 @@ const LABELS = {
   minus_icon: "Symbol −", plus_icon: "Symbol +",
 };
 const HELP = {
-  mood_entity: "Bei Hue die Auswahl „Szene“ des Raums (select). Bei anderen Entitäten stehen die Anzeigenamen im Code unter mood_names.",
+  mood_entity: "Bei Hue die Auswahl „Szene“ des Raums (select). Adaptive Lighting: den Schalter switch.adaptive_lighting_… wählen, dann steht „Adaptiv“ da. Es zählt die erste Quelle in der Liste, die gerade aktiv ist.",
   covers: "Nur bei Gruppen: Tipp während der Fahrt stoppt alle. Leer lassen = nur diese Entität.",
   state_entities: "Ihr Zustand wird hinten angehängt, z. B. aktuelle Szene (input_select) oder Temperatur.",
   show_mood: "Zeigt die zuletzt gestartete Stimmung, bis das Licht aus- und wieder eingeschaltet wird.",
