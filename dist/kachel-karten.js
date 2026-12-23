@@ -8,7 +8,7 @@
  *   custom:kachel-person    custom:kachel-luft      custom:kachel-kalender
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  */
-const VERSION = "1.28.1";
+const VERSION = "1.28.2";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -88,7 +88,7 @@ ha-card.glow{background:linear-gradient(135deg,rgba(var(--k-rgb),.32) 0%,rgba(va
 .temp{display:flex;align-items:stretch;font-weight:400;font-size:30px;line-height:.78;white-space:nowrap;letter-spacing:-1px;padding-top:2px}
 .temp .f{display:flex;flex-direction:column;justify-content:space-between;margin-left:1px;font-size:.5em;letter-spacing:0}
 .temp .f b{font-weight:400;font-size:1.35em;line-height:.6}
-.temp .f small{font-size:1em;line-height:.78;opacity:.6}
+.temp .f small{font-size:1em;line-height:.78;opacity:.6;position:relative;top:-.14em}   /* Unterkante auf Höhe der Zahl */
 .info{width:100%;box-sizing:border-box;padding:0 8px;margin-top:7px;text-align:left}
 .info div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--primary-text-color)}
 .name{font-size:var(--k-name);font-weight:600;line-height:var(--ha-line-height-normal,1.6);letter-spacing:.1px}
@@ -578,7 +578,7 @@ class KachelBase extends HTMLElement {
       const el = document.createElement(kind === "temp" ? "div" : kind);
       if (kind === "temp") el.className = "temp";
       if (kind === "img") el.alt = "";
-      box.style.justifyContent = kind === "temp" ? "flex-start" : "";
+      box.style.justifyContent = kind === "temp" && !this.wide ? "flex-start" : "";   // horizontal: mittig im Symbolfeld
       box.style.width = kind === "temp" && !this.wide ? "auto" : "";   // horizontal: normale Symbolbreite, Name bleibt an seinem Platz
       box.style.marginLeft = kind === "temp" && !this.wide ? "8px" : "";
       box.replaceChildren(el);
