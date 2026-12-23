@@ -21,6 +21,10 @@ Kachelkarten für Home Assistant mit visuellem Editor auf Deutsch.
 
 Die Karten stehen dann unter „Karte hinzufügen“ (Suche: „Kachel“).
 
+## Neu in 1.25.0
+
+- **Licht:** Hue-Auswahl „Szene“ direkt als Quelle (`mood_entity: select.kueche_szene`), Szenennamen und Liste kommen automatisch; mehrere Quellen möglich
+
 ## Neu in 1.24.0
 
 - **Licht:** aktive Stimmung als Zustand auch auf der großen Kachel (`mood_entity`, `mood_names`)

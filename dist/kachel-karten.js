@@ -8,7 +8,7 @@
  *   custom:kachel-person    custom:kachel-luft      custom:kachel-kalender
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  */
-const VERSION = "1.24.0";
+const VERSION = "1.25.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -347,6 +347,18 @@ class KachelBase extends HTMLElement {
     window.dispatchEvent(ev);
   }
 
+  /* Aktive Lichtstimmung: Hue-Auswahl (select) liefert den Namen direkt, andere Entitäten über mood_names; die erste Quelle mit Namen zählt */
+  moodName(st) {
+    if (st.state !== "on") return "";
+    for (const id of [].concat(this._c.mood_entity || [])) {
+      const v = this.is(id);
+      if (!v || GONE.includes(v)) continue;
+      const name = this._c.mood_names?.[v] || (["select", "input_select"].includes(domainOf(id)) ? v : "");
+      if (name) return String(name);
+    }
+    return "";
+  }
+
   /* Eigener Text je Zustand (state_texts: { on: "Läuft" }) */
   ownState(st) { const t = this._c.state_texts?.[st?.state]; return t ? String(t) : undefined; }
   ownStateOf() { return undefined; }
@@ -670,11 +682,11 @@ class KachelLicht extends KachelBase {
     return [
       { name: "button_icon", selector: { icon: {} } },
       { name: "count_on", selector: { boolean: {} } },
-      { name: "mood_entity", selector: { entity: {} } },
+      { name: "mood_entity", selector: { entity: { multiple: true } } },
       { name: "moods", selector: { entity: { domain: ["scene", "script"], multiple: true } } },
       ...(c.moods?.length ? [{ name: "mood_icon", selector: { icon: {} } }, { name: "show_mood", selector: { boolean: {} } }] : [])];
   }
-  watched() { return [this._c.mood_entity, ...this._members(), ...(this._c.moods || [])]; }
+  watched() { return [...[].concat(this._c.mood_entity || []), ...this._members(), ...(this._c.moods || [])]; }
   /* Zuletzt gestartete Stimmung, solange das Licht seitdem nicht aus- und wieder eingeschaltet wurde */
   extraText(st) {
     if (!this._c.show_mood || st.state !== "on") return "";
@@ -687,8 +699,8 @@ class KachelLicht extends KachelBase {
     return Array.isArray(ids) ? ids : [];
   }
   stateText(st) {
-    const v = st.state === "on" && this.is(this._c.mood_entity), mood = v && this._c.mood_names?.[v];
-    if (mood) return String(mood);        // aktive Stimmung statt „An · 60 %“
+    const mood = this.moodName(st);
+    if (mood) return mood;                // aktive Stimmung statt „An · 60 %“
     const ids = this._members();
     if (ids.length && st.state === "on") return `${ids.filter((id) => this.is(id) === "on").length} an`;
     return super.stateText(st);
@@ -719,25 +731,29 @@ class KachelToggle extends KachelBase {
   static domains = ["input_boolean", "switch", "light", "automation", "fan", "siren", "humidifier"];
   static color = "green";
   static defaults = { state_content: ["state"], show_moods: false, mood_icon: "mdi:palette-outline" };
-  static schema(c) { return domainOf(c.entity) === "light" ? [{ name: "mood_entity", selector: { entity: {} } },
-    ...(c.mood_names ? [{ name: "show_moods", selector: { boolean: {} } }] : []), ...(c.show_moods ? [{ name: "mood_icon", selector: { icon: {} } }] : [])] : []; }
+  static schema(c) { return domainOf(c.entity) === "light" ? [{ name: "mood_entity", selector: { entity: { multiple: true } } },
+    ...(c.mood_names || c.mood_entity?.length ? [{ name: "show_moods", selector: { boolean: {} } }] : []), ...(c.show_moods ? [{ name: "mood_icon", selector: { icon: {} } }] : [])] : []; }
   static suits(hass, id) { return super.suits(hass, id) && domainOf(id) !== "light"; }
-  watched() { return [this._c.mood_entity]; }
+  watched() { return [].concat(this._c.mood_entity || []); }
   /* Licht an und Stimmung bekannt: Name der Stimmung statt „An · 60 %“ */
   stateText(st) {
-    const v = st.state === "on" && this.is(this._c.mood_entity), name = v && this._c.mood_names?.[v];
-    return name ? String(name) : super.stateText(st);
+    return this.moodName(st) || super.stateText(st);
   }
   disconnectedCallback() { clearTimeout(this._wait); this._want = undefined; }
   buttons(st) {
-    const c = this._c, names = c.mood_names || {}, own = domainOf(c.mood_entity);
-    const flip = ["switch", "input_boolean"].includes(own);       // Stimmung über einen Schalter (on/off) oder über Szenen/Skripte
-    const list = !c.show_moods || st.state === "unavailable" ? [] : Object.keys(names).filter((k) => (flip ? ["on", "off"].includes(k) : ["scene", "script"].includes(domainOf(k)) && this.st(k)));
+    const c = this._c, names = { ...c.mood_names }, src = [].concat(c.mood_entity || []);
+    const sel = src.find((id) => ["select", "input_select"].includes(domainOf(id)) && this.st(id));   // Hue: Szenen des Raums
+    const sw = src.find((id) => ["switch", "input_boolean"].includes(domainOf(id)));                  // Stimmung über einen Schalter (on/off)
+    const picks = (sel && this.attr(sel, "options")) || [];
+    const list = !c.show_moods || st.state === "unavailable" ? [] : [...new Set([...picks,
+      ...Object.keys(names).filter((k) => (["on", "off"].includes(k) ? sw : ["scene", "script"].includes(domainOf(k)) && this.st(k)))])];
+    const now = this.moodName(st);
     return [this.switchButton(st), list.length > 0 && { id: "m", icon: c.mood_icon, keep: true, label: "Stimmung", options: list, names,
-      value: st.state === "on" ? this.is(c.mood_entity) : "",
+      value: now ? list.find((k) => (names[k] || k) === now) : "",
       choose: (k) => {
-        if (!flip) return this.call(`${domainOf(k)}.turn_on`, {}, { entity_id: k });
-        this.call(`${own}.turn_${k}`, {}, { entity_id: c.mood_entity });
+        if (picks.includes(k)) return this.call(`${domainOf(sel)}.select_option`, { option: k }, { entity_id: sel });
+        if (!["on", "off"].includes(k)) return this.call(`${domainOf(k)}.turn_on`, {}, { entity_id: k });
+        this.call(`${domainOf(sw)}.turn_${k}`, {}, { entity_id: sw });
         if (st.state !== "on") this.call("light.turn_on", {}, { entity_id: st.entity_id });
       } }];
   }
@@ -1899,7 +1915,7 @@ const LABELS = {
   minus_icon: "Symbol −", plus_icon: "Symbol +",
 };
 const HELP = {
-  mood_entity: "Zum Beispiel ein Sensor mit der aktiven Szene. Die Anzeigenamen stehen im Code unter mood_names.",
+  mood_entity: "Bei Hue die Auswahl „Szene“ des Raums (select). Bei anderen Entitäten stehen die Anzeigenamen im Code unter mood_names.",
   covers: "Nur bei Gruppen: Tipp während der Fahrt stoppt alle. Leer lassen = nur diese Entität.",
   state_entities: "Ihr Zustand wird hinten angehängt, z. B. aktuelle Szene (input_select) oder Temperatur.",
   show_mood: "Zeigt die zuletzt gestartete Stimmung, bis das Licht aus- und wieder eingeschaltet wird.",
@@ -1922,7 +1938,7 @@ const HELP = {
   mode_entity: "Leer lassen = − und + verstellen die Soll-Temperatur.",
   remote_device: "Leer lassen = keine Kanal-Buttons.",
 };
-const LISTS = ["state_entities", "extra_entities", "sources", "favorites", "moods", "stages", "info_entities", "extra_calendars", "covers", "alarm_modes"];
+const LISTS = ["state_entities", "extra_entities", "sources", "favorites", "moods", "stages", "info_entities", "extra_calendars", "covers", "alarm_modes", "mood_entity"];
 const px = (min, max) => ({ number: { min, max, step: 1, mode: "slider", unit_of_measurement: "px" } });
 
 /* ha-form wird von Home Assistant erst bei Bedarf geladen */
