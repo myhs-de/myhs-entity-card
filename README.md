@@ -21,6 +21,11 @@ Kachelkarten für Home Assistant mit visuellem Editor auf Deutsch.
 
 Die Karten stehen dann unter „Karte hinzufügen“ (Suche: „Kachel“).
 
+## Neu in 1.21.0
+
+- **Alarm:** ein Button je Modus (`show_buttons: true`, `alarm_modes`), der aktuelle Modus ist ausgegraut
+- **Kamera (Zeile):** eigener Button (`button_action`, `button_icon`)
+
 ## Neu in 1.20.0
 
 - **Sensor / Auswahl:** Update-Entitäten mit Installieren-Button, Auswahlliste für Quellen und Lichteffekte (`show_options: true`)

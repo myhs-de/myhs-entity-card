@@ -8,7 +8,7 @@
  *   custom:kachel-person    custom:kachel-luft      custom:kachel-kalender
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  */
-const VERSION = "1.20.0";
+const VERSION = "1.21.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -1069,6 +1069,8 @@ class KachelLuft extends KachelInfo {
   }
 }
 
+const ALARM_MODES = { armed_home: ["Zuhause", "arm_home", "mdi:home"], armed_away: ["Abwesend", "arm_away", "mdi:shield-lock"],
+  armed_night: ["Nacht", "arm_night", "mdi:weather-night"], armed_vacation: ["Urlaub", "arm_vacation", "mdi:airplane"], disarmed: ["Unscharf", "disarm", "mdi:shield-off"] };
 class KachelAlarm extends KachelInfo {
   static domains = ["alarm_control_panel"];
   static color = "green";
@@ -1077,7 +1079,8 @@ class KachelAlarm extends KachelInfo {
   iconName() { return this._c.icon || "mdi:shield"; }
   static schema(c) {
     return [{ name: "show_buttons", selector: { boolean: {} } },
-      ...(c.show_buttons ? [{ name: "arm_mode", selector: { select: { mode: "dropdown", options: [
+      ...(c.show_buttons ? [{ name: "alarm_modes", selector: { select: { multiple: true, mode: "dropdown", options: Object.entries(ALARM_MODES).map(([value, [label]]) => ({ value, label })) } } }] : []),
+      ...(c.show_buttons && c.alarm_modes?.length ? c.alarm_modes.filter((m) => ALARM_MODES[m]).map((m) => ({ name: `${m}_icon`, selector: { icon: {} } })) : c.show_buttons ? [{ name: "arm_mode", selector: { select: { mode: "dropdown", options: [
         { value: "arm_away", label: "Abwesend" }, { value: "arm_home", label: "Zu Hause" }, { value: "arm_night", label: "Nacht" }, { value: "arm_vacation", label: "Urlaub" }] } } },
       { type: "grid", name: "", schema: [{ name: "arm_icon", selector: { icon: {} } }, { name: "disarm_icon", selector: { icon: {} } }] }] : [INFO_FIELD])];
   }
@@ -1093,6 +1096,11 @@ class KachelAlarm extends KachelInfo {
     const more = () => fire(this, "hass-more-info", { entityId: id });   // Code-Eingabe übernimmt Home Assistant
     const go = (service, code, ask) => () => (code ? more() : this.action({ entity: id, tap_action: { action: "perform-action",
       perform_action: `alarm_control_panel.${service}`, target: { entity_id: id }, ...(ask ? { confirmation: { text: ask } } : {}) } }));
+    if (c.alarm_modes?.length) return c.alarm_modes.filter((m) => ALARM_MODES[m]).map((m) => {   // ein Button je Modus, der aktuelle ist ausgegraut
+      const [label, service, icon] = ALARM_MODES[m], now = st.state === m, dis = m === "disarmed";
+      return { id: m, icon: c[`${m}_icon`] || icon, label, dim: now, disabled: gone || now,
+        tap: go(`alarm_${service}`, st.attributes.code_format && (dis || st.attributes.code_arm_required !== false), dis && `${this._name(st)} wirklich unscharf schalten?`) };
+    });
     return [
       { id: "a", icon: c.arm_icon, label: "Scharf schalten", dim: !off, disabled: gone || !off,
         tap: go(`alarm_${c.arm_mode}`, st.attributes.code_format && st.attributes.code_arm_required !== false) },
@@ -1293,11 +1301,14 @@ class KachelKamera extends KachelFlex {
   setConfig(config) { super.setConfig(config?.layout === "horizontal" ? { show_picture: true, ...config } : config); }
   static domains = ["camera"];
   static color = "blue";
-  static defaults = { state_content: ["state"], size: "wide", refresh: 10, show_picture: false };
-  static schema(c) { return c.layout === "horizontal" ? [] : [SIZE_FIELD, { name: "refresh", selector: { number: { min: 2, max: 300, mode: "box", unit_of_measurement: "s" } } }]; }
+  static defaults = { state_content: ["state"], size: "wide", refresh: 10, show_picture: false, button_icon: "mdi:video" };
+  static schema(c) { return c.layout === "horizontal" ? [{ name: "button_action", selector: { ui_action: { default_action: "none" } } }, { name: "button_icon", selector: { icon: {} } }] : [SIZE_FIELD, { name: "refresh", selector: { number: { min: 2, max: 300, mode: "box", unit_of_measurement: "s" } } }]; }
   activeColor() { return COLORS[this._c.color] ? undefined : "blue"; }
   glowing(st) { return st.state === "recording"; }
-  buttons() { return []; }
+  buttons(st) {
+    return [this.wide && this._has("button_action") && { id: "own", icon: this._c.button_icon, label: "Ausführen",
+      tap: () => this.action({ entity: st.entity_id, tap_action: this._c.button_action }) }];
+  }
   _build() {
     super._build();
     const cam = document.createElement("div");
@@ -1801,6 +1812,8 @@ class KachelKlima extends KachelBase {
 /*  Visueller Editor                                                       */
 /* ======================================================================= */
 const LABELS = {
+  alarm_modes: "Buttons für diese Modi", armed_home_icon: "Symbol Zuhause", armed_away_icon: "Symbol Abwesend", armed_night_icon: "Symbol Nacht",
+  armed_vacation_icon: "Symbol Urlaub", disarmed_icon: "Symbol Unscharf",
   show_options: "Auswahlliste anzeigen (Quelle bzw. Effekt)", covers: "Einzelne Antriebe der Gruppe",
   button_transparency: "Transparenz der Buttons",
   button_style: "Farbe der Buttons",
@@ -1863,7 +1876,7 @@ const HELP = {
   mode_entity: "Leer lassen = − und + verstellen die Soll-Temperatur.",
   remote_device: "Leer lassen = keine Kanal-Buttons.",
 };
-const LISTS = ["state_entities", "extra_entities", "sources", "favorites", "moods", "stages", "info_entities", "extra_calendars", "covers"];
+const LISTS = ["state_entities", "extra_entities", "sources", "favorites", "moods", "stages", "info_entities", "extra_calendars", "covers", "alarm_modes"];
 const px = (min, max) => ({ number: { min, max, step: 1, mode: "slider", unit_of_measurement: "px" } });
 
 /* ha-form wird von Home Assistant erst bei Bedarf geladen */
