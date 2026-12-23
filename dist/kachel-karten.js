@@ -8,7 +8,7 @@
  *   custom:kachel-person    custom:kachel-luft      custom:kachel-kalender
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  */
-const VERSION = "1.18.0";
+const VERSION = "1.19.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -65,7 +65,7 @@ for (const t of ["pointerdown", "touchstart"]) window.addEventListener?.(t, () =
 /* ---------- Standardwerte ---------- */
 const LOOK = {
   layout: "vertical", headline: "name", show_area: false, corner: "none", compact: true, button_style: "gray",
-  show_picture: true, show_state: true, glow: true, haptic: true, percent_on_change: false,
+  show_picture: true, show_name: true, show_state: true, glow: true, haptic: true, percent_on_change: false,
   icon_size: 28, name_size: 16, state_size: 12, button_height: 42,
 };
 
@@ -396,6 +396,8 @@ class KachelBase extends HTMLElement {
       if (more.length) state = [state, ...more].filter(Boolean).join(" · ");
     }
     const room = c.show_area ? this.area(st)?.name : "";
+    if (c.show_name === false)   // ohne Name: Zustand groß; bei Kacheln bleibt die zweite Zeile als Platzhalter, damit die Karte gleich hoch bleibt
+      return [state, (room && room !== state ? room : "") || (c.layout === "horizontal" ? "" : "\u00a0")];
     if (c.headline === "below" && state) return [[name, room && !name.includes(room) ? room : ""].filter(Boolean).join(" · "), state];
     const [big, small] = c.headline === "state" && state ? [state, name] : [name, state];
     return [big, [small, room && !name.includes(room) && room !== small ? room : ""].filter(Boolean).join(" · ")];
@@ -504,7 +506,7 @@ class KachelBase extends HTMLElement {
     e.name.textContent = big;
     e.state.textContent = small;
     e.state.hidden = !small;
-    this._card.classList.toggle("flip", c.headline === "below" && !!small);
+    this._card.classList.toggle("flip", c.headline === "below" && c.show_name !== false && !!small);
 
     const pic = c.show_picture && (st.attributes.entity_picture_local || st.attributes.entity_picture);
     const txt = this.iconText(st);
@@ -1796,7 +1798,7 @@ const LABELS = {
   corner: "Oben rechts anzeigen", corner_text: "Text oben rechts",
   favorites: "Lieblingssender (Schnellwahl)", show_shuffle: "Zufallswiedergabe", show_repeat: "Wiederholen",
   headline: "Textaufbau", show_area: "Raum anzeigen", count_on: "Anzahl eingeschalteter Lichter zeigen",
-  moods: "Stimmungen (Szenen/Skripte)", mood_icon: "Symbol Stimmungen", show_mood: "Aktive Stimmung im Zustand zeigen", show_title: "Bei Wiedergabe Sender bzw. Titel statt Zustand", percent_on_change: "Prozente nur beim Ändern zeigen", state_entities: "Weitere Werte im Zustand", previous_icon: "Symbol Zurück", next_icon: "Symbol Weiter",
+  moods: "Stimmungen (Szenen/Skripte)", mood_icon: "Symbol Stimmungen", show_mood: "Aktive Stimmung im Zustand zeigen", show_title: "Bei Wiedergabe Sender bzw. Titel statt Zustand", percent_on_change: "Prozente nur beim Ändern zeigen", show_name: "Name anzeigen", state_entities: "Weitere Werte im Zustand", previous_icon: "Symbol Zurück", next_icon: "Symbol Weiter",
   layout: "Anordnung", show_volume: "Leiser/Lauter anzeigen",
   entity: "Entität", name: "Name", icon: "Symbol", color: "Farbe", state_content: "Zustandsanzeige",
   tap_action: "Beim Antippen", hold_action: "Beim Gedrückthalten",
@@ -1922,7 +1924,7 @@ class KachelEditor extends HTMLElement {
         { name: "state_content", selector: { ui_state_content: {} }, context: { filter_entity: "entity" } },
         { name: "state_entities", selector: { entity: { multiple: true } } },
         { type: "grid", name: "", schema: [
-          ...[...(c.layout === "horizontal" ? [] : ["compact"]), "show_state", "percent_on_change", "show_area", "show_picture", "glow", "haptic"].map((name) => ({ name, selector: { boolean: {} } })),
+          ...[...(c.layout === "horizontal" ? [] : ["compact"]), "show_name", "show_state", "percent_on_change", "show_area", "show_picture", "glow", "haptic"].map((name) => ({ name, selector: { boolean: {} } })),
           { name: "icon_size", selector: px(20, 60) }, { name: "button_height", selector: px(32, 64) },
           { name: "name_size", selector: px(12, 24) }, { name: "state_size", selector: px(10, 20) }] }] },
       ...(stateList(this._hass, c.entity).length ? [{ type: "expandable", name: "", flatten: true, title: "Eigene Zustandstexte", icon: "mdi:form-textbox", schema: [
