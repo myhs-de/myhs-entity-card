@@ -8,7 +8,7 @@
  *   custom:kachel-person    custom:kachel-luft      custom:kachel-kalender
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  */
-const VERSION = "1.16.0";
+const VERSION = "1.17.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -1376,12 +1376,19 @@ class KachelAudio extends KachelBase {
   static icons = { icon: "local:music-note", play_icon: "local:control-play", pause_icon: "local:control-pause", down_icon: "local:volume-down", up_icon: "local:volume-up" };
   static domains = ["media_player"];
   static color = "cyan";
-  static defaults = { state_content: ["state", "volume_level"], source_when_idle: true, show_volume: true,
+  static defaults = { state_content: ["state", "volume_level"], source_when_idle: true, show_volume: true, show_title: true,
     play_icon: "mdi:play", pause_icon: "mdi:pause", down_icon: "mdi:volume-minus", up_icon: "mdi:volume-plus" };
+  /* Bei Wiedergabe Sender (Radio) bzw. Titel statt „Wiedergabe“ */
+  stateText(st) {
+    const a = st.attributes, t = this._c.show_title && st.state === "playing" ? a.media_channel || a.media_title : "";
+    if (!t) return super.stateText(st);
+    return [].concat(this._c.state_content ?? "state").map((k) => (k === "state" ? t : this.contentText(st, [k]))).filter(Boolean).join(" · ");
+  }
   static schema(c, hass) {
     const list = hass?.states[c.entity]?.attributes.source_list || [];
     return [
       { name: "show_volume", selector: { boolean: {} } },
+      { name: "show_title", selector: { boolean: {} } },
       ...(c.layout === "horizontal" ? [] : [{ name: "source_when_idle", selector: { boolean: {} } }]),
       ...(c.layout !== "horizontal" && c.source_when_idle !== false && list.length
         ? [{ name: "sources", selector: { select: { multiple: true, mode: "dropdown", custom_value: true, options: list } } }] : []),
@@ -1426,7 +1433,7 @@ class KachelPlayer extends KachelAudio {
       { name: "volume_style", selector: { select: { mode: "box", options: [
         { value: "buttons", label: "Leiser/Lauter-Buttons" }, { value: "slider", label: "Schieberegler" }] } } },
       { type: "grid", name: "", schema: [{ name: "show_source", selector: { boolean: {} } }, { name: "show_skip", selector: { boolean: {} } }] },
-      ...super.schema({ ...c, layout: undefined, source_when_idle: c.show_source }, hass).filter((x) => x.name !== "source_when_idle").map((x) => (x.title !== "Button-Symbole" ? x : { ...x, schema: [
+      ...super.schema({ ...c, layout: undefined, source_when_idle: c.show_source }, hass).filter((x) => !["source_when_idle", "show_title"].includes(x.name)).map((x) => (x.title !== "Button-Symbole" ? x : { ...x, schema: [
       { type: "grid", name: "", schema: ["play_icon", "pause_icon", "down_icon", "up_icon", "source_icon", ...(c.show_skip ? ["previous_icon", "next_icon"] : [])].map((name) => ({ name, selector: { icon: {} } })) }] }))];
   }
   get wide() { return false; }
@@ -1775,7 +1782,7 @@ const LABELS = {
   corner: "Oben rechts anzeigen", corner_text: "Text oben rechts",
   favorites: "Lieblingssender (Schnellwahl)", show_shuffle: "Zufallswiedergabe", show_repeat: "Wiederholen",
   headline: "Textaufbau", show_area: "Raum anzeigen", count_on: "Anzahl eingeschalteter Lichter zeigen",
-  moods: "Stimmungen (Szenen/Skripte)", mood_icon: "Symbol Stimmungen", show_mood: "Aktive Stimmung im Zustand zeigen", state_entities: "Weitere Werte im Zustand", previous_icon: "Symbol Zurück", next_icon: "Symbol Weiter",
+  moods: "Stimmungen (Szenen/Skripte)", mood_icon: "Symbol Stimmungen", show_mood: "Aktive Stimmung im Zustand zeigen", show_title: "Bei Wiedergabe Sender bzw. Titel statt Zustand", state_entities: "Weitere Werte im Zustand", previous_icon: "Symbol Zurück", next_icon: "Symbol Weiter",
   layout: "Anordnung", show_volume: "Leiser/Lauter anzeigen",
   entity: "Entität", name: "Name", icon: "Symbol", color: "Farbe", state_content: "Zustandsanzeige",
   tap_action: "Beim Antippen", hold_action: "Beim Gedrückthalten",
