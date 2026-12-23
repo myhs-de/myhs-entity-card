@@ -8,7 +8,7 @@
  *   custom:kachel-person    custom:kachel-luft      custom:kachel-kalender
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  */
-const VERSION = "1.26.0";
+const VERSION = "1.27.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -173,7 +173,8 @@ button.toggle.on .knob{transform:translateX(calc(var(--k-btn) * .73 - 8px))}
 :host(.fill){height:100%}
 :host(.fill) ha-card:not(.row){height:100%}
 .row .source.mini{flex:none;width:var(--k-btn);height:var(--k-btn);padding:0}
-.row .source.mini ha-icon:last-of-type{display:none}
+.row .source.mini:not(.mood) ha-icon:last-of-type{display:none}
+.row .source.mini.mood{width:calc(var(--k-btn) * 1.45)}   /* wie Quelle der breiten Audio-Karte */
 /* Feld mit Symbol und Text */
 button.both{gap:7px;padding:0 10px;--mdc-icon-size:18px}
 button.both>span{padding:0}
@@ -365,6 +366,27 @@ class KachelBase extends HTMLElement {
       if (name) return String(name);
     }
     return "";
+  }
+
+  /* Stimmungs-Button: Hue-Szenenauswahl (select), Szenen/Skripte (moods, mood_names) und Schalter (on/off) */
+  moodButton(st, extra = []) {
+    const c = this._c, names = { ...c.mood_names }, src = [].concat(c.mood_entity || []);
+    const sel = src.find((id) => ["select", "input_select"].includes(domainOf(id)) && this.st(id));   // Hue: Szenen des Raums
+    const sw = src.find((id) => ["switch", "input_boolean"].includes(domainOf(id)) && !isAdaptive(id)); // Stimmung über einen Schalter (on/off)
+    const picks = (sel && this.attr(sel, "options")) || [];
+    for (const id of extra) if (!names[id]) names[id] = this.attr(id, "friendly_name") || id;
+    const list = st.state === "unavailable" ? [] : [...new Set([...picks,
+      ...Object.keys(names).filter((k) => (["on", "off"].includes(k) ? sw : ["scene", "script"].includes(domainOf(k)) && this.st(k)))])];
+    if (!list.length) return false;
+    const now = this.moodName(st);
+    return { id: "m", icon: c.mood_icon, keep: true, mood: true, label: "Stimmung", options: list, names,
+      value: now ? list.find((k) => (names[k] || k) === now) || "" : "",
+      choose: (k) => {
+        if (picks.includes(k)) return this.call(`${domainOf(sel)}.select_option`, { option: k }, { entity_id: sel });
+        if (!["on", "off"].includes(k)) return this.call(`${domainOf(k)}.turn_on`, {}, { entity_id: k });
+        this.call(`${domainOf(sw)}.turn_${k}`, {}, { entity_id: sw });
+        if (st.state !== "on") this.call("light.turn_on", {}, { entity_id: st.entity_id });
+      } };
   }
 
   /* Eigener Text je Zustand (state_texts: { on: "Läuft" }) */
@@ -657,7 +679,7 @@ class KachelBase extends HTMLElement {
   }
   _makeSource(i, b) {
     const el = document.createElement("div");
-    el.className = b.icon ? "source mini" : "source";
+    el.className = (b.icon ? "source mini" : "source") + (b.mood ? " mood" : "");
     el.innerHTML = `${b.icon ? "<ha-icon></ha-icon>" : "<span></span>"}<ha-icon icon="mdi:chevron-down"></ha-icon><select></select>`;
     const sel = el.querySelector("select");
     sel.addEventListener("change", () => { if (sel.value) { this.haptic("light"); this._defs[i].choose(sel.value); if (b.icon && !b.keep) sel.value = ""; } });
@@ -717,9 +739,7 @@ class KachelLicht extends KachelBase {
     const moods = (this._c.moods || []).filter((id) => this.st(id));
     return [
       { id: "t", icon: this._c.button_icon, label: "Ein/Aus", tap: () => this.call("light.toggle", {}, { entity_id: st.entity_id }) },
-      !this.wide && moods.length > 0 && { id: "m", icon: this._c.mood_icon, label: "Stimmung", options: moods,
-        names: Object.fromEntries(moods.map((id) => [id, this.attr(id, "friendly_name") || id])),
-        choose: (id) => this.call(`${domainOf(id)}.turn_on`, {}, { entity_id: id }) }];
+      this.moodButton(st, moods)];
   }
 }
 
@@ -748,23 +768,7 @@ class KachelToggle extends KachelBase {
     return this.moodName(st) || super.stateText(st);
   }
   disconnectedCallback() { clearTimeout(this._wait); this._want = undefined; }
-  buttons(st) {
-    const c = this._c, names = { ...c.mood_names }, src = [].concat(c.mood_entity || []);
-    const sel = src.find((id) => ["select", "input_select"].includes(domainOf(id)) && this.st(id));   // Hue: Szenen des Raums
-    const sw = src.find((id) => ["switch", "input_boolean"].includes(domainOf(id)));                  // Stimmung über einen Schalter (on/off)
-    const picks = (sel && this.attr(sel, "options")) || [];
-    const list = !c.show_moods || st.state === "unavailable" ? [] : [...new Set([...picks,
-      ...Object.keys(names).filter((k) => (["on", "off"].includes(k) ? sw : ["scene", "script"].includes(domainOf(k)) && this.st(k)))])];
-    const now = this.moodName(st);
-    return [this.switchButton(st), list.length > 0 && { id: "m", icon: c.mood_icon, keep: true, label: "Stimmung", options: list, names,
-      value: now ? list.find((k) => (names[k] || k) === now) : "",
-      choose: (k) => {
-        if (picks.includes(k)) return this.call(`${domainOf(sel)}.select_option`, { option: k }, { entity_id: sel });
-        if (!["on", "off"].includes(k)) return this.call(`${domainOf(k)}.turn_on`, {}, { entity_id: k });
-        this.call(`${domainOf(sw)}.turn_${k}`, {}, { entity_id: sw });
-        if (st.state !== "on") this.call("light.turn_on", {}, { entity_id: st.entity_id });
-      } }];
-  }
+  buttons(st) { return [this.switchButton(st), this._c.show_moods && this.moodButton(st)]; }
 }
 
 /* --- Sensoren und Auswahlfelder --- */
