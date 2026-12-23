@@ -8,7 +8,7 @@
  *   custom:kachel-person    custom:kachel-luft      custom:kachel-kalender
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  */
-const VERSION = "1.17.0";
+const VERSION = "1.18.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -28,6 +28,8 @@ const rgbOf = (c) => `var(--custom_rgb_${c}, ${COLORS[c][1]})`;
 const colorOf = (c) => `var(--custom_${c}, rgb(${rgbOf(c)}))`;
 
 const GONE = ["unavailable", "unknown"];
+const PCT = ["brightness", "volume_level", "current_position", "current_tilt_position", "percentage"];
+const PCT_TIME = 3000;                       // so lange bleibt der Prozentwert nach einer Änderung sichtbar
 const TV_OFF = ["off", "standby", ...GONE];
 const domainOf = (id) => (id || "").split(".")[0];
 const slug = (s) =>
@@ -63,7 +65,7 @@ for (const t of ["pointerdown", "touchstart"]) window.addEventListener?.(t, () =
 /* ---------- Standardwerte ---------- */
 const LOOK = {
   layout: "vertical", headline: "name", show_area: false, corner: "none", compact: true, button_style: "gray",
-  show_picture: true, show_state: true, glow: true, haptic: true,
+  show_picture: true, show_state: true, glow: true, haptic: true, percent_on_change: false,
   icon_size: 28, name_size: 16, state_size: 12, button_height: 42,
 };
 
@@ -347,7 +349,7 @@ class KachelBase extends HTMLElement {
   ownState(st) { const t = this._c.state_texts?.[st?.state]; return t ? String(t) : undefined; }
   ownStateOf() { return undefined; }
   extraText() { return ""; }                // z. B. aktive Stimmung beim Licht
-  contentText(st, content) {
+  contentText(st, content, fallback = true) {
     const h = this._hass, reg = h.entities?.[st.entity_id], dev = h.devices?.[reg?.device_id];
     const area = this.area(st);
     const parts = [].concat(content ?? "state").map((k) => {
@@ -363,9 +365,21 @@ class KachelBase extends HTMLElement {
       const v = st.attributes[k];
       if (v === undefined || v === null || v === "") return undefined;
       if (v === 0 && ["current_position", "brightness", "percentage"].includes(k)) return undefined;   // "Geschlossen" statt "Geschlossen · 0 %"
+      if (this._c.percent_on_change && PCT.includes(k) && !this._recent(st.entity_id + k, v)) return undefined;
       return h.formatEntityAttributeValue(st, k);
     }).filter(Boolean);
-    return parts.length ? parts.join(" · ") : h.formatEntityState(st);
+    return parts.length ? parts.join(" · ") : fallback ? h.formatEntityState(st) : "";
+  }
+  /* Prozentwert nur kurz nach einer Änderung zeigen */
+  _recent(key, v) {
+    const m = (this._pv ||= {}), now = Date.now(), old = m[key];
+    if (!old) { m[key] = { v, t: 0 }; return false; }       // erster Wert nach dem Laden: nicht zeigen
+    if (old.v !== v) {
+      m[key] = { v, t: now };
+      clearTimeout(this._pvT);
+      this._pvT = setTimeout(() => this._update(true), PCT_TIME + 50);
+    }
+    return now - m[key].t < PCT_TIME;
   }
   area(st) {
     const h = this._hass, reg = h.entities?.[st.entity_id];
@@ -1382,7 +1396,7 @@ class KachelAudio extends KachelBase {
   stateText(st) {
     const a = st.attributes, t = this._c.show_title && st.state === "playing" ? a.media_channel || a.media_title : "";
     if (!t) return super.stateText(st);
-    return [].concat(this._c.state_content ?? "state").map((k) => (k === "state" ? t : this.contentText(st, [k]))).filter(Boolean).join(" · ");
+    return [].concat(this._c.state_content ?? "state").map((k) => (k === "state" ? t : this.contentText(st, [k], false))).filter(Boolean).join(" · ");
   }
   static schema(c, hass) {
     const list = hass?.states[c.entity]?.attributes.source_list || [];
@@ -1782,7 +1796,7 @@ const LABELS = {
   corner: "Oben rechts anzeigen", corner_text: "Text oben rechts",
   favorites: "Lieblingssender (Schnellwahl)", show_shuffle: "Zufallswiedergabe", show_repeat: "Wiederholen",
   headline: "Textaufbau", show_area: "Raum anzeigen", count_on: "Anzahl eingeschalteter Lichter zeigen",
-  moods: "Stimmungen (Szenen/Skripte)", mood_icon: "Symbol Stimmungen", show_mood: "Aktive Stimmung im Zustand zeigen", show_title: "Bei Wiedergabe Sender bzw. Titel statt Zustand", state_entities: "Weitere Werte im Zustand", previous_icon: "Symbol Zurück", next_icon: "Symbol Weiter",
+  moods: "Stimmungen (Szenen/Skripte)", mood_icon: "Symbol Stimmungen", show_mood: "Aktive Stimmung im Zustand zeigen", show_title: "Bei Wiedergabe Sender bzw. Titel statt Zustand", percent_on_change: "Prozente nur beim Ändern zeigen", state_entities: "Weitere Werte im Zustand", previous_icon: "Symbol Zurück", next_icon: "Symbol Weiter",
   layout: "Anordnung", show_volume: "Leiser/Lauter anzeigen",
   entity: "Entität", name: "Name", icon: "Symbol", color: "Farbe", state_content: "Zustandsanzeige",
   tap_action: "Beim Antippen", hold_action: "Beim Gedrückthalten",
@@ -1908,7 +1922,7 @@ class KachelEditor extends HTMLElement {
         { name: "state_content", selector: { ui_state_content: {} }, context: { filter_entity: "entity" } },
         { name: "state_entities", selector: { entity: { multiple: true } } },
         { type: "grid", name: "", schema: [
-          ...[...(c.layout === "horizontal" ? [] : ["compact"]), "show_state", "show_area", "show_picture", "glow", "haptic"].map((name) => ({ name, selector: { boolean: {} } })),
+          ...[...(c.layout === "horizontal" ? [] : ["compact"]), "show_state", "percent_on_change", "show_area", "show_picture", "glow", "haptic"].map((name) => ({ name, selector: { boolean: {} } })),
           { name: "icon_size", selector: px(20, 60) }, { name: "button_height", selector: px(32, 64) },
           { name: "name_size", selector: px(12, 24) }, { name: "state_size", selector: px(10, 20) }] }] },
       ...(stateList(this._hass, c.entity).length ? [{ type: "expandable", name: "", flatten: true, title: "Eigene Zustandstexte", icon: "mdi:form-textbox", schema: [
