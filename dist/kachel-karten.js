@@ -8,7 +8,7 @@
  *   custom:kachel-person    custom:kachel-luft      custom:kachel-kalender
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  */
-const VERSION = "1.15.0";
+const VERSION = "1.16.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -345,6 +345,8 @@ class KachelBase extends HTMLElement {
 
   /* Eigener Text je Zustand (state_texts: { on: "Läuft" }) */
   ownState(st) { const t = this._c.state_texts?.[st?.state]; return t ? String(t) : undefined; }
+  ownStateOf() { return undefined; }
+  extraText() { return ""; }                // z. B. aktive Stimmung beim Licht
   contentText(st, content) {
     const h = this._hass, reg = h.entities?.[st.entity_id], dev = h.devices?.[reg?.device_id];
     const area = this.area(st);
@@ -374,6 +376,11 @@ class KachelBase extends HTMLElement {
     const c = this._c, name = this._name(st), own = this.ownState(st);
     let state = c.show_state ? this.stateText(st) : "";
     if (state && own && !state.includes(own)) state = own;   // Karten mit eigenem Zustandstext
+    if (c.show_state) {                                       // weitere Werte hinten anhängen
+      const more = [this.extraText(st), ...(c.state_entities || []).map((id) => this.st(id))
+        .filter((x) => x && !GONE.includes(x.state)).map((x) => this.ownStateOf(x) ?? this._hass.formatEntityState(x))].filter(Boolean);
+      if (more.length) state = [state, ...more].filter(Boolean).join(" · ");
+    }
     const room = c.show_area ? this.area(st)?.name : "";
     if (c.headline === "below" && state) return [[name, room && !name.includes(room) ? room : ""].filter(Boolean).join(" · "), state];
     const [big, small] = c.headline === "state" && state ? [state, name] : [name, state];
@@ -428,7 +435,7 @@ class KachelBase extends HTMLElement {
   _update(force) {
     const h = this._hass, c = this._c;
     if (!h || !c) return;
-    const now = [h.formatEntityState, h.entities, h.areas, c.button_style === "background" ? h.themes : 0, ...[c.entity, ...this.watched()].map((id) => this.st(id))];
+    const now = [h.formatEntityState, h.entities, h.areas, c.button_style === "background" ? h.themes : 0, ...[c.entity, ...this.watched(), ...(c.state_entities || [])].map((id) => this.st(id))];
     if (!force && this._last && now.length === this._last.length && now.every((v, i) => v === this._last[i])) return;
     this._last = now;
 
@@ -634,15 +641,22 @@ class KachelLicht extends KachelBase {
   static icons = { icon: "local:lightbulb-3", button_icon: "local:brightness" };
   static domains = ["light"];
   static color = "yellow";
-  static defaults = { state_content: ["state", "brightness"], button_icon: "mdi:brightness-6", count_on: false, mood_icon: "mdi:palette-outline" };
+  static defaults = { state_content: ["state", "brightness"], button_icon: "mdi:brightness-6", count_on: false, mood_icon: "mdi:palette-outline", show_mood: false };
   static schema(c) {
     return [
       { name: "button_icon", selector: { icon: {} } },
       { name: "count_on", selector: { boolean: {} } },
       { name: "moods", selector: { entity: { domain: ["scene", "script"], multiple: true } } },
-      ...(c.moods?.length ? [{ name: "mood_icon", selector: { icon: {} } }] : [])];
+      ...(c.moods?.length ? [{ name: "mood_icon", selector: { icon: {} } }, { name: "show_mood", selector: { boolean: {} } }] : [])];
   }
   watched() { return [...this._members(), ...(this._c.moods || [])]; }
+  /* Zuletzt gestartete Stimmung, solange das Licht seitdem nicht aus- und wieder eingeschaltet wurde */
+  extraText(st) {
+    if (!this._c.show_mood || st.state !== "on") return "";
+    const when = (id) => { const m = this.st(id); const t = domainOf(id) === "scene" ? m?.state : m?.attributes.last_triggered; const v = Date.parse(t); return isNaN(v) ? 0 : v; };
+    const best = (this._c.moods || []).filter((id) => this.st(id)).sort((a, b) => when(b) - when(a))[0];
+    return best && when(best) >= Date.parse(st.last_changed) - 5000 ? this.attr(best, "friendly_name") || best : "";
+  }
   _members() {
     const ids = this._c.count_on ? this.attr(this._c.entity, "entity_id") : undefined;
     return Array.isArray(ids) ? ids : [];
@@ -1761,7 +1775,7 @@ const LABELS = {
   corner: "Oben rechts anzeigen", corner_text: "Text oben rechts",
   favorites: "Lieblingssender (Schnellwahl)", show_shuffle: "Zufallswiedergabe", show_repeat: "Wiederholen",
   headline: "Textaufbau", show_area: "Raum anzeigen", count_on: "Anzahl eingeschalteter Lichter zeigen",
-  moods: "Stimmungen (Szenen/Skripte)", mood_icon: "Symbol Stimmungen", previous_icon: "Symbol Zurück", next_icon: "Symbol Weiter",
+  moods: "Stimmungen (Szenen/Skripte)", mood_icon: "Symbol Stimmungen", show_mood: "Aktive Stimmung im Zustand zeigen", state_entities: "Weitere Werte im Zustand", previous_icon: "Symbol Zurück", next_icon: "Symbol Weiter",
   layout: "Anordnung", show_volume: "Leiser/Lauter anzeigen",
   entity: "Entität", name: "Name", icon: "Symbol", color: "Farbe", state_content: "Zustandsanzeige",
   tap_action: "Beim Antippen", hold_action: "Beim Gedrückthalten",
@@ -1783,6 +1797,8 @@ const LABELS = {
   minus_icon: "Symbol −", plus_icon: "Symbol +",
 };
 const HELP = {
+  state_entities: "Ihr Zustand wird hinten angehängt, z. B. aktuelle Szene (input_select) oder Temperatur.",
+  show_mood: "Zeigt die zuletzt gestartete Stimmung, bis das Licht aus- und wieder eingeschaltet wird.",
   button_transparency: "0 % = deckend, 100 % = unsichtbar.",
   bar_max: "Zum Beispiel 3000 bei Watt. Leer lassen = kein Balken.",
   progress_entity: "Falls dein Gerät den Fortschritt selbst meldet.",
@@ -1802,7 +1818,7 @@ const HELP = {
   mode_entity: "Leer lassen = − und + verstellen die Soll-Temperatur.",
   remote_device: "Leer lassen = keine Kanal-Buttons.",
 };
-const LISTS = ["extra_entities", "sources", "favorites", "moods", "stages", "info_entities", "extra_calendars"];
+const LISTS = ["state_entities", "extra_entities", "sources", "favorites", "moods", "stages", "info_entities", "extra_calendars"];
 const px = (min, max) => ({ number: { min, max, step: 1, mode: "slider", unit_of_measurement: "px" } });
 
 /* ha-form wird von Home Assistant erst bei Bedarf geladen */
@@ -1883,6 +1899,7 @@ class KachelEditor extends HTMLElement {
           { value: "gray", label: "Grau" }, { value: "background", label: "Hintergrundfarbe" }] } } },
         { name: "button_transparency", selector: { number: { min: 0, max: 100, step: 5, mode: "slider", unit_of_measurement: "%" } } },
         { name: "state_content", selector: { ui_state_content: {} }, context: { filter_entity: "entity" } },
+        { name: "state_entities", selector: { entity: { multiple: true } } },
         { type: "grid", name: "", schema: [
           ...[...(c.layout === "horizontal" ? [] : ["compact"]), "show_state", "show_area", "show_picture", "glow", "haptic"].map((name) => ({ name, selector: { boolean: {} } })),
           { name: "icon_size", selector: px(20, 60) }, { name: "button_height", selector: px(32, 64) },
