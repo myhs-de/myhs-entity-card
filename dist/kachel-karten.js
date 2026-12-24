@@ -9,7 +9,7 @@
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  *   custom:kachel-zentral
  */
-const VERSION = "1.31.0";
+const VERSION = "1.31.1";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -1902,23 +1902,30 @@ class KachelKlima extends KachelBase {
   }
 }
 
+/* Wann ein Button der Kachel Zentral erscheint: show am Button, sonst buttons_when_active der Kachel */
+const buttonShow = (c, b) => (["always", "active", "hidden"].includes(b?.show) ? b.show : c.buttons_when_active ? "active" : "always");
+
 /* --- Zentral: fasst mehrere Entitäten zusammen („In 3 Räumen aktiv“), eigene Buttons unten --- */
 class KachelZentral extends KachelBase {
   static domains = [];
   static anyEntity = true;
   static color = "blue";
-  static defaults = { headline: "below", active_color_always: false };
+  static defaults = { headline: "below", active_color_always: false, glow: false };
   _build() { this.classList.add("central"); super._build(); }
   static suits(hass, id) { return Array.isArray(hass?.states[id]?.attributes.entity_id); }   // Vorschlag nur bei Gruppen
   static getStubConfig(hass, entities = [], fallback = []) {
     const ids = [...entities, ...fallback, ...Object.keys(hass?.states || {})];
     return { entity: ids.find((id) => this.suits(hass, id)) || ids[0] || "" };
   }
-  static schema() {
+  static schema(c = {}) {
+    const list = Array.isArray(c.buttons) ? c.buttons : [];
     return [
+      ...(list.length ? [{ type: "expandable", name: "", flatten: true, title: "Buttons", icon: "mdi:gesture-tap-button", schema: list.map((b, i) => ({
+        name: `btn__${i}`, title: `Button ${i + 1}: ${b?.label || b?.text || b?.icon || (b?.options ? "Auswahl" : "ohne Namen")}`,
+        selector: { select: { mode: "dropdown", options: [
+          { value: "always", label: "Immer zeigen" }, { value: "active", label: "Nur zeigen, wenn aktiv" }, { value: "hidden", label: "Ausblenden" }] } } })) }] : []),
       { name: "entities", selector: { entity: { multiple: true } } },
       { name: "second_entity", selector: { entity: {} } },
-      { name: "buttons_when_active", selector: { boolean: {} } },
       { type: "grid", name: "", schema: ["text_none", "text_one", "text_many", "text_all"].map((name) => ({ name, selector: { text: {} } })) }];
   }
   /* gezählte Entitäten: eigene Liste, sonst ganze Domain, sonst Mitglieder der Gruppe, sonst nur die Entität selbst */
@@ -1933,7 +1940,7 @@ class KachelZentral extends KachelBase {
     const group = this.attr(c.entity, "entity_id");
     return Array.isArray(group) && group.length ? group : [c.entity];
   }
-  watched() { return [...this._ids(), this._c.second_entity, ...[this._c.active_when, ...[].concat(this._c.glow_when || []), ...(this._c.icon_when || []), ...(this._c.color_when || []), ...(this._c.buttons || [])].map((b) => b?.entity || b?.locked_by)].filter(Boolean); }
+  watched() { return [...this._ids(), this._c.second_entity, ...[this._c.active_when, ...(this._c.icon_when || []), ...(this._c.color_when || []), ...(this._c.buttons || [])].map((b) => b?.entity || b?.locked_by)].filter(Boolean); }
   /* Bedingung { entity, state }: ohne entity zählt die Entität der Karte */
   _hit(w) { return !!w && [].concat(w.state).map(String).includes(this.is(w.entity || this._c.entity)); }
   _first(list) { return [].concat(list || []).find((w) => this._hit(w)); }
@@ -1957,8 +1964,6 @@ class KachelZentral extends KachelBase {
     super._update(force);
     if (!this._card || !this._hass) return;
     this._card.classList.toggle("top", this._c.button_place === "top");
-    /* glow_when: Verlauf nur bei diesen Zuständen (z. B. Alarm ausgelöst), sonst wie üblich, wenn aktiv */
-    if (this._c.glow_when) this._card.classList.toggle("glow", !!this._c.glow && !!this.st(this._c.entity) && !!this._first(this._c.glow_when));
     this._card.classList.toggle("two", (this._e.name.textContent + this._e.state.textContent).includes("\n"));
   }
   /* second_entity: ihr Wert steht als zweite Zeile darunter (mittlere Kachel) */
@@ -1996,11 +2001,13 @@ class KachelZentral extends KachelBase {
   /* Buttons: { icon, tap_action, hold_action, label } und optional icon_active / tap_action_active, solange etwas aktiv ist.
      options: [{ name, tap_action }] macht daraus eine Auswahlliste (ohne icon mit Stimmungs-Symbol).
      entity: dieser Button richtet sich nach einer eigenen Entität; locked_by: gesperrt, solange diese Entität an ist;
+     show: always, active (nur wenn aktiv) oder hidden (ausgeblendet);
      only_active: Aktion nur an die gerade aktiven Entitäten des Ziels schicken (sonst gesperrt) */
   buttons() {
     const live = this._count().on.map((x) => x.entity_id), any = live.length > 0;
-    if (this._c.buttons_when_active && !this.glowing()) return [];
+    const lit = this.glowing(), shown = (b) => { const how = buttonShow(this._c, b); return how === "always" || (how === "active" && lit); };
     return (this._c.buttons || []).filter(Boolean).slice(0, 4).map((b, i) => {
+      if (!shown(b)) return null;
       const own = b.entity && this.st(b.entity), on = own ? isActive(own) : any, locked = (!!b.locked_by && this.is(b.locked_by) === "on") || (!!b.only_active && !any);
       const full = (on && b.tap_action_active) || b.tap_action;
       const tap = b.only_active && full?.target ? { ...full, target: { entity_id: [].concat(full.target.entity_id).filter((id) => live.includes(id)) } } : full, icon = (on && b.icon_active) || b.icon;
@@ -2013,7 +2020,7 @@ class KachelZentral extends KachelBase {
       const idle = b.dim_when === "active" ? on : b.dim_when === "inactive" ? !on : false;
       return { id: `z${i}${icon ? "i" : "t"}`, icon, text: b.text || b.label || "Ausführen", label: b.label || b.text || "Ausführen", dim: locked || idle || !tap, disabled: locked || !tap,
         tap: () => tap && run(tap, "tap"), hold: b.hold_action ? () => run(b.hold_action, "hold") : undefined };
-    });
+    }).filter(Boolean);
   }
 }
 
@@ -2021,7 +2028,7 @@ class KachelZentral extends KachelBase {
 /*  Visueller Editor                                                       */
 /* ======================================================================= */
 const LABELS = {
-  entities: "Diese Entitäten zählen", second_entity: "Zweite Zeile (Entität)", buttons_when_active: "Buttons nur zeigen, wenn aktiv", text_none: "Text, wenn nichts aktiv ist", text_one: "Text bei genau einem", text_many: "Text bei mehreren", text_all: "Text, wenn alle aktiv sind",
+  entities: "Diese Entitäten zählen", second_entity: "Zweite Zeile (Entität)", text_none: "Text, wenn nichts aktiv ist", text_one: "Text bei genau einem", text_many: "Text bei mehreren", text_all: "Text, wenn alle aktiv sind",
   show_moods: "Stimmungs-Button anzeigen", show_action: "Heizt/Kühlt/Erreicht als Symbol", heat_icon: "Symbol Heizen", cool_icon: "Symbol Kühlen", ok_icon: "Symbol Temperatur erreicht",
   mood_entity: "Aktive Stimmung (Entität)",
   alarm_modes: "Buttons für diese Modi", armed_home_icon: "Symbol Zuhause", armed_away_icon: "Symbol Abwesend", armed_night_icon: "Symbol Nacht",
@@ -2144,6 +2151,7 @@ class KachelEditor extends HTMLElement {
     if (typeof base.hours === "number") base.hours = String(base.hours);
     for (const [k, v] of Object.entries(data.state_texts || {})) data[`st__${k}`] = v;
     delete data.state_texts;
+    if (this.card === KachelZentral && Array.isArray(data.buttons)) data.buttons.forEach((b, i) => { data[`btn__${i}`] = buttonShow(data, b); });
     return { ...base, ...size, ...data, ...this.card.editorData?.(this._config, this._hass) };
   }
   _schema() {
@@ -2188,7 +2196,16 @@ class KachelEditor extends HTMLElement {
     // Eigene Zustandstexte wieder zu state_texts zusammenfassen (Reihenfolge wie bisher)
     const texts = {};
     for (const k of Object.keys(value)) if (k.startsWith("st__")) { if (value[k]) texts[k.slice(4)] = value[k]; }
-    value = Object.fromEntries(Object.entries(value).filter(([k]) => !k.startsWith("st__")));
+    // Auswahl je Button zurück in die Button-Liste schreiben
+    if (Array.isArray(value.buttons)) {
+      value = { ...value, buttons: value.buttons.map((b, i) => {
+        const how = value[`btn__${i}`];
+        if (!how || !b || how === buttonShow(value, b)) return b;
+        const { show, ...rest } = b;
+        return how === buttonShow(value, rest) ? rest : { ...rest, show: how };
+      }) };
+    }
+    value = Object.fromEntries(Object.entries(value).filter(([k]) => !k.startsWith("st__") && !k.startsWith("btn__")));
     if (Object.keys(texts).length) value.state_texts = texts; else delete value.state_texts;
     const order = [...new Set(["type", ...Object.keys(this._config), ...Object.keys(value)])].filter((k) => k in value);
     for (const k of order) {
