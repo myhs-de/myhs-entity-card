@@ -9,7 +9,7 @@
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  *   custom:kachel-zentral
  */
-const VERSION = "1.30.8";
+const VERSION = "1.30.9";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -1918,6 +1918,7 @@ class KachelZentral extends KachelBase {
     return [
       { name: "entities", selector: { entity: { multiple: true } } },
       { name: "second_entity", selector: { entity: {} } },
+      { name: "buttons_when_active", selector: { boolean: {} } },
       { type: "grid", name: "", schema: ["text_none", "text_one", "text_many", "text_all"].map((name) => ({ name, selector: { text: {} } })) }];
   }
   /* gezählte Entitäten: eigene Liste, sonst ganze Domain, sonst Mitglieder der Gruppe, sonst nur die Entität selbst */
@@ -1996,6 +1997,7 @@ class KachelZentral extends KachelBase {
      only_active: Aktion nur an die gerade aktiven Entitäten des Ziels schicken (sonst gesperrt) */
   buttons() {
     const live = this._count().on.map((x) => x.entity_id), any = live.length > 0;
+    if (this._c.buttons_when_active && !this.glowing()) return [];
     return (this._c.buttons || []).filter(Boolean).slice(0, 4).map((b, i) => {
       const own = b.entity && this.st(b.entity), on = own ? isActive(own) : any, locked = (!!b.locked_by && this.is(b.locked_by) === "on") || (!!b.only_active && !any);
       const full = (on && b.tap_action_active) || b.tap_action;
@@ -2017,7 +2019,7 @@ class KachelZentral extends KachelBase {
 /*  Visueller Editor                                                       */
 /* ======================================================================= */
 const LABELS = {
-  entities: "Diese Entitäten zählen", second_entity: "Zweite Zeile (Entität)", text_none: "Text, wenn nichts aktiv ist", text_one: "Text bei genau einem", text_many: "Text bei mehreren", text_all: "Text, wenn alle aktiv sind",
+  entities: "Diese Entitäten zählen", second_entity: "Zweite Zeile (Entität)", buttons_when_active: "Buttons nur zeigen, wenn aktiv", text_none: "Text, wenn nichts aktiv ist", text_one: "Text bei genau einem", text_many: "Text bei mehreren", text_all: "Text, wenn alle aktiv sind",
   show_moods: "Stimmungs-Button anzeigen", show_action: "Heizt/Kühlt/Erreicht als Symbol", heat_icon: "Symbol Heizen", cool_icon: "Symbol Kühlen", ok_icon: "Symbol Temperatur erreicht",
   mood_entity: "Aktive Stimmung (Entität)",
   alarm_modes: "Buttons für diese Modi", armed_home_icon: "Symbol Zuhause", armed_away_icon: "Symbol Abwesend", armed_night_icon: "Symbol Nacht",
