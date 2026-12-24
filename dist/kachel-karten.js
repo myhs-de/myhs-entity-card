@@ -9,7 +9,7 @@
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  *   custom:kachel-zentral
  */
-const VERSION = "1.30.3";
+const VERSION = "1.30.4";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -189,6 +189,9 @@ button.toggle.on .knob{transform:translateX(calc(var(--k-btn) * .73 - 8px))}
 :host(.central) ha-card:not(.row) .info div{max-width:100%}
 :host(.central) ha-card:not(.row) .name{font-size:16px;font-weight:700;line-height:32px;letter-spacing:normal}
 :host(.central) ha-card:not(.row) .state{font-size:13px;font-weight:400;line-height:normal;letter-spacing:normal;opacity:.8}
+/* mittlere Kachel: zwei Zustandszeilen untereinander */
+:host(.central) ha-card.two:not(.row),:host(.central) ha-card.two:not(.row) .content{min-height:132px}
+:host(.central) ha-card.two:not(.row) .name{white-space:pre;line-height:28px;padding:2px 0}
 :host(.central) ha-card:not(.row) .buttons{--k-p:calc(10px + var(--ha-card-border-width,1px));margin:0;padding:0 var(--k-p) var(--k-p);gap:6px}
 :host(.central) .buttons .source.narrow{flex:0 0 68px;gap:7px;padding:0}
 :host(.central) ha-card.top:not(.row) .buttons{position:absolute;top:9px;right:9px;padding:0}
@@ -1922,6 +1925,7 @@ class KachelZentral extends KachelBase {
   static schema() {
     return [
       { name: "entities", selector: { entity: { multiple: true } } },
+      { name: "second_entity", selector: { entity: {} } },
       { type: "grid", name: "", schema: ["text_none", "text_one", "text_many", "text_all"].map((name) => ({ name, selector: { text: {} } })) }];
   }
   /* gezählte Entitäten: eigene Liste, sonst ganze Domain, sonst Mitglieder der Gruppe, sonst nur die Entität selbst */
@@ -1936,7 +1940,7 @@ class KachelZentral extends KachelBase {
     const group = this.attr(c.entity, "entity_id");
     return Array.isArray(group) && group.length ? group : [c.entity];
   }
-  watched() { return [...this._ids(), ...[this._c.active_when, ...(this._c.icon_when || []), ...(this._c.color_when || []), ...(this._c.buttons || [])].map((b) => b?.entity || b?.locked_by)].filter(Boolean); }
+  watched() { return [...this._ids(), this._c.second_entity, ...[this._c.active_when, ...(this._c.icon_when || []), ...(this._c.color_when || []), ...(this._c.buttons || [])].map((b) => b?.entity || b?.locked_by)].filter(Boolean); }
   /* Bedingung { entity, state }: ohne entity zählt die Entität der Karte */
   _hit(w) { return !!w && [].concat(w.state).map(String).includes(this.is(w.entity || this._c.entity)); }
   _first(list) { return [].concat(list || []).find((w) => this._hit(w)); }
@@ -1956,8 +1960,14 @@ class KachelZentral extends KachelBase {
   }
   glowing() { return this._count().on.length > 0 || this._hit(this._c.active_when); }
   active() { return this.glowing() || !!this._c.active_color_always; }
-  _update(force) { super._update(force); if (this._card && this._hass) { this._card.classList.toggle("act", !!this.st(this._c.entity) && this.active()); this._card.classList.toggle("top", this._c.button_place === "top"); } }
+  _update(force) { super._update(force); if (this._card && this._hass) { this._card.classList.toggle("act", !!this.st(this._c.entity) && this.active()); this._card.classList.toggle("top", this._c.button_place === "top"); this._card.classList.toggle("two", this._e.name.textContent.includes("\n")); } }
+  /* second_entity: ihr Wert steht als zweite Zeile darunter (mittlere Kachel) */
   stateText(st) {
+    const two = this.st(this._c.second_entity), first = this._mainText(st);
+    if (!two || GONE.includes(two.state)) return first;
+    return `${first}${this.wide ? " · " : "\n"}${this._c.second_prefix ? `${this._c.second_prefix} ` : ""}${this._hass.formatEntityState(two)}`;
+  }
+  _mainText(st) {
     const c = this._c, own = this.ownState(st), { all, on } = this._count(), n = on.length, g = all.length;
     if (own) return own;
     const text = n === 0 ? c.text_none : n === g && c.text_all ? c.text_all : n === 1 ? c.text_one || c.text_many : c.text_many;
@@ -2008,7 +2018,7 @@ class KachelZentral extends KachelBase {
 /*  Visueller Editor                                                       */
 /* ======================================================================= */
 const LABELS = {
-  entities: "Diese Entitäten zählen", text_none: "Text, wenn nichts aktiv ist", text_one: "Text bei genau einem", text_many: "Text bei mehreren", text_all: "Text, wenn alle aktiv sind",
+  entities: "Diese Entitäten zählen", second_entity: "Zweite Zeile (Entität)", text_none: "Text, wenn nichts aktiv ist", text_one: "Text bei genau einem", text_many: "Text bei mehreren", text_all: "Text, wenn alle aktiv sind",
   show_moods: "Stimmungs-Button anzeigen", show_action: "Heizt/Kühlt/Erreicht als Symbol", heat_icon: "Symbol Heizen", cool_icon: "Symbol Kühlen", ok_icon: "Symbol Temperatur erreicht",
   mood_entity: "Aktive Stimmung (Entität)",
   alarm_modes: "Buttons für diese Modi", armed_home_icon: "Symbol Zuhause", armed_away_icon: "Symbol Abwesend", armed_night_icon: "Symbol Nacht",

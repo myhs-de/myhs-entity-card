@@ -104,3 +104,4 @@ buttons:
 ```
 - Kacheln ohne Buttons sind 104 px hoch, mit Buttons kommt unten eine Zeile dazu. `button_place: top` setzt die Buttons stattdessen oben rechts (dann `button_height: 36`)
 - `icon_active`, `icon_when` und `color_when` (Listen aus `entity`, `state`, `icon` bzw. `color`) wechseln Symbol und Farbe, `active_when` färbt die Kachel zusätzlich, `active_color_always: true` lässt die Farbe immer an
+- `second_entity` (optional mit `second_prefix`) zeigt einen Wert als zweite Zeile. Es gibt damit drei Größen: 104 px (ein Zustand), 132 px (zwei Zeilen) und größer mit Buttons
