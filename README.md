@@ -88,7 +88,7 @@ buttons:
 
 - `active_states` / `inactive_states`: welche Zustände zählen, `domain`: alle Entitäten einer Art zählen
 - `text_all`: Text, wenn alle aktiv sind; ohne Texte werden Beschattung („1 offen · 2 zu“) und Klima („2 Räume heizen“) automatisch beschrieben
-- Buttons: `icon_active` und `tap_action_active` gelten, solange etwas aktiv ist; `entity` richtet den Button nach einer eigenen Entität; `dim_when: inactive` graut das Symbol aus; `locked_by` sperrt den Button, solange diese Entität an ist
+- Buttons: `icon_active` und `tap_action_active` gelten, solange etwas aktiv ist; `entity` richtet den Button nach einer eigenen Entität; `dim_when: inactive` graut das Symbol aus; `locked_by` sperrt den Button, solange diese Entität an ist; `only_active: true` schickt die Aktion nur an die gerade aktiven Entitäten des Ziels und sperrt den Button, wenn nichts aktiv ist
 - Auswahlliste statt Button: `options` mit `name` und `tap_action`; ohne `icon` erscheint das Stimmungs-Symbol
 
 ```yaml

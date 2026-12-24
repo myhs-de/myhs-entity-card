@@ -9,7 +9,7 @@
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  *   custom:kachel-zentral
  */
-const VERSION = "1.30.7";
+const VERSION = "1.30.8";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -185,6 +185,7 @@ button.toggle.on .knob{transform:translateX(calc(var(--k-btn) * .73 - 8px))}
 :host(.central) ha-card.two:not(.row) .name,:host(.central) ha-card.two:not(.row) .state{white-space:pre}
 :host(.central) ha-card.two:not(.row):not(.flip) .state{line-height:18px;margin-top:-1.8px}
 .buttons .source.narrow{flex:0 0 68px;gap:7px;padding:0}
+:host(.central) .buttons .source.narrow ha-icon:first-child:not(:last-child){--mdc-icon-size:20px}
 :host(.central) ha-card.top:not(.row) .buttons{position:absolute;top:9px;right:9px;margin:0;padding:0;gap:6px}
 :host(.central) ha-card.top:not(.row) .buttons>*{flex:none;width:var(--k-btn)}
 :host(.central) ha-card.top:not(.row) .buttons .source.narrow{width:calc(var(--k-btn) * 1.45);gap:3px}
@@ -1991,12 +1992,14 @@ class KachelZentral extends KachelBase {
   }
   /* Buttons: { icon, tap_action, hold_action, label } und optional icon_active / tap_action_active, solange etwas aktiv ist.
      options: [{ name, tap_action }] macht daraus eine Auswahlliste (ohne icon mit Stimmungs-Symbol).
-     entity: dieser Button richtet sich nach einer eigenen Entität; locked_by: gesperrt, solange diese Entität an ist */
+     entity: dieser Button richtet sich nach einer eigenen Entität; locked_by: gesperrt, solange diese Entität an ist;
+     only_active: Aktion nur an die gerade aktiven Entitäten des Ziels schicken (sonst gesperrt) */
   buttons() {
-    const any = this._count().on.length > 0;
+    const live = this._count().on.map((x) => x.entity_id), any = live.length > 0;
     return (this._c.buttons || []).filter(Boolean).slice(0, 4).map((b, i) => {
-      const own = b.entity && this.st(b.entity), on = own ? isActive(own) : any, locked = !!b.locked_by && this.is(b.locked_by) === "on";
-      const tap = (on && b.tap_action_active) || b.tap_action, icon = (on && b.icon_active) || b.icon;
+      const own = b.entity && this.st(b.entity), on = own ? isActive(own) : any, locked = (!!b.locked_by && this.is(b.locked_by) === "on") || (!!b.only_active && !any);
+      const full = (on && b.tap_action_active) || b.tap_action;
+      const tap = b.only_active && full?.target ? { ...full, target: { entity_id: [].concat(full.target.entity_id).filter((id) => live.includes(id)) } } : full, icon = (on && b.icon_active) || b.icon;
       const run = (a, which) => this.action({ entity: b.entity || this._c.entity, [`${which}_action`]: a }, which);
       if (Array.isArray(b.options)) {
         const list = b.options.filter((o) => o?.name && o.tap_action);
