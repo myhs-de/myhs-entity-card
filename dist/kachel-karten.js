@@ -9,7 +9,7 @@
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  *   custom:kachel-zentral
  */
-const VERSION = "1.30.5";
+const VERSION = "1.30.6";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -178,27 +178,14 @@ button.toggle.on .knob{transform:translateX(calc(var(--k-btn) * .73 - 8px))}
 :host(.fill) ha-card:not(.row){height:100%}
 /* Licht mit Schalter: Szenen-Button so breit wie ohne Schalter, rechts */
 .buttons .source.half{flex:0 0 calc(50% + 2px);margin-left:auto}
-/* Zentral: Aufbau wie die Info-Kacheln (Symbol, Zustand groß, Name klein), Buttons unten (große Kachel) oder mit button_place: top oben rechts */
+/* Zentral: gleicher Aufbau wie alle Kacheln; ohne Buttons mindestens 104 px, mit zweiter Zeile 120 px, füllt die Rasterzeile */
 :host(.central){height:100%}
 :host(.central) ha-card:not(.row){height:100%;min-height:104px;box-sizing:border-box}
-:host(.central) ha-card:not(.row) .content{box-sizing:border-box;height:104px;margin:0;padding:calc(10px + var(--ha-card-border-width,1px));justify-content:space-between}
-:host(.central) ha-card:not(.row) .icon{width:30px;height:30px;margin:0;--mdc-icon-size:25px}
-:host(.central) .icon,:host(.central) .info .name{color:var(--secondary-text-color)}
-:host(.central) .act .icon,:host(.central) .act .info .name{color:var(--k-color)}
-:host(.central) ha-card:not(.row) .info{display:contents}
-:host(.central) ha-card:not(.row) .info div{max-width:100%}
-:host(.central) ha-card:not(.row) .name{font-size:16px;font-weight:700;line-height:32px;letter-spacing:normal}
-:host(.central) ha-card:not(.row) .state{font-size:13px;font-weight:400;line-height:normal;letter-spacing:normal;opacity:.8}
-/* große Kachel: mit Buttons unten genauso hoch wie die übrigen Kachel-Karten (147 px); Symbol und Zustand bleiben an ihrem Platz */
-:host(.central) ha-card.low:not(.row) .content{height:auto;padding-bottom:0;justify-content:flex-start}
-:host(.central) ha-card.low:not(.row) .icon{margin-bottom:2.5px}
-/* mittlere Kachel: zwei Zustandszeilen untereinander */
-:host(.central) ha-card.two:not(.row),:host(.central) ha-card.two:not(.row) .content{min-height:132px}
-:host(.central) ha-card.two:not(.row) .name{white-space:pre;line-height:28px;padding:2px 0}
-:host(.central) ha-card:not(.row) .buttons{--k-p:calc(10px + var(--ha-card-border-width,1px));margin:0;padding:0 var(--k-p) var(--k-p);gap:6px}
-:host(.central) ha-card.low:not(.row) .buttons{margin-top:4.5px;padding-bottom:calc(9px + var(--ha-card-border-width,1px))}
-:host(.central) .buttons .source.narrow{flex:0 0 68px;gap:7px;padding:0}
-:host(.central) ha-card.top:not(.row) .buttons{position:absolute;top:9px;right:9px;padding:0}
+:host(.central) ha-card.two:not(.row){min-height:120px}
+:host(.central) ha-card.two:not(.row) .name,:host(.central) ha-card.two:not(.row) .state{white-space:pre}
+:host(.central) ha-card.two:not(.row):not(.flip) .state{line-height:18px;margin-top:-1.8px}
+.buttons .source.narrow{flex:0 0 68px;gap:7px;padding:0}
+:host(.central) ha-card.top:not(.row) .buttons{position:absolute;top:9px;right:9px;margin:0;padding:0;gap:6px}
 :host(.central) ha-card.top:not(.row) .buttons>*{flex:none;width:var(--k-btn)}
 :host(.central) ha-card.top:not(.row) .buttons .source.narrow{width:calc(var(--k-btn) * 1.45);gap:3px}
 .source.narrow ha-icon{--mdc-icon-size:16px;opacity:1}
@@ -1919,7 +1906,7 @@ class KachelZentral extends KachelBase {
   static domains = [];
   static anyEntity = true;
   static color = "blue";
-  static defaults = { headline: "state", button_height: 42, active_color_always: false };
+  static defaults = { active_color_always: false };
   _build() { this.classList.add("central"); super._build(); }
   static suits(hass, id) { return Array.isArray(hass?.states[id]?.attributes.entity_id); }   // Vorschlag nur bei Gruppen
   static getStubConfig(hass, entities = [], fallback = []) {
@@ -1964,7 +1951,12 @@ class KachelZentral extends KachelBase {
   }
   glowing() { return this._count().on.length > 0 || this._hit(this._c.active_when); }
   active() { return this.glowing() || !!this._c.active_color_always; }
-  _update(force) { super._update(force); if (this._card && this._hass) { this._card.classList.toggle("act", !!this.st(this._c.entity) && this.active()); this._card.classList.toggle("top", this._c.button_place === "top"); this._card.classList.toggle("low", this._c.button_place !== "top" && this._e.buttons.childElementCount > 0); this._card.classList.toggle("two", this._e.name.textContent.includes("\n")); } }
+  _update(force) {
+    super._update(force);
+    if (!this._card || !this._hass) return;
+    this._card.classList.toggle("top", this._c.button_place === "top");
+    this._card.classList.toggle("two", (this._e.name.textContent + this._e.state.textContent).includes("\n"));
+  }
   /* second_entity: ihr Wert steht als zweite Zeile darunter (mittlere Kachel) */
   stateText(st) {
     const two = this.st(this._c.second_entity), first = this._mainText(st);
