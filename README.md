@@ -102,3 +102,5 @@ buttons:
           target:
             entity_id: light.licht_zentral
 ```
+- Die Buttons sitzen oben rechts, dadurch sind alle Kacheln gleich hoch (104 px)
+- `icon_active`, `icon_when` und `color_when` (Listen aus `entity`, `state`, `icon` bzw. `color`) wechseln Symbol und Farbe, `active_when` färbt die Kachel zusätzlich, `active_color_always: true` lässt die Farbe immer an

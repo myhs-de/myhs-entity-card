@@ -9,7 +9,7 @@
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  *   custom:kachel-zentral
  */
-const VERSION = "1.30.1";
+const VERSION = "1.30.2";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -178,13 +178,22 @@ button.toggle.on .knob{transform:translateX(calc(var(--k-btn) * .73 - 8px))}
 :host(.fill) ha-card:not(.row){height:100%}
 /* Licht mit Schalter: Szenen-Button so breit wie ohne Schalter, rechts */
 .buttons .source.half{flex:0 0 calc(50% + 2px);margin-left:auto}
-/* Zentral: füllt die Rasterzeile, Buttons wie bei Loxone */
+/* Zentral: Aufbau wie die Info-Kacheln (Symbol, Zustand groß, Name klein), Buttons oben rechts – alle Kacheln gleich hoch */
 :host(.central){height:100%}
 :host(.central) ha-card:not(.row){height:100%;min-height:104px;box-sizing:border-box}
-:host(.central) ha-card:not(.row) .buttons{gap:6px}
-.source.narrow{flex:0 0 68px;gap:8px;padding:0}
-.source.narrow ha-icon{--mdc-icon-size:16px;opacity:1}
-.source .moods{position:relative;flex:none;width:25px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5}
+:host(.central) ha-card:not(.row) .content{box-sizing:border-box;height:100%;min-height:104px;margin:0;padding:calc(10px + var(--ha-card-border-width,1px));justify-content:space-between}
+:host(.central) ha-card:not(.row) .icon{width:30px;height:30px;margin:0;--mdc-icon-size:25px}
+:host(.central) .icon,:host(.central) .info .name{color:var(--secondary-text-color)}
+:host(.central) .act .icon,:host(.central) .act .info .name{color:var(--k-color)}
+:host(.central) ha-card:not(.row) .info{display:contents}
+:host(.central) ha-card:not(.row) .info div{max-width:100%}
+:host(.central) ha-card:not(.row) .name{font-size:16px;font-weight:700;line-height:32px;letter-spacing:normal}
+:host(.central) ha-card:not(.row) .state{font-size:13px;font-weight:400;line-height:normal;letter-spacing:normal;opacity:.8}
+:host(.central) ha-card:not(.row) .buttons{position:absolute;top:9px;right:9px;margin:0;padding:0;gap:6px}
+:host(.central) ha-card:not(.row) .buttons>*{flex:none;width:var(--k-btn)}
+:host(.central) .buttons .source.narrow{width:calc(var(--k-btn) * 1.45);gap:3px;padding:0}
+.source.narrow ha-icon{--mdc-icon-size:14px;opacity:1}
+.source .moods{position:relative;flex:none;width:22px;height:21px;fill:none;stroke:currentColor;stroke-width:1.5}
 .row .source.mini{flex:none;width:var(--k-btn);height:var(--k-btn);padding:0}
 .row .source.mini:not(.mood) ha-icon:last-of-type{display:none}
 .row .source.mini.mood{width:calc(var(--k-btn) * 1.45)}   /* wie Quelle der breiten Audio-Karte */
@@ -1901,7 +1910,7 @@ class KachelZentral extends KachelBase {
   static domains = [];
   static anyEntity = true;
   static color = "blue";
-  static defaults = { headline: "below", compact: false, button_height: 44 };
+  static defaults = { headline: "state", button_height: 36, active_color_always: false };
   _build() { this.classList.add("central"); super._build(); }
   static suits(hass, id) { return Array.isArray(hass?.states[id]?.attributes.entity_id); }   // Vorschlag nur bei Gruppen
   static getStubConfig(hass, entities = [], fallback = []) {
@@ -1925,20 +1934,27 @@ class KachelZentral extends KachelBase {
     const group = this.attr(c.entity, "entity_id");
     return Array.isArray(group) && group.length ? group : [c.entity];
   }
-  watched() { return [...this._ids(), ...(this._c.buttons || []).map((b) => b?.entity)].filter(Boolean); }
+  watched() { return [...this._ids(), ...[this._c.active_when, ...(this._c.icon_when || []), ...(this._c.color_when || []), ...(this._c.buttons || [])].map((b) => b?.entity || b?.locked_by)].filter(Boolean); }
+  /* Bedingung { entity, state }: ohne entity zählt die Entität der Karte */
+  _hit(w) { return !!w && [].concat(w.state).map(String).includes(this.is(w.entity || this._c.entity)); }
+  _first(list) { return [].concat(list || []).find((w) => this._hit(w)); }
+  activeColor() { return this._first(this._c.color_when)?.color; }
+  iconName() { return this._first(this._c.icon_when)?.icon || (this.glowing() ? this._c.icon_active : undefined); }
   _on(st) {
     const c = this._c, has = (l) => [].concat(l).map(String).includes(st.state);
     if (GONE.includes(st.state)) return false;
     if (c.active_states) return has(c.active_states);
     if (c.inactive_states) return !has(c.inactive_states);
+    if (domainOf(st.entity_id) === "cover" && st.attributes.current_position != null) return st.attributes.current_position < 100;
     return isActive(st);
   }
   _count() {
     const all = this._ids().map((id) => this.st(id)).filter(Boolean);
     return { all, on: all.filter((x) => this._on(x)) };
   }
-  glowing() { return this._count().on.length > 0; }
-  active() { return this.glowing(); }
+  glowing() { return this._count().on.length > 0 || this._hit(this._c.active_when); }
+  active() { return this.glowing() || !!this._c.active_color_always; }
+  _update(force) { super._update(force); if (this._card && this._hass) this._card.classList.toggle("act", !!this.st(this._c.entity) && this.active()); }
   stateText(st) {
     const c = this._c, own = this.ownState(st), { all, on } = this._count(), n = on.length, g = all.length;
     if (own) return own;
@@ -1969,7 +1985,7 @@ class KachelZentral extends KachelBase {
      options: [{ name, tap_action }] macht daraus eine Auswahlliste (ohne icon mit Stimmungs-Symbol).
      entity: dieser Button richtet sich nach einer eigenen Entität; locked_by: gesperrt, solange diese Entität an ist */
   buttons() {
-    const any = this.glowing();
+    const any = this._count().on.length > 0;
     return (this._c.buttons || []).filter(Boolean).slice(0, 4).map((b, i) => {
       const own = b.entity && this.st(b.entity), on = own ? isActive(own) : any, locked = !!b.locked_by && this.is(b.locked_by) === "on";
       const tap = (on && b.tap_action_active) || b.tap_action, icon = (on && b.icon_active) || b.icon;
