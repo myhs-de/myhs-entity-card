@@ -9,7 +9,7 @@
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  *   custom:kachel-zentral
  */
-const VERSION = "1.32.0";
+const VERSION = "1.32.1";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -408,6 +408,13 @@ class KachelBase extends HTMLElement {
       } };
   }
 
+  /* Szenen-Button wie bei Kachel Zentral: schmal, Kreise-Symbol (außer eigenes Symbol gesetzt), Pfeil */
+  _zentralMood(m) {
+    if (!m) return m;
+    const own = !!this._raw?.mood_icon;
+    return { ...m, icon: own ? m.icon : undefined, moods: !own, narrow: true };
+  }
+
   /* Eigener Text je Zustand (state_texts: { on: "Läuft" }) */
   ownState(st) { const t = this._c.state_texts?.[st?.state]; return t ? String(t) : undefined; }
   ownStateOf() { return undefined; }
@@ -764,12 +771,7 @@ class KachelLicht extends KachelBase {
         : { id: "t", icon: this._c.button_icon, label: "Ein/Aus", tap: () => this.call("light.toggle", {}, { entity_id: st.entity_id }) },
       this._zentralMood(this.moodButton(st, moods))];
   }
-  /* Szenen-Button wie bei Kachel Zentral: schmal, Kreise-Symbol (außer eigenes Symbol gesetzt), Pfeil */
-  _zentralMood(m) {
-    if (!m) return m;
-    const own = !!this._raw?.mood_icon;
-    return { ...m, icon: own ? m.icon : undefined, moods: !own, narrow: true };
-  }
+
 }
 
 class KachelSchalter extends KachelBase {
@@ -797,7 +799,7 @@ class KachelToggle extends KachelBase {
     return this.moodName(st) || super.stateText(st);
   }
   disconnectedCallback() { clearTimeout(this._wait); this._want = undefined; }
-  buttons(st) { return [this.switchButton(st), this._c.show_moods && this.moodButton(st)]; }
+  buttons(st) { return [this.switchButton(st), this._c.show_moods && this._zentralMood(this.moodButton(st))]; }
 }
 
 /* --- Sensoren und Auswahlfelder --- */
