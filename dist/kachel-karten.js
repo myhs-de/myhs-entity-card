@@ -8,7 +8,7 @@
  *   custom:kachel-person    custom:kachel-luft      custom:kachel-kalender
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  */
-const VERSION = "1.29.0";
+const VERSION = "1.29.1";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -175,6 +175,8 @@ button.toggle.on .knob{transform:translateX(calc(var(--k-btn) * .73 - 8px))}
 /* Karten ohne Buttons: so hoch wie die Nachbarkarte im Raster */
 :host(.fill){height:100%}
 :host(.fill) ha-card:not(.row){height:100%}
+/* Licht mit Schalter: Szenen-Button so breit wie ohne Schalter (halbe Breite, rechts) */
+.buttons .source.half{flex:0 0 calc(50% + 2px);margin-left:auto}
 .row .source.mini{flex:none;width:var(--k-btn);height:var(--k-btn);padding:0}
 .row .source.mini:not(.mood) ha-icon:last-of-type{display:none}
 .row .source.mini.mood{width:calc(var(--k-btn) * 1.45)}   /* wie Quelle der breiten Audio-Karte */
@@ -683,7 +685,7 @@ class KachelBase extends HTMLElement {
   }
   _makeSource(i, b) {
     const el = document.createElement("div");
-    el.className = (b.icon ? "source mini" : "source") + (b.mood ? " mood" : "");
+    el.className = (b.icon ? "source mini" : "source") + (b.mood ? " mood" : "") + (b.half ? " half" : "");
     el.innerHTML = `${b.icon ? "<ha-icon></ha-icon>" : "<span></span>"}<ha-icon icon="mdi:chevron-down"></ha-icon><select></select>`;
     const sel = el.querySelector("select");
     sel.addEventListener("change", () => { if (sel.value) { this.haptic("light"); this._defs[i].choose(sel.value); if (b.icon && !b.keep) sel.value = ""; } });
@@ -745,7 +747,7 @@ class KachelLicht extends KachelBase {
     return [
       this._c.use_toggle ? this.switchButton(st)          // Schalter wie bei der Toggle-Karte
         : { id: "t", icon: this._c.button_icon, label: "Ein/Aus", tap: () => this.call("light.toggle", {}, { entity_id: st.entity_id }) },
-      this.moodButton(st, moods)];
+      this._c.use_toggle ? this.moodButton(st, moods) && { ...this.moodButton(st, moods), half: true } : this.moodButton(st, moods)];
   }
 }
 
