@@ -102,5 +102,5 @@ buttons:
           target:
             entity_id: light.licht_zentral
 ```
-- Die Buttons sitzen oben rechts, dadurch sind alle Kacheln gleich hoch (104 px)
+- Kacheln ohne Buttons sind 104 px hoch, mit Buttons kommt unten eine Zeile dazu. `button_place: top` setzt die Buttons stattdessen oben rechts (dann `button_height: 36`)
 - `icon_active`, `icon_when` und `color_when` (Listen aus `entity`, `state`, `icon` bzw. `color`) wechseln Symbol und Farbe, `active_when` färbt die Kachel zusätzlich, `active_color_always: true` lässt die Farbe immer an
