@@ -9,7 +9,7 @@
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  *   custom:kachel-zentral
  */
-const VERSION = "1.30.9";
+const VERSION = "1.31.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -1933,7 +1933,7 @@ class KachelZentral extends KachelBase {
     const group = this.attr(c.entity, "entity_id");
     return Array.isArray(group) && group.length ? group : [c.entity];
   }
-  watched() { return [...this._ids(), this._c.second_entity, ...[this._c.active_when, ...(this._c.icon_when || []), ...(this._c.color_when || []), ...(this._c.buttons || [])].map((b) => b?.entity || b?.locked_by)].filter(Boolean); }
+  watched() { return [...this._ids(), this._c.second_entity, ...[this._c.active_when, ...[].concat(this._c.glow_when || []), ...(this._c.icon_when || []), ...(this._c.color_when || []), ...(this._c.buttons || [])].map((b) => b?.entity || b?.locked_by)].filter(Boolean); }
   /* Bedingung { entity, state }: ohne entity zählt die Entität der Karte */
   _hit(w) { return !!w && [].concat(w.state).map(String).includes(this.is(w.entity || this._c.entity)); }
   _first(list) { return [].concat(list || []).find((w) => this._hit(w)); }
@@ -1957,6 +1957,8 @@ class KachelZentral extends KachelBase {
     super._update(force);
     if (!this._card || !this._hass) return;
     this._card.classList.toggle("top", this._c.button_place === "top");
+    /* glow_when: Verlauf nur bei diesen Zuständen (z. B. Alarm ausgelöst), sonst wie üblich, wenn aktiv */
+    if (this._c.glow_when) this._card.classList.toggle("glow", !!this._c.glow && !!this.st(this._c.entity) && !!this._first(this._c.glow_when));
     this._card.classList.toggle("two", (this._e.name.textContent + this._e.state.textContent).includes("\n"));
   }
   /* second_entity: ihr Wert steht als zweite Zeile darunter (mittlere Kachel) */
