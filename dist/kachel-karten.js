@@ -9,7 +9,7 @@
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  *   custom:kachel-zentral
  */
-const VERSION = "1.30.0";
+const VERSION = "1.30.1";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -178,6 +178,13 @@ button.toggle.on .knob{transform:translateX(calc(var(--k-btn) * .73 - 8px))}
 :host(.fill) ha-card:not(.row){height:100%}
 /* Licht mit Schalter: Szenen-Button so breit wie ohne Schalter, rechts */
 .buttons .source.half{flex:0 0 calc(50% + 2px);margin-left:auto}
+/* Zentral: füllt die Rasterzeile, Buttons wie bei Loxone */
+:host(.central){height:100%}
+:host(.central) ha-card:not(.row){height:100%;min-height:104px;box-sizing:border-box}
+:host(.central) ha-card:not(.row) .buttons{gap:6px}
+.source.narrow{flex:0 0 68px;gap:8px;padding:0}
+.source.narrow ha-icon{--mdc-icon-size:16px;opacity:1}
+.source .moods{position:relative;flex:none;width:25px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5}
 .row .source.mini{flex:none;width:var(--k-btn);height:var(--k-btn);padding:0}
 .row .source.mini:not(.mood) ha-icon:last-of-type{display:none}
 .row .source.mini.mood{width:calc(var(--k-btn) * 1.45)}   /* wie Quelle der breiten Audio-Karte */
@@ -508,7 +515,7 @@ class KachelBase extends HTMLElement {
     s.setProperty("--k-icon", `${this._raw.icon_size || (this.wide ? 24 : 28)}px`);
     s.setProperty("--k-name", `${c.name_size}px`);
     s.setProperty("--k-state", this._raw.state_size ? `${c.state_size}px` : "var(--ha-tile-info-secondary-font-size, var(--ha-font-size-s, 12px))");
-    s.setProperty("--k-btn", `${this._raw.button_height || (this.wide ? 36 : 42)}px`);
+    s.setProperty("--k-btn", `${this._raw.button_height || (this.wide ? 36 : this.constructor.defaults.button_height || 42)}px`);
     this._card.classList.toggle("bgbtn", c.button_style === "background");
     if (c.button_style === "background") requestAnimationFrame(() => this._tone());
     const clear = c.button_transparency;      // 0 = deckend, 100 = unsichtbar
@@ -686,15 +693,16 @@ class KachelBase extends HTMLElement {
   }
   _makeSource(i, b) {
     const el = document.createElement("div");
-    el.className = (b.icon ? "source mini" : "source") + (b.mood ? " mood" : "") + (b.half ? " half" : "");
-    el.innerHTML = `${b.icon ? "<ha-icon></ha-icon>" : "<span></span>"}<ha-icon icon="mdi:chevron-down"></ha-icon><select></select>`;
+    el.className = (b.icon || b.moods ? "source mini" : "source") + (b.narrow ? " narrow" : "") + (b.mood ? " mood" : "") + (b.half ? " half" : "");
+    el.innerHTML = `${b.moods ? '<svg class="moods" viewBox="0 0 25 24"><circle cx="7.5" cy="15.5" r="6" opacity=".3"/><circle cx="17.5" cy="15.5" r="6" opacity=".55"/><circle cx="12.5" cy="8" r="6"/></svg>' : b.icon ? "<ha-icon></ha-icon>" : "<span></span>"}<ha-icon icon="mdi:chevron-down"></ha-icon><select></select>`;
     const sel = el.querySelector("select");
-    sel.addEventListener("change", () => { if (sel.value) { this.haptic("light"); this._defs[i].choose(sel.value); if (b.icon && !b.keep) sel.value = ""; } });
+    sel.addEventListener("change", () => { if (sel.value) { this.haptic("light"); this._defs[i].choose(sel.value); if ((b.icon || b.moods) && !b.keep) sel.value = ""; } });
     return el;
   }
   _fillSource(el, b) {
     const sel = el.querySelector("select"), sig = JSON.stringify(b.options);
-    if (b.icon) el.firstChild.icon = b.icon;
+    if (b.moods) { /* festes Symbol */ }
+    else if (b.icon) el.firstChild.icon = b.icon;
     else el.querySelector("span").textContent = b.show || b.value || b.label;
     sel.setAttribute("aria-label", b.label);
     if (el._sig !== sig) {
@@ -1893,7 +1901,8 @@ class KachelZentral extends KachelBase {
   static domains = [];
   static anyEntity = true;
   static color = "blue";
-  static defaults = { headline: "below", compact: false };
+  static defaults = { headline: "below", compact: false, button_height: 44 };
+  _build() { this.classList.add("central"); super._build(); }
   static suits(hass, id) { return Array.isArray(hass?.states[id]?.attributes.entity_id); }   // Vorschlag nur bei Gruppen
   static getStubConfig(hass, entities = [], fallback = []) {
     const ids = [...entities, ...fallback, ...Object.keys(hass?.states || {})];
@@ -1957,6 +1966,7 @@ class KachelZentral extends KachelBase {
     return list.map((x) => `${x.n} ${x.w[x.n === 1 ? 0 : 1]}`).join(" · ");
   }
   /* Buttons: { icon, tap_action, hold_action, label } und optional icon_active / tap_action_active, solange etwas aktiv ist.
+     options: [{ name, tap_action }] macht daraus eine Auswahlliste (ohne icon mit Stimmungs-Symbol).
      entity: dieser Button richtet sich nach einer eigenen Entität; locked_by: gesperrt, solange diese Entität an ist */
   buttons() {
     const any = this.glowing();
@@ -1964,6 +1974,11 @@ class KachelZentral extends KachelBase {
       const own = b.entity && this.st(b.entity), on = own ? isActive(own) : any, locked = !!b.locked_by && this.is(b.locked_by) === "on";
       const tap = (on && b.tap_action_active) || b.tap_action, icon = (on && b.icon_active) || b.icon;
       const run = (a, which) => this.action({ entity: b.entity || this._c.entity, [`${which}_action`]: a }, which);
+      if (Array.isArray(b.options)) {
+        const list = b.options.filter((o) => o?.name && o.tap_action);
+        return { id: `z${i}${b.icon ? "o" : "m"}`, icon: b.icon, moods: !b.icon, narrow: b.narrow !== false, label: b.label || "Stimmung", options: list.map((o) => String(o.name)), value: "",
+          choose: (name) => run(list.find((o) => String(o.name) === name).tap_action, "tap") };
+      }
       const idle = b.dim_when === "active" ? on : b.dim_when === "inactive" ? !on : false;
       return { id: `z${i}${icon ? "i" : "t"}`, icon, text: b.text || b.label || "Ausführen", label: b.label || b.text || "Ausführen", dim: locked || idle || !tap, disabled: locked || !tap,
         tap: () => tap && run(tap, "tap"), hold: b.hold_action ? () => run(b.hold_action, "hold") : undefined };
@@ -2087,7 +2102,7 @@ class KachelEditor extends HTMLElement {
   }
   _base() { return { ...LOOK, ...this.card.defaults }; }
   _data() {
-    const size = this._config.layout === "horizontal" ? { button_height: 36, icon_size: 24 } : {};
+    const size = this._config.layout === "horizontal" ? { button_height: 36, icon_size: 24 } : this.card.defaults.button_height ? { button_height: this.card.defaults.button_height } : {};
     size.button_transparency = this._config.button_style === "background" ? 60 : 80;
     const data = { ...this._config };
     for (const k of LISTS) {              // halbfertiger Code: Einzelwert statt Liste
