@@ -9,7 +9,7 @@
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  *   custom:kachel-zentral
  */
-const VERSION = "1.31.2";
+const VERSION = "1.32.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -176,8 +176,8 @@ button.toggle.on .knob{transform:translateX(calc(var(--k-btn) * .73 - 8px))}
 /* Karten ohne Buttons: so hoch wie die Nachbarkarte im Raster */
 :host(.fill){height:100%}
 :host(.fill) ha-card:not(.row){height:100%}
-/* Licht mit Schalter: Szenen-Button so breit wie ohne Schalter, rechts */
-.buttons .source.half{flex:0 0 calc(50% + 2px);margin-left:auto}
+/* Licht mit Schalter: schmaler Szenen-Button (wie Zentral) rechts */
+.buttons button.toggle~.source.narrow{margin-left:auto}
 /* Zentral: gleicher Aufbau wie alle Kacheln; ohne Buttons mindestens 104 px, mit zweiter Zeile 120 px, füllt die Rasterzeile */
 :host(.central){height:100%}
 :host(.central) ha-card:not(.row){height:100%;min-height:104px;box-sizing:border-box}
@@ -762,7 +762,13 @@ class KachelLicht extends KachelBase {
     return [
       this._c.use_toggle ? this.switchButton(st)          // Schalter wie bei der Toggle-Karte
         : { id: "t", icon: this._c.button_icon, label: "Ein/Aus", tap: () => this.call("light.toggle", {}, { entity_id: st.entity_id }) },
-      this._c.use_toggle ? this.moodButton(st, moods) && { ...this.moodButton(st, moods), half: true } : this.moodButton(st, moods)];
+      this._zentralMood(this.moodButton(st, moods))];
+  }
+  /* Szenen-Button wie bei Kachel Zentral: schmal, Kreise-Symbol (außer eigenes Symbol gesetzt), Pfeil */
+  _zentralMood(m) {
+    if (!m) return m;
+    const own = !!this._raw?.mood_icon;
+    return { ...m, icon: own ? m.icon : undefined, moods: !own, narrow: true };
   }
 }
 
