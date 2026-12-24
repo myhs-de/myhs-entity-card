@@ -60,3 +60,32 @@ tap_action:
 ```
 
 Farben kommen aus den Theme-Variablen `--custom_<farbe>` und `--custom_rgb_<farbe>`, falls vorhanden, sonst aus eingebauten Ersatzwerten.
+
+## Kachel Zentral
+
+Fasst mehrere Entitäten zusammen und zeigt einen Satz wie „In 3 Räumen aktiv“. Unten sind bis zu vier eigene Buttons möglich.
+
+```yaml
+type: custom:kachel-zentral
+entity: light.licht_zentral
+name: Licht Zentral
+icon: local:lightbulb-3
+color: yellow
+entities:            # leer lassen = Mitglieder der Gruppe
+  - light.kuche
+  - light.esszimmer
+text_none: Alles aus
+text_one: In 1 Raum aktiv
+text_many: In {n} Räumen aktiv
+buttons:
+  - icon: local:onnoff
+    tap_action:
+      action: perform-action
+      perform_action: light.toggle
+      target:
+        entity_id: light.licht_zentral
+```
+
+- `active_states` / `inactive_states`: welche Zustände zählen, `domain`: alle Entitäten einer Art zählen
+- `text_all`: Text, wenn alle aktiv sind; ohne Texte werden Beschattung („1 offen · 2 zu“) und Klima („2 Räume heizen“) automatisch beschrieben
+- Buttons: `icon_active` und `tap_action_active` gelten, solange etwas aktiv ist; `entity` richtet den Button nach einer eigenen Entität; `dim_when: inactive` graut das Symbol aus; `locked_by` sperrt den Button, solange diese Entität an ist

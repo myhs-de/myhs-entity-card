@@ -7,8 +7,9 @@
  *   custom:kachel-toggle    custom:kachel-sensor    custom:kachel-verlauf
  *   custom:kachel-person    custom:kachel-luft      custom:kachel-kalender
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
+ *   custom:kachel-zentral
  */
-const VERSION = "1.29.3";
+const VERSION = "1.30.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -1887,10 +1888,94 @@ class KachelKlima extends KachelBase {
   }
 }
 
+/* --- Zentral: fasst mehrere Entitäten zusammen („In 3 Räumen aktiv“), eigene Buttons unten --- */
+class KachelZentral extends KachelBase {
+  static domains = [];
+  static anyEntity = true;
+  static color = "blue";
+  static defaults = { headline: "below", compact: false };
+  static suits(hass, id) { return Array.isArray(hass?.states[id]?.attributes.entity_id); }   // Vorschlag nur bei Gruppen
+  static getStubConfig(hass, entities = [], fallback = []) {
+    const ids = [...entities, ...fallback, ...Object.keys(hass?.states || {})];
+    return { entity: ids.find((id) => this.suits(hass, id)) || ids[0] || "" };
+  }
+  static schema() {
+    return [
+      { name: "entities", selector: { entity: { multiple: true } } },
+      { type: "grid", name: "", schema: ["text_none", "text_one", "text_many", "text_all"].map((name) => ({ name, selector: { text: {} } })) }];
+  }
+  /* gezählte Entitäten: eigene Liste, sonst ganze Domain, sonst Mitglieder der Gruppe, sonst nur die Entität selbst */
+  _ids() {
+    const c = this._c, own = c.entities || [];
+    if (own.length) return own;
+    if (c.domain) {
+      const all = this._hass.states;
+      if (this._from !== all) { this._from = all; this._all = Object.keys(all).filter((id) => domainOf(id) === c.domain); }
+      return this._all;
+    }
+    const group = this.attr(c.entity, "entity_id");
+    return Array.isArray(group) && group.length ? group : [c.entity];
+  }
+  watched() { return [...this._ids(), ...(this._c.buttons || []).map((b) => b?.entity)].filter(Boolean); }
+  _on(st) {
+    const c = this._c, has = (l) => [].concat(l).map(String).includes(st.state);
+    if (GONE.includes(st.state)) return false;
+    if (c.active_states) return has(c.active_states);
+    if (c.inactive_states) return !has(c.inactive_states);
+    return isActive(st);
+  }
+  _count() {
+    const all = this._ids().map((id) => this.st(id)).filter(Boolean);
+    return { all, on: all.filter((x) => this._on(x)) };
+  }
+  glowing() { return this._count().on.length > 0; }
+  active() { return this.glowing(); }
+  stateText(st) {
+    const c = this._c, own = this.ownState(st), { all, on } = this._count(), n = on.length, g = all.length;
+    if (own) return own;
+    const text = n === 0 ? c.text_none : n === g && c.text_all ? c.text_all : n === 1 ? c.text_one || c.text_many : c.text_many;
+    if (text) return String(text).replace(/\{n\}/g, n).replace(/\{g\}/g, g);
+    const only = (d) => g > 0 && all.every((x) => domainOf(x.entity_id) === d);
+    if (only("cover")) return this._covers(all.filter((x) => !GONE.includes(x.state)));
+    if (only("climate") && n) return this._climates(on);
+    return g > 1 ? (n ? `${n} an` : "Alle aus") : super.stateText(st);
+  }
+  _covers(all) {
+    const pos = (x) => x.attributes.current_position ?? (x.state === "closed" ? 0 : 100);
+    const open = all.filter((x) => pos(x) >= 100).length, shut = all.filter((x) => pos(x) <= 0).length, half = all.length - open - shut;
+    if (!all.length) return "Nicht verfügbar";
+    if (open === all.length) return "Alle offen";
+    if (shut === all.length) return "Alle geschlossen";
+    return [open && `${open} offen`, half && `${half} halb`, shut && `${shut} zu`].filter(Boolean).join(" · ");
+  }
+  _climates(on) {
+    const words = { heat: ["heizt", "heizen"], cool: ["kühlt", "kühlen"], fan_only: ["lüftet", "lüften"], dry: ["entfeuchtet", "entfeuchten"], auto: ["auto", "auto"], heat_cool: ["auto", "auto"] };
+    const by = {};
+    for (const x of on) { const w = words[x.state] || [x.state, x.state]; (by[w[1]] ||= { w, n: 0 }).n += 1; }
+    const list = Object.values(by);
+    if (list.length === 1) return `${list[0].n} ${list[0].n === 1 ? "Raum" : "Räume"} ${list[0].w[list[0].n === 1 ? 0 : 1]}`;
+    return list.map((x) => `${x.n} ${x.w[x.n === 1 ? 0 : 1]}`).join(" · ");
+  }
+  /* Buttons: { icon, tap_action, hold_action, label } und optional icon_active / tap_action_active, solange etwas aktiv ist.
+     entity: dieser Button richtet sich nach einer eigenen Entität; locked_by: gesperrt, solange diese Entität an ist */
+  buttons() {
+    const any = this.glowing();
+    return (this._c.buttons || []).filter(Boolean).slice(0, 4).map((b, i) => {
+      const own = b.entity && this.st(b.entity), on = own ? isActive(own) : any, locked = !!b.locked_by && this.is(b.locked_by) === "on";
+      const tap = (on && b.tap_action_active) || b.tap_action, icon = (on && b.icon_active) || b.icon;
+      const run = (a, which) => this.action({ entity: b.entity || this._c.entity, [`${which}_action`]: a }, which);
+      const idle = b.dim_when === "active" ? on : b.dim_when === "inactive" ? !on : false;
+      return { id: `z${i}${icon ? "i" : "t"}`, icon, text: b.text || b.label || "Ausführen", label: b.label || b.text || "Ausführen", dim: locked || idle || !tap, disabled: locked || !tap,
+        tap: () => tap && run(tap, "tap"), hold: b.hold_action ? () => run(b.hold_action, "hold") : undefined };
+    });
+  }
+}
+
 /* ======================================================================= */
 /*  Visueller Editor                                                       */
 /* ======================================================================= */
 const LABELS = {
+  entities: "Diese Entitäten zählen", text_none: "Text, wenn nichts aktiv ist", text_one: "Text bei genau einem", text_many: "Text bei mehreren", text_all: "Text, wenn alle aktiv sind",
   show_moods: "Stimmungs-Button anzeigen", show_action: "Heizt/Kühlt/Erreicht als Symbol", heat_icon: "Symbol Heizen", cool_icon: "Symbol Kühlen", ok_icon: "Symbol Temperatur erreicht",
   mood_entity: "Aktive Stimmung (Entität)",
   alarm_modes: "Buttons für diese Modi", armed_home_icon: "Symbol Zuhause", armed_away_icon: "Symbol Abwesend", armed_night_icon: "Symbol Nacht",
@@ -1935,6 +2020,7 @@ const LABELS = {
   minus_icon: "Symbol −", plus_icon: "Symbol +",
 };
 const HELP = {
+  entities: "Leer lassen = Mitglieder der Gruppe. {n} im Text steht für die Anzahl, {g} für alle. Buttons lassen sich im Code-Editor unter „buttons“ eintragen.",
   mood_entity: "Bei Hue die Auswahl „Szene“ des Raums (select). Adaptive Lighting: den Schalter switch.adaptive_lighting_… wählen, dann steht „Adaptiv“ da. Es zählt die erste Quelle in der Liste, die gerade aktiv ist.",
   covers: "Nur bei Gruppen: Tipp während der Fahrt stoppt alle. Leer lassen = nur diese Entität.",
   state_entities: "Ihr Zustand wird hinten angehängt, z. B. aktuelle Szene (input_select) oder Temperatur.",
@@ -1958,7 +2044,7 @@ const HELP = {
   mode_entity: "Leer lassen = − und + verstellen die Soll-Temperatur.",
   remote_device: "Leer lassen = keine Kanal-Buttons.",
 };
-const LISTS = ["state_entities", "extra_entities", "sources", "favorites", "moods", "stages", "info_entities", "extra_calendars", "covers", "alarm_modes", "mood_entity"];
+const LISTS = ["state_entities", "extra_entities", "sources", "favorites", "moods", "stages", "info_entities", "extra_calendars", "covers", "alarm_modes", "mood_entity", "entities"];
 const px = (min, max) => ({ number: { min, max, step: 1, mode: "slider", unit_of_measurement: "px" } });
 
 /* ha-form wird von Home Assistant erst bei Bedarf geladen */
@@ -2123,6 +2209,7 @@ for (const [type, cls, name, description] of [
   ["kachel-kamera", KachelKamera, "Kachel Kamera", "Kamerabild, Livebild beim Antippen"],
   ["kachel-alarm", KachelAlarm, "Kachel Alarm", "Zustand der Alarmanlage, Buttons optional"],
   ["kachel-szene", KachelSzene, "Kachel Szene / Skript", "Szene oder Skript starten"],
+  ["kachel-zentral", KachelZentral, "Kachel Zentral", "Fasst mehrere Geräte zusammen, z. B. „In 3 Räumen aktiv“"],
 ]) {
   define(type, cls);
   if (!window.customCards.some((c) => c.type === type)) window.customCards.push({ type, name, description, preview: true,
