@@ -8,7 +8,7 @@
  *   custom:kachel-person    custom:kachel-luft      custom:kachel-kalender
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  */
-const VERSION = "1.28.2";
+const VERSION = "1.29.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -711,10 +711,11 @@ class KachelLicht extends KachelBase {
   static icons = { icon: "local:lightbulb-3", button_icon: "local:brightness" };
   static domains = ["light"];
   static color = "yellow";
-  static defaults = { state_content: ["state", "brightness"], button_icon: "mdi:brightness-6", count_on: false, mood_icon: "mdi:palette-outline", show_mood: false };
+  static defaults = { state_content: ["state", "brightness"], button_icon: "mdi:brightness-6", count_on: false, mood_icon: "mdi:palette-outline", show_mood: false, use_toggle: false };
   static schema(c) {
     return [
-      { name: "button_icon", selector: { icon: {} } },
+      { name: "use_toggle", selector: { boolean: {} } },
+      ...(c.use_toggle ? [] : [{ name: "button_icon", selector: { icon: {} } }]),
       { name: "count_on", selector: { boolean: {} } },
       { name: "mood_entity", selector: { entity: { multiple: true } } },
       { name: "moods", selector: { entity: { domain: ["scene", "script"], multiple: true } } },
@@ -742,7 +743,8 @@ class KachelLicht extends KachelBase {
   buttons(st) {
     const moods = (this._c.moods || []).filter((id) => this.st(id));
     return [
-      { id: "t", icon: this._c.button_icon, label: "Ein/Aus", tap: () => this.call("light.toggle", {}, { entity_id: st.entity_id }) },
+      this._c.use_toggle ? this.switchButton(st)          // Schalter wie bei der Toggle-Karte
+        : { id: "t", icon: this._c.button_icon, label: "Ein/Aus", tap: () => this.call("light.toggle", {}, { entity_id: st.entity_id }) },
       this.moodButton(st, moods)];
   }
 }
@@ -1909,7 +1911,7 @@ const LABELS = {
   corner: "Oben rechts anzeigen", corner_text: "Text oben rechts",
   favorites: "Lieblingssender (Schnellwahl)", show_shuffle: "Zufallswiedergabe", show_repeat: "Wiederholen",
   headline: "Textaufbau", show_area: "Raum anzeigen", count_on: "Anzahl eingeschalteter Lichter zeigen",
-  moods: "Stimmungen (Szenen/Skripte)", mood_icon: "Symbol Stimmungen", show_mood: "Aktive Stimmung im Zustand zeigen", show_title: "Bei Wiedergabe Sender bzw. Titel statt Zustand", percent_on_change: "Prozente nur beim Ändern zeigen", show_name: "Name anzeigen", state_entities: "Weitere Werte im Zustand", previous_icon: "Symbol Zurück", next_icon: "Symbol Weiter",
+  moods: "Stimmungen (Szenen/Skripte)", mood_icon: "Symbol Stimmungen", show_mood: "Aktive Stimmung im Zustand zeigen", use_toggle: "Schalter statt Ein/Aus-Button", show_title: "Bei Wiedergabe Sender bzw. Titel statt Zustand", percent_on_change: "Prozente nur beim Ändern zeigen", show_name: "Name anzeigen", state_entities: "Weitere Werte im Zustand", previous_icon: "Symbol Zurück", next_icon: "Symbol Weiter",
   layout: "Anordnung", show_volume: "Leiser/Lauter anzeigen",
   entity: "Entität", name: "Name", icon: "Symbol", color: "Farbe", state_content: "Zustandsanzeige",
   tap_action: "Beim Antippen", hold_action: "Beim Gedrückthalten",
