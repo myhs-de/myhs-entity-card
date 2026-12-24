@@ -9,7 +9,7 @@
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  *   custom:kachel-zentral
  */
-const VERSION = "1.32.1";
+const VERSION = "1.33.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -117,8 +117,12 @@ ha-card:not(.row){--k-b:calc(-1 * var(--ha-card-border-width,1px))}
 ha-card:not(.row) .content{margin:var(--k-b) var(--k-b) 0}
 ha-card:not(.row) .buttons{margin:0 var(--k-b) var(--k-b)}
 /* Kompakt: weniger Höhe, Buttons bleiben gleich groß */
-.tight .content{padding-top:9px;padding-bottom:7px}
-.tight .info{margin-top:3px}
+/* Abstände wie Vorlage: Symbol-Mitte bei 27/28.5 px, Text 11 px vom Rand, Buttons 11 px vom Rand, oben bei 110 px (Rahmen 1 px schon abgezogen) */
+.tight .content{padding-top:11.5px;padding-bottom:15px}
+.tight .icon{margin-left:2px}
+.tight .info{margin-top:8.5px;padding:0 3px}
+.tight{--k-tx:3px}
+.tight .buttons{padding:0 12px 12px}
 .tight .corner{top:13px}
 /* Beschriftung oben rechts (Raum oder eigener Text) */
 .corner{position:absolute;top:14px;right:14px;max-width:calc(100% - 84px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
@@ -603,7 +607,7 @@ class KachelBase extends HTMLElement {
       if (kind === "img") el.alt = "";
       box.style.justifyContent = kind === "temp" && !this.wide ? "flex-start" : "";   // horizontal: mittig im Symbolfeld
       box.style.width = kind === "temp" && !this.wide ? "auto" : "";   // horizontal: normale Symbolbreite, Name bleibt an seinem Platz
-      box.style.marginLeft = kind === "temp" && !this.wide ? "8px" : "";
+      box.style.marginLeft = kind === "temp" && !this.wide ? "var(--k-tx,8px)" : "";   // Temperatur bündig mit dem Text
       box.replaceChildren(el);
     }
     const el = box.firstChild;
