@@ -9,7 +9,7 @@
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  *   custom:kachel-zentral
  */
-const VERSION = "1.31.1";
+const VERSION = "1.31.2";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -1910,7 +1910,7 @@ class KachelZentral extends KachelBase {
   static domains = [];
   static anyEntity = true;
   static color = "blue";
-  static defaults = { headline: "below", active_color_always: false, glow: false };
+  static defaults = { headline: "below", active_color_always: false, glow: false, buttons_when_active: false };
   _build() { this.classList.add("central"); super._build(); }
   static suits(hass, id) { return Array.isArray(hass?.states[id]?.attributes.entity_id); }   // Vorschlag nur bei Gruppen
   static getStubConfig(hass, entities = [], fallback = []) {
@@ -1920,10 +1920,9 @@ class KachelZentral extends KachelBase {
   static schema(c = {}) {
     const list = Array.isArray(c.buttons) ? c.buttons : [];
     return [
-      ...(list.length ? [{ type: "expandable", name: "", flatten: true, title: "Buttons", icon: "mdi:gesture-tap-button", schema: list.map((b, i) => ({
-        name: `btn__${i}`, title: `Button ${i + 1}: ${b?.label || b?.text || b?.icon || (b?.options ? "Auswahl" : "ohne Namen")}`,
-        selector: { select: { mode: "dropdown", options: [
-          { value: "always", label: "Immer zeigen" }, { value: "active", label: "Nur zeigen, wenn aktiv" }, { value: "hidden", label: "Ausblenden" }] } } })) }] : []),
+      ...(list.length ? [{ type: "expandable", name: "", flatten: true, title: "Buttons ein- und ausblenden", icon: "mdi:gesture-tap-button", expanded: true, schema: [
+        ...list.map((b, i) => ({ name: `btn__${i}`, title: `Button „${b?.label || b?.text || b?.icon || i + 1}“ anzeigen`, selector: { boolean: {} } })),
+        { name: "buttons_when_active", selector: { boolean: {} } }] }] : []),
       { name: "entities", selector: { entity: { multiple: true } } },
       { name: "second_entity", selector: { entity: {} } },
       { type: "grid", name: "", schema: ["text_none", "text_one", "text_many", "text_all"].map((name) => ({ name, selector: { text: {} } })) }];
@@ -2028,7 +2027,7 @@ class KachelZentral extends KachelBase {
 /*  Visueller Editor                                                       */
 /* ======================================================================= */
 const LABELS = {
-  entities: "Diese Entitäten zählen", second_entity: "Zweite Zeile (Entität)", text_none: "Text, wenn nichts aktiv ist", text_one: "Text bei genau einem", text_many: "Text bei mehreren", text_all: "Text, wenn alle aktiv sind",
+  entities: "Diese Entitäten zählen", second_entity: "Zweite Zeile (Entität)", buttons_when_active: "Buttons nur zeigen, wenn aktiv", text_none: "Text, wenn nichts aktiv ist", text_one: "Text bei genau einem", text_many: "Text bei mehreren", text_all: "Text, wenn alle aktiv sind",
   show_moods: "Stimmungs-Button anzeigen", show_action: "Heizt/Kühlt/Erreicht als Symbol", heat_icon: "Symbol Heizen", cool_icon: "Symbol Kühlen", ok_icon: "Symbol Temperatur erreicht",
   mood_entity: "Aktive Stimmung (Entität)",
   alarm_modes: "Buttons für diese Modi", armed_home_icon: "Symbol Zuhause", armed_away_icon: "Symbol Abwesend", armed_night_icon: "Symbol Nacht",
@@ -2151,7 +2150,7 @@ class KachelEditor extends HTMLElement {
     if (typeof base.hours === "number") base.hours = String(base.hours);
     for (const [k, v] of Object.entries(data.state_texts || {})) data[`st__${k}`] = v;
     delete data.state_texts;
-    if (this.card === KachelZentral && Array.isArray(data.buttons)) data.buttons.forEach((b, i) => { data[`btn__${i}`] = buttonShow(data, b); });
+    if (this.card === KachelZentral && Array.isArray(data.buttons)) data.buttons.forEach((b, i) => { data[`btn__${i}`] = b?.show !== "hidden"; });
     return { ...base, ...size, ...data, ...this.card.editorData?.(this._config, this._hass) };
   }
   _schema() {
@@ -2199,10 +2198,10 @@ class KachelEditor extends HTMLElement {
     // Auswahl je Button zurück in die Button-Liste schreiben
     if (Array.isArray(value.buttons)) {
       value = { ...value, buttons: value.buttons.map((b, i) => {
-        const how = value[`btn__${i}`];
-        if (!how || !b || how === buttonShow(value, b)) return b;
+        const on = value[`btn__${i}`];
+        if (typeof on !== "boolean" || !b || on === (b.show !== "hidden")) return b;
         const { show, ...rest } = b;
-        return how === buttonShow(value, rest) ? rest : { ...rest, show: how };
+        return on ? rest : { ...rest, show: "hidden" };
       }) };
     }
     value = Object.fromEntries(Object.entries(value).filter(([k]) => !k.startsWith("st__") && !k.startsWith("btn__")));
