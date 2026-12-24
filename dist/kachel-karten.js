@@ -8,7 +8,7 @@
  *   custom:kachel-person    custom:kachel-luft      custom:kachel-kalender
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  */
-const VERSION = "1.29.2";
+const VERSION = "1.29.3";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -175,8 +175,8 @@ button.toggle.on .knob{transform:translateX(calc(var(--k-btn) * .73 - 8px))}
 /* Karten ohne Buttons: so hoch wie die Nachbarkarte im Raster */
 :host(.fill){height:100%}
 :host(.fill) ha-card:not(.row){height:100%}
-/* Licht mit Schalter: Szenen-Button so breit wie ohne Schalter, direkt hinter dem Schalter */
-.buttons .source.half{flex:0 0 calc(50% + 2px)}
+/* Licht mit Schalter: Szenen-Button so breit wie ohne Schalter, rechts */
+.buttons .source.half{flex:0 0 calc(50% + 2px);margin-left:auto}
 .row .source.mini{flex:none;width:var(--k-btn);height:var(--k-btn);padding:0}
 .row .source.mini:not(.mood) ha-icon:last-of-type{display:none}
 .row .source.mini.mood{width:calc(var(--k-btn) * 1.45)}   /* wie Quelle der breiten Audio-Karte */
