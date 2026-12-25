@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.64.0
+
+- Horizontale Karten ohne Zustandszeile: Name auf den Seiten wieder Semibold statt Regular, z. B. in den Listen bei Zentral, Räume und Gewerke. In Pop-ups bleibt er dünn
+
 ## 1.63.0
 
 - Karten ohne Verlauf (`glow: false`, z. B. horizontale Listen) können im Theme eine eigene einfarbige Füllung bekommen: `myhs-card-flat`. Ohne Angabe bleibt alles wie bisher, in Pop-ups ändert sich nichts

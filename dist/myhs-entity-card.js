@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.63.0";
+const VERSION = "1.64.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -321,7 +321,7 @@ ha-card.photo{min-height:147px}
 .state ha-icon{--mdc-icon-size:1.2em;display:inline-flex;vertical-align:-.22em;margin-right:5px}
 .row .content{flex:1;min-width:0;flex-direction:row;align-items:center;padding:0 0 0 10px}
 .row .icon{margin:0}
-.row.solo .name{font-weight:var(--ha-font-weight-normal,400)}   /* nur der Name, kein Zustand: Listenzeile wie in Loxone */
+ha-card.popup .row.solo .name{font-weight:var(--ha-font-weight-normal,400)}   /* nur der Name, kein Zustand: in Pop-ups dünner als die Szenen darüber, auf den Seiten Semibold */
 /* Textaufbau „Zustand unten groß“: Name oben klein und dünn, Zustand darunter groß und fett */
 /* Zeilenhöhen so verteilt, dass der Text genau mittig sitzt */
 ha-card.flip .name{font-size:var(--k-state);font-weight:var(--ha-font-weight-normal,400);line-height:calc(var(--k-state) + 7.6px);letter-spacing:0}
