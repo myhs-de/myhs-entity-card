@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.69.0";
+const VERSION = "1.70.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -68,13 +68,12 @@ for (const t of ["pointerdown", "touchstart"]) window.addEventListener?.(t, () =
 
 /* ---------- Standardwerte ---------- */
 const LOOK = {
-  layout: "vertical", headline: "name", show_area: false, corner: "none", compact: true, button_style: "gray",
+  layout: "vertical", headline: "name", show_area: false, corner: "none", compact: true, button_style: "native",
   show_picture: true, show_name: true, show_state: true, glow: true, haptic: true, percent_on_change: false,
   icon_size: 28, name_size: 16, state_size: 12, button_height: 42,
 };
 
-/* Kacheln mit Buttons unten: „Nativ“ mit 10 % Transparenz. Horizontale Kacheln behalten ihre Vorgabe */
-const lookFor = (config) => (config?.layout === "horizontal" ? LOOK : { ...LOOK, button_style: "native" });
+/* Vorgabe für alle Kacheln: Buttons im Farbstil „Nativ“ mit 10 % Transparenz */
 const NATIVE_CLEAR = 10;
 
 const CSS = `
@@ -172,6 +171,9 @@ ha-card.native.flat:not(.popup){background:var(--myhs-card-flat,var(--k-nc))}
 .native.bright{--k-nb:rgba(0,0,0,.05)}
 ha-card.native.rest:not(.popup){background:var(--k-gw),var(--k-nc)}
 ha-card.native.glow{background:var(--k-gv),var(--k-nc)}
+/* Horizontale Kacheln in Pop-ups: Nativ färbt nur die Buttons, die Kachel selbst bleibt wie bei den anderen Farbstilen */
+ha-card.native.row.popup{background:var(--card-background-color,var(--ha-card-background,#fff))}
+ha-card.native.row.popup.glow{background:var(--k-gv),var(--card-background-color,var(--ha-card-background,#fff))}
 
 .native button::before,.native .source::before,.native button.toggle::before{background:var(--k-nb);opacity:var(--k-bo,1)}
 .native button.toggle.on::before{background:linear-gradient(rgba(var(--k-rgb),.2),rgba(var(--k-rgb),.2)),var(--k-nb)}
@@ -385,7 +387,7 @@ class KachelBase extends HTMLElement {
   setConfig(config) {
     if (!config) throw new Error("Ungültige Konfiguration");
     this._raw = config;
-    this._c = { ...lookFor(config), ...this.constructor.defaults, ...config };
+    this._c = { ...LOOK, ...this.constructor.defaults, ...config };
     for (const k of LISTS) {
       if (k in config && !Array.isArray(config[k])) this._c[k] = config[k] ? [config[k]] : [];
     }
@@ -601,7 +603,7 @@ class KachelBase extends HTMLElement {
     this._card.classList.toggle("bgbtn", c.button_style === "background");
     this._card.classList.toggle("native", c.button_style === "native");
     if (["background", "native"].includes(c.button_style)) requestAnimationFrame(() => this._tone());
-    const clear = c.button_transparency ?? (c.button_style === "background" ? this.constructor.backgroundClear : c.button_style === "native" && !this.wide ? NATIVE_CLEAR : undefined);      // 0 = deckend, 100 = unsichtbar
+    const clear = c.button_transparency ?? (c.button_style === "background" ? this.constructor.backgroundClear : c.button_style === "native" ? NATIVE_CLEAR : undefined);      // 0 = deckend, 100 = unsichtbar
     if (clear === undefined || clear === null || clear === "" || !Number.isFinite(+clear)) { s.removeProperty("--k-bo"); s.removeProperty("--k-bl"); }
     else {
       const t = Math.min(100, Math.max(0, +clear)) / 100;
@@ -2585,11 +2587,11 @@ class KachelEditor extends HTMLElement {
     this._form.hass = this._hass;
     this._form.data = this._data();
   }
-  _base() { return { ...lookFor(this._config), ...this.card.defaults }; }
+  _base() { return { ...LOOK, ...this.card.defaults }; }
   _data() {
     const size = this._config.layout === "horizontal" ? { button_height: 36, icon_size: 24 } : this.card.defaults.button_height ? { button_height: this.card.defaults.button_height } : {};
     const tint = this._config.button_style || this._base().button_style;
-    size.button_transparency = tint === "native" ? (this._config.layout === "horizontal" ? 0 : NATIVE_CLEAR) : tint === "background" ? this.card.backgroundClear ?? 60 : 80;
+    size.button_transparency = tint === "native" ? NATIVE_CLEAR : tint === "background" ? this.card.backgroundClear ?? 60 : 80;
     const data = { ...this._config };
     for (const k of LISTS) {              // halbfertiger Code: Einzelwert statt Liste
       if (k in data && !Array.isArray(data[k])) data[k] = data[k] ? [data[k]] : [];

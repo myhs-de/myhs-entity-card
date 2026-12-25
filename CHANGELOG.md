@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.70.0
+
+- Auch horizontale Kacheln nutzen ohne eigene Angabe den Farbstil „Nativ“ mit 10 % Transparenz. In Pop-ups ändern sich dabei nur die Buttons, nicht die Kachelfarbe
+
 ## 1.69.0
 
 - Alle Kacheln mit Buttons unten nutzen ohne eigene Angabe den Farbstil „Nativ“ mit 10 % Transparenz, auch MYHS Zentral. `button_style` und `button_transparency` gelten weiter, wenn sie eingetragen sind. Horizontale Kacheln ändern sich nicht
