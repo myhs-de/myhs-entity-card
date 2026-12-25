@@ -1,5 +1,10 @@
 # Änderungen – MYHS Entity Card
 
+## 1.56.0
+
+- Einheitlichere Seiten: Eingeschaltete Kacheln haben nur noch einen Hauch Farbe und heben sich kaum von ausgeschalteten ab. An und aus zeigen Symbol und Schalter. Rote Warnungen bleiben kräftig
+- `myhs-card-glow` ist jetzt mit 0.07 vorgegeben (vorher 0.16)
+
 ## 1.55.0
 
 - Farbverlauf eingeschalteter Kacheln etwas zurückhaltender und mit langem, weichem Auslauf über die ganze Kachel, damit er besser zu den ausgeschalteten passt

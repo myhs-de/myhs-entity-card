@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.55.0";
+const VERSION = "1.56.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -609,7 +609,7 @@ class KachelBase extends HTMLElement {
     const key = this.activeColor(st) || c.color;
     const base = COLORS[key] ? key : this.constructor.color;
     s.setProperty("--k-rgb", rgbOf(base));
-    s.setProperty("--k-gl", base === "red" ? "var(--myhs-card-glow-alert,.32)" : "var(--myhs-card-glow,.16)");   // Warnungen kräftig, alles andere ruhig
+    s.setProperty("--k-gl", base === "red" ? "var(--myhs-card-glow-alert,.32)" : "var(--myhs-card-glow,.07)");   // Warnungen kräftig, alles andere ruhig
     s.setProperty("--k-color", COLORS[key]
       ? (this.active(st) || glow ? colorOf(key) : "var(--state-inactive-color)") : themeColor(st));
     this._card.classList.toggle("glow", !!(c.glow && glow));
