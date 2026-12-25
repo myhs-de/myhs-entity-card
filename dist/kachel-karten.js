@@ -9,7 +9,7 @@
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  *   custom:kachel-zentral
  */
-const VERSION = "1.33.4";
+const VERSION = "1.34.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -119,10 +119,10 @@ ha-card:not(.row) .buttons{margin:0 var(--k-b) var(--k-b)}
 /* Kompakt: weniger Höhe, Buttons bleiben gleich groß */
 /* Abstände links wie Vorlage (Symbol-Mitte 27 px, Text und Buttons 11 px vom Rand); Höhe wie bisher 147 px (Rahmen 1 px schon abgezogen) */
 .tight .content{padding-top:9px;padding-bottom:7px}
-.tight .icon{margin-left:2px}
-.tight .info{margin-top:3px;padding:0 3px}
-.tight{--k-tx:3px}
-.tight .buttons{padding:0 12px 12px;gap:6px}   /* 6 px zwischen den Buttons wie Vorlage */
+.tight .icon{margin-left:.5px}
+.tight .info{margin-top:3px;padding:0 1.5px}
+.tight{--k-tx:1.5px}
+.tight .buttons{padding:0 10.5px 10.5px;gap:5.2px}   /* bei 115 % Zoom der App: 11 pt Rand und 6 pt Abstand wie Vorlage */
 .tight .corner{top:13px}
 /* Beschriftung oben rechts (Raum oder eigener Text) */
 .corner{position:absolute;top:14px;right:14px;max-width:calc(100% - 84px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
