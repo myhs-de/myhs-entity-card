@@ -9,7 +9,7 @@
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  *   custom:kachel-zentral
  */
-const VERSION = "1.37.10";
+const VERSION = "1.37.11";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -118,12 +118,12 @@ ha-card:not(.row) .content{margin:var(--k-b) var(--k-b) 0}
 ha-card:not(.row) .buttons{margin:0 var(--k-b) var(--k-b)}
 /* Kompakt: weniger Höhe, Buttons bleiben gleich groß */
 /* Symbol, Name, Zustand, Raumname und Buttons 12 px vom Rand (links wie rechts, Symbol auch oben) */
-.tight .content{padding-top:7px;padding-bottom:7px}   /* deine Symbole haben oben ~2 px Leerraum: Zeichnung 12 px vom Rand wie die Buttons unten; Karte 2 px kürzer */
-.tight .icon{margin-left:1px}
-.tight .info{margin-top:3px;padding:0 5px 0 4px}
-.tight .buttons{padding:0 10px 13px;gap:10px}   /* Buttons näher am Rand (9 px), unten 12 px, 10 px dazwischen */
-.tight{--k-tx:5px}
-.tight .corner{top:13px;right:12px}
+.tight .content{padding-top:8px;padding-bottom:7px}   /* deine Symbole haben oben ~2 px Leerraum: Zeichnung 12 px vom Rand wie die Buttons unten; Karte 2 px kürzer */
+.tight .icon{margin-left:2px}
+.tight .info{margin-top:3px;padding:0 6px 0 5px}
+.tight .buttons{padding:0 11px 14px;gap:10px}   /* Buttons näher am Rand (9 px), unten 12 px, 10 px dazwischen */
+.tight{--k-tx:6px}
+.tight .corner{top:14px;right:13px}
 .tight .icon img{width:var(--k-icon);height:var(--k-icon)}   /* Bild (z. B. Cover) genau so groß und so weit vom Rand wie die Symbole */   /* oberster Buchstabenpunkt auf Höhe der Oberkante deiner Symbole */
 /* Beschriftung oben rechts (Raum oder eigener Text) */
 .corner{position:absolute;top:14px;right:14px;max-width:calc(100% - 84px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
