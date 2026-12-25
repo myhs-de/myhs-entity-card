@@ -7,9 +7,9 @@
  *   custom:kachel-toggle    custom:kachel-sensor    custom:kachel-verlauf
  *   custom:kachel-person    custom:kachel-luft      custom:kachel-kalender
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
- *   custom:kachel-zentral
+ *   custom:kachel-zentral   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.37.26";
+const VERSION = "1.38.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -2049,10 +2049,166 @@ class KachelZentral extends KachelBase {
   }
 }
 
+/* --- Stimmungen eines Bereichs mit mehreren Räumen: Tipp = nur diese, Plus = dazumischen ---
+   Jeder Raum merkt sich über die Zeitstempel, welche Stimmung dort zuletzt gestartet wurde. Eine Kachel leuchtet,
+   solange sie noch in mindestens einem eingeschalteten Raum gilt; dadurch können mehrere leuchten. */
+const MOOD_SLACK = 10000;                    // Lampen melden „an“ erst kurz nach dem Start der Stimmung
+const MOOD_CSS = `
+:host{display:block;-webkit-tap-highlight-color:transparent}
+.grid{display:grid;grid-template-columns:repeat(var(--k-cols,2),minmax(0,1fr));gap:var(--grid-card-gap,8px)}
+.hint{padding:16px;color:var(--secondary-text-color);font-size:14px}
+ha-card{position:relative;height:var(--k-h,104px);box-sizing:border-box;overflow:hidden;transition:none;cursor:pointer;outline:none;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;color:var(--text-color,var(--primary-text-color))}
+ha-card.gone{opacity:.45;cursor:default}
+ha-card.keys:focus-visible{box-shadow:inset 0 0 0 2px var(--custom_yellow,#ffe342)}
+.in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:0 8px;pointer-events:none}
+.in ha-icon,.in ha-state-icon{display:flex;align-items:center;justify-content:center;height:38px;--mdc-icon-size:30px}
+.in span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:600;line-height:1.2;color:var(--primary-text-color)}
+ha-card.on{background:linear-gradient(135deg,rgba(255,227,66,.28) 0%,rgba(255,227,66,.28) 14%,rgba(255,227,66,0) 68%) border-box,
+  linear-gradient(color-mix(in srgb,var(--text-color,var(--primary-text-color)) 9%,transparent),color-mix(in srgb,var(--text-color,var(--primary-text-color)) 9%,transparent)) border-box,
+  linear-gradient(180deg,#2f2c1e 0%,#27241c 100%) border-box;background-color:#27241c;border-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--custom_yellow,#ffe342)}
+ha-card.on .in span{color:#fff}
+/* Tippfläche 44 px, sichtbares Feld 28 px */
+.plus{position:absolute;top:0;right:0;width:44px;height:44px;margin:0;padding:0;border:none;background:none;cursor:pointer;outline:none;color:inherit;touch-action:manipulation}
+.plus[hidden]{display:none}
+.plus::before{content:"";position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:6px;background:var(--primary-text-color);opacity:.07}
+.plus:active::before{opacity:.2}
+.plus:focus-visible::before{opacity:.25}
+.plus svg{position:absolute;top:15px;right:15px;width:14px;height:14px;stroke:var(--primary-text-color);stroke-width:1.6;stroke-linecap:round;pointer-events:none}
+`;
+class KachelStimmungen extends HTMLElement {
+  static defaults = { columns: 2, height: 104, haptic: true };
+  static formOnly = true;                    // Editor zeigt nur die eigenen Felder
+  static suits() { return false; }
+  static getConfigElement() {
+    const el = document.createElement("kachel-karten-editor");
+    el.card = this;
+    return el;
+  }
+  static getStubConfig(hass) {
+    const all = Object.keys(hass?.states || {});
+    return { entity: all.find((id) => domainOf(id) === "light" && Array.isArray(hass.states[id].attributes.entity_id)) || "",
+      scenes: all.filter((id) => domainOf(id) === "scene").slice(0, 2).map((entity) => ({ entity })) };
+  }
+  static schema() {
+    return [
+      { name: "entity", selector: { entity: { domain: "light" } } },
+      { name: "scenes", selector: { object: { multiple: true, label_field: "name", description_field: "entity", fields: {
+        entity: { label: "Szene oder Skript", required: true, selector: { entity: { domain: ["scene", "script"] } } },
+        name: { label: "Name", selector: { text: {} } },
+        icon: { label: "Symbol", selector: { icon: {} } },
+        rooms: { label: "Räume (Lichter), leer = ganzer Bereich", selector: { entity: { domain: "light", multiple: true } } } } } } },
+      { type: "grid", name: "", schema: [
+        { name: "columns", selector: { number: { min: 1, max: 4, step: 1, mode: "box" } } }, { name: "height", selector: px(70, 160) }] },
+      { name: "haptic", selector: { boolean: {} } }];
+  }
+  getCardSize() { return 2 * Math.ceil((this._list?.length || 2) / (this._c?.columns || 2)); }
+  getGridOptions() { return { columns: 12, rows: "auto", min_columns: 6 }; }
+
+  setConfig(config) {
+    if (!config) throw new Error("Ungültige Konfiguration");
+    this._c = { ...KachelStimmungen.defaults, ...config };
+    this._list = [].concat(config.scenes || []).filter((m) => m?.entity);
+    if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+    this._build();
+    this._last = null;
+    this._update();
+  }
+  set hass(hass) { this._hass = hass; this._update(); }
+  get hass() { return this._hass; }
+  st(id) { return id ? this._hass.states[id] : undefined; }
+
+  /* Alle Räume der Karte und ihre Lampen; Lampen außerhalb des Bereichs (entity) bleiben unberührt */
+  _lamps(room) {
+    const of = (id) => { const m = this.st(id)?.attributes.entity_id; return Array.isArray(m) ? m : [id]; };
+    const zone = this._c.entity && this.st(this._c.entity)?.attributes.entity_id;
+    return Array.isArray(zone) && room !== this._c.entity ? of(room).filter((id) => zone.includes(id)) : of(room);
+  }
+  _allRooms() {
+    const all = [...new Set(this._list.flatMap((m) => m.rooms || []))];
+    return all.length ? all : [this._c.entity].filter(Boolean);
+  }
+  _rooms(m) { return m.rooms?.length ? [].concat(m.rooms) : this._allRooms(); }
+  _started(m) {
+    const st = this.st(m.entity);
+    return Date.parse(domainOf(m.entity) === "script" ? st?.attributes.last_triggered : st?.state) || 0;
+  }
+  /* Raum → dort geltende Stimmung (undefined: aus oder von Hand eingeschaltet) */
+  _now() {
+    const now = new Map();
+    for (const room of this._allRooms()) {
+      const on = this._lamps(room).map((id) => this.st(id)).filter((x) => x?.state === "on");
+      if (!on.length) continue;
+      const since = Math.min(...on.map((x) => Date.parse(x.last_changed)));
+      const best = this._list.filter((m) => this._rooms(m).includes(room)).sort((a, b) => this._started(b) - this._started(a))[0];
+      if (best && this._started(best) >= since - MOOD_SLACK) now.set(room, best);
+    }
+    return now;
+  }
+  _start(m, add) {
+    if (!this.st(m.entity) || this.st(m.entity).state === "unavailable") return;
+    if (this._c.haptic) { const ev = new Event("haptic", { bubbles: true, composed: true }); ev.detail = "light"; window.dispatchEvent(ev); }
+    const call = (service, id) => Promise.resolve(this._hass.callService(...service.split("."), {}, { entity_id: id })).catch(() => {});
+    if (!add) {                              // nur diese Stimmung: Lampen der übrigen Räume aus
+      const mine = this._rooms(m), keep = mine.flatMap((r) => this._lamps(r));
+      const off = [...new Set(this._allRooms().filter((r) => !mine.includes(r)).flatMap((r) => this._lamps(r)))]
+        .filter((id) => !keep.includes(id) && this.st(id)?.state === "on");
+      if (off.length) call("light.turn_off", off);
+    }
+    call(`${domainOf(m.entity)}.turn_on`, m.entity);
+  }
+
+  _build() {
+    const root = this.shadowRoot;
+    root.innerHTML = `<style>${MOOD_CSS}</style><div class="grid"></div>`;
+    const grid = root.querySelector(".grid");
+    grid.style.setProperty("--k-cols", this._c.columns);
+    grid.style.setProperty("--k-h", `${this._c.height}px`);
+    if (!this._list.length) { root.innerHTML += "<ha-card style=\"height:auto\"><div class=\"hint\">Bitte im Editor Stimmungen hinzufügen</div></ha-card>"; }
+    this._tiles = this._list.map((m) => {
+      const card = document.createElement("ha-card");
+      card.tabIndex = 0;
+      card.setAttribute("role", "button");
+      card.innerHTML = `<ha-ripple></ha-ripple><div class="in"><${m.icon ? "ha-icon" : "ha-state-icon"}></${m.icon ? "ha-icon" : "ha-state-icon"}><span></span></div>
+        <button class="plus" type="button" hidden><svg viewBox="0 0 14 14"><path d="M7 1v12M1 7h12"/></svg></button>`;
+      const plus = card.querySelector(".plus");
+      card.addEventListener("focusin", () => card.classList.toggle("keys", byKeyboard));
+      card.addEventListener("click", () => this._start(m, false));
+      card.addEventListener("keydown", (ev) => { if (ev.target === card && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); this._start(m, false); } });
+      plus.addEventListener("click", (ev) => { ev.stopPropagation(); this._start(m, true); });
+      for (const t of ["pointerdown", "touchstart", "mousedown"]) plus.addEventListener(t, (ev) => ev.stopPropagation(), { passive: true });   // keine Welle auf der Kachel
+      grid.append(card);
+      return { m, card, plus, icon: card.querySelector(".in").firstChild, text: card.querySelector("span") };
+    });
+  }
+  _update() {
+    if (!this._hass || !this._tiles) return;
+    const rooms = this._allRooms();
+    const seen = [this._c.entity, ...rooms, ...rooms.flatMap((r) => this._lamps(r)), ...this._list.map((m) => m.entity)].map((id) => this.st(id));
+    if (this._last?.length === seen.length && seen.every((x, i) => x === this._last[i])) return;
+    this._last = seen;
+    const now = this._now(), active = new Set(now.values());
+    for (const { m, card, plus, icon, text } of this._tiles) {
+      const st = this.st(m.entity), gone = !st || st.state === "unavailable", on = active.has(m), mine = this._rooms(m);
+      const name = m.name || st?.attributes.friendly_name || m.entity;
+      if (m.icon) { if (icon.icon !== m.icon) icon.icon = m.icon; } else Object.assign(icon, { hass: this._hass, stateObj: st });
+      if (text.textContent !== name) text.textContent = name;
+      card.classList.toggle("on", on);
+      card.classList.toggle("gone", gone);
+      card.setAttribute("aria-pressed", String(on));
+      card.setAttribute("aria-label", name);
+      plus.setAttribute("aria-label", `${name} dazumischen`);
+      /* Plus nur, wenn nach dem Dazumischen noch eine andere Stimmung übrig bleibt */
+      plus.hidden = gone || on || ![...now.keys()].some((r) => !mine.includes(r));
+    }
+  }
+}
+
 /* ======================================================================= */
 /*  Visueller Editor                                                       */
 /* ======================================================================= */
 const LABELS = {
+  scenes: "Stimmungen", columns: "Kacheln pro Reihe", height: "Höhe der Kacheln",
   entities: "Diese Entitäten zählen", second_entity: "Zweite Zeile (Entität)", buttons_when_active: "Buttons nur zeigen, wenn aktiv", text_none: "Text, wenn nichts aktiv ist", text_one: "Text bei genau einem", text_many: "Text bei mehreren", text_all: "Text, wenn alle aktiv sind",
   show_moods: "Stimmungs-Button anzeigen", show_action: "Heizt/Kühlt/Erreicht als Symbol", heat_icon: "Symbol Heizen", cool_icon: "Symbol Kühlen", ok_icon: "Symbol Temperatur erreicht",
   mood_entity: "Aktive Stimmung (Entität)",
@@ -2098,6 +2254,7 @@ const LABELS = {
   minus_icon: "Symbol −", plus_icon: "Symbol +",
 };
 const HELP = {
+  scenes: "Tipp auf die Kachel startet nur diese Stimmung und schaltet die übrigen Räume aus. Das Plus erscheint, wenn in einem anderen Raum schon eine Stimmung läuft.",
   entities: "Leer lassen = Mitglieder der Gruppe. {n} im Text steht für die Anzahl, {g} für alle. Buttons lassen sich im Code-Editor unter „buttons“ eintragen.",
   mood_entity: "Bei Hue die Auswahl „Szene“ des Raums (select). Adaptive Lighting: den Schalter switch.adaptive_lighting_… wählen, dann steht „Adaptiv“ da. Es zählt die erste Quelle in der Liste, die gerade aktiv ist.",
   covers: "Nur bei Gruppen: Tipp während der Fahrt stoppt alle. Leer lassen = nur diese Entität.",
@@ -2181,6 +2338,7 @@ class KachelEditor extends HTMLElement {
   }
   _schema() {
     const K = this.card, c = this._config;
+    if (K.formOnly) return K.schema(c, this._hass);
     return [
       { name: "entity", required: true, selector: { entity: K.anyEntity ? {} : { domain: K.domains } } },
       { type: "grid", name: "", schema: [{ name: "name", selector: { text: {} } }, { name: "icon", selector: { icon: {} } }] },
@@ -2297,6 +2455,7 @@ for (const [type, cls, name, description] of [
   ["kachel-kamera", KachelKamera, "Kachel Kamera", "Kamerabild, Livebild beim Antippen"],
   ["kachel-alarm", KachelAlarm, "Kachel Alarm", "Zustand der Alarmanlage, Buttons optional"],
   ["kachel-szene", KachelSzene, "Kachel Szene / Skript", "Szene oder Skript starten"],
+  ["kachel-stimmungen", KachelStimmungen, "Kachel Stimmungen", "Szenen eines Bereichs, mit Plus zum Dazumischen anderer Räume"],
   ["kachel-zentral", KachelZentral, "Kachel Zentral", "Fasst mehrere Geräte zusammen, z. B. „In 3 Räumen aktiv“"],
 ]) {
   define(type, cls);

@@ -12,6 +12,7 @@ Kachelkarten für Home Assistant mit visuellem Editor auf Deutsch.
 | Kachel Türschloss | `custom:kachel-schloss` |
 | Kachel Schalter | `custom:kachel-schalter` |
 | Kachel Szene / Skript | `custom:kachel-szene` |
+| Kachel Stimmungen | `custom:kachel-stimmungen` |
 
 ## Installation über HACS
 
@@ -20,6 +21,10 @@ Kachelkarten für Home Assistant mit visuellem Editor auf Deutsch.
 3. **Kachel-Karten** suchen und herunterladen, danach die Seite neu laden.
 
 Die Karten stehen dann unter „Karte hinzufügen“ (Suche: „Kachel“).
+
+## Neu in 1.38.0
+
+- **Stimmungen:** neue Karte `custom:kachel-stimmungen` für Bereiche mit mehreren Räumen. Tipp startet nur diese Stimmung, das Plus mischt sie dazu; mehrere Kacheln können leuchten
 
 ## Neu in 1.25.0
 
