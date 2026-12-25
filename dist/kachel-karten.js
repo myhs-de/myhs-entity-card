@@ -9,7 +9,7 @@
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  *   custom:kachel-zentral   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.39.0";
+const VERSION = "1.39.1";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -2140,20 +2140,27 @@ class KachelStimmungen extends HTMLElement {
   _rooms(m) { return m.rooms?.length ? [].concat(m.rooms) : this._allRooms(); }
   _started(m) {
     const st = this.st(m.entity);
-    if (this._isAuto(m)) return st?.state === "on" && !this._isAL(st) ? Date.parse(st.last_changed) || 0 : 0;   // einfacher Schalter: zählt wie eine Stimmung ab dem Einschalten
+    if (this._isAuto(m)) return st?.state === "on" && !this._als(m).length ? Date.parse(st.last_changed) || 0 : 0;   // einfacher Schalter: zählt wie eine Stimmung ab dem Einschalten
     return Date.parse(domainOf(m.entity) === "script" ? st?.attributes.last_triggered : st?.state) || 0;
   }
   _isAuto(m) { return ["switch", "input_boolean"].includes(domainOf(m.entity)); }
-  _isAL(st) { return !!st && ("manual_control" in st.attributes || "configuration" in st.attributes); }
-  /* Adaptive-Lighting-Schalter, die an sind */
-  _autos() { return this._list.filter((m) => this._isAuto(m) && this.st(m.entity)?.state === "on" && this._isAL(this.st(m.entity))); }
-  /* Welche dieser Lampen steuert Adaptive Lighting? Ohne Angabe am Schalter: alle */
-  _adaptable(m, ids) {
-    const a = this.st(m.entity).attributes, own = a.configuration?.lights || a.lights;
-    if (!Array.isArray(own) || !own.length) return ids;
-    const all = own.flatMap((id) => [id, ...[].concat(this.st(id)?.attributes.entity_id || [])]);
-    return ids.filter((id) => all.includes(id));
+  /* Hauptschalter von Adaptive Lighting (nicht Schlafmodus/Farbe/Helligkeit); ausgeschaltet fehlt manual_control, dann zählt die Integration */
+  _isAL(id) {
+    const st = this.st(id);
+    if (!st) return false;
+    return "manual_control" in st.attributes || (this._hass.entities?.[id]?.platform === "adaptive_lighting" && !/(sleep_mode|adapt_color|adapt_brightness)/.test(id));
   }
+  /* Adaptive-Lighting-Schalter hinter einem Eintrag: er selbst oder die Mitglieder einer Schaltergruppe */
+  _als(m) {
+    const ids = this.st(m.entity)?.attributes.entity_id;
+    return (Array.isArray(ids) ? ids : [m.entity]).filter((id) => this._isAL(id));
+  }
+  /* Schalter für diesen Raum: bei einer Gruppe nach dem Namen (light.kuche → switch.…_kuche) */
+  _alFor(m, room) {
+    const all = this._als(m);
+    return all.length === 1 ? all[0] : all.find((id) => id.endsWith(`_${room.split(".")[1]}`));
+  }
+  _autos() { return this._list.filter((m) => this._isAuto(m) && this._als(m).length); }
   /* Raum → dort geltende Stimmung (undefined: aus oder von Hand eingeschaltet) */
   _now() {
     const now = new Map();
@@ -2164,9 +2171,11 @@ class KachelStimmungen extends HTMLElement {
       const best = this._list.filter((m) => this._rooms(m).includes(room)).sort((a, b) => this._started(b) - this._started(a))[0];
       const mood = best && this._started(best) >= since - MOOD_SLACK ? best : undefined;
       const auto = this._autos().filter((m) => this._rooms(m).includes(room)).find((m) => {
-        const ids = this._adaptable(m, on.map((x) => x.entity_id)), manual = [].concat(this.st(m.entity).attributes.manual_control || []);
-        const free = ids.filter((id) => !manual.includes(id));
-        return free.length > 0 && (free.length === ids.length || !mood);
+        const al = this.st(this._alFor(m, room));
+        if (al?.state !== "on") return false;
+        const manual = [].concat(al.attributes.manual_control || []).flatMap((id) => [id, ...[].concat(this.st(id)?.attributes.entity_id || [])]);   // Hue-Gruppen zählen für ihre Lampen
+        const free = on.filter((x) => !manual.includes(x.entity_id));
+        return free.length > 0 && (free.length === on.length || !mood);
       });
       if (auto || mood) now.set(room, auto || mood);
     }
@@ -2185,23 +2194,25 @@ class KachelStimmungen extends HTMLElement {
       if (off.length) call("light.turn_off", off);
     }
     /* Adaptive Lighting für diese Lampen anhalten, sonst überschreibt es die Stimmung wieder */
-    await Promise.all(this._autos().map((a) => {
-      const lights = this._adaptable(a, [...new Set(this._rooms(m).flatMap((r) => this._lamps(r)))]);
-      return lights.length && send("adaptive_lighting.set_manual_control", { entity_id: a.entity, lights, manual_control: true });
-    }));
+    const als = new Set(this._autos().flatMap((a) => this._rooms(m).map((room) => this._alFor(a, room))).filter((id) => this.st(id)?.state === "on"));
+    await Promise.all([...als].map((id) => send("adaptive_lighting.set_manual_control", { entity_id: id, manual_control: true })));
     call(`${domainOf(m.entity)}.turn_on`, m.entity);
   }
   /* „Adaptiv“: eingeschaltete Lampen zurück an Adaptive Lighting geben; ist alles aus, alle einschalten */
   async _startAuto(m, send, call) {
-    const st = this.st(m.entity), d = domainOf(m.entity), al = this._isAL(st), lamps = [...new Set(this._rooms(m).flatMap((r) => this._lamps(r)))];
-    const on = lamps.filter((id) => this.st(id)?.state === "on");
-    if (!al && st.state === "on") await call(`${d}.turn_off`, m.entity);          // einfacher Schalter: neu anstoßen
-    if (!al || st.state !== "on") await call(`${d}.turn_on`, m.entity);
-    if (!al) { if (!on.length) call("light.turn_on", lamps); return; }
-    const lights = this._adaptable(m, on.length ? on : lamps);
-    if (!lights.length) return;
-    await send("adaptive_lighting.set_manual_control", { entity_id: m.entity, lights, manual_control: false });
-    if (!on.length) send("adaptive_lighting.apply", { entity_id: m.entity, lights, turn_on_lights: true });
+    const st = this.st(m.entity), d = domainOf(m.entity), rooms = this._rooms(m), lamps = [...new Set(rooms.flatMap((r) => this._lamps(r)))];
+    const dark = !lamps.some((id) => this.st(id)?.state === "on");
+    if (!this._als(m).length) {                                                    // einfacher Schalter: neu anstoßen
+      if (st.state === "on") await call(`${d}.turn_off`, m.entity);
+      await call(`${d}.turn_on`, m.entity);
+    } else {
+      if (st.state !== "on") await call(`${d}.turn_on`, m.entity);
+      const als = [...new Set(rooms.map((room) => this._alFor(m, room)).filter(Boolean))];
+      const off = als.filter((id) => st.state === "on" && this.st(id).state !== "on");
+      if (off.length) await call("switch.turn_on", off);
+      await Promise.all(als.map((id) => send("adaptive_lighting.set_manual_control", { entity_id: id, manual_control: false })));
+    }
+    if (dark) call("light.turn_on", lamps);
   }
 
   _build() {
@@ -2230,7 +2241,7 @@ class KachelStimmungen extends HTMLElement {
   _update() {
     if (!this._hass || !this._tiles) return;
     const rooms = this._allRooms();
-    const seen = [this._c.entity, ...rooms, ...rooms.flatMap((r) => this._lamps(r)), ...this._list.map((m) => m.entity)].map((id) => this.st(id));
+    const seen = [this._c.entity, ...rooms, ...rooms.flatMap((r) => this._lamps(r)), ...this._list.flatMap((m) => [m.entity, ...(this._isAuto(m) ? this._als(m) : [])])].map((id) => this.st(id));
     if (this._last?.length === seen.length && seen.every((x, i) => x === this._last[i])) return;
     this._last = seen;
     const now = this._now(), active = new Set(now.values());
