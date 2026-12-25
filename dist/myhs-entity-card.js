@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.50.0";
+const VERSION = "1.50.1";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -70,7 +70,7 @@ for (const t of ["pointerdown", "touchstart"]) window.addEventListener?.(t, () =
 const LOOK = {
   layout: "vertical", headline: "name", show_area: false, corner: "none", compact: true, button_style: "gray",
   show_picture: true, show_name: true, show_state: true, glow: true, haptic: true, percent_on_change: false,
-  icon_size: 28, name_size: 16, state_size: 12, button_height: 38,
+  icon_size: 28, name_size: 16, state_size: 12, button_height: 40,
 };
 
 const CSS = `
@@ -127,7 +127,7 @@ ha-card:not(.row) .buttons{margin:0 var(--k-b) var(--k-b)}
 .tight .icon{margin-left:0}
 .player.tight .icon{margin-left:2px}
 .tight .info{margin-top:3px;padding:0 6px 0 3px}
-.tight .buttons{padding:0 12px 12px;gap:10px}   /* Buttons, Symbol und Text links auf einer Linie, wie in Loxone */
+.tight .buttons{padding:0 11px 11px;gap:10px}   /* Buttons 1 px näher am Rand als Symbol und Text */
 .tight .buttons>button>:is(ha-icon,ha-state-icon){top:-.6px}   /* Symbole saßen in den Buttons knapp zu tief: jetzt senkrecht mittig */
 .tight{--k-tx:4px}
 .tight .temp{position:relative;top:1.8px;left:-1px}   /* Soll-Temperatur auf Höhe und in der Flucht der Symbole */
@@ -564,7 +564,7 @@ class KachelBase extends HTMLElement {
     s.setProperty("--k-icon", `${this._raw.icon_size || (this.wide ? 24 : 28)}px`);
     s.setProperty("--k-name", `${c.name_size}px`);
     s.setProperty("--k-state", this._raw.state_size ? `${c.state_size}px` : "var(--ha-tile-info-secondary-font-size, var(--ha-font-size-s, 12px))");
-    s.setProperty("--k-btn", `${this._raw.button_height || (this.wide ? 36 : this.constructor.defaults.button_height || 38)}px`);
+    s.setProperty("--k-btn", `${this._raw.button_height || (this.wide ? 36 : this.constructor.defaults.button_height || 40)}px`);
     this._card.classList.toggle("bgbtn", c.button_style === "background");
     this._card.classList.toggle("native", c.button_style === "native");
     if (["background", "native"].includes(c.button_style)) requestAnimationFrame(() => this._tone());
