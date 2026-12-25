@@ -9,7 +9,7 @@
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  *   custom:kachel-zentral
  */
-const VERSION = "1.36.0";
+const VERSION = "1.37.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -293,26 +293,25 @@ ha-card.row.flip .state{font-weight:var(--ha-font-weight-medium,500)}
 .row .info{flex:1;min-width:0;width:auto;margin:0;padding:0 10px}
 .row .buttons{flex:none;gap:8px;padding:0 12px 0 0}
 .row button{flex:none;width:var(--k-btn)}
-/* ---- Adaptiv: Kacheln wachsen mit ihrer Breite (Bezug: 179 px breite Handy-Kachel), Grenzen 85–135 % ---- */
+/* ---- Adaptiv nach Loxone-Maßen: alle Werte in Loxone-Punkten bei 198 pt Kachelbreite, wachsen/schrumpfen mit der Breite ----
+   Symbol 11/12,7 · Text 12 · Name-Oberkante 59,6 · Zustand-Grundlinie 90,7 · Buttons ab 109, 44 hoch, Rand 11, Abstand 6 · Höhe 164 bzw. 107,6 */
 ha-card.tight{container-type:inline-size}
-.tight .content,.tight .buttons,.tight .corner{--k-u:clamp(.85px, calc(100cqw / 179), 1.35px)}
-.tight .content{box-sizing:border-box;padding:calc(8 * var(--k-u)) calc(8 * var(--k-u)) calc(2.6 * var(--k-u));
-  --k-icon:calc(var(--k-icon-n,28) * var(--k-u));--k-name:calc(var(--k-name-n,16) * var(--k-u));--k-state:calc(var(--k-state-n,12) * var(--k-u));--k-tx:calc(4 * var(--k-u))}
-.tight:has(.buttons:empty) .content{padding-bottom:0}
-.tight .icon{width:calc(36 * var(--k-u));height:calc(36 * var(--k-u))}
-.tight .temp{font-size:calc(30 * var(--k-u))}
-.tight .info{margin-top:calc(2 * var(--k-u));padding:0 calc(3 * var(--k-u))}
-.tight.flip .name{line-height:calc(var(--k-state) + 7.6 * var(--k-u))}
-.tight.flip .state{line-height:calc(var(--k-name) + 4.4 * var(--k-u))}
-.tight .buttons{padding:0 calc(10 * var(--k-u)) calc(12 * var(--k-u));gap:calc(6 * var(--k-u));--k-btn:calc(var(--k-btn-n,42) * var(--k-u))}
-.tight .buttons button,.tight .buttons .source{--mdc-icon-size:calc(20 * var(--k-u));font-size:calc(14 * var(--k-u))}
-.tight .buttons .source.narrow{flex-basis:calc(68 * var(--k-u))}
-.tight .buttons .source.narrow ha-icon{--mdc-icon-size:calc(16 * var(--k-u))}
-.tight .buttons .source .moods{width:calc(22 * var(--k-u));height:calc(21 * var(--k-u))}
-.tight .corner{top:calc(13 * var(--k-u));right:calc(14 * var(--k-u));font-size:calc(12 * var(--k-u));max-width:calc(100% - 84 * var(--k-u))}
+.tight .content,.tight .buttons,.tight .corner{--k-u:clamp(.7px, calc(100cqw / 198), 1.2px)}
+.tight .content{box-sizing:border-box;padding:calc(12.7 * var(--k-u)) calc(11 * var(--k-u)) calc(9.7 * var(--k-u));
+  --k-icon:calc(var(--k-icon-n,31.7) * var(--k-u));--k-name:calc(var(--k-name-n,16.46) * var(--k-u));--k-state:calc(var(--k-state-n,12.66) * var(--k-u));--k-tx:0px}
+.tight:has(.buttons:empty) .content{padding-bottom:calc(7.2 * var(--k-u))}
+.tight .icon{margin:0;width:var(--k-icon);height:var(--k-icon)}
+.tight .temp{font-size:calc(33 * var(--k-u))}
+.tight .info{margin-top:calc(10.5 * var(--k-u));padding:0}
+.tight .info .name,.tight.flip .info .name{line-height:calc(18.8 * var(--k-u))}
+.tight .info .state,.tight.flip .info .state{line-height:calc(25.6 * var(--k-u))}
+.tight .buttons{padding:0 calc(11 * var(--k-u)) calc(11 * var(--k-u));gap:calc(6 * var(--k-u));--k-btn:calc(var(--k-btn-n,44) * var(--k-u))}
+.tight .buttons button,.tight .buttons .source{--mdc-icon-size:calc(22 * var(--k-u));font-size:calc(15.5 * var(--k-u))}
+.tight .buttons .source.narrow{flex-basis:calc(68.6 * var(--k-u))}
+.tight .buttons .source.narrow ha-icon{--mdc-icon-size:calc(18 * var(--k-u))}
+.tight .buttons .source .moods{width:calc(24 * var(--k-u));height:calc(23 * var(--k-u))}
+.tight .corner{top:calc(14.4 * var(--k-u));right:calc(15.5 * var(--k-u));font-size:calc(13.3 * var(--k-u));max-width:calc(100% - 93 * var(--k-u))}
 :host(.central) ha-card.tight:not(.row){min-height:0}
-:host(.central) ha-card.tight:not(.row):has(.buttons:empty) .content{min-height:calc(94 * var(--k-u))}
-:host(.central) ha-card.tight.two:not(.row):has(.buttons:empty) .content{min-height:calc(110 * var(--k-u))}
 `;
 
 /* ======================================================================= */
@@ -557,10 +556,12 @@ class KachelBase extends HTMLElement {
     s.setProperty("--k-state", this._raw.state_size ? `${c.state_size}px` : "var(--ha-tile-info-secondary-font-size, var(--ha-font-size-s, 12px))");
     s.setProperty("--k-btn", `${this._raw.button_height || (this.wide ? 36 : this.constructor.defaults.button_height || 42)}px`);
     /* Zahlenwerte für die adaptiven Kacheln (wachsen mit der Kachelbreite) */
-    s.setProperty("--k-icon-n", String(this._raw.icon_size || 28));
-    s.setProperty("--k-name-n", String(c.name_size));
-    s.setProperty("--k-state-n", String(this._raw.state_size ? c.state_size : 12));
-    s.setProperty("--k-btn-n", String(this._raw.button_height || this.constructor.defaults.button_height || 42));
+    /* in Loxone-Punkten (Bezug 198 pt Kachelbreite); eigene Werte in px werden umgerechnet (× 198/179) */
+    const lx = (v) => String(+(v * 198 / 179).toFixed(2));
+    s.setProperty("--k-icon-n", this._raw.icon_size ? lx(this._raw.icon_size) : "31.7");
+    s.setProperty("--k-name-n", this._raw.name_size ? lx(this._raw.name_size) : "16.46");
+    s.setProperty("--k-state-n", this._raw.state_size ? lx(this._raw.state_size) : "12.66");
+    s.setProperty("--k-btn-n", this._raw.button_height || this.constructor.defaults.button_height ? lx(this._raw.button_height || this.constructor.defaults.button_height) : "44");
     this._card.classList.toggle("bgbtn", c.button_style === "background");
     if (c.button_style === "background") requestAnimationFrame(() => this._tone());
     const clear = c.button_transparency;      // 0 = deckend, 100 = unsichtbar
