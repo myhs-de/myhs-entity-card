@@ -9,7 +9,7 @@
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  *   custom:kachel-zentral
  */
-const VERSION = "1.37.2";
+const VERSION = "1.37.3";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -117,12 +117,13 @@ ha-card:not(.row){--k-b:calc(-1 * var(--ha-card-border-width,1px))}
 ha-card:not(.row) .content{margin:var(--k-b) var(--k-b) 0}
 ha-card:not(.row) .buttons{margin:0 var(--k-b) var(--k-b)}
 /* Kompakt: weniger Höhe, Buttons bleiben gleich groß */
-/* Symbol, Name, Zustand, Raumname und Buttons 11 px vom Rand (links wie rechts); Höhe unverändert */
-.tight .content{padding-top:8px;padding-bottom:7px}
-.tight .icon{margin-left:0}
-.tight .info{margin-top:4px;padding:0 4px 0 3px}
-.tight{--k-tx:4px}
-.tight .corner{top:13px;right:11px}
+/* Symbol, Name, Zustand, Raumname und Buttons 12 px vom Rand (links wie rechts, Symbol auch oben) */
+.tight .content{padding-top:9px;padding-bottom:7px}
+.tight .icon{margin-left:1px}
+.tight .info{margin-top:3px;padding:0 5px 0 4px}
+.tight .buttons{padding:0 11px 13px}   /* Buttons etwas näher am Rand (10 px), unten 12 px */
+.tight{--k-tx:5px}
+.tight .corner{top:13px;right:12px}
 /* Beschriftung oben rechts (Raum oder eigener Text) */
 .corner{position:absolute;top:14px;right:14px;max-width:calc(100% - 84px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   font-size:12px;line-height:1.2;letter-spacing:normal;color:var(--primary-text-color);opacity:.6;pointer-events:none}
