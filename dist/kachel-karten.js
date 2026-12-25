@@ -9,7 +9,7 @@
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  *   custom:kachel-zentral
  */
-const VERSION = "1.37.18";
+const VERSION = "1.37.19";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -124,6 +124,7 @@ ha-card:not(.row) .buttons{margin:0 var(--k-b) var(--k-b)}
 .tight .buttons{padding:0 10px 10px;gap:10px}   /* Buttons näher am Rand (9 px), unten 12 px, 10 px dazwischen */
 .tight .buttons>button>:is(ha-icon,ha-state-icon){top:-.6px}   /* Symbole saßen in den Buttons knapp zu tief: jetzt senkrecht mittig */
 .tight{--k-tx:6px}
+.tight .temp{position:relative;top:1.8px;left:-1px}   /* Soll-Temperatur auf Höhe und in der Flucht der Symbole */
 .tight .corner{top:14px;right:15px}   /* Schrift oben und rechts gleich weit vom Rand (16 px) */
 .tight .icon img{width:calc(var(--k-icon) + 2px);height:calc(var(--k-icon) + 2px);margin:2px 0 0 2px}   /* Bild (z. B. Cover) genau so groß und so weit vom Rand wie die Symbole */   /* oberster Buchstabenpunkt auf Höhe der Oberkante deiner Symbole */
 /* Beschriftung oben rechts (Raum oder eigener Text) */
@@ -197,6 +198,10 @@ button.toggle.on .knob{transform:translateX(calc(var(--k-btn) * .73 - 8px))}
 :host(.central) ha-card.top:not(.row) .buttons .source.narrow{width:calc(var(--k-btn) * 1.45);gap:3px}
 .source.narrow ha-icon{--mdc-icon-size:16px;opacity:1}
 .source .moods{position:relative;flex:none;width:22px;height:21px;fill:none;stroke:currentColor;stroke-width:1.5}
+.source .moods{overflow:visible}
+.tight .buttons .source.narrow:has(.moods){padding-left:3.8px}   /* Pfeil hat innen Leerraum: Kreise und Pfeil zusammen mittig */
+.tight .buttons .source.narrow .moods{top:.4px}
+.tight .buttons .source.narrow .moods+ha-icon{top:-.6px}
 .row .source.mini{flex:none;width:var(--k-btn);height:var(--k-btn);padding:0}
 .row .source.mini:not(.mood) ha-icon:last-of-type{display:none}
 .row .source.mini.mood{width:calc(var(--k-btn) * 1.45)}   /* wie Quelle der breiten Audio-Karte */
