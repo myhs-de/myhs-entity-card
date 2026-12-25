@@ -9,7 +9,7 @@
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  *   custom:kachel-zentral
  */
-const VERSION = "1.37.12";
+const VERSION = "1.37.13";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -287,6 +287,8 @@ ha-card.photo{min-height:147px}
 ha-card.flip .name{font-size:var(--k-state);font-weight:var(--ha-font-weight-normal,400);line-height:calc(var(--k-state) + 7.6px);letter-spacing:.4px}
 ha-card.flip .state{font-size:var(--k-name);font-weight:600;line-height:calc(var(--k-name) + 4.4px);letter-spacing:.1px}
 ha-card.row.flip .state{font-weight:var(--ha-font-weight-medium,500)}
+/* kleine Zeile wie Loxone etwas zurückgenommen (#d1d1d1 auf dunkler Karte), große Zeile volle Textfarbe */
+ha-card:not(.flip) .state,ha-card.flip .name{opacity:.8}
 .row .temp{font-size:21px;letter-spacing:-.8px;overflow:visible}
 .row .info{flex:1;min-width:0;width:auto;margin:0;padding:0 10px}
 .row .buttons{flex:none;gap:8px;padding:0 12px 0 0}
