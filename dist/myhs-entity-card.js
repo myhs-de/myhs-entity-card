@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.64.0";
+const VERSION = "1.65.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -100,7 +100,7 @@ ha-card.glow{background:var(--k-gv),
 .info div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--primary-text-color)}
 /* Schrift wie in der Loxone-App: große Zeile Semibold (Averta 500; 600 würde als Bold gezeichnet), kleine Zeile Regular. Dicker: myhs-font-weight-strong: 700 im Theme */
 .name{font-size:var(--k-name);font-weight:var(--myhs-font-weight-strong,500);line-height:var(--ha-line-height-normal,1.6);letter-spacing:0}
-.state{font-size:var(--k-state);font-weight:var(--ha-font-weight-normal,400);line-height:var(--ha-line-height-condensed,1.2);letter-spacing:0}
+.state{font-size:var(--k-state);font-weight:var(--ha-font-weight-normal,400);line-height:var(--ha-line-height-condensed,1.2);letter-spacing:0;opacity:var(--myhs-text-small,.75)}   /* kleine Zeile etwas zurückhaltender als die große */
 .buttons{position:relative;display:flex;gap:12px;padding:0 12px 12px;pointer-events:none}
 .buttons:empty{display:none}
 button,.source{position:relative;flex:1 1 0;min-width:0;height:var(--k-btn);margin:0;padding:0;border:none;background:none;box-sizing:border-box;
@@ -140,7 +140,7 @@ ha-card:not(.row) .buttons{margin:0 var(--k-b) var(--k-b)}
 .tight .icon img{width:calc(var(--k-icon) + 2px);height:calc(var(--k-icon) + 2px);margin:2px 0 0 2px}   /* Bild (z. B. Cover) genau so groß und so weit vom Rand wie die Symbole */   /* oberster Buchstabenpunkt auf Höhe der Oberkante deiner Symbole */
 /* Beschriftung oben rechts (Raum oder eigener Text) */
 .corner{position:absolute;top:14px;right:14px;max-width:calc(100% - 84px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-  font-size:12px;line-height:1.2;letter-spacing:normal;color:var(--primary-text-color);opacity:.75;pointer-events:none}
+  font-size:12px;line-height:1.2;letter-spacing:normal;color:var(--primary-text-color);opacity:var(--myhs-text-small,.75);pointer-events:none}
 .corner[hidden],.row .corner,.player .corner{display:none}
 /* Schalter Ein/Aus: quadratisch, farbiger Balken links = aus, rechts = ein */
 button.toggle,.row button.toggle{--sw:var(--state-inactive-color,#9e9e9e);flex:none;width:var(--k-btn);justify-content:flex-start}
@@ -324,8 +324,8 @@ ha-card.photo{min-height:147px}
 ha-card.popup.row.solo .name{font-weight:var(--ha-font-weight-normal,400)}   /* nur der Name, kein Zustand: in Pop-ups dünner als die Szenen darüber, auf den Seiten Semibold */
 /* Textaufbau „Zustand unten groß“: Name oben klein und dünn, Zustand darunter groß und fett */
 /* Zeilenhöhen so verteilt, dass der Text genau mittig sitzt */
-ha-card.flip .name{font-size:var(--k-state);font-weight:var(--ha-font-weight-normal,400);line-height:calc(var(--k-state) + 7.6px);letter-spacing:0}
-ha-card.flip .state{font-size:var(--k-name);font-weight:var(--myhs-font-weight-strong,500);line-height:calc(var(--k-name) + 4.4px);letter-spacing:0}
+ha-card.flip .name{font-size:var(--k-state);font-weight:var(--ha-font-weight-normal,400);line-height:calc(var(--k-state) + 7.6px);letter-spacing:0;opacity:var(--myhs-text-small,.75)}
+ha-card.flip .state{font-size:var(--k-name);font-weight:var(--myhs-font-weight-strong,500);line-height:calc(var(--k-name) + 4.4px);letter-spacing:0;opacity:1}
 .row .temp{font-size:21px;letter-spacing:-.8px;overflow:visible}
 .row .info{flex:1;min-width:0;width:auto;margin:0;padding:0 10px}
 .row .buttons{flex:none;gap:8px;padding:0 12px 0 0}

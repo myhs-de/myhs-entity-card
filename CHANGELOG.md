@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.65.0
+
+- Die kleine Zeile (Name oder Zustand) ist etwas weniger weiß als die große, genauso wie der Raumname oben rechts. Im Theme einstellbar: `myhs-text-small` (vorgegeben 0.75, `"1"` = gleich weiß)
+
 ## 1.64.0
 
 - Horizontale Karten ohne Zustandszeile: Name auf den Seiten wieder Semibold statt Regular, z. B. in den Listen bei Zentral, Räume und Gewerke. In Pop-ups bleibt er dünn
