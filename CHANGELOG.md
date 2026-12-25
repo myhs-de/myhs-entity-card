@@ -1,5 +1,10 @@
 # Änderungen – MYHS Entity Card
 
+## 1.57.0
+
+- Ausgeschaltete Kacheln haben jetzt auch einen minimalen Verlauf: oben ein Hauch heller, unten ein Hauch dunkler. Insgesamt bleiben sie gleich hell
+- Im Theme einstellbar: `myhs-card-glow-off` (vorgegeben 0.02, `"0"` = ohne). Kacheln mit `glow: false` bleiben flach
+
 ## 1.56.0
 
 - Einheitlichere Seiten: Eingeschaltete Kacheln haben nur noch einen Hauch Farbe und heben sich kaum von ausgeschalteten ab. An und aus zeigen Symbol und Schalter. Rote Warnungen bleiben kräftig
