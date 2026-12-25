@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.68.0
+
+- MYHS Beschattung: Der farbige Verlauf erscheint jetzt, sobald der Behang nicht ganz offen ist, genau wie bei MYHS Zentral. Vorher nur, wenn er ganz geschlossen war (`glow_when: not_open`, `closed` = wie bisher)
+
 ## 1.67.1
 
 - Mehr Platz für den Raumnamen oben rechts, damit z. B. „Wohnbereich“ und „Pascal Zimmer“ mit der größeren Schrift nicht abgeschnitten werden

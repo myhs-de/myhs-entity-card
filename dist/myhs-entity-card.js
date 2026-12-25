@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.67.1";
+const VERSION = "1.68.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -1532,17 +1532,23 @@ class KachelRollo extends KachelBase {
   static icons = { up_icon: "local:arrow-up-2", down_icon: "local:arrow-down-2" };
   static domains = ["cover"];
   static color = "purple";
-  static defaults = { state_content: ["state", "current_position"], glow_when: "closed", up_icon: "mdi:arrow-up", down_icon: "mdi:arrow-down" };
+  static defaults = { state_content: ["state", "current_position"], glow_when: "not_open", up_icon: "mdi:arrow-up", down_icon: "mdi:arrow-down" };
   static schema() {
     return [
       { name: "glow_when", selector: { select: { mode: "dropdown", options: [
-        { value: "closed", label: "Geschlossen" }, { value: "open", label: "Offen" }] } } },
+        { value: "not_open", label: "Nicht ganz offen" }, { value: "closed", label: "Ganz geschlossen" }, { value: "open", label: "Offen" }] } } },
       { type: "grid", name: "", schema: [
         { name: "up_icon", selector: { icon: {} } }, { name: "down_icon", selector: { icon: {} } }] },
       { name: "covers", selector: { entity: { multiple: true, domain: "cover" } } }];
   }
   watched() { return this._c.covers || []; }
-  glowing(st) { return st.state === this._c.glow_when; }
+  /* „not_open“: sobald etwas geschlossen ist, wie bei MYHS Zentral */
+  glowing(st) {
+    if (this._c.glow_when !== "not_open") return st.state === this._c.glow_when;
+    if (GONE.includes(st.state)) return false;
+    const p = st.attributes.current_position;
+    return p != null ? p < 100 : st.state !== "open";
+  }
   buttons(st) {
     const own = (this._c.covers || []).map((x) => this.st(x)).filter(Boolean), all = own.length ? own : [st];   // Gruppe: einzelne Antriebe beachten
     const id = { entity_id: st.entity_id }, ids = { entity_id: all.map((x) => x.entity_id) };
