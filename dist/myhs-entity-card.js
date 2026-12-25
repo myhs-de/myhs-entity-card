@@ -1,15 +1,15 @@
 /*
  * Kachel-Karten für Home Assistant – mit visuellem Editor
  * Ersetzt Tile-Karte + UIX-Style + custom:service-call durch fertige Karten:
- *   custom:kachel-licht     custom:kachel-klima     custom:kachel-audio
- *   custom:kachel-tv        custom:kachel-rollo     custom:kachel-schloss
- *   custom:kachel-schalter  custom:kachel-szene     custom:kachel-player (breit)
- *   custom:kachel-toggle    custom:kachel-sensor    custom:kachel-verlauf
- *   custom:kachel-person    custom:kachel-luft      custom:kachel-kalender
- *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
- *   custom:kachel-zentral   custom:kachel-stimmungen (mit Plus zum Dazumischen)
+ *   custom:entity-light     custom:entity-climate     custom:entity-audio
+ *   custom:entity-tv        custom:entity-cover     custom:entity-lock
+ *   custom:entity-switch  custom:entity-scene     custom:entity-media-player (breit)
+ *   custom:entity-toggle    custom:entity-sensor    custom:entity-history
+ *   custom:entity-person    custom:entity-air-quality      custom:entity-calendar
+ *   custom:entity-camera    custom:entity-alarm     custom:entity-timer
+ *   custom:entity-central   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.41.0";
+const VERSION = "1.42.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -2391,7 +2391,7 @@ class KachelEditor extends HTMLElement {
     if (typeof base.hours === "number") base.hours = String(base.hours);
     for (const [k, v] of Object.entries(data.state_texts || {})) data[`st__${k}`] = v;
     delete data.state_texts;
-    if (this.card === KachelZentral && Array.isArray(data.buttons)) data.buttons.forEach((b, i) => { data[`btn__${i}`] = b?.show !== "hidden"; });
+    if ((this.card === KachelZentral || this.card.prototype instanceof KachelZentral) && Array.isArray(data.buttons)) data.buttons.forEach((b, i) => { data[`btn__${i}`] = b?.show !== "hidden"; });
     return { ...base, ...size, ...data, ...this.card.editorData?.(this._config, this._hass) };
   }
   _schema() {
@@ -2552,6 +2552,29 @@ const DEMOS = {
     buttons: [{ icon: "mdi:palette-outline", tap_action: { action: "none" } }, { icon: "mdi:power", tap_action: { action: "none" } }] }, states: ["a", "b", "c"].map((x) => demoState(`light.${x}`, x === "c" ? "off" : "on")) }),
 };
 
+/* Bezeichnung im YAML-Code: neu → alt. Beide zeigen dieselbe Karte, die alte bleibt für bestehende Dashboards. */
+const OLD = {
+  "entity-light": "kachel-licht",
+  "entity-climate": "kachel-klima",
+  "entity-audio": "kachel-audio",
+  "entity-media-player": "kachel-player",
+  "entity-tv": "kachel-tv",
+  "entity-cover": "kachel-rollo",
+  "entity-lock": "kachel-schloss",
+  "entity-switch": "kachel-schalter",
+  "entity-toggle": "kachel-toggle",
+  "entity-sensor": "kachel-sensor",
+  "entity-history": "kachel-verlauf",
+  "entity-person": "kachel-person",
+  "entity-air-quality": "kachel-luft",
+  "entity-timer": "kachel-timer",
+  "entity-calendar": "kachel-kalender",
+  "entity-camera": "kachel-kamera",
+  "entity-alarm": "kachel-alarm",
+  "entity-scene": "kachel-szene",
+  "entity-central": "kachel-zentral",
+};
+const NEW = Object.fromEntries(Object.entries(OLD).map(([a, b]) => [b, a]));
 const define = (tag, cls) => { if (!customElements.get(tag)) customElements.define(tag, cls); };
 define("kachel-karten-editor", KachelEditor);
 window.customCards = window.customCards || [];
@@ -2580,10 +2603,12 @@ for (const [type, cls, name, description] of [
   withDemo(cls, DEMOS[type]);
   define(type, cls);
   if (type === "kachel-stimmungen") continue;   // abgelöst durch MYHS Control Card: läuft weiter, steht aber nicht mehr zur Auswahl
-  if (!window.customCards.some((c) => c.type === type)) window.customCards.push({ type, name, description, preview: true,
+  const tag = NEW[type];
+  define(tag, class extends cls {});
+  if (!window.customCards.some((c) => c.type === tag)) window.customCards.push({ type: tag, name, description, preview: true,
     getEntitySuggestion: (hass, id) => {
       if (!cls.suits(hass, id)) return null;
-      const config = { type: `custom:${type}`, ...cls.preset(hass, id) };
+      const config = { type: `custom:${tag}`, ...cls.preset(hass, id) };
       return { config };
     } });
 }

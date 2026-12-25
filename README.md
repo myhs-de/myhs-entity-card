@@ -4,14 +4,14 @@ Kachelkarten für Home Assistant mit visuellem Editor auf Deutsch.
 
 | Karte | Typ |
 |---|---|
-| MYHS Licht | `custom:kachel-licht` |
-| MYHS Klima | `custom:kachel-klima` |
-| MYHS Audio | `custom:kachel-audio` |
-| MYHS Fernseher | `custom:kachel-tv` |
-| MYHS Beschattung | `custom:kachel-rollo` |
-| MYHS Türschloss | `custom:kachel-schloss` |
-| MYHS Schalter | `custom:kachel-schalter` |
-| MYHS Szene | `custom:kachel-szene` |
+| MYHS Licht | `custom:entity-light` |
+| MYHS Klima | `custom:entity-climate` |
+| MYHS Audio | `custom:entity-audio` |
+| MYHS Fernseher | `custom:entity-tv` |
+| MYHS Beschattung | `custom:entity-cover` |
+| MYHS Türschloss | `custom:entity-lock` |
+| MYHS Schalter | `custom:entity-switch` |
+| MYHS Szene | `custom:entity-scene` |
 | MYHS Stimmungen (alt, siehe MYHS Control Card) | `custom:kachel-stimmungen` |
 
 ## Installation über HACS
@@ -21,6 +21,10 @@ Kachelkarten für Home Assistant mit visuellem Editor auf Deutsch.
 3. **MYHS Entity Card** suchen und herunterladen, danach die Seite neu laden.
 
 Die Karten stehen dann unter „Karte hinzufügen“ als **MYHS …** (Suche: „MYHS“).
+
+## Neu in 1.42.0
+
+- Neue Bezeichnungen im YAML-Code, z. B. `custom:entity-light`. Die bisherigen (`custom:kachel-licht`) funktionieren weiter
 
 ## Neu in 1.41.0
 
@@ -72,7 +76,7 @@ Die Karten stehen dann unter „Karte hinzufügen“ als **MYHS …** (Suche: �
 ## Beispiel
 
 ```yaml
-type: custom:kachel-licht
+type: custom:entity-light
 entity: light.wohnzimmer
 name: Licht Wohnen
 tap_action:
@@ -87,7 +91,7 @@ Farben kommen aus den Theme-Variablen `--custom_<farbe>` und `--custom_rgb_<farb
 Fasst mehrere Entitäten zusammen und zeigt einen Satz wie „In 3 Räumen aktiv“. Unten sind bis zu vier eigene Buttons möglich.
 
 ```yaml
-type: custom:kachel-zentral
+type: custom:entity-central
 entity: light.licht_zentral
 name: Licht Zentral
 icon: local:lightbulb-3
