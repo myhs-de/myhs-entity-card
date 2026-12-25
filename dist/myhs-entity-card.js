@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.62.0";
+const VERSION = "1.63.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -160,6 +160,9 @@ button.toggle.on .knob{transform:translateX(calc(var(--k-btn) * .73 - 8px))}
 /* Nativ: Kachel genau in der Kachelfarbe des Themes (ha-card-background), Buttons noch einmal dieselbe Farbe darüber.
    Ist die Kachelfarbe deckend oder das Design hell, wären die Buttons unsichtbar: dann 5 % heller bzw. dunkler */
 .native{--k-nc:var(--ha-card-background,var(--card-background-color,#fff));--k-nb:var(--k-nc);background:var(--k-nc)}
+/* Ohne Verlauf (glow: false, z. B. Listen), nur auf den Seiten: eigene einfarbige Füllung, damit sie sich vom Hintergrund abheben */
+ha-card.flat:not(.popup){background:var(--myhs-card-flat,var(--card-background-color,var(--ha-card-background,#fff)))}
+ha-card.native.flat:not(.popup){background:var(--myhs-card-flat,var(--k-nc))}
 .native:not(.popup){--k-nb:var(--myhs-card-button,var(--k-nc))}
 .native.solid{--k-nb:rgba(255,255,255,.05)}
 .native.bright{--k-nb:rgba(0,0,0,.05)}
@@ -625,6 +628,7 @@ class KachelBase extends HTMLElement {
       ? (this.active(st) || glow ? colorOf(key) : "var(--state-inactive-color)") : themeColor(st));
     this._card.classList.toggle("glow", !!(c.glow && glow));
     this._card.classList.toggle("rest", !!c.glow && !glow);
+    this._card.classList.toggle("flat", !c.glow);
     e.tap.setAttribute("aria-label", name);
     const [big, small] = this.lines(st);
     e.name.textContent = big;

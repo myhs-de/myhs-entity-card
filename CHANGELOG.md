@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.63.0
+
+- Karten ohne Verlauf (`glow: false`, z. B. horizontale Listen) können im Theme eine eigene einfarbige Füllung bekommen: `myhs-card-flat`. Ohne Angabe bleibt alles wie bisher, in Pop-ups ändert sich nichts
+
 ## 1.62.0
 
 - Wieder der schräge Farbverlauf aus der Ecke oben links. Das leichte Weiß auf ausgeschalteten Kacheln läuft in derselben Form
