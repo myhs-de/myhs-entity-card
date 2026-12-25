@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.57.0";
+const VERSION = "1.58.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -1968,7 +1968,7 @@ class KachelZentral extends KachelBase {
   static domains = [];
   static anyEntity = true;
   static color = "blue";
-  static defaults = { headline: "below", active_color_always: false, glow: false, buttons_when_active: false, button_style: "native" };
+  static defaults = { headline: "below", active_color_always: false, glow: true, buttons_when_active: false, button_style: "native" };
   static backgroundClear = 50;          // Transparenz der Buttons bei „Hintergrundfarbe“, solange nichts eingestellt ist
   _build() { this.classList.add("central"); super._build(); }
   // Home Assistant meldet hier, wo die Karte liegt: „grid“ = direkt im Abschnitt

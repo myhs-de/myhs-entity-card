@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.58.0
+
+- MYHS Zentral: derselbe dezente Verlauf wie bei den anderen Kacheln, eingeschaltet und ausgeschaltet. Mit `glow: false` bleibt eine Kachel flach
+
 ## 1.57.0
 
 - Ausgeschaltete Kacheln haben jetzt auch einen minimalen Verlauf: oben ein Hauch heller, unten ein Hauch dunkler. Insgesamt bleiben sie gleich hell
