@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.70.1
+
+- Horizontale Kacheln: Die Buttons wirken jetzt so hell wie bei den Kacheln mit Buttons unten, auch wenn die Kachel selbst heller ist (`myhs-card-flat`). Sie bleiben dabei immer minimal sichtbar
+
 ## 1.70.0
 
 - Auch horizontale Kacheln nutzen ohne eigene Angabe den Farbstil „Nativ“ mit 10 % Transparenz. In Pop-ups ändern sich dabei nur die Buttons, nicht die Kachelfarbe

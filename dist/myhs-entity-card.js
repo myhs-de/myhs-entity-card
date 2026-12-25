@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.70.0";
+const VERSION = "1.70.1";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -564,6 +564,34 @@ class KachelBase extends HTMLElement {
     if (this._c.button_style !== "native") return;
     const b = getComputedStyle(this._card).backgroundColor.match(/[\d.]+/g) || [];
     this._card.classList.toggle("solid", b.length === 3);   // Kachelfarbe ohne Transparenz
+    this._even();
+  }
+
+  /* Horizontale Kacheln haben auf den Seiten eine eigene, meist hellere Füllung (myhs-card-flat). Damit die Buttons trotzdem
+     so hell wirken wie auf den Kacheln mit Buttons unten, wird deren sichtbare Farbe ausgerechnet und hier übernommen */
+  _even() {
+    const k = this._card, s = k.style;
+    s.removeProperty("--k-nb");
+    if (!this.wide || !k.classList.contains("flat") || k.classList.contains("popup")) return;
+    const read = (css) => {
+      const p = document.createElement("i");
+      p.style.cssText = `display:none;background:${css}`;
+      k.append(p);
+      const c = getComputedStyle(p), t = c.backgroundColor, m = (t.match(/-?[\d.]+(e-?\d+)?/g) || []).map(Number), image = c.backgroundImage !== "none";
+      p.remove();
+      if (image || m.length < 3) return null;
+      const f = t.startsWith("color(") ? 255 : 1;
+      return [m[0] * f, m[1] * f, m[2] * f, m[3] ?? 1];
+    };
+    const over = (a, b) => [0, 1, 2].map((i) => a[i] * a[3] + b[i] * (1 - a[3]));
+    const page = read("var(--primary-background-color,#111)"), tile = read("var(--k-nc)"), own = read("var(--myhs-card-flat,var(--k-nc))");
+    const bright = k.classList.contains("bright"), v = bright ? 0 : 255, soft = `rgba(${v},${v},${v},.03)`;
+    if (!page || !tile || !own) { s.setProperty("--k-nb", soft); return; }
+    const button = (bright || tile[3] === 1 ? null : read("var(--myhs-card-button,var(--k-nc))")) || [v, v, v, .05];
+    const want = over(button, over(tile, page)), have = over(own, page);
+    const mean = (c) => (c[0] + c[1] + c[2]) / 3, gap = (mean(want) - mean(have)) * (bright ? -1 : 1);
+    // Wären Button und Kachel fast gleich hell, bliebe nur das Symbol übrig: dann ein Hauch heller als die Kachel
+    s.setProperty("--k-nb", gap >= 5 ? `rgb(${want.map((x) => Math.round(x)).join(",")})` : soft);
   }
   _has(a) { const x = this._c[a]; return !!x && x.action !== "none"; }
   _cardAction(which) {
