@@ -9,7 +9,7 @@
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  *   custom:kachel-zentral   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.39.1";
+const VERSION = "1.40.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -2495,26 +2495,26 @@ const define = (tag, cls) => { if (!customElements.get(tag)) customElements.defi
 define("kachel-karten-editor", KachelEditor);
 window.customCards = window.customCards || [];
 for (const [type, cls, name, description] of [
-  ["kachel-licht", KachelLicht, "Kachel Licht", "Licht mit Ein/Aus-Button und Helligkeit"],
-  ["kachel-klima", KachelKlima, "Kachel Klima / Heizung", "Modus-Stufen mit − und +"],
-  ["kachel-audio", KachelAudio, "Kachel Audio", "Play/Pause, Lautstärke und Quellenauswahl"],
-  ["kachel-player", KachelPlayer, "Kachel Player (breit)", "Cover, Titel, Fortschritt und Lautstärkeregler über die volle Breite"],
-  ["kachel-tv", KachelTv, "Kachel Fernseher / Receiver", "Ein/Aus, Quellen und Kanal hoch/runter"],
-  ["kachel-rollo", KachelRollo, "Kachel Beschattung", "Hoch und Runter, Tipp während der Fahrt stoppt"],
-  ["kachel-schloss", KachelSchloss, "Kachel Türschloss", "Verriegeln und Entriegeln"],
-  ["kachel-schalter", KachelSchalter, "Kachel Schalter", "Steckdose, Schalter oder Automation"],
-  ["kachel-toggle", KachelToggle, "Kachel Toggle", "Schalter für Ein/Aus unten links"],
-  ["kachel-sensor", KachelSensor, "Kachel Sensor / Auswahl", "Sensorwert mit Warngrenzen oder Auswahlfeld (input_select)"],
-  ["kachel-verlauf", KachelVerlauf, "Kachel Verlauf", "Wert mit Kurve, z. B. Temperatur der letzten 24 Stunden"],
-  ["kachel-person", KachelPerson, "Kachel Person", "Zu Hause oder unterwegs, seit wann, mit Zusatzwerten"],
-  ["kachel-luft", KachelLuft, "Kachel Luftqualität", "Bewertung mit Farbskala von gut bis schlecht"],
-  ["kachel-timer", KachelTimer, "Kachel Timer", "Restzeit mit Start, Pause und Abbrechen"],
-  ["kachel-kalender", KachelKalender, "Kachel Kalender", "Nächster Termin oder breite Terminliste"],
-  ["kachel-kamera", KachelKamera, "Kachel Kamera", "Kamerabild, Livebild beim Antippen"],
-  ["kachel-alarm", KachelAlarm, "Kachel Alarm", "Zustand der Alarmanlage, Buttons optional"],
-  ["kachel-szene", KachelSzene, "Kachel Szene / Skript", "Szene oder Skript starten"],
-  ["kachel-stimmungen", KachelStimmungen, "Kachel Stimmungen", "Szenen eines Bereichs, mit Plus zum Dazumischen anderer Räume"],
-  ["kachel-zentral", KachelZentral, "Kachel Zentral", "Fasst mehrere Geräte zusammen, z. B. „In 3 Räumen aktiv“"],
+  ["kachel-licht", KachelLicht, "Gerätekachel Licht", "Licht mit Ein/Aus-Button und Helligkeit"],
+  ["kachel-klima", KachelKlima, "Gerätekachel Klima / Heizung", "Modus-Stufen mit − und +"],
+  ["kachel-audio", KachelAudio, "Gerätekachel Audio", "Play/Pause, Lautstärke und Quellenauswahl"],
+  ["kachel-player", KachelPlayer, "Gerätekachel Player (breit)", "Cover, Titel, Fortschritt und Lautstärkeregler über die volle Breite"],
+  ["kachel-tv", KachelTv, "Gerätekachel Fernseher / Receiver", "Ein/Aus, Quellen und Kanal hoch/runter"],
+  ["kachel-rollo", KachelRollo, "Gerätekachel Beschattung", "Hoch und Runter, Tipp während der Fahrt stoppt"],
+  ["kachel-schloss", KachelSchloss, "Gerätekachel Türschloss", "Verriegeln und Entriegeln"],
+  ["kachel-schalter", KachelSchalter, "Gerätekachel Schalter", "Steckdose, Schalter oder Automation"],
+  ["kachel-toggle", KachelToggle, "Gerätekachel Toggle", "Schalter für Ein/Aus unten links"],
+  ["kachel-sensor", KachelSensor, "Gerätekachel Sensor / Auswahl", "Sensorwert mit Warngrenzen oder Auswahlfeld (input_select)"],
+  ["kachel-verlauf", KachelVerlauf, "Gerätekachel Verlauf", "Wert mit Kurve, z. B. Temperatur der letzten 24 Stunden"],
+  ["kachel-person", KachelPerson, "Gerätekachel Person", "Zu Hause oder unterwegs, seit wann, mit Zusatzwerten"],
+  ["kachel-luft", KachelLuft, "Gerätekachel Luftqualität", "Bewertung mit Farbskala von gut bis schlecht"],
+  ["kachel-timer", KachelTimer, "Gerätekachel Timer", "Restzeit mit Start, Pause und Abbrechen"],
+  ["kachel-kalender", KachelKalender, "Gerätekachel Kalender", "Nächster Termin oder breite Terminliste"],
+  ["kachel-kamera", KachelKamera, "Gerätekachel Kamera", "Kamerabild, Livebild beim Antippen"],
+  ["kachel-alarm", KachelAlarm, "Gerätekachel Alarm", "Zustand der Alarmanlage, Buttons optional"],
+  ["kachel-szene", KachelSzene, "Gerätekachel Szene / Skript", "Szene oder Skript starten"],
+  ["kachel-stimmungen", KachelStimmungen, "Gerätekachel Stimmungen", "Szenen eines Bereichs, mit Plus zum Dazumischen anderer Räume"],
+  ["kachel-zentral", KachelZentral, "Gerätekachel Zentral", "Fasst mehrere Geräte zusammen, z. B. „In 3 Räumen aktiv“"],
 ]) {
   define(type, cls);
   if (!window.customCards.some((c) => c.type === type)) window.customCards.push({ type, name, description, preview: true,
@@ -2524,4 +2524,4 @@ for (const [type, cls, name, description] of [
       return { config };
     } });
 }
-console.info(`%c KACHEL-KARTEN %c ${VERSION} `, "background:#4caf50;color:#fff;border-radius:3px 0 0 3px", "background:#333;color:#fff;border-radius:0 3px 3px 0");
+console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#fff;border-radius:3px 0 0 3px", "background:#333;color:#fff;border-radius:0 3px 3px 0");

@@ -1,26 +1,30 @@
-# Kachel-Karten
+# MYHS Entity Card
 
 Kachelkarten für Home Assistant mit visuellem Editor auf Deutsch.
 
 | Karte | Typ |
 |---|---|
-| Kachel Licht | `custom:kachel-licht` |
-| Kachel Klima / Heizung | `custom:kachel-klima` |
-| Kachel Audio | `custom:kachel-audio` |
-| Kachel Fernseher / Receiver | `custom:kachel-tv` |
-| Kachel Beschattung | `custom:kachel-rollo` |
-| Kachel Türschloss | `custom:kachel-schloss` |
-| Kachel Schalter | `custom:kachel-schalter` |
-| Kachel Szene / Skript | `custom:kachel-szene` |
-| Kachel Stimmungen | `custom:kachel-stimmungen` |
+| Gerätekachel Licht | `custom:kachel-licht` |
+| Gerätekachel Klima / Heizung | `custom:kachel-klima` |
+| Gerätekachel Audio | `custom:kachel-audio` |
+| Gerätekachel Fernseher / Receiver | `custom:kachel-tv` |
+| Gerätekachel Beschattung | `custom:kachel-rollo` |
+| Gerätekachel Türschloss | `custom:kachel-schloss` |
+| Gerätekachel Schalter | `custom:kachel-schalter` |
+| Gerätekachel Szene / Skript | `custom:kachel-szene` |
+| Gerätekachel Stimmungen | `custom:kachel-stimmungen` |
 
 ## Installation über HACS
 
 1. HACS öffnen, oben rechts ⋮ → **Benutzerdefinierte Repositories**.
 2. Adresse dieses Repositorys eintragen, Typ **Dashboard**, hinzufügen.
-3. **Kachel-Karten** suchen und herunterladen, danach die Seite neu laden.
+3. **MYHS Entity Card** suchen und herunterladen, danach die Seite neu laden.
 
-Die Karten stehen dann unter „Karte hinzufügen“ (Suche: „Kachel“).
+Die Karten stehen dann unter „Karte hinzufügen“ als **Gerätekachel …** (Suche: „Gerätekachel“).
+
+## Neu in 1.40.0
+
+- Name in HACS: MYHS Entity Card, im Editor: „Gerätekachel …“. Die Typen (`custom:kachel-…`) bleiben gleich
 
 ## Neu in 1.39.0
 
