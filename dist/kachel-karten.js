@@ -9,7 +9,7 @@
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  *   custom:kachel-zentral
  */
-const VERSION = "1.35.4";
+const VERSION = "1.35.5";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -118,9 +118,11 @@ ha-card:not(.row) .content{margin:var(--k-b) var(--k-b) 0}
 ha-card:not(.row) .buttons{margin:0 var(--k-b) var(--k-b)}
 /* Kompakt: weniger Höhe, Buttons bleiben gleich groß */
 /* Symbol oben und links gleich weit vom Rand (11 px); Symbol, Name, Zustand und Buttons in einer Flucht */
-.tight .content{padding-top:8px;padding-bottom:7px}
+/* Höhe wie Loxone (bei 115 %): mit Buttons 164 pt, ohne Buttons (Zentral) 108 pt */
+.tight .content{padding-top:8px;padding-bottom:2.6px}
+.tight:has(.buttons:empty) .content{padding-bottom:0}
 .tight .icon{margin-left:0}
-.tight .info{margin-top:4px;padding:0 3px}
+.tight .info{margin-top:2px;padding:0 3px}
 .tight{--k-tx:4px}
 /* Buttons optisch bündig mit dem Text (runde Ecken): 2 px weiter außen, 6 px dazwischen */
 .tight .buttons{padding:0 10px 12px;gap:6px}
@@ -185,8 +187,8 @@ button.toggle.on .knob{transform:translateX(calc(var(--k-btn) * .73 - 8px))}
 .buttons button.toggle~.source.narrow{margin-left:auto}
 /* Zentral: gleicher Aufbau wie alle Kacheln; ohne Buttons mindestens 104 px, mit zweiter Zeile 120 px, füllt die Rasterzeile */
 :host(.central){height:100%}
-:host(.central) ha-card:not(.row){height:100%;min-height:104px;box-sizing:border-box}
-:host(.central) ha-card.two:not(.row){min-height:120px}
+:host(.central) ha-card:not(.row){height:100%;min-height:94px;box-sizing:border-box}
+:host(.central) ha-card.two:not(.row){min-height:110px}
 :host(.central) ha-card.two:not(.row) .name,:host(.central) ha-card.two:not(.row) .state{white-space:pre}
 :host(.central) ha-card.two:not(.row):not(.flip) .state{line-height:18px;margin-top:-1.8px}
 .buttons .source.narrow{flex:0 0 68px;gap:7px;padding:0}
