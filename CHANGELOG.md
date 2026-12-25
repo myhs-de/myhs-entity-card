@@ -1,5 +1,10 @@
 # Änderungen – MYHS Entity Card
 
+## 1.59.0
+
+- Kacheln wirken nicht mehr grau: Ausgeschaltete tragen jetzt ganz schwach ihre eigene Kategoriefarbe statt eines neutralen Lichts, eingeschaltete etwas mehr davon. Rot erscheint weiter nur bei einer Warnung
+- Vorgaben im Theme: `myhs-card-glow` 0.15 (an) und `myhs-card-glow-off` 0.07 (aus)
+
 ## 1.58.0
 
 - MYHS Zentral: derselbe dezente Verlauf wie bei den anderen Kacheln, eingeschaltet und ausgeschaltet. Mit `glow: false` bleibt eine Kachel flach
