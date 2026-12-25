@@ -22,6 +22,10 @@ Kachelkarten für Home Assistant mit visuellem Editor auf Deutsch.
 
 Die Karten stehen dann unter „Karte hinzufügen“ als **MYHS …** (Suche: „MYHS“).
 
+## Neu in 1.41.0
+
+- Vorschaubilder mit Beispieldaten in „Karte hinzufügen“
+
 ## Neu in 1.40.1
 
 - Kürzere Namen im Editor, z. B. „MYHS Licht“

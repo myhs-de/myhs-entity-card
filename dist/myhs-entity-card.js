@@ -9,7 +9,7 @@
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  *   custom:kachel-zentral   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.40.2";
+const VERSION = "1.41.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -2491,6 +2491,67 @@ function stateList(hass, id) {
   return [...new Set([...list, "unavailable"])];
 }
 
+/* ======================================================================= */
+/*  Vorschaubilder in der Kartenauswahl                                    */
+/* ======================================================================= */
+/* Nur in „Karte hinzufügen“ zeichnet die Karte Beispieldaten statt eines zufälligen Geräts. Im Dashboard und beim Bearbeiten gilt immer das echte Gerät. */
+const inPicker = (el) => {
+  for (let host = el.getRootNode()?.host, n = 0; host && n < 4; host = host.getRootNode()?.host, n++) if (host.localName === "hui-card-picker") return true;
+  return false;
+};
+const AGO = (min) => new Date(Date.now() - min * 60000).toISOString();
+const demoState = (id, state, attributes = {}, min = 90) => ({ entity_id: id, state, attributes, last_changed: AGO(min), last_updated: AGO(min) });
+function showDemo(el, make) {
+  if (el._demo || !make || !inPicker(el)) return;
+  el._demo = true;
+  const { config, states, width, ...more } = make();
+  const draw = (hass) => {
+    el._hass = { ...hass, states: Object.fromEntries(states.map((x) => [x.entity_id, x])), callService: async () => {}, hassUrl: (x) => x, ...more };
+    el.setConfig(config);
+  };
+  const first = el._hass;
+  Object.defineProperty(el, "hass", { configurable: true, get: () => el._hass, set: (h) => { if (h && !el._drawn) { el._drawn = true; draw(h); } } });
+  if (first) el.hass = first;
+  el.style.width = "100%";
+  el.style.height = "auto";
+  el.style.maxWidth = width || "180px";
+}
+/* vor dem Anmelden einklinken: läuft vor dem connectedCallback der Karte */
+function withDemo(cls, make) {
+  const run = cls.prototype.connectedCallback;
+  cls.prototype.connectedCallback = function () { showDemo(this, make); run?.call(this); if (this._demo) this.classList.remove("fill"); };
+}
+const svg = (w, h, body) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">${body}</svg>`)}#`;
+const DEMO_COVER = svg(100, 100, `<defs><linearGradient id="a" x2="1" y2="1"><stop stop-color="#0e7490"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><rect width="100" height="100" fill="url(#a)"/><circle cx="68" cy="34" r="17" fill="#fde68a"/><path d="M0 72Q25 52 50 70T100 64V100H0Z" fill="#164e63"/><path d="M0 86Q30 70 60 84T100 80V100H0Z" fill="#083344"/>`);
+const DEMO_CAM = svg(320, 180, `<defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#1e3a5f"/><stop offset=".7" stop-color="#c2785a"/></linearGradient></defs><rect width="320" height="180" fill="url(#s)"/><path d="M0 128Q80 112 160 124T320 118V180H0Z" fill="#26382f"/><path d="M96 78L160 40L224 78V136H96Z" fill="#33302f"/><path d="M86 82L160 36L234 82" fill="none" stroke="#1c1a1a" stroke-width="8"/><rect x="112" y="88" width="26" height="22" fill="#ffd978"/><rect x="184" y="88" width="26" height="22" fill="#ffd978"/><rect x="150" y="96" width="22" height="40" fill="#1c1a1a"/><path d="M150 136H172L196 180H126Z" fill="#565250"/><circle cx="262" cy="104" r="22" fill="#1d2c25"/><rect x="259" y="116" width="6" height="20" fill="#1c1a1a"/><circle cx="50" cy="108" r="17" fill="#1d2c25"/><rect x="47" y="118" width="6" height="16" fill="#1c1a1a"/>`);
+const own = (cls) => (window.customIcons?.local || window.customIconsets?.local ? cls.icons : {});   // eigene Symbole, falls das Symbolpaket geladen ist
+const DEMOS = {
+  "kachel-licht": () => ({ config: { entity: "light.demo", name: "Wohnzimmer", color: "yellow", icon: "mdi:lightbulb", ...own(KachelLicht) }, states: [demoState("light.demo", "on", { brightness: 178 })] }),
+  "kachel-klima": () => ({ config: { entity: "climate.demo", name: "Heizung", mode_entity: "input_select.demo", temperature_as_icon: true, ...own(KachelKlima) },
+    states: [demoState("climate.demo", "heat", { temperature: 21.5, current_temperature: 20.8 }), demoState("input_select.demo", "Komfort", { options: ["Aus", "Eco", "Komfort", "Boost"] })] }),
+  "kachel-audio": () => ({ config: { entity: "media_player.demo", name: "Küche", color: "cyan", icon: "mdi:speaker", state_content: ["volume_level"], ...own(KachelAudio) }, states: [demoState("media_player.demo", "playing", { volume_level: 0.35 })] }),
+  "kachel-player": () => ({ width: "320px", config: { entity: "media_player.demo", name: "Badezimmer", show_area: false, show_album: false, show_shuffle: false, show_repeat: false, ...own(KachelAudio) },
+    states: [demoState("media_player.demo", "playing", { media_title: "Abendrot", media_artist: "Nordwind", volume_level: 0.4, supported_features: 55, media_duration: 214, media_position: 82, media_position_updated_at: AGO(0), entity_picture: DEMO_COVER })] }),
+  "kachel-tv": () => ({ config: { entity: "media_player.demo", name: "Fernseher", color: "blue", icon: "mdi:television", source_1: "HDMI", source_1_icon: "mdi:video-input-hdmi", source_2: "YouTube", source_2_icon: "mdi:youtube", ...own(KachelTv) }, states: [demoState("media_player.demo", "on", { source: "HDMI" })] }),
+  "kachel-rollo": () => ({ config: { entity: "cover.demo", name: "Rollladen", color: "purple", icon: "mdi:window-shutter-open", ...own(KachelRollo) }, states: [demoState("cover.demo", "open", { current_position: 60, supported_features: 15 })] }),
+  "kachel-schloss": () => ({ config: { entity: "lock.demo", name: "Haustür", color: "green", icon: "mdi:lock-open-variant", ...own(KachelSchloss) }, states: [demoState("lock.demo", "unlocked")] }),
+  "kachel-schalter": () => ({ config: { entity: "switch.demo", name: "Steckdose", color: "green", icon: "mdi:power-socket-de", ...own(KachelSchalter) }, states: [demoState("switch.demo", "on")] }),
+  "kachel-toggle": () => ({ config: { entity: "switch.demo", name: "Automatik", icon: "mdi:robot", color: "amber" }, states: [demoState("switch.demo", "on")] }),
+  "kachel-sensor": () => ({ config: { entity: "sensor.demo", name: "Akku", icon: "mdi:battery-70", color: "green", glow_always: true }, states: [demoState("sensor.demo", "72", { unit_of_measurement: "%", device_class: "battery" })] }),
+  "kachel-verlauf": () => ({ config: { entity: "sensor.demo", name: "Außen", icon: "mdi:thermometer", color: "orange", glow_always: true }, states: [demoState("sensor.demo", "8.4", { unit_of_measurement: "°C", device_class: "temperature" })],
+    callWS: async () => ({ "sensor.demo": Array.from({ length: 49 }, (_, i) => ({ lu: Date.now() / 1000 - (48 - i) * 1800, s: (6 + 4 * Math.sin((i - 14) / 7.6) + 0.5 * Math.sin(i / 1.9)).toFixed(1) })) }) }),
+  "kachel-person": () => ({ config: { entity: "person.demo", name: "Alex", icon: "mdi:account", info_entities: ["sensor.demo"] }, states: [demoState("person.demo", "home"), demoState("sensor.demo", "84", { unit_of_measurement: "%", device_class: "battery", icon: "mdi:battery-80" })] }),
+  "kachel-luft": () => ({ config: { entity: "sensor.demo", name: "Luftqualität", icon: "mdi:leaf" }, states: [demoState("sensor.demo", "620", { unit_of_measurement: "ppm", device_class: "carbon_dioxide" })] }),
+  "kachel-timer": () => ({ config: { entity: "timer.demo", name: "Eieruhr", icon: "mdi:timer-outline", ...own(KachelTimer) }, states: [demoState("timer.demo", "active", { duration: "0:10:00", finishes_at: AGO(-6.2) })] }),
+  "kachel-kalender": () => ({ config: { entity: "calendar.demo", name: "Kalender", icon: "mdi:calendar" }, states: [demoState("calendar.demo", "off")],
+    callApi: async () => { const d = new Date(Date.now() + 86400000), at = (h) => { d.setHours(h, 0, 0, 0); return d.toISOString(); }; return [{ summary: "Zahnarzt", start: { dateTime: at(9) }, end: { dateTime: at(10) } }]; } }),
+  "kachel-kamera": () => ({ width: "320px", config: { entity: "camera.demo", name: "Einfahrt", icon: "mdi:cctv", refresh: 300 }, states: [demoState("camera.demo", "recording", { entity_picture: DEMO_CAM })] }),
+  "kachel-alarm": () => ({ config: { entity: "alarm_control_panel.demo", name: "Alarmanlage", icon: "mdi:shield-home", show_buttons: true }, states: [demoState("alarm_control_panel.demo", "armed_home")] }),
+  "kachel-szene": () => ({ config: { entity: "script.demo", name: "Filmabend", color: "amber", icon: "mdi:movie-open", state_content: ["state"], state_texts: { on: "Läuft" }, allow_stop: true }, states: [demoState("script.demo", "on")] }),
+  "kachel-zentral": () => ({ config: { entity: "light.a", name: "Licht", icon: "mdi:lightbulb-group", color: "yellow", glow: true, entities: ["light.a", "light.b", "light.c"], text_many: "In {n} Räumen an",
+    buttons: [{ icon: "mdi:palette-outline", tap_action: { action: "none" } }, { icon: "mdi:power", tap_action: { action: "none" } }] }, states: ["a", "b", "c"].map((x) => demoState(`light.${x}`, x === "c" ? "off" : "on")) }),
+};
+
 const define = (tag, cls) => { if (!customElements.get(tag)) customElements.define(tag, cls); };
 define("kachel-karten-editor", KachelEditor);
 window.customCards = window.customCards || [];
@@ -2516,6 +2577,7 @@ for (const [type, cls, name, description] of [
   ["kachel-stimmungen", KachelStimmungen, "MYHS Stimmungen (alt)", "Szenen eines Bereichs, mit Plus zum Dazumischen anderer Räume"],
   ["kachel-zentral", KachelZentral, "MYHS Zentral", "Fasst mehrere Geräte zusammen, z. B. „In 3 Räumen aktiv“"],
 ]) {
+  withDemo(cls, DEMOS[type]);
   define(type, cls);
   if (type === "kachel-stimmungen") continue;   // abgelöst durch MYHS Control Card: läuft weiter, steht aber nicht mehr zur Auswahl
   if (!window.customCards.some((c) => c.type === type)) window.customCards.push({ type, name, description, preview: true,
