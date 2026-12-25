@@ -9,7 +9,7 @@
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  *   custom:kachel-zentral
  */
-const VERSION = "1.37.3";
+const VERSION = "1.37.4";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -118,7 +118,7 @@ ha-card:not(.row) .content{margin:var(--k-b) var(--k-b) 0}
 ha-card:not(.row) .buttons{margin:0 var(--k-b) var(--k-b)}
 /* Kompakt: weniger Höhe, Buttons bleiben gleich groß */
 /* Symbol, Name, Zustand, Raumname und Buttons 12 px vom Rand (links wie rechts, Symbol auch oben) */
-.tight .content{padding-top:9px;padding-bottom:7px}
+.tight .content{padding-top:7px;padding-bottom:7px}   /* deine Symbole haben oben ~2 px Leerraum: Zeichnung 12 px vom Rand wie die Buttons unten; Karte 2 px kürzer */
 .tight .icon{margin-left:1px}
 .tight .info{margin-top:3px;padding:0 5px 0 4px}
 .tight .buttons{padding:0 11px 13px}   /* Buttons etwas näher am Rand (10 px), unten 12 px */
