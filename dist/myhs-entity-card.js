@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.65.0";
+const VERSION = "1.65.1";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -132,7 +132,7 @@ ha-card:not(.row) .buttons{margin:0 var(--k-b) var(--k-b)}
 .tight .icon{margin-left:0}
 .player.tight .icon{margin-left:2px}
 .tight .info{margin-top:3px;padding:0 6px 0 3px}
-.tight .buttons{padding:0 11px 11px;gap:10px}   /* Buttons 1 px näher am Rand als Symbol und Text */
+.tight .buttons{padding:0 9px 9px;gap:10px}   /* Buttons 3 px näher am Rand als Symbol und Text (8 px) */
 .tight .buttons>button>:is(ha-icon,ha-state-icon){top:-.6px}   /* Symbole saßen in den Buttons knapp zu tief: jetzt senkrecht mittig */
 .tight{--k-tx:4px}
 .tight .temp{position:relative;top:1.8px;left:-1px}   /* Soll-Temperatur auf Höhe und in der Flucht der Symbole */
