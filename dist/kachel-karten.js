@@ -9,7 +9,7 @@
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  *   custom:kachel-zentral   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.38.0";
+const VERSION = "1.38.1";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -2063,6 +2063,11 @@ ha-card.gone{opacity:.45;cursor:default}
 ha-card.keys:focus-visible{box-shadow:inset 0 0 0 2px var(--custom_yellow,#ffe342)}
 .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:0 8px;pointer-events:none}
 .in ha-icon,.in ha-state-icon{display:flex;align-items:center;justify-content:center;height:38px;--mdc-icon-size:30px}
+/* Symbolfarbe fest vorgeben: Pop-up und Theme setzen sie sonst über Variablen oder direkt am Symbol auf die Textfarbe */
+ha-card{--k-i:var(--text-color,var(--primary-text-color))}
+ha-card.on{--k-i:var(--custom_yellow,#ffe342)}
+.in ha-icon,.in ha-state-icon{color:var(--k-i)!important;--card-mod-icon-color:var(--k-i)!important;--icon-color:var(--k-i)!important;--state-icon-color:var(--k-i)!important;
+  --tile-color:var(--k-i)!important;--bubble-icon-color:var(--k-i)!important;--icon-primary-color:var(--k-i)!important}
 .in span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:600;line-height:1.2;color:var(--primary-text-color)}
 ha-card.on{background:linear-gradient(135deg,rgba(255,227,66,.28) 0%,rgba(255,227,66,.28) 14%,rgba(255,227,66,0) 68%) border-box,
   linear-gradient(color-mix(in srgb,var(--text-color,var(--primary-text-color)) 9%,transparent),color-mix(in srgb,var(--text-color,var(--primary-text-color)) 9%,transparent)) border-box,
