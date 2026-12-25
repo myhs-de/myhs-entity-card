@@ -9,7 +9,7 @@
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  *   custom:kachel-zentral
  */
-const VERSION = "1.37.22";
+const VERSION = "1.37.23";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -548,7 +548,7 @@ class KachelBase extends HTMLElement {
     s.setProperty("--k-btn", `${this._raw.button_height || (this.wide ? 36 : this.constructor.defaults.button_height || 42)}px`);
     this._card.classList.toggle("bgbtn", c.button_style === "background");
     if (c.button_style === "background") requestAnimationFrame(() => this._tone());
-    const clear = c.button_transparency;      // 0 = deckend, 100 = unsichtbar
+    const clear = c.button_transparency ?? (c.button_style === "background" ? this.constructor.backgroundClear : undefined);      // 0 = deckend, 100 = unsichtbar
     if (clear === undefined || clear === null || clear === "" || !Number.isFinite(+clear)) { s.removeProperty("--k-bo"); s.removeProperty("--k-bl"); }
     else {
       const t = Math.min(100, Math.max(0, +clear)) / 100;
@@ -1935,7 +1935,8 @@ class KachelZentral extends KachelBase {
   static domains = [];
   static anyEntity = true;
   static color = "blue";
-  static defaults = { headline: "below", active_color_always: false, glow: false, buttons_when_active: false };
+  static defaults = { headline: "below", active_color_always: false, glow: false, buttons_when_active: false, button_style: "background" };
+  static backgroundClear = 50;          // Transparenz der Buttons, solange nichts eingestellt ist
   _build() { this.classList.add("central"); super._build(); }
   static suits(hass, id) { return Array.isArray(hass?.states[id]?.attributes.entity_id); }   // Vorschlag nur bei Gruppen
   static getStubConfig(hass, entities = [], fallback = []) {
@@ -2165,7 +2166,7 @@ class KachelEditor extends HTMLElement {
   _base() { return { ...LOOK, ...this.card.defaults }; }
   _data() {
     const size = this._config.layout === "horizontal" ? { button_height: 36, icon_size: 24 } : this.card.defaults.button_height ? { button_height: this.card.defaults.button_height } : {};
-    size.button_transparency = this._config.button_style === "background" ? 60 : 80;
+    size.button_transparency = (this._config.button_style || this._base().button_style) === "background" ? this.card.backgroundClear ?? 60 : 80;
     const data = { ...this._config };
     for (const k of LISTS) {              // halbfertiger Code: Einzelwert statt Liste
       if (k in data && !Array.isArray(data[k])) data[k] = data[k] ? [data[k]] : [];
@@ -2216,7 +2217,7 @@ class KachelEditor extends HTMLElement {
     const base = this._base(), auto = this.card.editorData?.(value, this._hass) || {};
     const shown = this._data(), out = {};
     // Farbe gewechselt: Transparenz wieder auf den Standard der neuen Farbe
-    if ((value.button_style || "gray") !== (this._config.button_style || "gray")) value = { ...value, button_transparency: undefined };
+    if ((value.button_style || base.button_style) !== (this._config.button_style || base.button_style)) value = { ...value, button_transparency: undefined };
     // Eigene Zustandstexte wieder zu state_texts zusammenfassen (Reihenfolge wie bisher)
     const texts = {};
     for (const k of Object.keys(value)) if (k.startsWith("st__")) { if (value[k]) texts[k.slice(4)] = value[k]; }
