@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.55.0
+
+- Farbverlauf eingeschalteter Kacheln etwas zurückhaltender und mit langem, weichem Auslauf über die ganze Kachel, damit er besser zu den ausgeschalteten passt
+
 ## 1.54.0
 
 - Das neutrale Licht auf allen Kacheln ist wieder weg, es wirkte wie ein Schleier. `myhs-card-glow-off` entfällt damit

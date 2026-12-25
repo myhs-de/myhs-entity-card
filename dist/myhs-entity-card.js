@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.54.0";
+const VERSION = "1.55.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -80,7 +80,7 @@ ha-card{position:relative;display:block;height:fit-content;padding:0;overflow:hi
 /* Verlauf gerade von oben nach unten, wie in den Pop-ups weich auslaufend.
    Theme: myhs-card-glow-popup 1 = gerade, 0 = der frühere schräge Verlauf */
 ha-card.glow{--k-gp:calc(var(--k-gl)*var(--myhs-card-glow-popup,1));--k-gs:calc(var(--k-gl)*(1 - var(--myhs-card-glow-popup,1)));
-  --k-gv:linear-gradient(180deg,rgba(var(--k-rgb),calc(var(--k-gp)*1.1)) 0%,rgba(var(--k-rgb),calc(var(--k-gp)*0.81)) 18%,rgba(var(--k-rgb),calc(var(--k-gp)*0.39)) 40%,rgba(var(--k-rgb),calc(var(--k-gp)*0.10)) 59%,rgba(var(--k-rgb),0) 72%),
+  --k-gv:linear-gradient(180deg,rgba(var(--k-rgb),calc(var(--k-gp)*.85)) 0%,rgba(var(--k-rgb),calc(var(--k-gp)*.74)) 18%,rgba(var(--k-rgb),calc(var(--k-gp)*.53)) 40%,rgba(var(--k-rgb),calc(var(--k-gp)*.3)) 62%,rgba(var(--k-rgb),calc(var(--k-gp)*.12)) 82%,rgba(var(--k-rgb),0) 100%),
     linear-gradient(135deg,rgba(var(--k-rgb),var(--k-gs)) 0%,rgba(var(--k-rgb),var(--k-gs)) 14%,rgba(var(--k-rgb),0) 68%)}
 ha-card.glow{background:var(--k-gv),
   var(--card-background-color,var(--ha-card-background,#fff))}
