@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.47.0";
+const VERSION = "1.48.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -121,11 +121,12 @@ ha-card:not(.row) .buttons{margin:0 var(--k-b) var(--k-b)}
 /* Kompakt: weniger Höhe, Buttons bleiben gleich groß */
 /* Symbol, Name, Zustand, Raumname und Buttons 12 px vom Rand (links wie rechts, Symbol auch oben) */
 .tight .content{padding-top:8px;padding-bottom:7px}   /* deine Symbole haben oben ~2 px Leerraum: Zeichnung 12 px vom Rand wie die Buttons unten; Karte 2 px kürzer */
-.tight .icon{margin-left:2px}
-.tight .info{margin-top:3px;padding:0 6px 0 5px}
-.tight .buttons{padding:0 10px 10px;gap:10px}   /* Buttons näher am Rand (9 px), unten 12 px, 10 px dazwischen */
+.tight .icon{margin-left:0}
+.player.tight .icon{margin-left:2px}
+.tight .info{margin-top:3px;padding:0 6px 0 3px}
+.tight .buttons{padding:0 12px 12px;gap:10px}   /* Buttons, Symbol und Text links auf einer Linie, wie in Loxone */
 .tight .buttons>button>:is(ha-icon,ha-state-icon){top:-.6px}   /* Symbole saßen in den Buttons knapp zu tief: jetzt senkrecht mittig */
-.tight{--k-tx:6px}
+.tight{--k-tx:4px}
 .tight .temp{position:relative;top:1.8px;left:-1px}   /* Soll-Temperatur auf Höhe und in der Flucht der Symbole */
 .tight .corner{top:14px;right:15px}   /* Schrift oben und rechts gleich weit vom Rand (16 px) */
 .tight .icon img{width:calc(var(--k-icon) + 2px);height:calc(var(--k-icon) + 2px);margin:2px 0 0 2px}   /* Bild (z. B. Cover) genau so groß und so weit vom Rand wie die Symbole */   /* oberster Buchstabenpunkt auf Höhe der Oberkante deiner Symbole */

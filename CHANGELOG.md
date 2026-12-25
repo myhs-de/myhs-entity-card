@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.48.0
+
+- Vertikale Kacheln: Symbol, Text und Buttons stehen links auf einer Linie, wie in der Loxone-App. Die Buttons sitzen dafür 2 px weiter innen (auch rechts und unten), Symbol und Text 2 px weiter links
+
 ## 1.47.0
 
 - Schrift wie in der Loxone-App (nach Screenshots gemessen): große Zeile überall Semibold statt Bold, kleine Zeile Regular ohne zusätzlichen Buchstabenabstand. Wem das zu dünn ist: `myhs-font-weight-strong: "700"` im Theme macht sie wieder fett
