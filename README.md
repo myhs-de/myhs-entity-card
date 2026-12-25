@@ -6,7 +6,7 @@
 
 - **Einheitlich:** gleiche Maße, Farben und Buttons für jede Geräteart
 - **Zwei Formen:** Kachel mit Buttons unten oder Zeile mit Buttons rechts
-- **Farbverlauf** in der Farbe der Kategorie, solange das Gerät aktiv ist. Gerade von oben nach unten; im Theme mit `myhs-card-glow-popup: "0"` wieder schräg, Stärke mit `myhs-card-glow`
+- **Farbverlauf** in der Farbe der Kategorie, solange das Gerät aktiv ist. Gerade von oben nach unten; im Theme mit `myhs-card-glow-popup: "0"` wieder schräg, Stärke mit `myhs-card-glow`, ausgeschaltete Kacheln mit `myhs-card-glow-off`
 - **Hell und dunkel:** passt sich deinem Theme an und nutzt deine eigenen Farben
 - **Schnell:** zeichnet nur neu, wenn sich ein beteiligtes Gerät ändert
 

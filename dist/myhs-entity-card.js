@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.52.0";
+const VERSION = "1.53.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -79,9 +79,12 @@ ha-card{position:relative;display:block;height:fit-content;padding:0;overflow:hi
   background:var(--card-background-color,var(--ha-card-background,#fff))}
 /* Verlauf gerade von oben nach unten, wie in den Pop-ups weich auslaufend.
    Theme: myhs-card-glow-popup 1 = gerade, 0 = der frühere schräge Verlauf */
-ha-card.glow{--k-gp:calc(var(--k-gl)*var(--myhs-card-glow-popup,1));--k-gs:calc(var(--k-gl)*(1 - var(--myhs-card-glow-popup,1)));
-  --k-gv:linear-gradient(180deg,rgba(var(--k-rgb),calc(var(--k-gp)*1.15)) 0%,rgba(var(--k-rgb),calc(var(--k-gp)*.88)) 25%,rgba(var(--k-rgb),calc(var(--k-gp)*.45)) 55%,rgba(var(--k-rgb),calc(var(--k-gp)*.13)) 82%,rgba(var(--k-rgb),0) 100%),
-    linear-gradient(135deg,rgba(var(--k-rgb),var(--k-gs)) 0%,rgba(var(--k-rgb),var(--k-gs)) 14%,rgba(var(--k-rgb),0) 68%)}
+ha-card.glow,ha-card.rest{--k-gp:calc(var(--k-gl)*var(--myhs-card-glow-popup,1));--k-gs:calc(var(--k-gl)*(1 - var(--myhs-card-glow-popup,1)));--k-go:var(--myhs-card-glow-off,.045);
+  /* Ruhelicht: liegt gleich auf allen Kacheln, ob an oder aus. An = dasselbe Licht mit Farbe darin */
+  --k-gr:linear-gradient(180deg,rgba(255,255,255,var(--k-go)) 0%,rgba(255,255,255,calc(var(--k-go)*.76)) 25%,rgba(255,255,255,calc(var(--k-go)*.39)) 55%,rgba(255,255,255,calc(var(--k-go)*.11)) 82%,rgba(255,255,255,0) 100%)}
+ha-card.glow{--k-gv:linear-gradient(180deg,rgba(var(--k-rgb),calc(var(--k-gp))) 0%,rgba(var(--k-rgb),calc(var(--k-gp)*.76)) 25%,rgba(var(--k-rgb),calc(var(--k-gp)*.39)) 55%,rgba(var(--k-rgb),calc(var(--k-gp)*.11)) 82%,rgba(var(--k-rgb),0) 100%),
+    linear-gradient(135deg,rgba(var(--k-rgb),var(--k-gs)) 0%,rgba(var(--k-rgb),var(--k-gs)) 14%,rgba(var(--k-rgb),0) 68%),var(--k-gr)}
+ha-card.rest{background:var(--k-gr),var(--card-background-color,var(--ha-card-background,#fff))}
 ha-card.glow{background:var(--k-gv),
   var(--card-background-color,var(--ha-card-background,#fff))}
 .tap{position:absolute;inset:0;outline:none}
@@ -163,6 +166,7 @@ button.toggle.on .knob{transform:translateX(calc(var(--k-btn) * .73 - 8px))}
 .native.solid{--k-nb:rgba(255,255,255,.05)}
 .native.bright{--k-nb:rgba(0,0,0,.05)}
 ha-card.native.glow{background:var(--k-gv),var(--k-nc)}
+ha-card.native.rest{background:var(--k-gr),var(--k-nc)}
 .native button::before,.native .source::before,.native button.toggle::before{background:var(--k-nb);opacity:var(--k-bo,1)}
 .native button.toggle.on::before{background:linear-gradient(rgba(var(--k-rgb),.2),rgba(var(--k-rgb),.2)),var(--k-nb)}
 .native button:active::before{opacity:1;box-shadow:inset 0 0 0 99px rgba(128,128,128,.18)}
@@ -595,7 +599,7 @@ class KachelBase extends HTMLElement {
 
     this._line(st);
     if (!st) {
-      this._card.classList.remove("glow");
+      this._card.classList.remove("glow", "rest");
       s.setProperty("--k-color", "var(--state-unavailable-color, #999)");
       this._icon("ha-icon", { icon: c.icon || "mdi:help-circle-outline" });
       e.name.textContent = c.name || "Keine Entität";
@@ -613,6 +617,7 @@ class KachelBase extends HTMLElement {
     s.setProperty("--k-color", COLORS[key]
       ? (this.active(st) || glow ? colorOf(key) : "var(--state-inactive-color)") : themeColor(st));
     this._card.classList.toggle("glow", !!(c.glow && glow));
+    this._card.classList.toggle("rest", !!c.glow && !glow);
     e.tap.setAttribute("aria-label", name);
     const [big, small] = this.lines(st);
     e.name.textContent = big;

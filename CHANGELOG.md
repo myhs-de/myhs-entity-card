@@ -1,5 +1,10 @@
 # Änderungen – MYHS Entity Card
 
+## 1.53.0
+
+- Ausgeschaltete Kacheln bekommen denselben Verlauf von oben, ganz dezent in neutralem Grau. Eingeschaltete haben dasselbe Licht mit Farbe darin, dadurch wirken an und aus wie aus einem Guss
+- Im Theme einstellbar: `myhs-card-glow-off` (vorgegeben 0.045, `"0"` = ohne). Kacheln mit `glow: false` bleiben flach
+
 ## 1.52.0
 
 - Farbverlauf aktiver Kacheln läuft gerade von oben nach unten. Der Schein in der Ecke ist weg, er wirkte auf den kleinen Kacheln schräg
