@@ -1,5 +1,10 @@
 # Änderungen – MYHS Entity Card
 
+## 1.50.0
+
+- Farbverlauf aktiver Kacheln halb so stark, damit die Seiten ruhiger wirken. Rote Warnungen bleiben kräftig
+- Im Theme einstellbar: `myhs-card-glow` (vorgegeben 0.16) und `myhs-card-glow-alert` für Rot (vorgegeben 0.32)
+
 ## 1.49.0
 
 - Vertikale Kacheln: Abstände innen nach der Loxone-App abgestimmt (umgerechnet auf 115 % Zoom). Etwas mehr Luft zwischen Name, Zustand und Buttons, Buttons 38 statt 42 px hoch, dadurch 1 px niedrigere Kacheln

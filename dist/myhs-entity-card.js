@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.49.0";
+const VERSION = "1.50.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -77,7 +77,7 @@ const CSS = `
 :host{display:block;-webkit-tap-highlight-color:transparent}
 ha-card{position:relative;display:block;height:fit-content;padding:0;overflow:hidden;border:none;box-shadow:none;outline:none;transition:none;
   background:var(--card-background-color,var(--ha-card-background,#fff))}
-ha-card.glow{background:linear-gradient(135deg,rgba(var(--k-rgb),.32) 0%,rgba(var(--k-rgb),.32) 14%,rgba(var(--k-rgb),0) 68%),
+ha-card.glow{background:linear-gradient(135deg,rgba(var(--k-rgb),var(--k-gl)) 0%,rgba(var(--k-rgb),var(--k-gl)) 14%,rgba(var(--k-rgb),0) 68%),
   var(--card-background-color,var(--ha-card-background,#fff))}
 .tap{position:absolute;inset:0;outline:none}
 .tap.on{cursor:pointer}
@@ -157,7 +157,7 @@ button.toggle.on .knob{transform:translateX(calc(var(--k-btn) * .73 - 8px))}
 .native{--k-nc:var(--ha-card-background,var(--card-background-color,#fff));--k-nb:var(--k-nc);background:var(--k-nc)}
 .native.solid{--k-nb:rgba(255,255,255,.05)}
 .native.bright{--k-nb:rgba(0,0,0,.05)}
-ha-card.native.glow{background:linear-gradient(135deg,rgba(var(--k-rgb),.32) 0%,rgba(var(--k-rgb),.32) 14%,rgba(var(--k-rgb),0) 68%),var(--k-nc)}
+ha-card.native.glow{background:linear-gradient(135deg,rgba(var(--k-rgb),var(--k-gl)) 0%,rgba(var(--k-rgb),var(--k-gl)) 14%,rgba(var(--k-rgb),0) 68%),var(--k-nc)}
 .native button::before,.native .source::before,.native button.toggle::before{background:var(--k-nb);opacity:var(--k-bo,1)}
 .native button.toggle.on::before{background:linear-gradient(rgba(var(--k-rgb),.2),rgba(var(--k-rgb),.2)),var(--k-nb)}
 .native button:active::before{opacity:1;box-shadow:inset 0 0 0 99px rgba(128,128,128,.18)}
@@ -604,6 +604,7 @@ class KachelBase extends HTMLElement {
     const key = this.activeColor(st) || c.color;
     const base = COLORS[key] ? key : this.constructor.color;
     s.setProperty("--k-rgb", rgbOf(base));
+    s.setProperty("--k-gl", base === "red" ? "var(--myhs-card-glow-alert,.32)" : "var(--myhs-card-glow,.16)");   // Warnungen kräftig, alles andere ruhig
     s.setProperty("--k-color", COLORS[key]
       ? (this.active(st) || glow ? colorOf(key) : "var(--state-inactive-color)") : themeColor(st));
     this._card.classList.toggle("glow", !!(c.glow && glow));
