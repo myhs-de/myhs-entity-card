@@ -9,7 +9,7 @@
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  *   custom:kachel-zentral
  */
-const VERSION = "1.37.0";
+const VERSION = "1.37.1";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -117,15 +117,8 @@ ha-card:not(.row){--k-b:calc(-1 * var(--ha-card-border-width,1px))}
 ha-card:not(.row) .content{margin:var(--k-b) var(--k-b) 0}
 ha-card:not(.row) .buttons{margin:0 var(--k-b) var(--k-b)}
 /* Kompakt: weniger Höhe, Buttons bleiben gleich groß */
-/* Symbol oben und links gleich weit vom Rand (11 px); Symbol, Name, Zustand und Buttons in einer Flucht */
-/* Höhe wie Loxone (bei 115 %): mit Buttons 164 pt, ohne Buttons (Zentral) 108 pt */
-.tight .content{padding-top:8px;padding-bottom:2.6px}
-.tight:has(.buttons:empty) .content{padding-bottom:0}
-.tight .icon{margin-left:0}
-.tight .info{margin-top:2px;padding:0 3px}
-.tight{--k-tx:4px}
-/* Buttons optisch bündig mit dem Text (runde Ecken): 2 px weiter außen, 6 px dazwischen */
-.tight .buttons{padding:0 10px 12px;gap:6px}
+.tight .content{padding-top:9px;padding-bottom:7px}
+.tight .info{margin-top:3px}
 .tight .corner{top:13px}
 /* Beschriftung oben rechts (Raum oder eigener Text) */
 .corner{position:absolute;top:14px;right:14px;max-width:calc(100% - 84px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
@@ -187,8 +180,8 @@ button.toggle.on .knob{transform:translateX(calc(var(--k-btn) * .73 - 8px))}
 .buttons button.toggle~.source.narrow{margin-left:auto}
 /* Zentral: gleicher Aufbau wie alle Kacheln; ohne Buttons mindestens 104 px, mit zweiter Zeile 120 px, füllt die Rasterzeile */
 :host(.central){height:100%}
-:host(.central) ha-card:not(.row){height:100%;min-height:94px;box-sizing:border-box}
-:host(.central) ha-card.two:not(.row){min-height:110px}
+:host(.central) ha-card:not(.row){height:100%;min-height:104px;box-sizing:border-box}
+:host(.central) ha-card.two:not(.row){min-height:120px}
 :host(.central) ha-card.two:not(.row) .name,:host(.central) ha-card.two:not(.row) .state{white-space:pre}
 :host(.central) ha-card.two:not(.row):not(.flip) .state{line-height:18px;margin-top:-1.8px}
 .buttons .source.narrow{flex:0 0 68px;gap:7px;padding:0}
@@ -293,25 +286,6 @@ ha-card.row.flip .state{font-weight:var(--ha-font-weight-medium,500)}
 .row .info{flex:1;min-width:0;width:auto;margin:0;padding:0 10px}
 .row .buttons{flex:none;gap:8px;padding:0 12px 0 0}
 .row button{flex:none;width:var(--k-btn)}
-/* ---- Adaptiv nach Loxone-Maßen: alle Werte in Loxone-Punkten bei 198 pt Kachelbreite, wachsen/schrumpfen mit der Breite ----
-   Symbol 11/12,7 · Text 12 · Name-Oberkante 59,6 · Zustand-Grundlinie 90,7 · Buttons ab 109, 44 hoch, Rand 11, Abstand 6 · Höhe 164 bzw. 107,6 */
-ha-card.tight{container-type:inline-size}
-.tight .content,.tight .buttons,.tight .corner{--k-u:clamp(.7px, calc(100cqw / 198), 1.2px)}
-.tight .content{box-sizing:border-box;padding:calc(12.7 * var(--k-u)) calc(11 * var(--k-u)) calc(9.7 * var(--k-u));
-  --k-icon:calc(var(--k-icon-n,31.7) * var(--k-u));--k-name:calc(var(--k-name-n,16.46) * var(--k-u));--k-state:calc(var(--k-state-n,12.66) * var(--k-u));--k-tx:0px}
-.tight:has(.buttons:empty) .content{padding-bottom:calc(7.2 * var(--k-u))}
-.tight .icon{margin:0;width:var(--k-icon);height:var(--k-icon)}
-.tight .temp{font-size:calc(33 * var(--k-u))}
-.tight .info{margin-top:calc(10.5 * var(--k-u));padding:0}
-.tight .info .name,.tight.flip .info .name{line-height:calc(18.8 * var(--k-u))}
-.tight .info .state,.tight.flip .info .state{line-height:calc(25.6 * var(--k-u))}
-.tight .buttons{padding:0 calc(11 * var(--k-u)) calc(11 * var(--k-u));gap:calc(6 * var(--k-u));--k-btn:calc(var(--k-btn-n,44) * var(--k-u))}
-.tight .buttons button,.tight .buttons .source{--mdc-icon-size:calc(22 * var(--k-u));font-size:calc(15.5 * var(--k-u))}
-.tight .buttons .source.narrow{flex-basis:calc(68.6 * var(--k-u))}
-.tight .buttons .source.narrow ha-icon{--mdc-icon-size:calc(18 * var(--k-u))}
-.tight .buttons .source .moods{width:calc(24 * var(--k-u));height:calc(23 * var(--k-u))}
-.tight .corner{top:calc(14.4 * var(--k-u));right:calc(15.5 * var(--k-u));font-size:calc(13.3 * var(--k-u));max-width:calc(100% - 93 * var(--k-u))}
-:host(.central) ha-card.tight:not(.row){min-height:0}
 `;
 
 /* ======================================================================= */
@@ -555,13 +529,6 @@ class KachelBase extends HTMLElement {
     s.setProperty("--k-name", `${c.name_size}px`);
     s.setProperty("--k-state", this._raw.state_size ? `${c.state_size}px` : "var(--ha-tile-info-secondary-font-size, var(--ha-font-size-s, 12px))");
     s.setProperty("--k-btn", `${this._raw.button_height || (this.wide ? 36 : this.constructor.defaults.button_height || 42)}px`);
-    /* Zahlenwerte für die adaptiven Kacheln (wachsen mit der Kachelbreite) */
-    /* in Loxone-Punkten (Bezug 198 pt Kachelbreite); eigene Werte in px werden umgerechnet (× 198/179) */
-    const lx = (v) => String(+(v * 198 / 179).toFixed(2));
-    s.setProperty("--k-icon-n", this._raw.icon_size ? lx(this._raw.icon_size) : "31.7");
-    s.setProperty("--k-name-n", this._raw.name_size ? lx(this._raw.name_size) : "16.46");
-    s.setProperty("--k-state-n", this._raw.state_size ? lx(this._raw.state_size) : "12.66");
-    s.setProperty("--k-btn-n", this._raw.button_height || this.constructor.defaults.button_height ? lx(this._raw.button_height || this.constructor.defaults.button_height) : "44");
     this._card.classList.toggle("bgbtn", c.button_style === "background");
     if (c.button_style === "background") requestAnimationFrame(() => this._tone());
     const clear = c.button_transparency;      // 0 = deckend, 100 = unsichtbar
@@ -636,7 +603,7 @@ class KachelBase extends HTMLElement {
       if (kind === "img") el.alt = "";
       box.style.justifyContent = kind === "temp" && !this.wide ? "flex-start" : "";   // horizontal: mittig im Symbolfeld
       box.style.width = kind === "temp" && !this.wide ? "auto" : "";   // horizontal: normale Symbolbreite, Name bleibt an seinem Platz
-      box.style.marginLeft = kind === "temp" && !this.wide ? "var(--k-tx,8px)" : "";   // Temperatur bündig mit dem Text
+      box.style.marginLeft = kind === "temp" && !this.wide ? "8px" : "";
       box.replaceChildren(el);
     }
     const el = box.firstChild;
