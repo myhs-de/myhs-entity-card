@@ -1,13 +1,13 @@
 /*
  * Kachel-Karten für Home Assistant – mit visuellem Editor
  * Ersetzt Tile-Karte + UIX-Style + custom:service-call durch fertige Karten:
- *   custom:entity-light     custom:entity-climate     custom:entity-audio
- *   custom:entity-tv        custom:entity-cover     custom:entity-lock
- *   custom:entity-switch  custom:entity-scene     custom:entity-media-player (breit)
- *   custom:entity-toggle    custom:entity-sensor    custom:entity-history
- *   custom:entity-person    custom:entity-air-quality      custom:entity-calendar
- *   custom:entity-camera    custom:entity-alarm     custom:entity-timer
- *   custom:entity-central   custom:kachel-stimmungen (mit Plus zum Dazumischen)
+ *   custom:tile-light     custom:tile-climate     custom:tile-audio
+ *   custom:tile-tv        custom:tile-cover     custom:tile-lock
+ *   custom:tile-switch  custom:tile-scene     custom:tile-media-player (breit)
+ *   custom:tile-toggle    custom:tile-sensor    custom:tile-history
+ *   custom:tile-person    custom:tile-air-quality      custom:tile-calendar
+ *   custom:tile-camera    custom:tile-alarm     custom:tile-timer
+ *   custom:tile-central   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
 const VERSION = "1.42.0";
 
@@ -2554,25 +2554,25 @@ const DEMOS = {
 
 /* Bezeichnung im YAML-Code: neu → alt. Beide zeigen dieselbe Karte, die alte bleibt für bestehende Dashboards. */
 const OLD = {
-  "entity-light": "kachel-licht",
-  "entity-climate": "kachel-klima",
-  "entity-audio": "kachel-audio",
-  "entity-media-player": "kachel-player",
-  "entity-tv": "kachel-tv",
-  "entity-cover": "kachel-rollo",
-  "entity-lock": "kachel-schloss",
-  "entity-switch": "kachel-schalter",
-  "entity-toggle": "kachel-toggle",
-  "entity-sensor": "kachel-sensor",
-  "entity-history": "kachel-verlauf",
-  "entity-person": "kachel-person",
-  "entity-air-quality": "kachel-luft",
-  "entity-timer": "kachel-timer",
-  "entity-calendar": "kachel-kalender",
-  "entity-camera": "kachel-kamera",
-  "entity-alarm": "kachel-alarm",
-  "entity-scene": "kachel-szene",
-  "entity-central": "kachel-zentral",
+  "tile-light": "kachel-licht",
+  "tile-climate": "kachel-klima",
+  "tile-audio": "kachel-audio",
+  "tile-media-player": "kachel-player",
+  "tile-tv": "kachel-tv",
+  "tile-cover": "kachel-rollo",
+  "tile-lock": "kachel-schloss",
+  "tile-switch": "kachel-schalter",
+  "tile-toggle": "kachel-toggle",
+  "tile-sensor": "kachel-sensor",
+  "tile-history": "kachel-verlauf",
+  "tile-person": "kachel-person",
+  "tile-air-quality": "kachel-luft",
+  "tile-timer": "kachel-timer",
+  "tile-calendar": "kachel-kalender",
+  "tile-camera": "kachel-kamera",
+  "tile-alarm": "kachel-alarm",
+  "tile-scene": "kachel-szene",
+  "tile-central": "kachel-zentral",
 };
 const NEW = Object.fromEntries(Object.entries(OLD).map(([a, b]) => [b, a]));
 const define = (tag, cls) => { if (!customElements.get(tag)) customElements.define(tag, cls); };
