@@ -9,7 +9,7 @@
  *   custom:myhs-camera-card    custom:myhs-alarm-card     custom:myhs-timer-card
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.43.0";
+const VERSION = "1.44.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -1949,8 +1949,8 @@ class KachelZentral extends KachelBase {
   static domains = [];
   static anyEntity = true;
   static color = "blue";
-  static defaults = { headline: "below", active_color_always: false, glow: false, buttons_when_active: false, button_style: "background" };
-  static backgroundClear = 50;          // Transparenz der Buttons, solange nichts eingestellt ist
+  static defaults = { headline: "below", active_color_always: false, glow: false, buttons_when_active: false, button_style: "native" };
+  static backgroundClear = 50;          // Transparenz der Buttons bei „Hintergrundfarbe“, solange nichts eingestellt ist
   _build() { this.classList.add("central"); super._build(); }
   static suits(hass, id) { return Array.isArray(hass?.states[id]?.attributes.entity_id); }   // Vorschlag nur bei Gruppen
   static getStubConfig(hass, entities = [], fallback = []) {

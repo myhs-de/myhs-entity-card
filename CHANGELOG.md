@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.44.0
+
+- MYHS Zentral: Farbstil „Nativ“ ist jetzt der Standard. Die bisherige Optik gibt es mit `button_style: background`
+
 ## 1.43.0
 
 - Dritter Farbstil „Nativ“ (`button_style: native`): Kachel und Buttons genau in der Kachelfarbe des Themes (`ha-card-background`), auch in Pop-ups mit eigener Kachelfarbe
