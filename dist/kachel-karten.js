@@ -9,7 +9,7 @@
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  *   custom:kachel-zentral
  */
-const VERSION = "1.37.25";
+const VERSION = "1.37.26";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -1935,7 +1935,7 @@ class KachelZentral extends KachelBase {
   static domains = [];
   static anyEntity = true;
   static color = "blue";
-  static defaults = { headline: "below", active_color_always: false, buttons_when_active: false, button_style: "background" };
+  static defaults = { headline: "below", active_color_always: false, glow: false, buttons_when_active: false, button_style: "background" };
   static backgroundClear = 50;          // Transparenz der Buttons, solange nichts eingestellt ist
   _build() { this.classList.add("central"); super._build(); }
   static suits(hass, id) { return Array.isArray(hass?.states[id]?.attributes.entity_id); }   // Vorschlag nur bei Gruppen
