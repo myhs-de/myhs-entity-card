@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.67.1
+
+- Mehr Platz für den Raumnamen oben rechts, damit z. B. „Wohnbereich“ und „Pascal Zimmer“ mit der größeren Schrift nicht abgeschnitten werden
+
 ## 1.67.0
 
 - Kleine Zeile und Text oben rechts auf den Seiten noch 1 px größer: jetzt 14 px. Die Kacheln bleiben gleich hoch, Pop-ups bleiben bei 12 px (`myhs-text-small-plus`, vorgegeben 2px)
