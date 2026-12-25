@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.45.0
+
+- MYHS Zentral: Liegen zwei Kacheln direkt im Abschnitt nebeneinander, sind sie immer gleich hoch, auch wenn Buttons erscheinen oder verschwinden
+
 ## 1.44.0
 
 - MYHS Zentral: Farbstil „Nativ“ ist jetzt der Standard. Die bisherige Optik gibt es mit `button_style: background`

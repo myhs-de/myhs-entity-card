@@ -9,7 +9,7 @@
  *   custom:myhs-camera-card    custom:myhs-alarm-card     custom:myhs-timer-card
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.44.0";
+const VERSION = "1.45.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -199,7 +199,10 @@ ha-card.native.glow{background:linear-gradient(135deg,rgba(var(--k-rgb),.32) 0%,
 :host(.central){height:100%}
 :host(.central) ha-card:not(.row){height:100%;min-height:104px;box-sizing:border-box}
 :host(.central) ha-card.two:not(.row){min-height:120px}
-:host(.central) ha-card.tight:not(.row){min-height:0;height:auto}   /* kompakt: Höhe nur nach Inhalt, auch neben höheren Kacheln */
+:host(.central) ha-card.tight:not(.row){min-height:0;height:auto}   /* kompakt: Höhe nur nach Inhalt */
+/* Direkt im Abschnitt: Kacheln einer Zeile sind immer gleich hoch, Buttons sitzen unten */
+:host(.central.fill) ha-card:not(.row){height:100%;display:flex;flex-direction:column}
+:host(.central.fill) ha-card:not(.row):not(.top) .buttons{margin-top:auto}
 /* ohne Buttons unten: tiefster Buchstabe (g, p) so weit vom unteren Rand wie das Symbol vom oberen */
 :host(.central) ha-card.tight:not(.row):is(.top,:has(.buttons:empty)) .content{padding-bottom:10px}
 :host(.central) ha-card.tight:not(.row):not(.flip):is(.top,:has(.buttons:empty)) .content{padding-bottom:11.8px}
@@ -1952,6 +1955,9 @@ class KachelZentral extends KachelBase {
   static defaults = { headline: "below", active_color_always: false, glow: false, buttons_when_active: false, button_style: "native" };
   static backgroundClear = 50;          // Transparenz der Buttons bei „Hintergrundfarbe“, solange nichts eingestellt ist
   _build() { this.classList.add("central"); super._build(); }
+  // Home Assistant meldet hier, wo die Karte liegt: „grid“ = direkt im Abschnitt
+  set layout(v) { this._layout = v; this.classList.toggle("fill", v === "grid"); }
+  get layout() { return this._layout; }
   static suits(hass, id) { return Array.isArray(hass?.states[id]?.attributes.entity_id); }   // Vorschlag nur bei Gruppen
   static getStubConfig(hass, entities = [], fallback = []) {
     const ids = [...entities, ...fallback, ...Object.keys(hass?.states || {})];
