@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.67.0
+
+- Kleine Zeile und Text oben rechts auf den Seiten noch 1 px größer: jetzt 14 px. Die Kacheln bleiben gleich hoch, Pop-ups bleiben bei 12 px (`myhs-text-small-plus`, vorgegeben 2px)
+
 ## 1.66.0
 
 - Kleine Zeile (Name oder Zustand) und Text oben rechts auf den Seiten etwas größer: 13 statt 12 px. Die Kacheln bleiben gleich hoch, in Pop-ups ändert sich nichts. Im Theme einstellbar: `myhs-text-small-plus` (vorgegeben 1px, `2px` = noch größer, `0px` = wie bisher)
