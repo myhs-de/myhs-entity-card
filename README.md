@@ -4,15 +4,15 @@ Kachelkarten für Home Assistant mit visuellem Editor auf Deutsch.
 
 | Karte | Typ |
 |---|---|
-| MYHS Light Card | `custom:kachel-licht` |
-| MYHS Climate Card | `custom:kachel-klima` |
-| MYHS Audio Card | `custom:kachel-audio` |
-| MYHS TV Card | `custom:kachel-tv` |
-| MYHS Cover Card | `custom:kachel-rollo` |
-| MYHS Lock Card | `custom:kachel-schloss` |
-| MYHS Switch Card | `custom:kachel-schalter` |
-| MYHS Scene Card | `custom:kachel-szene` |
-| MYHS Scenes Card (alt, siehe MYHS Control Card) | `custom:kachel-stimmungen` |
+| MYHS Licht | `custom:kachel-licht` |
+| MYHS Klima | `custom:kachel-klima` |
+| MYHS Audio | `custom:kachel-audio` |
+| MYHS Fernseher | `custom:kachel-tv` |
+| MYHS Beschattung | `custom:kachel-rollo` |
+| MYHS Türschloss | `custom:kachel-schloss` |
+| MYHS Schalter | `custom:kachel-schalter` |
+| MYHS Szene | `custom:kachel-szene` |
+| MYHS Stimmungen (alt, siehe MYHS Control Card) | `custom:kachel-stimmungen` |
 
 ## Installation über HACS
 
@@ -24,7 +24,7 @@ Die Karten stehen dann unter „Karte hinzufügen“ als **MYHS …** (Suche: �
 
 ## Neu in 1.40.1
 
-- Kürzere Namen im Editor, z. B. „MYHS Light Card“
+- Kürzere Namen im Editor, z. B. „MYHS Licht“
 
 ## Neu in 1.40.0
 
