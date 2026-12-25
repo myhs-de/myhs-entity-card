@@ -4,14 +4,14 @@ Kachelkarten für Home Assistant mit visuellem Editor auf Deutsch.
 
 | Karte | Typ |
 |---|---|
-| MYHS Licht | `custom:myhs-tile-light` |
-| MYHS Klima | `custom:myhs-tile-climate` |
-| MYHS Audio | `custom:myhs-tile-audio` |
-| MYHS Fernseher | `custom:myhs-tile-tv` |
-| MYHS Beschattung | `custom:myhs-tile-cover` |
-| MYHS Türschloss | `custom:myhs-tile-lock` |
-| MYHS Schalter | `custom:myhs-tile-switch` |
-| MYHS Szene | `custom:myhs-tile-scene` |
+| MYHS Licht | `custom:myhs-light-card` |
+| MYHS Klima | `custom:myhs-climate-card` |
+| MYHS Audio | `custom:myhs-audio-card` |
+| MYHS Fernseher | `custom:myhs-tv-card` |
+| MYHS Beschattung | `custom:myhs-cover-card` |
+| MYHS Türschloss | `custom:myhs-lock-card` |
+| MYHS Schalter | `custom:myhs-switch-card` |
+| MYHS Szene | `custom:myhs-scene-card` |
 | MYHS Stimmungen (alt, siehe MYHS Control Card) | `custom:kachel-stimmungen` |
 
 ## Installation über HACS
@@ -24,7 +24,7 @@ Die Karten stehen dann unter „Karte hinzufügen“ als **MYHS …** (Suche: �
 
 ## Neu in 1.42.0
 
-- Neue Bezeichnungen im YAML-Code, z. B. `custom:myhs-tile-light`. Die bisherigen (`custom:kachel-licht`) funktionieren weiter
+- Neue Bezeichnungen im YAML-Code, z. B. `custom:myhs-light-card`. Die bisherigen (`custom:kachel-licht`) funktionieren weiter
 
 ## Neu in 1.41.0
 
@@ -76,7 +76,7 @@ Die Karten stehen dann unter „Karte hinzufügen“ als **MYHS …** (Suche: �
 ## Beispiel
 
 ```yaml
-type: custom:myhs-tile-light
+type: custom:myhs-light-card
 entity: light.wohnzimmer
 name: Licht Wohnen
 tap_action:
@@ -91,7 +91,7 @@ Farben kommen aus den Theme-Variablen `--custom_<farbe>` und `--custom_rgb_<farb
 Fasst mehrere Entitäten zusammen und zeigt einen Satz wie „In 3 Räumen aktiv“. Unten sind bis zu vier eigene Buttons möglich.
 
 ```yaml
-type: custom:myhs-tile-central
+type: custom:myhs-central-card
 entity: light.licht_zentral
 name: Licht Zentral
 icon: local:lightbulb-3

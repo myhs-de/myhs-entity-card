@@ -1,13 +1,13 @@
 /*
  * Kachel-Karten für Home Assistant – mit visuellem Editor
  * Ersetzt Tile-Karte + UIX-Style + custom:service-call durch fertige Karten:
- *   custom:myhs-tile-light     custom:myhs-tile-climate     custom:myhs-tile-audio
- *   custom:myhs-tile-tv        custom:myhs-tile-cover     custom:myhs-tile-lock
- *   custom:myhs-tile-switch  custom:myhs-tile-scene     custom:myhs-tile-media-player (breit)
- *   custom:myhs-tile-toggle    custom:myhs-tile-sensor    custom:myhs-tile-history
- *   custom:myhs-tile-person    custom:myhs-tile-air-quality      custom:myhs-tile-calendar
- *   custom:myhs-tile-camera    custom:myhs-tile-alarm     custom:myhs-tile-timer
- *   custom:myhs-tile-central   custom:kachel-stimmungen (mit Plus zum Dazumischen)
+ *   custom:myhs-light-card     custom:myhs-climate-card     custom:myhs-audio-card
+ *   custom:myhs-tv-card        custom:myhs-cover-card     custom:myhs-lock-card
+ *   custom:myhs-switch-card  custom:myhs-scene-card     custom:myhs-media-player-card (breit)
+ *   custom:myhs-toggle-card    custom:myhs-sensor-card    custom:myhs-history-card
+ *   custom:myhs-person-card    custom:myhs-air-quality-card      custom:myhs-calendar-card
+ *   custom:myhs-camera-card    custom:myhs-alarm-card     custom:myhs-timer-card
+ *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
 const VERSION = "1.42.0";
 
@@ -2554,25 +2554,25 @@ const DEMOS = {
 
 /* Bezeichnung im YAML-Code: neu → alt. Beide zeigen dieselbe Karte, die alte bleibt für bestehende Dashboards. */
 const OLD = {
-  "myhs-tile-light": "kachel-licht",
-  "myhs-tile-climate": "kachel-klima",
-  "myhs-tile-audio": "kachel-audio",
-  "myhs-tile-media-player": "kachel-player",
-  "myhs-tile-tv": "kachel-tv",
-  "myhs-tile-cover": "kachel-rollo",
-  "myhs-tile-lock": "kachel-schloss",
-  "myhs-tile-switch": "kachel-schalter",
-  "myhs-tile-toggle": "kachel-toggle",
-  "myhs-tile-sensor": "kachel-sensor",
-  "myhs-tile-history": "kachel-verlauf",
-  "myhs-tile-person": "kachel-person",
-  "myhs-tile-air-quality": "kachel-luft",
-  "myhs-tile-timer": "kachel-timer",
-  "myhs-tile-calendar": "kachel-kalender",
-  "myhs-tile-camera": "kachel-kamera",
-  "myhs-tile-alarm": "kachel-alarm",
-  "myhs-tile-scene": "kachel-szene",
-  "myhs-tile-central": "kachel-zentral",
+  "myhs-light-card": "kachel-licht",
+  "myhs-climate-card": "kachel-klima",
+  "myhs-audio-card": "kachel-audio",
+  "myhs-media-player-card": "kachel-player",
+  "myhs-tv-card": "kachel-tv",
+  "myhs-cover-card": "kachel-rollo",
+  "myhs-lock-card": "kachel-schloss",
+  "myhs-switch-card": "kachel-schalter",
+  "myhs-toggle-card": "kachel-toggle",
+  "myhs-sensor-card": "kachel-sensor",
+  "myhs-history-card": "kachel-verlauf",
+  "myhs-person-card": "kachel-person",
+  "myhs-air-quality-card": "kachel-luft",
+  "myhs-timer-card": "kachel-timer",
+  "myhs-calendar-card": "kachel-kalender",
+  "myhs-camera-card": "kachel-kamera",
+  "myhs-alarm-card": "kachel-alarm",
+  "myhs-scene-card": "kachel-szene",
+  "myhs-central-card": "kachel-zentral",
 };
 const NEW = Object.fromEntries(Object.entries(OLD).map(([a, b]) => [b, a]));
 const define = (tag, cls) => { if (!customElements.get(tag)) customElements.define(tag, cls); };
