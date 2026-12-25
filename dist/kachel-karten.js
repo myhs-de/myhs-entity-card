@@ -9,7 +9,7 @@
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  *   custom:kachel-zentral
  */
-const VERSION = "1.34.0";
+const VERSION = "1.35.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -118,11 +118,11 @@ ha-card:not(.row) .content{margin:var(--k-b) var(--k-b) 0}
 ha-card:not(.row) .buttons{margin:0 var(--k-b) var(--k-b)}
 /* Kompakt: weniger Höhe, Buttons bleiben gleich groß */
 /* Abstände links wie Vorlage (Symbol-Mitte 27 px, Text und Buttons 11 px vom Rand); Höhe wie bisher 147 px (Rahmen 1 px schon abgezogen) */
-.tight .content{padding-top:9px;padding-bottom:7px}
-.tight .icon{margin-left:.5px}
-.tight .info{margin-top:3px;padding:0 1.5px}
+.tight .content{padding-top:6.7px;padding-bottom:9.7px}
+.tight .icon{margin-left:-3.2px}
+.tight .info{margin-top:5.3px;padding:0 1.5px}
 .tight{--k-tx:1.5px}
-.tight .buttons{padding:0 10.5px 10.5px;gap:5.2px}   /* bei 115 % Zoom der App: 11 pt Rand und 6 pt Abstand wie Vorlage */
+.tight .buttons{padding:0 10.1px 9.1px;gap:5.2px}   /* bei 115 % Zoom der App: 11 pt Rand und 6 pt Abstand wie Vorlage */
 .tight .corner{top:13px}
 /* Beschriftung oben rechts (Raum oder eigener Text) */
 .corner{position:absolute;top:14px;right:14px;max-width:calc(100% - 84px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
@@ -184,7 +184,7 @@ button.toggle.on .knob{transform:translateX(calc(var(--k-btn) * .73 - 8px))}
 .buttons button.toggle~.source.narrow{margin-left:auto}
 /* Zentral: gleicher Aufbau wie alle Kacheln; ohne Buttons mindestens 104 px, mit zweiter Zeile 120 px, füllt die Rasterzeile */
 :host(.central){height:100%}
-:host(.central) ha-card:not(.row){height:100%;min-height:104px;box-sizing:border-box}
+:host(.central) ha-card:not(.row){height:100%;min-height:91.6px;box-sizing:border-box}   /* ohne Buttons: 107,6 pt bei 115 % wie Loxone */
 :host(.central) ha-card.two:not(.row){min-height:120px}
 :host(.central) ha-card.two:not(.row) .name,:host(.central) ha-card.two:not(.row) .state{white-space:pre}
 :host(.central) ha-card.two:not(.row):not(.flip) .state{line-height:18px;margin-top:-1.8px}
@@ -286,6 +286,8 @@ ha-card.photo{min-height:147px}
 ha-card.flip .name{font-size:var(--k-state);font-weight:var(--ha-font-weight-normal,400);line-height:calc(var(--k-state) + 7.6px);letter-spacing:.4px}
 ha-card.flip .state{font-size:var(--k-name);font-weight:600;line-height:calc(var(--k-name) + 4.4px);letter-spacing:.1px}
 ha-card.row.flip .state{font-weight:var(--ha-font-weight-medium,500)}
+/* kleine Zeile wie Loxone etwas zurückgenommen (#d1d1d1 auf dunkler Karte), große Zeile volle Textfarbe */
+ha-card:not(.flip) .state,ha-card.flip .name{opacity:.8}
 .row .temp{font-size:21px;letter-spacing:-.8px;overflow:visible}
 .row .info{flex:1;min-width:0;width:auto;margin:0;padding:0 10px}
 .row .buttons{flex:none;gap:8px;padding:0 12px 0 0}
@@ -529,10 +531,12 @@ class KachelBase extends HTMLElement {
     this._last = now;
 
     const st = this.st(c.entity), e = this._e, s = this._card.style;
-    s.setProperty("--k-icon", `${this._raw.icon_size || (this.wide ? 24 : 28)}px`);
-    s.setProperty("--k-name", `${c.name_size}px`);
-    s.setProperty("--k-state", this._raw.state_size ? `${c.state_size}px` : "var(--ha-tile-info-secondary-font-size, var(--ha-font-size-s, 12px))");
-    s.setProperty("--k-btn", `${this._raw.button_height || (this.wide ? 36 : this.constructor.defaults.button_height || 42)}px`);
+    /* Kacheln (nicht horizontal) nach Loxone-Maßen bei 115 % Zoom: Symbol 30, Schrift 14,5/11, Buttons 38 px */
+    const tile = !this.wide && !!c.compact;
+    s.setProperty("--k-icon", `${this._raw.icon_size || (this.wide ? 24 : tile ? 30 : 28)}px`);
+    s.setProperty("--k-name", `${this._raw.name_size || (tile ? 14.5 : c.name_size)}px`);
+    s.setProperty("--k-state", this._raw.state_size ? `${c.state_size}px` : tile ? "11px" : "var(--ha-tile-info-secondary-font-size, var(--ha-font-size-s, 12px))");
+    s.setProperty("--k-btn", `${this._raw.button_height || (this.wide ? 36 : tile ? 38.3 : this.constructor.defaults.button_height || 42)}px`);
     this._card.classList.toggle("bgbtn", c.button_style === "background");
     if (c.button_style === "background") requestAnimationFrame(() => this._tone());
     const clear = c.button_transparency;      // 0 = deckend, 100 = unsichtbar
