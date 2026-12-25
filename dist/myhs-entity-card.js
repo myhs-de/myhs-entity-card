@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.50.1";
+const VERSION = "1.51.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -77,7 +77,13 @@ const CSS = `
 :host{display:block;-webkit-tap-highlight-color:transparent}
 ha-card{position:relative;display:block;height:fit-content;padding:0;overflow:hidden;border:none;box-shadow:none;outline:none;transition:none;
   background:var(--card-background-color,var(--ha-card-background,#fff))}
-ha-card.glow{background:linear-gradient(135deg,rgba(var(--k-rgb),var(--k-gl)) 0%,rgba(var(--k-rgb),var(--k-gl)) 14%,rgba(var(--k-rgb),0) 68%),
+/* Verlauf wie in den Pop-ups: Schein in der Ecke oben links, dazu von oben nach unten auslaufend.
+   Theme: myhs-card-glow-popup 1 = wie im Pop-up, 0 = der frühere schräge Verlauf */
+ha-card.glow{--k-gp:calc(var(--k-gl)*var(--myhs-card-glow-popup,1));--k-gs:calc(var(--k-gl)*(1 - var(--myhs-card-glow-popup,1)));
+  --k-gv:radial-gradient(ellipse 115% 100% at 0 0,rgba(var(--k-rgb),calc(var(--k-gp)*.83)) 0%,rgba(var(--k-rgb),calc(var(--k-gp)*.43)) 45%,rgba(var(--k-rgb),calc(var(--k-gp)*.11)) 80%,rgba(var(--k-rgb),0) 100%),
+    linear-gradient(180deg,rgba(var(--k-rgb),calc(var(--k-gp)*.57)) 0%,rgba(var(--k-rgb),calc(var(--k-gp)*.48)) 35%,rgba(var(--k-rgb),calc(var(--k-gp)*.21)) 67%,rgba(var(--k-rgb),calc(var(--k-gp)*.06)) 86%,rgba(var(--k-rgb),0) 100%),
+    linear-gradient(135deg,rgba(var(--k-rgb),var(--k-gs)) 0%,rgba(var(--k-rgb),var(--k-gs)) 14%,rgba(var(--k-rgb),0) 68%)}
+ha-card.glow{background:var(--k-gv),
   var(--card-background-color,var(--ha-card-background,#fff))}
 .tap{position:absolute;inset:0;outline:none}
 .tap.on{cursor:pointer}
@@ -157,7 +163,7 @@ button.toggle.on .knob{transform:translateX(calc(var(--k-btn) * .73 - 8px))}
 .native{--k-nc:var(--ha-card-background,var(--card-background-color,#fff));--k-nb:var(--k-nc);background:var(--k-nc)}
 .native.solid{--k-nb:rgba(255,255,255,.05)}
 .native.bright{--k-nb:rgba(0,0,0,.05)}
-ha-card.native.glow{background:linear-gradient(135deg,rgba(var(--k-rgb),var(--k-gl)) 0%,rgba(var(--k-rgb),var(--k-gl)) 14%,rgba(var(--k-rgb),0) 68%),var(--k-nc)}
+ha-card.native.glow{background:var(--k-gv),var(--k-nc)}
 .native button::before,.native .source::before,.native button.toggle::before{background:var(--k-nb);opacity:var(--k-bo,1)}
 .native button.toggle.on::before{background:linear-gradient(rgba(var(--k-rgb),.2),rgba(var(--k-rgb),.2)),var(--k-nb)}
 .native button:active::before{opacity:1;box-shadow:inset 0 0 0 99px rgba(128,128,128,.18)}

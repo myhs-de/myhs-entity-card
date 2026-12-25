@@ -1,5 +1,10 @@
 # Änderungen – MYHS Entity Card
 
+## 1.51.0
+
+- Farbverlauf aktiver Kacheln in derselben Form wie der Verlauf der Pop-ups: Schein in der Ecke oben links, nach unten weich auslaufend
+- Im Theme umstellbar: `myhs-card-glow-popup: "0"` bringt den früheren schrägen Verlauf zurück, Werte dazwischen mischen beide. Die Stärke regelt weiter `myhs-card-glow`
+
 ## 1.50.0
 
 - Farbverlauf aktiver Kacheln halb so stark, damit die Seiten ruhiger wirken. Rote Warnungen bleiben kräftig
