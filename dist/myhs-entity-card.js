@@ -7,9 +7,10 @@
  *   custom:myhs-toggle-card    custom:myhs-sensor-card    custom:myhs-history-card
  *   custom:myhs-person-card    custom:myhs-air-quality-card      custom:myhs-calendar-card
  *   custom:myhs-camera-card    custom:myhs-alarm-card     custom:myhs-timer-card
+ *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.45.0";
+const VERSION = "1.46.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -2069,6 +2070,144 @@ class KachelZentral extends KachelBase {
   }
 }
 
+/* --- Logbuch: wann ein Gerät ein- und ausgeschaltet wurde, als Liste im Stil der Kacheln --- */
+const LOG_CSS = `
+:host{display:block;-webkit-tap-highlight-color:transparent}
+ha-card{display:block;box-sizing:border-box;overflow:hidden;padding:4px 0;border:none;box-shadow:none;transition:none;cursor:pointer;outline:none;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;color:var(--primary-text-color)}
+.zeile{position:relative;display:flex;align-items:center;gap:14px;height:52px;padding:0 16px 0 20px;box-sizing:border-box}
+.zeile+.zeile::before{content:"";position:absolute;top:0;left:46px;right:0;height:1px;background:var(--primary-text-color);opacity:.08}
+.punkt{flex:none;width:12px;height:12px;border-radius:50%;box-sizing:border-box;border:2px solid var(--primary-text-color);opacity:.35}
+.an .punkt{background:var(--k-farbe);border-color:var(--k-farbe);opacity:1}
+.text{flex:1;min-width:0}
+.text div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.was{font-size:14px;line-height:20px;letter-spacing:.1px}
+.dauer{font-size:12px;line-height:15px;letter-spacing:.4px;opacity:.6}
+.wann{flex:none;font-size:13px;opacity:.8;font-variant-numeric:tabular-nums}
+.leer{padding:0 20px;font-size:14px;line-height:52px;opacity:.6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+`;
+class KachelLogbuch extends HTMLElement {
+  static defaults = { hours: 168, entries: 5, color: "green", haptic: true };
+  static formOnly = true;                    // Editor zeigt nur die eigenen Felder
+  static suits() { return false; }
+  static getConfigElement() {
+    const el = document.createElement("kachel-karten-editor");
+    el.card = this;
+    return el;
+  }
+  static getStubConfig(hass) {
+    return { entity: Object.keys(hass?.states || {}).find((id) => ["switch", "input_boolean", "light"].includes(domainOf(id))) || "" };
+  }
+  static schema() {
+    return [
+      { name: "entity", selector: { entity: {} } },
+      { type: "grid", name: "", schema: [
+        { name: "hours", selector: { select: { mode: "dropdown", options: [[24, "24 Stunden"], [48, "2 Tage"], [168, "7 Tage"]].map(([v, label]) => ({ value: String(v), label })) } } },
+        { name: "entries", selector: { number: { min: 1, max: 20, step: 1, mode: "box" } } }] },
+      { name: "color", selector: { select: { mode: "dropdown", options: Object.entries(COLORS).map(([value, [label]]) => ({ value, label })) } } },
+      { name: "haptic", selector: { boolean: {} } }];
+  }
+  getCardSize() { return 1 + this._anzahl(); }
+  getGridOptions() { return { columns: 12, rows: "auto", min_columns: 6 }; }
+  _anzahl() { return Math.min(50, Math.max(1, numOf(this._c?.entries) || 5)); }
+  _stunden() { return Math.min(8760, Math.max(1, numOf(this._c?.hours) || 168)); }
+
+  setConfig(config) {
+    if (!config) throw new Error("Ungültige Konfiguration");
+    this._c = { ...KachelLogbuch.defaults, ...config };
+    if (!this.shadowRoot) {
+      this.attachShadow({ mode: "open" }).innerHTML = `<style>${LOG_CSS}</style><ha-card role="button" tabindex="0"></ha-card>`;
+      this._card = this.shadowRoot.querySelector("ha-card");
+      const auf = () => {
+        if (this._c.haptic) { const ev = new Event("haptic", { bubbles: true, composed: true }); ev.detail = "light"; window.dispatchEvent(ev); }
+        fire(this, "hass-more-info", { entityId: this._c.entity });
+      };
+      this._card.addEventListener("click", auf);
+      this._card.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); auf(); } });
+    }
+    this._card.style.setProperty("--k-farbe", colorOf(COLORS[this._c.color] ? this._c.color : "green"));
+    this._rows = this._sig = this._key = undefined;
+    this._zeichnen();
+    if (this.isConnected) this._laden();
+  }
+  set hass(h) {
+    const alt = this._st;
+    this._hass = h;
+    this._st = h?.states[this._c?.entity];
+    if (alt === this._st && this._key) return;
+    if (this._rows && this._st && alt?.state !== this._st.state) this._rows.push([Date.parse(this._st.last_changed) || Date.now(), this._st.state]);
+    this._zeichnen();
+    if (!this._key && this.isConnected) this._laden();
+  }
+  get hass() { return this._hass; }
+  connectedCallback() {
+    this._laden();
+    clearInterval(this._takt);
+    this._takt = setInterval(() => { if (!document.hidden) this._zeichnen(); }, 30000);   // „seit 5 Min.“ mitzählen
+  }
+  disconnectedCallback() { clearInterval(this._takt); this._key = undefined; }
+
+  async _laden() {
+    const id = this._c?.entity, h = this._hass;
+    if (!h?.callWS || !id || !h.states[id]) return;
+    const key = this._key = {};
+    const von = Date.now() - this._stunden() * 3600000;
+    try {
+      const r = await h.callWS({ type: "history/history_during_period", start_time: new Date(von).toISOString(), entity_ids: [id], minimal_response: true, no_attributes: true, significant_changes_only: false });
+      if (this._key !== key) return;
+      this._rows = (r[id] || []).map((x) => [(x.lc ?? x.lu) * 1000, x.s]);
+      this._fehler = false;
+    } catch (e) {
+      if (this._key !== key) return;
+      console.warn("MYHS Logbuch: Verlauf konnte nicht geladen werden", id, e);
+      this._rows = this._rows || [];
+      this._fehler = true;
+    }
+    this._von = von;
+    this._zeichnen();
+  }
+  /* Nur echte Wechsel, neueste zuerst. „Nicht erreichbar“ zwischendurch zählt nicht als Schalten. */
+  _wechsel() {
+    const out = [];
+    let vor;
+    for (const [t, z] of this._rows || []) {
+      if (GONE.includes(z) || z === vor) continue;
+      if (vor !== undefined || t > this._von + 1500) out.push({ t, z });   // die erste Zeile ist nur der Zustand zu Beginn des Zeitraums
+      vor = z;
+    }
+    out.forEach((x, i) => { x.bis = out[i + 1]?.t; });
+    return out.reverse();
+  }
+  _dauer(ms) {
+    const m = Math.round(ms / 60000), h = Math.floor(m / 60), d = Math.floor(h / 24);
+    if (m < 1) return "unter 1 Min.";
+    if (h < 1) return `${m} Min.`;
+    if (d < 1) return m % 60 ? `${h} Std. ${m % 60} Min.` : `${h} Std.`;
+    return `${d} ${d === 1 ? "Tag" : "Tage"}${h % 24 ? ` ${h % 24} Std.` : ""}`;
+  }
+  _zeichnen() {
+    if (!this._card || !this._hass) return;
+    const st = this._st, lang = this._hass.locale?.language, std = this._stunden();
+    const zeit = std > 48 ? `${Math.round(std / 24)} Tagen` : `${std} Stunden`;
+    const text = !st ? "Entität nicht gefunden" : !this._rows ? "Wird geladen …" : this._fehler && !this._rows.length ? "Verlauf nicht verfügbar" : `In den letzten ${zeit} nicht geschaltet`;
+    const liste = st && this._rows ? this._wechsel().slice(0, this._anzahl()).map((x) => {
+      const d = new Date(x.t);
+      return { an: x.z === "on", was: x.z === "on" ? "Eingeschaltet" : x.z === "off" ? "Ausgeschaltet" : this._hass.formatEntityState(st, x.z),
+        dauer: x.bis ? this._dauer(x.bis - x.t) : `seit ${this._dauer(Date.now() - x.t)}`, wann: `${dayOf(d, lang)}, ${clockOf(d, lang)}` };
+    }) : [];
+    const sig = JSON.stringify([liste, text]);
+    if (sig === this._sig) return;
+    this._sig = sig;
+    const el = (klasse, inhalt) => { const x = document.createElement("div"); x.className = klasse; if (inhalt) x.textContent = inhalt; return x; };
+    this._card.replaceChildren(...(liste.length ? liste.map((x) => {
+      const z = el(`zeile${x.an ? " an" : ""}`), t = el("text");
+      t.append(el("was", x.was), el("dauer", x.dauer));
+      z.append(el("punkt"), t, el("wann", x.wann));
+      return z;
+    }) : [el("leer", text)]));
+  }
+}
+
 /* --- Stimmungen eines Bereichs mit mehreren Räumen: Tipp = nur diese, Plus = dazumischen ---
    Jeder Raum merkt sich über die Zeitstempel, welche Stimmung dort zuletzt gestartet wurde. Eine Kachel leuchtet,
    solange sie noch in mindestens einem eingeschalteten Raum gilt; dadurch können mehrere leuchten.
@@ -2300,7 +2439,7 @@ const LABELS = {
   info_entities: "Zusatzwerte", show_since: "Anzeigen, seit wann", medium_above: "Mäßig ab", bad_above: "Schlecht ab",
   show_scale: "Farbskala anzeigen", show_buttons: "Buttons anzeigen", arm_mode: "Scharf schalten als", arm_icon: "Symbol scharf",
   disarm_icon: "Symbol unscharf", start_icon: "Symbol Starten", cancel_icon: "Symbol Abbrechen",
-  extra_calendars: "Weitere Kalender", count: "Anzahl Termine", days: "Zeitraum", refresh: "Bild erneuern alle",
+  extra_calendars: "Weitere Kalender", count: "Anzahl Termine", entries: "Anzahl Einträge", days: "Zeitraum", refresh: "Bild erneuern alle",
   glow_always: "Farbverlauf immer anzeigen",
   options: "Nur diese Optionen anbieten", select_icon: "Button-Symbol", warn_below: "Warnen unter", warn_above: "Warnen über",
   size: "Größe", hours: "Zeitraum",
@@ -2562,6 +2701,8 @@ const DEMOS = {
   "kachel-sensor": () => ({ config: { entity: "sensor.demo", name: "Akku", icon: "mdi:battery-70", color: "green", glow_always: true }, states: [demoState("sensor.demo", "72", { unit_of_measurement: "%", device_class: "battery" })] }),
   "kachel-verlauf": () => ({ config: { entity: "sensor.demo", name: "Außen", icon: "mdi:thermometer", color: "orange", glow_always: true }, states: [demoState("sensor.demo", "8.4", { unit_of_measurement: "°C", device_class: "temperature" })],
     callWS: async () => ({ "sensor.demo": Array.from({ length: 49 }, (_, i) => ({ lu: Date.now() / 1000 - (48 - i) * 1800, s: (6 + 4 * Math.sin((i - 14) / 7.6) + 0.5 * Math.sin(i / 1.9)).toFixed(1) })) }) }),
+  "kachel-logbuch": () => ({ width: "320px", config: { entity: "switch.demo", entries: 3 }, states: [demoState("switch.demo", "on", {}, 25)],
+    callWS: async () => ({ "switch.demo": [[9000, "off"], [1500, "on"], [1320, "off"], [25, "on"]].map(([min, s]) => ({ s, lu: Date.now() / 1000 - min * 60 })) }) }),
   "kachel-person": () => ({ config: { entity: "person.demo", name: "Alex", icon: "mdi:account", info_entities: ["sensor.demo"] }, states: [demoState("person.demo", "home"), demoState("sensor.demo", "84", { unit_of_measurement: "%", device_class: "battery", icon: "mdi:battery-80" })] }),
   "kachel-luft": () => ({ config: { entity: "sensor.demo", name: "Luftqualität", icon: "mdi:leaf" }, states: [demoState("sensor.demo", "620", { unit_of_measurement: "ppm", device_class: "carbon_dioxide" })] }),
   "kachel-timer": () => ({ config: { entity: "timer.demo", name: "Eieruhr", icon: "mdi:timer-outline", ...own(KachelTimer) }, states: [demoState("timer.demo", "active", { duration: "0:10:00", finishes_at: AGO(-6.2) })] }),
@@ -2587,6 +2728,7 @@ const OLD = {
   "myhs-toggle-card": "kachel-toggle",
   "myhs-sensor-card": "kachel-sensor",
   "myhs-history-card": "kachel-verlauf",
+  "myhs-logbook-card": "kachel-logbuch",
   "myhs-person-card": "kachel-person",
   "myhs-air-quality-card": "kachel-luft",
   "myhs-timer-card": "kachel-timer",
@@ -2612,6 +2754,7 @@ for (const [type, cls, name, description] of [
   ["kachel-toggle", KachelToggle, "MYHS Umschalter", "Schalter für Ein/Aus unten links"],
   ["kachel-sensor", KachelSensor, "MYHS Sensor", "Sensorwert mit Warngrenzen oder Auswahlfeld (input_select)"],
   ["kachel-verlauf", KachelVerlauf, "MYHS Verlauf", "Wert mit Kurve, z. B. Temperatur der letzten 24 Stunden"],
+  ["kachel-logbuch", KachelLogbuch, "MYHS Logbuch", "Wann ein Gerät ein- und ausgeschaltet wurde, als Liste"],
   ["kachel-person", KachelPerson, "MYHS Person", "Zu Hause oder unterwegs, seit wann, mit Zusatzwerten"],
   ["kachel-luft", KachelLuft, "MYHS Luftqualität", "Bewertung mit Farbskala von gut bis schlecht"],
   ["kachel-timer", KachelTimer, "MYHS Timer", "Restzeit mit Start, Pause und Abbrechen"],

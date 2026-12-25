@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.46.0
+
+- Neue Karte MYHS Logbuch (`custom:myhs-logbook-card`): zeigt, wann ein Gerät ein- und ausgeschaltet wurde und wie lange, im Stil der anderen Kacheln
+
 ## 1.45.0
 
 - MYHS Zentral: Liegen zwei Kacheln direkt im Abschnitt nebeneinander, sind sie immer gleich hoch, auch wenn Buttons erscheinen oder verschwinden

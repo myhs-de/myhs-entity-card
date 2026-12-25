@@ -33,6 +33,7 @@
 | MYHS Umschalter | `custom:myhs-toggle-card` | Schieber für Ein/Aus |
 | MYHS Sensor | `custom:myhs-sensor-card` | Messwerte mit Warngrenzen, Auswahlfelder und Updates |
 | MYHS Verlauf | `custom:myhs-history-card` | Wert mit Kurve, von 6 Stunden bis 30 Tage |
+| MYHS Logbuch | `custom:myhs-logbook-card` | Wann ein Gerät ein- und ausgeschaltet wurde und wie lange |
 | MYHS Person | `custom:myhs-person-card` | Zu Hause oder unterwegs, mit Zusatzwerten |
 | MYHS Luftqualität | `custom:myhs-air-quality-card` | Bewertung mit Farbskala |
 | MYHS Timer | `custom:myhs-timer-card` | Restzeit mit Start, Pause und Abbrechen |
