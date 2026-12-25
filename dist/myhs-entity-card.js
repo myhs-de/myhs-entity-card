@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.59.0";
+const VERSION = "1.60.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -79,10 +79,9 @@ ha-card{position:relative;display:block;height:fit-content;padding:0;overflow:hi
   background:var(--card-background-color,var(--ha-card-background,#fff))}
 /* Verlauf gerade von oben nach unten, wie in den Pop-ups weich auslaufend.
    Theme: myhs-card-glow-popup 1 = gerade, 0 = der frühere schräge Verlauf */
-/* Ausgeschaltet: dieselbe Farbe wie eingeschaltet, nur viel schwächer. So wirken alle Kacheln verwandt und nicht grau */
-ha-card.rest,ha-card.glow{--k-gd:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.05) 100%)}
-ha-card.rest{--k-gr:linear-gradient(180deg,rgba(var(--k-rgb),calc(var(--k-go)*1)) 0%,rgba(var(--k-rgb),calc(var(--k-go)*.87)) 18%,rgba(var(--k-rgb),calc(var(--k-go)*.62)) 40%,rgba(var(--k-rgb),calc(var(--k-go)*.35)) 62%,rgba(var(--k-rgb),calc(var(--k-go)*.14)) 82%,rgba(var(--k-rgb),0) 100%),var(--k-gd);
-  background:var(--k-gr),var(--card-background-color,var(--ha-card-background,#fff))}
+/* Alle Kacheln werden nach unten minimal dunkler, ob an oder aus. Nichts wird aufgehellt, sonst wirken sie grau. Farbe gibt es nur, wenn etwas an ist */
+ha-card.rest,ha-card.glow{--k-gd:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,calc(var(--myhs-card-shade,.15)*.4)) 45%,rgba(0,0,0,var(--myhs-card-shade,.15)) 100%)}
+ha-card.rest{background:var(--k-gd),var(--card-background-color,var(--ha-card-background,#fff))}
 ha-card.glow{--k-gp:calc(var(--k-gl)*var(--myhs-card-glow-popup,1));--k-gs:calc(var(--k-gl)*(1 - var(--myhs-card-glow-popup,1)));
   --k-gv:linear-gradient(180deg,rgba(var(--k-rgb),calc(var(--k-gp)*.85)) 0%,rgba(var(--k-rgb),calc(var(--k-gp)*.74)) 18%,rgba(var(--k-rgb),calc(var(--k-gp)*.53)) 40%,rgba(var(--k-rgb),calc(var(--k-gp)*.3)) 62%,rgba(var(--k-rgb),calc(var(--k-gp)*.12)) 82%,rgba(var(--k-rgb),0) 100%),
     linear-gradient(135deg,rgba(var(--k-rgb),var(--k-gs)) 0%,rgba(var(--k-rgb),var(--k-gs)) 14%,rgba(var(--k-rgb),0) 68%),var(--k-gd)}
@@ -167,7 +166,7 @@ button.toggle.on .knob{transform:translateX(calc(var(--k-btn) * .73 - 8px))}
 .native.solid{--k-nb:rgba(255,255,255,.05)}
 .native.bright{--k-nb:rgba(0,0,0,.05)}
 ha-card.native.glow{background:var(--k-gv),var(--k-nc)}
-ha-card.native.rest{background:var(--k-gr),var(--k-nc)}
+ha-card.native.rest{background:var(--k-gd),var(--k-nc)}
 .native button::before,.native .source::before,.native button.toggle::before{background:var(--k-nb);opacity:var(--k-bo,1)}
 .native button.toggle.on::before{background:linear-gradient(rgba(var(--k-rgb),.2),rgba(var(--k-rgb),.2)),var(--k-nb)}
 .native button:active::before{opacity:1;box-shadow:inset 0 0 0 99px rgba(128,128,128,.18)}
@@ -614,8 +613,7 @@ class KachelBase extends HTMLElement {
     const key = this.activeColor(st) || c.color;
     const base = COLORS[key] ? key : this.constructor.color;
     s.setProperty("--k-rgb", rgbOf(base));
-    s.setProperty("--k-gl", base === "red" ? "var(--myhs-card-glow-alert,.32)" : "var(--myhs-card-glow,.15)");   // Warnungen kräftig, alles andere ruhig
-    s.setProperty("--k-go", base === "red" ? "0" : "var(--myhs-card-glow-off,.07)");   // Rot nur, wenn wirklich etwas ist
+    s.setProperty("--k-gl", base === "red" ? "var(--myhs-card-glow-alert,.32)" : "var(--myhs-card-glow,.12)");   // Warnungen kräftig, alles andere ruhig
     s.setProperty("--k-color", COLORS[key]
       ? (this.active(st) || glow ? colorOf(key) : "var(--state-inactive-color)") : themeColor(st));
     this._card.classList.toggle("glow", !!(c.glow && glow));
