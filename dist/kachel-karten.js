@@ -9,7 +9,7 @@
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  *   custom:kachel-zentral
  */
-const VERSION = "1.37.9";
+const VERSION = "1.37.10";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -123,7 +123,8 @@ ha-card:not(.row) .buttons{margin:0 var(--k-b) var(--k-b)}
 .tight .info{margin-top:3px;padding:0 5px 0 4px}
 .tight .buttons{padding:0 10px 13px;gap:10px}   /* Buttons näher am Rand (9 px), unten 12 px, 10 px dazwischen */
 .tight{--k-tx:5px}
-.tight .corner{top:13px;right:12px}   /* oberster Buchstabenpunkt auf Höhe der Oberkante deiner Symbole */
+.tight .corner{top:13px;right:12px}
+.tight .icon img{width:var(--k-icon);height:var(--k-icon)}   /* Bild (z. B. Cover) genau so groß und so weit vom Rand wie die Symbole */   /* oberster Buchstabenpunkt auf Höhe der Oberkante deiner Symbole */
 /* Beschriftung oben rechts (Raum oder eigener Text) */
 .corner{position:absolute;top:14px;right:14px;max-width:calc(100% - 84px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   font-size:12px;line-height:1.2;letter-spacing:normal;color:var(--primary-text-color);opacity:.6;pointer-events:none}
