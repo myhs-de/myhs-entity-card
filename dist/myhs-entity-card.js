@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.65.2";
+const VERSION = "1.66.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -326,6 +326,14 @@ ha-card.popup.row.solo .name{font-weight:var(--ha-font-weight-normal,400)}   /* 
 /* Zeilenhöhen so verteilt, dass der Text genau mittig sitzt */
 ha-card.flip .name{font-size:var(--k-state);font-weight:var(--ha-font-weight-normal,400);line-height:calc(var(--k-state) + 7.6px);letter-spacing:0;opacity:var(--myhs-text-small,.75)}
 ha-card.flip .state{font-size:var(--k-name);font-weight:var(--myhs-font-weight-strong,500);line-height:calc(var(--k-name) + 4.4px);letter-spacing:0;opacity:1}
+/* Kleine Zeile auf den Seiten 1 px größer als in Pop-ups. Die Zeilenhöhe gleicht das aus, die Kacheln bleiben gleich hoch */
+ha-card{--k-klein:var(--ha-tile-info-secondary-font-size,var(--ha-font-size-s,12px));--k-mehr:0px}
+ha-card:not(.popup){--k-klein:calc(var(--ha-tile-info-secondary-font-size,var(--ha-font-size-s,12px)) + var(--k-mehr));--k-mehr:var(--myhs-text-small-plus,1px)}
+ha-card:not(.popup):not(.flip) .state{line-height:calc((var(--k-state) - var(--k-aus)) * 1.2)}
+ha-card.flip:not(.popup) .name{line-height:calc(var(--k-state) - var(--k-aus) + 7.6px)}
+ha-card:not(.popup) .corner{font-size:calc(12px + var(--k-mehr));line-height:14.4px}
+ha-card:not(.popup).player .sub{font-size:calc(12px + var(--k-mehr));line-height:18px}
+ha-card:not(.popup).player.tight .sub{line-height:16.2px}
 .row .temp{font-size:21px;letter-spacing:-.8px;overflow:visible}
 .row .info{flex:1;min-width:0;width:auto;margin:0;padding:0 10px}
 .row .buttons{flex:none;gap:8px;padding:0 12px 0 0}
@@ -582,7 +590,8 @@ class KachelBase extends HTMLElement {
     const st = this.st(c.entity), e = this._e, s = this._card.style;
     s.setProperty("--k-icon", `${this._raw.icon_size || (this.wide ? 24 : 28)}px`);
     s.setProperty("--k-name", `${c.name_size}px`);
-    s.setProperty("--k-state", this._raw.state_size ? `${c.state_size}px` : "var(--ha-tile-info-secondary-font-size, var(--ha-font-size-s, 12px))");
+    s.setProperty("--k-state", this._raw.state_size ? `${c.state_size}px` : "var(--k-klein)");
+    s.setProperty("--k-aus", this._raw.state_size ? "0px" : "var(--k-mehr)");
     s.setProperty("--k-btn", `${this._raw.button_height || (this.wide ? 36 : this.constructor.defaults.button_height || 42)}px`);
     this._card.classList.toggle("bgbtn", c.button_style === "background");
     this._card.classList.toggle("native", c.button_style === "native");
