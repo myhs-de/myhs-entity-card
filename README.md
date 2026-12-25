@@ -22,6 +22,10 @@ Kachelkarten für Home Assistant mit visuellem Editor auf Deutsch.
 
 Die Karten stehen dann unter „Karte hinzufügen“ (Suche: „Kachel“).
 
+## Neu in 1.39.0
+
+- **Stimmungen:** Kachel „Adaptiv“ für Adaptive Lighting (Schalter als Eintrag in `scenes`). Sie erscheint, solange der Schalter an ist, und gibt die Lampen beim Antippen wieder an Adaptive Lighting zurück
+
 ## Neu in 1.38.0
 
 - **Stimmungen:** neue Karte `custom:kachel-stimmungen` für Bereiche mit mehreren Räumen. Tipp startet nur diese Stimmung, das Plus mischt sie dazu; mehrere Kacheln können leuchten
