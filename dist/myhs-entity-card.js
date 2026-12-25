@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.65.1";
+const VERSION = "1.65.2";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -70,7 +70,7 @@ for (const t of ["pointerdown", "touchstart"]) window.addEventListener?.(t, () =
 const LOOK = {
   layout: "vertical", headline: "name", show_area: false, corner: "none", compact: true, button_style: "gray",
   show_picture: true, show_name: true, show_state: true, glow: true, haptic: true, percent_on_change: false,
-  icon_size: 28, name_size: 16, state_size: 12, button_height: 40,
+  icon_size: 28, name_size: 16, state_size: 12, button_height: 42,
 };
 
 const CSS = `
@@ -583,7 +583,7 @@ class KachelBase extends HTMLElement {
     s.setProperty("--k-icon", `${this._raw.icon_size || (this.wide ? 24 : 28)}px`);
     s.setProperty("--k-name", `${c.name_size}px`);
     s.setProperty("--k-state", this._raw.state_size ? `${c.state_size}px` : "var(--ha-tile-info-secondary-font-size, var(--ha-font-size-s, 12px))");
-    s.setProperty("--k-btn", `${this._raw.button_height || (this.wide ? 36 : this.constructor.defaults.button_height || 40)}px`);
+    s.setProperty("--k-btn", `${this._raw.button_height || (this.wide ? 36 : this.constructor.defaults.button_height || 42)}px`);
     this._card.classList.toggle("bgbtn", c.button_style === "background");
     this._card.classList.toggle("native", c.button_style === "native");
     if (["background", "native"].includes(c.button_style)) requestAnimationFrame(() => this._tone());
