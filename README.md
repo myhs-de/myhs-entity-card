@@ -88,7 +88,7 @@ buttons:
 
 - `active_states` / `inactive_states`: welche Zustände zählen, `domain`: alle Entitäten einer Art zählen
 - `text_all`: Text, wenn alle aktiv sind; ohne Texte werden Beschattung („1 offen · 2 zu“) und Klima („2 Räume heizen“) automatisch beschrieben
-- Der Farbverlauf ist aus; `glow: true` schaltet ihn ein
+- Der Farbverlauf erscheint, wenn etwas aktiv ist; `glow: false` schaltet ihn aus
 - `show: active` an einem Button zeigt ihn nur, wenn etwas aktiv ist, `show: hidden` blendet ihn aus (im Editor: Schalter unter „Buttons ein- und ausblenden“)
 - `buttons_when_active: true` zeigt die Buttons nur, solange etwas aktiv ist; sonst ist die Kachel ohne Buttons und 104 px hoch
 - Buttons: `icon_active` und `tap_action_active` gelten, solange etwas aktiv ist; `entity` richtet den Button nach einer eigenen Entität; `dim_when: inactive` graut das Symbol aus; `locked_by` sperrt den Button, solange diese Entität an ist; `only_active: true` schickt die Aktion nur an die gerade aktiven Entitäten des Ziels und sperrt den Button, wenn nichts aktiv ist
