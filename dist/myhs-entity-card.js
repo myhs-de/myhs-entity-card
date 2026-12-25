@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.61.0";
+const VERSION = "1.62.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -77,14 +77,11 @@ const CSS = `
 :host{display:block;-webkit-tap-highlight-color:transparent}
 ha-card{position:relative;display:block;height:fit-content;padding:0;overflow:hidden;border:none;box-shadow:none;outline:none;transition:none;
   background:var(--card-background-color,var(--ha-card-background,#fff))}
-/* Verlauf gerade von oben nach unten, wie in den Pop-ups weich auslaufend.
-   Theme: myhs-card-glow-popup 1 = gerade, 0 = der frühere schräge Verlauf */
-/* Ausgeschaltet, nur auf den Seiten und nicht in Pop-ups: oben ein leichtes Weiß, das nach unten ausläuft. Wie dunkel die Kachel selbst ist, legt das Theme fest (ha-card-background) */
-ha-card.rest:not(.popup){--k-w:var(--myhs-card-light,.03);--k-gw:linear-gradient(180deg,rgba(255,255,255,var(--k-w)) 0%,rgba(255,255,255,calc(var(--k-w)*.85)) 18%,rgba(255,255,255,calc(var(--k-w)*.58)) 40%,rgba(255,255,255,calc(var(--k-w)*.3)) 62%,rgba(255,255,255,calc(var(--k-w)*.1)) 82%,rgba(255,255,255,0) 100%);
+/* Schräger Verlauf aus der Ecke oben links. An: in der Farbe der Kategorie. Aus: ein leichtes Weiß in derselben Form, nur auf den Seiten und nicht in Pop-ups.
+   Wie dunkel die Kachel selbst ist, legt das Theme fest (ha-card-background) */
+ha-card.rest:not(.popup){--k-gw:linear-gradient(135deg,rgba(255,255,255,var(--myhs-card-light,.03)) 0%,rgba(255,255,255,var(--myhs-card-light,.03)) 14%,rgba(255,255,255,0) 68%);
   background:var(--k-gw),var(--card-background-color,var(--ha-card-background,#fff))}
-ha-card.glow{--k-gp:calc(var(--k-gl)*var(--myhs-card-glow-popup,1));--k-gs:calc(var(--k-gl)*(1 - var(--myhs-card-glow-popup,1)));
-  --k-gv:linear-gradient(180deg,rgba(var(--k-rgb),calc(var(--k-gp)*.85)) 0%,rgba(var(--k-rgb),calc(var(--k-gp)*.74)) 18%,rgba(var(--k-rgb),calc(var(--k-gp)*.53)) 40%,rgba(var(--k-rgb),calc(var(--k-gp)*.3)) 62%,rgba(var(--k-rgb),calc(var(--k-gp)*.12)) 82%,rgba(var(--k-rgb),0) 100%),
-    linear-gradient(135deg,rgba(var(--k-rgb),var(--k-gs)) 0%,rgba(var(--k-rgb),var(--k-gs)) 14%,rgba(var(--k-rgb),0) 68%)}
+ha-card.glow{--k-gv:linear-gradient(135deg,rgba(var(--k-rgb),var(--k-gl)) 0%,rgba(var(--k-rgb),var(--k-gl)) 14%,rgba(var(--k-rgb),0) 68%)}
 ha-card.glow{background:var(--k-gv),
   var(--card-background-color,var(--ha-card-background,#fff))}
 .tap{position:absolute;inset:0;outline:none}

@@ -1,5 +1,10 @@
 # Änderungen – MYHS Entity Card
 
+## 1.62.0
+
+- Wieder der schräge Farbverlauf aus der Ecke oben links. Das leichte Weiß auf ausgeschalteten Kacheln läuft in derselben Form
+- `myhs-card-glow-popup` entfällt
+
 ## 1.61.0
 
 - Ausgeschaltete Kacheln: leichtes Weiß oben, das nach unten ausläuft (`myhs-card-light`, vorgegeben 0.03). Wie dunkel die Kachel ist, legt allein das Theme fest (`ha-card-background`), `myhs-card-shade` entfällt
