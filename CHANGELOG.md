@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.69.0
+
+- Alle Kacheln mit Buttons unten nutzen ohne eigene Angabe den Farbstil „Nativ“ mit 10 % Transparenz, auch MYHS Zentral. `button_style` und `button_transparency` gelten weiter, wenn sie eingetragen sind. Horizontale Kacheln ändern sich nicht
+
 ## 1.68.0
 
 - MYHS Beschattung: Der farbige Verlauf erscheint jetzt, sobald der Behang nicht ganz offen ist, genau wie bei MYHS Zentral. Vorher nur, wenn er ganz geschlossen war (`glow_when: not_open`, `closed` = wie bisher)
