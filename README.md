@@ -1,77 +1,58 @@
+![MYHS Entity Card](images/banner.png)
+
 # MYHS Entity Card
 
-Kachelkarten für Home Assistant mit visuellem Editor auf Deutsch.
+19 Kacheln für Home Assistant: Licht, Klima, Audio, Beschattung, Kamera und mehr. Alle im gleichen Stil und komplett im visuellen Editor auf Deutsch einstellbar.
 
-| Karte | Typ |
-|---|---|
-| MYHS Licht | `custom:myhs-light-card` |
-| MYHS Klima | `custom:myhs-climate-card` |
-| MYHS Audio | `custom:myhs-audio-card` |
-| MYHS Fernseher | `custom:myhs-tv-card` |
-| MYHS Beschattung | `custom:myhs-cover-card` |
-| MYHS Türschloss | `custom:myhs-lock-card` |
-| MYHS Schalter | `custom:myhs-switch-card` |
-| MYHS Szene | `custom:myhs-scene-card` |
-| MYHS Stimmungen (alt, siehe MYHS Control Card) | `custom:kachel-stimmungen` |
+- **Einheitlich:** gleiche Maße, Farben und Buttons für jede Geräteart
+- **Zwei Formen:** Kachel mit Buttons unten oder Zeile mit Buttons rechts
+- **Farbverlauf** in der Farbe der Kategorie, solange das Gerät aktiv ist
+- **Hell und dunkel:** passt sich deinem Theme an und nutzt deine eigenen Farben
+- **Schnell:** zeichnet nur neu, wenn sich ein beteiligtes Gerät ändert
 
-## Installation über HACS
+## Alle Karten
 
-1. HACS öffnen, oben rechts ⋮ → **Benutzerdefinierte Repositories**.
-2. Adresse dieses Repositorys eintragen, Typ **Dashboard**, hinzufügen.
-3. **MYHS Entity Card** suchen und herunterladen, danach die Seite neu laden.
+![Alle Karten, heller Modus](images/karten-hell.png)
 
-Die Karten stehen dann unter „Karte hinzufügen“ als **MYHS …** (Suche: „MYHS“).
+<details><summary>Dunkler Modus</summary>
 
-## Neu in 1.42.0
+![Alle Karten, dunkler Modus](images/karten-dunkel.png)
 
-- Neue Bezeichnungen im YAML-Code, z. B. `custom:myhs-light-card`. Die bisherigen (`custom:kachel-licht`) funktionieren weiter
+</details>
 
-## Neu in 1.41.0
+| Karte | Typ | Funktion |
+|---|---|---|
+| MYHS Licht | `custom:myhs-light-card` | Ein/Aus, Helligkeit und aktive Stimmung |
+| MYHS Klima | `custom:myhs-climate-card` | Modi mit − und +, Soll-Temperatur als Symbol |
+| MYHS Audio | `custom:myhs-audio-card` | Play/Pause, Lautstärke und Quellenauswahl |
+| MYHS Mediaplayer | `custom:myhs-media-player-card` | Cover, Titel, Fortschritt und Lautstärke in voller Breite |
+| MYHS Fernseher | `custom:myhs-tv-card` | Ein/Aus, Quellen und Kanal hoch/runter |
+| MYHS Beschattung | `custom:myhs-cover-card` | Hoch und Runter, Tipp während der Fahrt stoppt |
+| MYHS Türschloss | `custom:myhs-lock-card` | Verriegeln und Entriegeln |
+| MYHS Schalter | `custom:myhs-switch-card` | Steckdosen, Schalter und Automationen |
+| MYHS Umschalter | `custom:myhs-toggle-card` | Schieber für Ein/Aus |
+| MYHS Sensor | `custom:myhs-sensor-card` | Messwerte mit Warngrenzen, Auswahlfelder und Updates |
+| MYHS Verlauf | `custom:myhs-history-card` | Wert mit Kurve, von 6 Stunden bis 30 Tage |
+| MYHS Person | `custom:myhs-person-card` | Zu Hause oder unterwegs, mit Zusatzwerten |
+| MYHS Luftqualität | `custom:myhs-air-quality-card` | Bewertung mit Farbskala |
+| MYHS Timer | `custom:myhs-timer-card` | Restzeit mit Start, Pause und Abbrechen |
+| MYHS Kalender | `custom:myhs-calendar-card` | Nächster Termin oder Terminliste |
+| MYHS Kamera | `custom:myhs-camera-card` | Kamerabild, das sich selbst erneuert |
+| MYHS Alarmanlage | `custom:myhs-alarm-card` | Zustand und Scharfschalten |
+| MYHS Szene | `custom:myhs-scene-card` | Szenen und Skripte starten |
+| MYHS Zentral | `custom:myhs-central-card` | Fasst mehrere Geräte zusammen, z. B. „In 3 Räumen aktiv“ |
 
-- Vorschaubilder mit Beispieldaten in „Karte hinzufügen“
+## Installation
 
-## Neu in 1.40.1
+[![In HACS öffnen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=myhs-de&repository=myhs-entity-card&category=plugin)
 
-- Kürzere Namen im Editor, z. B. „MYHS Licht“
+Oder von Hand:
 
-## Neu in 1.40.0
+1. In HACS oben rechts ⋮ → **Benutzerdefinierte Repositories** öffnen.
+2. `https://github.com/myhs-de/myhs-entity-card` eintragen, Typ **Dashboard**.
+3. **MYHS Entity Card** herunterladen und Home Assistant neu laden.
 
-- Name in HACS: MYHS Entity Card, im Editor: „Gerätekachel …“. Die Typen (`custom:kachel-…`) bleiben gleich
-
-## Neu in 1.39.0
-
-- **Stimmungen:** Kachel „Adaptiv“ für Adaptive Lighting (Schalter als Eintrag in `scenes`). Sie erscheint, solange der Schalter an ist, und gibt die Lampen beim Antippen wieder an Adaptive Lighting zurück
-
-## Neu in 1.38.0
-
-- **Stimmungen:** neue Karte `custom:kachel-stimmungen` für Bereiche mit mehreren Räumen. Tipp startet nur diese Stimmung, das Plus mischt sie dazu; mehrere Kacheln können leuchten
-
-## Neu in 1.25.0
-
-- **Licht:** Hue-Auswahl „Szene“ direkt als Quelle (`mood_entity: select.kueche_szene`), Szenennamen und Liste kommen automatisch; mehrere Quellen möglich
-
-## Neu in 1.24.0
-
-- **Licht:** aktive Stimmung als Zustand auch auf der großen Kachel (`mood_entity`, `mood_names`)
-
-## Neu in 1.23.0
-
-- **Toggle (Licht):** Stimmungs-Button neben dem Schalter (`show_moods: true`)
-- **Klima / Heizung:** Symbol vor dem Zustand – heizt, kühlt oder Temperatur erreicht (`show_action: true`)
-
-## Neu in 1.22.0
-
-- **Toggle (Licht):** aktive Stimmung als Zustand (`mood_entity`, `mood_names: { scene.kueche_hell: Hell }`)
-
-## Neu in 1.21.0
-
-- **Alarm:** ein Button je Modus (`show_buttons: true`, `alarm_modes`), der aktuelle Modus ist ausgegraut
-- **Kamera (Zeile):** eigener Button (`button_action`, `button_icon`)
-
-## Neu in 1.20.0
-
-- **Sensor / Auswahl:** Update-Entitäten mit Installieren-Button, Auswahlliste für Quellen und Lichteffekte (`show_options: true`)
-- **Beschattung:** Gruppen mit einzelnen Antrieben (`covers`), Tipp während der Fahrt stoppt alle
+Danach „Karte hinzufügen“ öffnen und nach **MYHS** suchen.
 
 ## Beispiel
 
@@ -86,7 +67,7 @@ tap_action:
 
 Farben kommen aus den Theme-Variablen `--custom_<farbe>` und `--custom_rgb_<farbe>`, falls vorhanden, sonst aus eingebauten Ersatzwerten.
 
-## Kachel Zentral
+## MYHS Zentral
 
 Fasst mehrere Entitäten zusammen und zeigt einen Satz wie „In 3 Räumen aktiv“. Unten sind bis zu vier eigene Buttons möglich.
 
@@ -133,3 +114,10 @@ buttons:
 - Kacheln ohne Buttons sind 104 px hoch, mit Buttons kommt unten eine Zeile dazu. `button_place: top` setzt die Buttons stattdessen oben rechts (dann `button_height: 36`)
 - `icon_active`, `icon_when` und `color_when` (Listen aus `entity`, `state`, `icon` bzw. `color`) wechseln Symbol und Farbe, `active_when` färbt die Kachel zusätzlich, `active_color_always: true` lässt die Farbe immer an
 - `second_entity` (optional mit `second_prefix`) zeigt einen Wert als zweite Zeile. Es gibt damit drei Größen: 104 px (ein Zustand), 120 px (zwei Zeilen) und 147 px mit Buttons, wie die übrigen Kachel-Karten
+
+## Weitere MYHS-Karten
+
+- [MYHS Control Card](https://github.com/myhs-de/myhs-control-card): große Auswahlkacheln für Szenen, Modi und Räume
+- [MYHS Navigation Bar](https://github.com/myhs-de/myhs-navigation-bar): Navigationsleiste und Kopfleiste
+
+Ältere Bezeichnungen wie `custom:kachel-licht` funktionieren weiter. Alle Änderungen stehen im [Änderungsprotokoll](CHANGELOG.md).

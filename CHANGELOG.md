@@ -1,0 +1,57 @@
+# Änderungen – MYHS Entity Card
+
+## 1.42.1
+
+- Neue Beschreibung mit Bildern, Logo und Symbol
+
+## 1.42.0
+
+- Neue Bezeichnungen im YAML-Code, z. B. `custom:myhs-light-card`. Die bisherigen (`custom:kachel-licht`) funktionieren weiter
+
+## 1.41.0
+
+- Vorschaubilder mit Beispieldaten in „Karte hinzufügen“
+
+## 1.40.1
+
+- Kürzere Namen im Editor, z. B. „MYHS Licht“
+
+## 1.40.0
+
+- Name in HACS: MYHS Entity Card, im Editor: „Gerätekachel …“. Die Typen (`custom:kachel-…`) bleiben gleich
+
+## 1.39.0
+
+- **Stimmungen:** Kachel „Adaptiv“ für Adaptive Lighting (Schalter als Eintrag in `scenes`). Sie erscheint, solange der Schalter an ist, und gibt die Lampen beim Antippen wieder an Adaptive Lighting zurück
+
+## 1.38.0
+
+- **Stimmungen:** neue Karte `custom:kachel-stimmungen` für Bereiche mit mehreren Räumen. Tipp startet nur diese Stimmung, das Plus mischt sie dazu; mehrere Kacheln können leuchten
+
+## 1.25.0
+
+- **Licht:** Hue-Auswahl „Szene“ direkt als Quelle (`mood_entity: select.kueche_szene`), Szenennamen und Liste kommen automatisch; mehrere Quellen möglich
+
+## 1.24.0
+
+- **Licht:** aktive Stimmung als Zustand auch auf der großen Kachel (`mood_entity`, `mood_names`)
+
+## 1.23.0
+
+- **Toggle (Licht):** Stimmungs-Button neben dem Schalter (`show_moods: true`)
+- **Klima / Heizung:** Symbol vor dem Zustand – heizt, kühlt oder Temperatur erreicht (`show_action: true`)
+
+## 1.22.0
+
+- **Toggle (Licht):** aktive Stimmung als Zustand (`mood_entity`, `mood_names: { scene.kueche_hell: Hell }`)
+
+## 1.21.0
+
+- **Alarm:** ein Button je Modus (`show_buttons: true`, `alarm_modes`), der aktuelle Modus ist ausgegraut
+- **Kamera (Zeile):** eigener Button (`button_action`, `button_icon`)
+
+## 1.20.0
+
+- **Sensor / Auswahl:** Update-Entitäten mit Installieren-Button, Auswahlliste für Quellen und Lichteffekte (`show_options: true`)
+- **Beschattung:** Gruppen mit einzelnen Antrieben (`covers`), Tipp während der Fahrt stoppt alle
+
