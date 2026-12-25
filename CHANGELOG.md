@@ -1,5 +1,10 @@
 # Änderungen – MYHS Entity Card
 
+## 1.52.0
+
+- Farbverlauf aktiver Kacheln läuft gerade von oben nach unten. Der Schein in der Ecke ist weg, er wirkte auf den kleinen Kacheln schräg
+- MYHS Stimmungen: aktive Kachel mit demselben geraden Verlauf
+
 ## 1.51.0
 
 - Farbverlauf aktiver Kacheln in derselben Form wie der Verlauf der Pop-ups: Schein in der Ecke oben links, nach unten weich auslaufend

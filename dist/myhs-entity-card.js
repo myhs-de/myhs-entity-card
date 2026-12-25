@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.51.0";
+const VERSION = "1.52.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -77,11 +77,10 @@ const CSS = `
 :host{display:block;-webkit-tap-highlight-color:transparent}
 ha-card{position:relative;display:block;height:fit-content;padding:0;overflow:hidden;border:none;box-shadow:none;outline:none;transition:none;
   background:var(--card-background-color,var(--ha-card-background,#fff))}
-/* Verlauf wie in den Pop-ups: Schein in der Ecke oben links, dazu von oben nach unten auslaufend.
-   Theme: myhs-card-glow-popup 1 = wie im Pop-up, 0 = der frühere schräge Verlauf */
+/* Verlauf gerade von oben nach unten, wie in den Pop-ups weich auslaufend.
+   Theme: myhs-card-glow-popup 1 = gerade, 0 = der frühere schräge Verlauf */
 ha-card.glow{--k-gp:calc(var(--k-gl)*var(--myhs-card-glow-popup,1));--k-gs:calc(var(--k-gl)*(1 - var(--myhs-card-glow-popup,1)));
-  --k-gv:radial-gradient(ellipse 115% 100% at 0 0,rgba(var(--k-rgb),calc(var(--k-gp)*.83)) 0%,rgba(var(--k-rgb),calc(var(--k-gp)*.43)) 45%,rgba(var(--k-rgb),calc(var(--k-gp)*.11)) 80%,rgba(var(--k-rgb),0) 100%),
-    linear-gradient(180deg,rgba(var(--k-rgb),calc(var(--k-gp)*.57)) 0%,rgba(var(--k-rgb),calc(var(--k-gp)*.48)) 35%,rgba(var(--k-rgb),calc(var(--k-gp)*.21)) 67%,rgba(var(--k-rgb),calc(var(--k-gp)*.06)) 86%,rgba(var(--k-rgb),0) 100%),
+  --k-gv:linear-gradient(180deg,rgba(var(--k-rgb),calc(var(--k-gp)*1.15)) 0%,rgba(var(--k-rgb),calc(var(--k-gp)*.88)) 25%,rgba(var(--k-rgb),calc(var(--k-gp)*.45)) 55%,rgba(var(--k-rgb),calc(var(--k-gp)*.13)) 82%,rgba(var(--k-rgb),0) 100%),
     linear-gradient(135deg,rgba(var(--k-rgb),var(--k-gs)) 0%,rgba(var(--k-rgb),var(--k-gs)) 14%,rgba(var(--k-rgb),0) 68%)}
 ha-card.glow{background:var(--k-gv),
   var(--card-background-color,var(--ha-card-background,#fff))}
@@ -2241,9 +2240,9 @@ ha-card.on{--k-i:var(--custom_yellow,#ffe342)}
 .in ha-icon,.in ha-state-icon{color:var(--k-i)!important;--card-mod-icon-color:var(--k-i)!important;--icon-color:var(--k-i)!important;--state-icon-color:var(--k-i)!important;
   --tile-color:var(--k-i)!important;--bubble-icon-color:var(--k-i)!important;--icon-primary-color:var(--k-i)!important}
 .in span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:var(--ha-font-weight-normal,400);line-height:1.2;color:var(--primary-text-color)}
-ha-card.on{background:linear-gradient(135deg,rgba(255,227,66,.28) 0%,rgba(255,227,66,.28) 14%,rgba(255,227,66,0) 68%) border-box,
-  linear-gradient(color-mix(in srgb,var(--text-color,var(--primary-text-color)) 9%,transparent),color-mix(in srgb,var(--text-color,var(--primary-text-color)) 9%,transparent)) border-box,
-  linear-gradient(180deg,#2f2c1e 0%,#27241c 100%) border-box;background-color:#27241c;border-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--custom_yellow,#ffe342)}
+ha-card.on.on{background:linear-gradient(180deg,rgba(255,227,66,calc(var(--myhs-menu-glow,.28)*1)) 0%,rgba(255,227,66,calc(var(--myhs-menu-glow,.28)*.76)) 25%,rgba(255,227,66,calc(var(--myhs-menu-glow,.28)*.39)) 55%,rgba(255,227,66,calc(var(--myhs-menu-glow,.28)*.11)) 82%,rgba(255,227,66,0) 100%) border-box,var(--myhs-menu-card-active,linear-gradient(color-mix(in srgb,var(--text-color,var(--primary-text-color)) 9%,transparent),color-mix(in srgb,var(--text-color,var(--primary-text-color)) 9%,transparent)) border-box,
+  linear-gradient(180deg,#2f2c1e 0%,#27241c 100%) border-box)!important}
+ha-card.on{background-color:#27241c;border-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--custom_yellow,#ffe342)}
 ha-card.on .in span{color:#fff}
 /* Tippfläche 44 px, sichtbares Feld 28 px */
 .plus{position:absolute;top:0;right:0;width:44px;height:44px;margin:0;padding:0;border:none;background:none;cursor:pointer;outline:none;color:inherit;touch-action:manipulation}
