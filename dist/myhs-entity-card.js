@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.48.0";
+const VERSION = "1.49.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -70,7 +70,7 @@ for (const t of ["pointerdown", "touchstart"]) window.addEventListener?.(t, () =
 const LOOK = {
   layout: "vertical", headline: "name", show_area: false, corner: "none", compact: true, button_style: "gray",
   show_picture: true, show_name: true, show_state: true, glow: true, haptic: true, percent_on_change: false,
-  icon_size: 28, name_size: 16, state_size: 12, button_height: 42,
+  icon_size: 28, name_size: 16, state_size: 12, button_height: 38,
 };
 
 const CSS = `
@@ -120,7 +120,10 @@ ha-card:not(.row) .content{margin:var(--k-b) var(--k-b) 0}
 ha-card:not(.row) .buttons{margin:0 var(--k-b) var(--k-b)}
 /* Kompakt: weniger Höhe, Buttons bleiben gleich groß */
 /* Symbol, Name, Zustand, Raumname und Buttons 12 px vom Rand (links wie rechts, Symbol auch oben) */
-.tight .content{padding-top:8px;padding-bottom:7px}   /* deine Symbole haben oben ~2 px Leerraum: Zeichnung 12 px vom Rand wie die Buttons unten; Karte 2 px kürzer */
+/* Senkrechte Abstände nach Loxone-Screenshots, umgerechnet auf 115 % Zoom: Symbol 12, große/kleine Zeile 10,7 auseinander, Buttons ab 97, Rand rundum 12 px */
+.tight .content{padding-top:8px;padding-bottom:9.8px}
+.tight.flip .content{padding-bottom:8.6px}
+.tight.flip .state{margin-top:1.2px}
 .tight .icon{margin-left:0}
 .player.tight .icon{margin-left:2px}
 .tight .info{margin-top:3px;padding:0 6px 0 3px}
@@ -128,7 +131,7 @@ ha-card:not(.row) .buttons{margin:0 var(--k-b) var(--k-b)}
 .tight .buttons>button>:is(ha-icon,ha-state-icon){top:-.6px}   /* Symbole saßen in den Buttons knapp zu tief: jetzt senkrecht mittig */
 .tight{--k-tx:4px}
 .tight .temp{position:relative;top:1.8px;left:-1px}   /* Soll-Temperatur auf Höhe und in der Flucht der Symbole */
-.tight .corner{top:14px;right:15px}   /* Schrift oben und rechts gleich weit vom Rand (16 px) */
+.tight .corner{top:12px;right:11px}   /* rechts bündig mit den Buttons */
 .tight .icon img{width:calc(var(--k-icon) + 2px);height:calc(var(--k-icon) + 2px);margin:2px 0 0 2px}   /* Bild (z. B. Cover) genau so groß und so weit vom Rand wie die Symbole */   /* oberster Buchstabenpunkt auf Höhe der Oberkante deiner Symbole */
 /* Beschriftung oben rechts (Raum oder eigener Text) */
 .corner{position:absolute;top:14px;right:14px;max-width:calc(100% - 84px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
@@ -207,8 +210,8 @@ ha-card.native.glow{background:linear-gradient(135deg,rgba(var(--k-rgb),.32) 0%,
 :host(.central.fill) ha-card:not(.row){height:100%;display:flex;flex-direction:column}
 :host(.central.fill) ha-card:not(.row):not(.top) .buttons{margin-top:auto}
 /* ohne Buttons unten: tiefster Buchstabe (g, p) so weit vom unteren Rand wie das Symbol vom oberen */
-:host(.central) ha-card.tight:not(.row):is(.top,:has(.buttons:empty)) .content{padding-bottom:10px}
-:host(.central) ha-card.tight:not(.row):not(.flip):is(.top,:has(.buttons:empty)) .content{padding-bottom:11.8px}
+:host(.central) ha-card.tight:not(.row):is(.top,:has(.buttons:empty)) .content{padding-bottom:9px}
+:host(.central) ha-card.tight:not(.row):not(.flip):is(.top,:has(.buttons:empty)) .content{padding-bottom:10.2px}
 :host(.central) ha-card.two:not(.row) .name,:host(.central) ha-card.two:not(.row) .state{white-space:pre}
 :host(.central) ha-card.two:not(.row):not(.flip) .state{line-height:18px;margin-top:-1.8px}
 .buttons .source.narrow{flex:0 0 68px;gap:7px;padding:0}
@@ -561,7 +564,7 @@ class KachelBase extends HTMLElement {
     s.setProperty("--k-icon", `${this._raw.icon_size || (this.wide ? 24 : 28)}px`);
     s.setProperty("--k-name", `${c.name_size}px`);
     s.setProperty("--k-state", this._raw.state_size ? `${c.state_size}px` : "var(--ha-tile-info-secondary-font-size, var(--ha-font-size-s, 12px))");
-    s.setProperty("--k-btn", `${this._raw.button_height || (this.wide ? 36 : this.constructor.defaults.button_height || 42)}px`);
+    s.setProperty("--k-btn", `${this._raw.button_height || (this.wide ? 36 : this.constructor.defaults.button_height || 38)}px`);
     this._card.classList.toggle("bgbtn", c.button_style === "background");
     this._card.classList.toggle("native", c.button_style === "native");
     if (["background", "native"].includes(c.button_style)) requestAnimationFrame(() => this._tone());

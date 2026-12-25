@@ -1,5 +1,10 @@
 # Änderungen – MYHS Entity Card
 
+## 1.49.0
+
+- Vertikale Kacheln: Abstände innen nach der Loxone-App abgestimmt (umgerechnet auf 115 % Zoom). Etwas mehr Luft zwischen Name, Zustand und Buttons, Buttons 38 statt 42 px hoch, dadurch 1 px niedrigere Kacheln
+- Raumname oben rechts bündig mit den Buttons
+
 ## 1.48.0
 
 - Vertikale Kacheln: Symbol, Text und Buttons stehen links auf einer Linie, wie in der Loxone-App. Die Buttons sitzen dafür 2 px weiter innen (auch rechts und unten), Symbol und Text 2 px weiter links
