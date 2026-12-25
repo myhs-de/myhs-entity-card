@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.71.0";
+const VERSION = "1.72.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -2265,10 +2265,11 @@ class KachelLogbuch extends HTMLElement {
     if (!this._card || !this._hass) return;
     const st = this._st, lang = this._hass.locale?.language, std = this._stunden();
     const zeit = std > 48 ? `${Math.round(std / 24)} Tagen` : `${std} Stunden`;
-    const text = !st ? "Entität nicht gefunden" : !this._rows ? "Wird geladen …" : this._fehler && !this._rows.length ? "Verlauf nicht verfügbar" : `In den letzten ${zeit} nicht geschaltet`;
+    const text = !st ? "Entität nicht gefunden" : !this._rows ? "Wird geladen …" : this._fehler && !this._rows.length ? "Verlauf nicht verfügbar" : `In den letzten ${zeit} ${["binary_sensor", "sensor", "lock"].includes(domainOf(this._c.entity)) ? "keine Änderung" : "nicht geschaltet"}`;
     const liste = st && this._rows ? this._wechsel().slice(0, this._anzahl()).map((x) => {
       const d = new Date(x.t);
-      return { an: x.z === "on", was: x.z === "on" ? "Eingeschaltet" : x.z === "off" ? "Ausgeschaltet" : this._hass.formatEntityState(st, x.z),
+      const schalter = !["binary_sensor", "sensor", "lock"].includes(domainOf(this._c.entity)), eigen = this._c.state_texts?.[x.z];   // Fenster, Bewegung, Schloss: Zustand statt „Eingeschaltet“
+      return { an: ["on", "open", "unlocked"].includes(x.z), was: eigen || (schalter && x.z === "on" ? "Eingeschaltet" : schalter && x.z === "off" ? "Ausgeschaltet" : this._hass.formatEntityState(st, x.z)),
         dauer: x.bis ? this._dauer(x.bis - x.t) : `seit ${this._dauer(Date.now() - x.t)}`, wann: `${dayOf(d, lang)}, ${clockOf(d, lang)}` };
     }) : [];
     const sig = JSON.stringify([liste, text]);

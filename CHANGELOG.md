@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.72.0
+
+- Logbuch: Fenster, Türen, Bewegung, Schlösser und andere Sensoren zeigen ihren echten Zustand (z. B. „Offen“ statt „Eingeschaltet“). Eigene Texte mit `state_texts`, z. B. `{"on": "Offen"}`
+
 ## 1.71.0
 
 - Horizontale Kacheln: Buttons ohne eigene Angabe wieder in der Hintergrundfarbe (`background`). Kacheln mit Buttons unten bleiben bei „Nativ“ mit 10 % Transparenz
