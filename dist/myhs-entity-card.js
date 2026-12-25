@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.70.1";
+const VERSION = "1.71.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -73,7 +73,8 @@ const LOOK = {
   icon_size: 28, name_size: 16, state_size: 12, button_height: 42,
 };
 
-/* Vorgabe für alle Kacheln: Buttons im Farbstil „Nativ“ mit 10 % Transparenz */
+/* Vorgabe: Buttons unten im Farbstil „Nativ“ mit 10 % Transparenz, auf horizontalen Kacheln in der Hintergrundfarbe */
+const styleFor = (config) => (config?.layout === "horizontal" ? { button_style: "background" } : {});
 const NATIVE_CLEAR = 10;
 
 const CSS = `
@@ -387,7 +388,7 @@ class KachelBase extends HTMLElement {
   setConfig(config) {
     if (!config) throw new Error("Ungültige Konfiguration");
     this._raw = config;
-    this._c = { ...LOOK, ...this.constructor.defaults, ...config };
+    this._c = { ...LOOK, ...this.constructor.defaults, ...styleFor(config), ...config };
     for (const k of LISTS) {
       if (k in config && !Array.isArray(config[k])) this._c[k] = config[k] ? [config[k]] : [];
     }
@@ -2615,7 +2616,7 @@ class KachelEditor extends HTMLElement {
     this._form.hass = this._hass;
     this._form.data = this._data();
   }
-  _base() { return { ...LOOK, ...this.card.defaults }; }
+  _base() { return { ...LOOK, ...this.card.defaults, ...styleFor(this._config) }; }
   _data() {
     const size = this._config.layout === "horizontal" ? { button_height: 36, icon_size: 24 } : this.card.defaults.button_height ? { button_height: this.card.defaults.button_height } : {};
     const tint = this._config.button_style || this._base().button_style;

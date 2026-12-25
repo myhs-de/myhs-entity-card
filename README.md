@@ -75,8 +75,8 @@ Farben kommen aus den Theme-Variablen `--custom_<farbe>` und `--custom_rgb_<farb
 | Wert | Wirkung |
 |---|---|
 | `gray` | Graue Buttons |
-| `background` | Buttons in der Hintergrundfarbe des Dashboards |
-| `native` | Kachel und Buttons genau in der Kachelfarbe des Themes (`ha-card-background`), Standard, mit 10 % Transparenz (`button_transparency`) |
+| `background` | Buttons in der Hintergrundfarbe des Dashboards, Standard bei horizontalen Kacheln |
+| `native` | Kachel und Buttons genau in der Kachelfarbe des Themes (`ha-card-background`), Standard bei Kacheln mit Buttons unten, mit 10 % Transparenz (`button_transparency`) |
 
 ## MYHS Zentral
 

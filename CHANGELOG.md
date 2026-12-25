@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.71.0
+
+- Horizontale Kacheln: Buttons ohne eigene Angabe wieder in der Hintergrundfarbe (`background`). Kacheln mit Buttons unten bleiben bei „Nativ“ mit 10 % Transparenz
+
 ## 1.70.1
 
 - Horizontale Kacheln: Die Buttons wirken jetzt so hell wie bei den Kacheln mit Buttons unten, auch wenn die Kachel selbst heller ist (`myhs-card-flat`). Sie bleiben dabei immer minimal sichtbar
