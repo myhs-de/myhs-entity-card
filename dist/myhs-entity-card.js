@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.60.0";
+const VERSION = "1.61.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -79,12 +79,12 @@ ha-card{position:relative;display:block;height:fit-content;padding:0;overflow:hi
   background:var(--card-background-color,var(--ha-card-background,#fff))}
 /* Verlauf gerade von oben nach unten, wie in den Pop-ups weich auslaufend.
    Theme: myhs-card-glow-popup 1 = gerade, 0 = der frühere schräge Verlauf */
-/* Alle Kacheln werden nach unten minimal dunkler, ob an oder aus. Nichts wird aufgehellt, sonst wirken sie grau. Farbe gibt es nur, wenn etwas an ist */
-ha-card.rest,ha-card.glow{--k-gd:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,calc(var(--myhs-card-shade,.15)*.4)) 45%,rgba(0,0,0,var(--myhs-card-shade,.15)) 100%)}
-ha-card.rest{background:var(--k-gd),var(--card-background-color,var(--ha-card-background,#fff))}
+/* Ausgeschaltet, nur auf den Seiten und nicht in Pop-ups: oben ein leichtes Weiß, das nach unten ausläuft. Wie dunkel die Kachel selbst ist, legt das Theme fest (ha-card-background) */
+ha-card.rest:not(.popup){--k-w:var(--myhs-card-light,.03);--k-gw:linear-gradient(180deg,rgba(255,255,255,var(--k-w)) 0%,rgba(255,255,255,calc(var(--k-w)*.85)) 18%,rgba(255,255,255,calc(var(--k-w)*.58)) 40%,rgba(255,255,255,calc(var(--k-w)*.3)) 62%,rgba(255,255,255,calc(var(--k-w)*.1)) 82%,rgba(255,255,255,0) 100%);
+  background:var(--k-gw),var(--card-background-color,var(--ha-card-background,#fff))}
 ha-card.glow{--k-gp:calc(var(--k-gl)*var(--myhs-card-glow-popup,1));--k-gs:calc(var(--k-gl)*(1 - var(--myhs-card-glow-popup,1)));
   --k-gv:linear-gradient(180deg,rgba(var(--k-rgb),calc(var(--k-gp)*.85)) 0%,rgba(var(--k-rgb),calc(var(--k-gp)*.74)) 18%,rgba(var(--k-rgb),calc(var(--k-gp)*.53)) 40%,rgba(var(--k-rgb),calc(var(--k-gp)*.3)) 62%,rgba(var(--k-rgb),calc(var(--k-gp)*.12)) 82%,rgba(var(--k-rgb),0) 100%),
-    linear-gradient(135deg,rgba(var(--k-rgb),var(--k-gs)) 0%,rgba(var(--k-rgb),var(--k-gs)) 14%,rgba(var(--k-rgb),0) 68%),var(--k-gd)}
+    linear-gradient(135deg,rgba(var(--k-rgb),var(--k-gs)) 0%,rgba(var(--k-rgb),var(--k-gs)) 14%,rgba(var(--k-rgb),0) 68%)}
 ha-card.glow{background:var(--k-gv),
   var(--card-background-color,var(--ha-card-background,#fff))}
 .tap{position:absolute;inset:0;outline:none}
@@ -163,10 +163,12 @@ button.toggle.on .knob{transform:translateX(calc(var(--k-btn) * .73 - 8px))}
 /* Nativ: Kachel genau in der Kachelfarbe des Themes (ha-card-background), Buttons noch einmal dieselbe Farbe darüber.
    Ist die Kachelfarbe deckend oder das Design hell, wären die Buttons unsichtbar: dann 5 % heller bzw. dunkler */
 .native{--k-nc:var(--ha-card-background,var(--card-background-color,#fff));--k-nb:var(--k-nc);background:var(--k-nc)}
+.native:not(.popup){--k-nb:var(--myhs-card-button,var(--k-nc))}
 .native.solid{--k-nb:rgba(255,255,255,.05)}
 .native.bright{--k-nb:rgba(0,0,0,.05)}
+ha-card.native.rest:not(.popup){background:var(--k-gw),var(--k-nc)}
 ha-card.native.glow{background:var(--k-gv),var(--k-nc)}
-ha-card.native.rest{background:var(--k-gd),var(--k-nc)}
+
 .native button::before,.native .source::before,.native button.toggle::before{background:var(--k-nb);opacity:var(--k-bo,1)}
 .native button.toggle.on::before{background:linear-gradient(rgba(var(--k-rgb),.2),rgba(var(--k-rgb),.2)),var(--k-nb)}
 .native button:active::before{opacity:1;box-shadow:inset 0 0 0 99px rgba(128,128,128,.18)}
@@ -333,11 +335,19 @@ ha-card.flip .state{font-size:var(--k-name);font-weight:var(--myhs-font-weight-s
 /* ======================================================================= */
 /*  Grundkarte                                                             */
 /* ======================================================================= */
+/* Liegt die Karte in einem Pop-up (MYHS oder Bubble)? */
+const inPopup = (el) => {
+  for (let n = el; n; n = n.parentNode || n.host) if (n.localName === "myhs-popup-flaeche" || n.classList?.contains("bubble-pop-up")) return true;
+  return false;
+};
+
 class KachelBase extends HTMLElement {
   static defaults = {};
   static domains = [];
   static color = "blue";
   static schema() { return []; }
+
+  connectedCallback() { this._card?.classList.toggle("popup", inPopup(this)); }
 
   static getConfigElement() {
     const el = document.createElement("kachel-karten-editor");
@@ -881,7 +891,7 @@ class KachelSensor extends KachelBase {
       ...(this.noRow ? [] : [{ name: "show_bar", selector: { boolean: {} } }, ...(c.show_bar !== false && hass?.states[c.entity]?.attributes.unit_of_measurement !== "%"
         ? [{ type: "grid", name: "", schema: [{ name: "bar_min", selector: box }, { name: "bar_max", selector: box }] }] : [])]), ...extra];
   }
-  connectedCallback() { this.classList.add("fill"); }
+  connectedCallback() { super.connectedCallback(); this.classList.add("fill"); }
   /* Prozentwerte von selbst, andere Werte mit Leer/Voll aus dem Editor */
   level(st) {
     const v = numOf(st.state), pct = st.attributes.unit_of_measurement === "%", lo = numOf(this._c.bar_min) ?? 0, hi = numOf(this._c.bar_max) ?? (pct ? 100 : undefined);
@@ -1123,7 +1133,7 @@ const INFO_FIELD = { name: "info_entities", selector: { entity: { multiple: true
 /* Karten ohne feste Buttons: unten können Zusatzwerte stehen */
 class KachelInfo extends KachelBase {
   static preset(hass, entity) { return { ...super.preset(hass, entity), tap_action: { action: "more-info" } }; }
-  connectedCallback() { this.classList.add("fill"); }
+  connectedCallback() { super.connectedCallback(); this.classList.add("fill"); }
   watched() { return this._c.info_entities || []; }
   get lang() { return this._hass.locale?.language; }
   infos() {

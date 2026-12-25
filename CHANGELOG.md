@@ -1,5 +1,11 @@
 # Änderungen – MYHS Entity Card
 
+## 1.61.0
+
+- Ausgeschaltete Kacheln: leichtes Weiß oben, das nach unten ausläuft (`myhs-card-light`, vorgegeben 0.03). Wie dunkel die Kachel ist, legt allein das Theme fest (`ha-card-background`), `myhs-card-shade` entfällt
+- Neu im Theme: `myhs-card-button` für die Füllung der Buttons beim Farbstil „Nativ“, damit sie auch auf dunklen Kacheln sichtbar bleiben
+- In Pop-ups bleiben ausgeschaltete Kacheln ohne Verlauf
+
 ## 1.60.0
 
 - Farbe nur noch bei eingeschalteten Kacheln, ausgeschaltete sind wieder neutral
