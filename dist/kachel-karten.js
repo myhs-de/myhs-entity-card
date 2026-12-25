@@ -9,7 +9,7 @@
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  *   custom:kachel-zentral
  */
-const VERSION = "1.37.20";
+const VERSION = "1.37.21";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -189,7 +189,9 @@ button.toggle.on .knob{transform:translateX(calc(var(--k-btn) * .73 - 8px))}
 :host(.central){height:100%}
 :host(.central) ha-card:not(.row){height:100%;min-height:104px;box-sizing:border-box}
 :host(.central) ha-card.two:not(.row){min-height:120px}
-:host(.central) ha-card.tight:not(.row){min-height:0}   /* kompakt: Höhe nur nach Inhalt, unten so viel Rand wie oben */
+:host(.central) ha-card.tight:not(.row){min-height:0;height:auto}   /* kompakt: Höhe nur nach Inhalt, auch neben höheren Kacheln */
+/* ohne Buttons unten: Schrift so weit vom unteren Rand wie das Symbol vom oberen (12 px) */
+:host(.central) ha-card.tight:not(.row):not(.flip):is(.top,:has(.buttons:empty)) .content{padding-bottom:8.8px}
 :host(.central) ha-card.two:not(.row) .name,:host(.central) ha-card.two:not(.row) .state{white-space:pre}
 :host(.central) ha-card.two:not(.row):not(.flip) .state{line-height:18px;margin-top:-1.8px}
 .buttons .source.narrow{flex:0 0 68px;gap:7px;padding:0}
