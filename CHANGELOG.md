@@ -1,5 +1,12 @@
 # Änderungen – MYHS Entity Card
 
+## 1.47.0
+
+- Schrift wie in der Loxone-App (nach Screenshots gemessen): große Zeile überall Semibold statt Bold, kleine Zeile Regular ohne zusätzlichen Buchstabenabstand. Wem das zu dünn ist: `myhs-font-weight-strong: "700"` im Theme macht sie wieder fett
+- Kleine Zeile in voller Textfarbe statt abgeschwächt, Raumname oben rechts etwas heller, beides wie in Loxone
+- Horizontale Karten ohne Zustandszeile: Name in Regular, wie die Listen in der Loxone-App
+- MYHS Stimmungen: Beschriftung 15 px Regular statt 14 px Bold
+
 ## 1.46.0
 
 - Neue Karte MYHS Logbuch (`custom:myhs-logbook-card`): zeigt, wann ein Gerät ein- und ausgeschaltet wurde und wie lange, im Stil der anderen Kacheln

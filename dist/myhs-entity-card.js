@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.46.0";
+const VERSION = "1.47.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -93,8 +93,9 @@ ha-card.glow{background:linear-gradient(135deg,rgba(var(--k-rgb),.32) 0%,rgba(va
 .temp .f small{font-size:1em;line-height:.78;opacity:.6;position:relative;top:-.14em}   /* Unterkante auf Höhe der Zahl */
 .info{width:100%;box-sizing:border-box;padding:0 8px;margin-top:7px;text-align:left}
 .info div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--primary-text-color)}
-.name{font-size:var(--k-name);font-weight:600;line-height:var(--ha-line-height-normal,1.6);letter-spacing:.1px}
-.state{font-size:var(--k-state);font-weight:var(--ha-font-weight-normal,400);line-height:var(--ha-line-height-condensed,1.2);letter-spacing:.4px}
+/* Schrift wie in der Loxone-App: große Zeile Semibold (Averta 500; 600 würde als Bold gezeichnet), kleine Zeile Regular. Dicker: myhs-font-weight-strong: 700 im Theme */
+.name{font-size:var(--k-name);font-weight:var(--myhs-font-weight-strong,500);line-height:var(--ha-line-height-normal,1.6);letter-spacing:0}
+.state{font-size:var(--k-state);font-weight:var(--ha-font-weight-normal,400);line-height:var(--ha-line-height-condensed,1.2);letter-spacing:0}
 .buttons{position:relative;display:flex;gap:12px;padding:0 12px 12px;pointer-events:none}
 .buttons:empty{display:none}
 button,.source{position:relative;flex:1 1 0;min-width:0;height:var(--k-btn);margin:0;padding:0;border:none;background:none;box-sizing:border-box;
@@ -130,7 +131,7 @@ ha-card:not(.row) .buttons{margin:0 var(--k-b) var(--k-b)}
 .tight .icon img{width:calc(var(--k-icon) + 2px);height:calc(var(--k-icon) + 2px);margin:2px 0 0 2px}   /* Bild (z. B. Cover) genau so groß und so weit vom Rand wie die Symbole */   /* oberster Buchstabenpunkt auf Höhe der Oberkante deiner Symbole */
 /* Beschriftung oben rechts (Raum oder eigener Text) */
 .corner{position:absolute;top:14px;right:14px;max-width:calc(100% - 84px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-  font-size:12px;line-height:1.2;letter-spacing:normal;color:var(--primary-text-color);opacity:.6;pointer-events:none}
+  font-size:12px;line-height:1.2;letter-spacing:normal;color:var(--primary-text-color);opacity:.75;pointer-events:none}
 .corner[hidden],.row .corner,.player .corner{display:none}
 /* Schalter Ein/Aus: quadratisch, farbiger Balken links = aus, rechts = ein */
 button.toggle,.row button.toggle{--sw:var(--state-inactive-color,#9e9e9e);flex:none;width:var(--k-btn);justify-content:flex-start}
@@ -164,7 +165,7 @@ ha-card.native.glow{background:linear-gradient(135deg,rgba(var(--k-rgb),.32) 0%,
 .player .icon{margin:0;width:64px;height:64px;border-radius:12px;overflow:hidden;--mdc-icon-size:34px;background:rgba(var(--k-rgb),.16)}
 .player .icon img{width:100%;height:100%;border-radius:0}
 .player .info{flex:1;min-width:0;width:auto;margin:0;padding:0}
-.player .sub{font-size:12px;letter-spacing:.4px;opacity:.65;line-height:1.5}
+.player .sub{font-size:12px;letter-spacing:0;opacity:.65;line-height:1.5}
 .player.tight .content{padding:12px 14px 10px}
 .player.tight .info{margin-top:0}
 .player.tight .icon{width:56px;height:56px}
@@ -238,7 +239,7 @@ button.both:not(:only-child){flex:1 1 auto;gap:4px;padding:0 6px;font-size:13px;
 .scale i.on{opacity:1}
 .scale b{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;border:3px solid rgb(var(--k-rgb));box-sizing:border-box;
   box-shadow:0 1px 4px rgba(0,0,0,.45);transition:left .5s ease}
-.info .note{margin-top:3px;font-size:12px;line-height:1.2;letter-spacing:.4px;opacity:.65}
+.info .note{margin-top:3px;font-size:12px;line-height:1.2;letter-spacing:0;opacity:.65}
 .info .note[hidden]{display:none}
 /* Fortschritt: als Balken im Feld oder als Linie am unteren Kartenrand */
 .meter{flex:1 1 0;min-width:0;height:var(--k-btn);display:flex;align-items:center;padding:0 4px;box-sizing:border-box}
@@ -305,14 +306,11 @@ ha-card.photo{min-height:147px}
 .state ha-icon{--mdc-icon-size:1.2em;display:inline-flex;vertical-align:-.22em;margin-right:5px}
 .row .content{flex:1;min-width:0;flex-direction:row;align-items:center;padding:0 0 0 10px}
 .row .icon{margin:0}
-.row .name{font-weight:var(--ha-font-weight-medium,500)}
+.row.solo .name{font-weight:var(--ha-font-weight-normal,400)}   /* nur der Name, kein Zustand: Listenzeile wie in Loxone */
 /* Textaufbau „Zustand unten groß“: Name oben klein und dünn, Zustand darunter groß und fett */
 /* Zeilenhöhen so verteilt, dass der Text genau mittig sitzt */
-ha-card.flip .name{font-size:var(--k-state);font-weight:var(--ha-font-weight-normal,400);line-height:calc(var(--k-state) + 7.6px);letter-spacing:.4px}
-ha-card.flip .state{font-size:var(--k-name);font-weight:600;line-height:calc(var(--k-name) + 4.4px);letter-spacing:.1px}
-ha-card.row.flip .state{font-weight:var(--ha-font-weight-medium,500)}
-/* kleine Zeile wie Loxone etwas zurückgenommen (#d1d1d1 auf dunkler Karte), große Zeile volle Textfarbe */
-ha-card:not(.flip) .state,ha-card.flip .name{opacity:.8}
+ha-card.flip .name{font-size:var(--k-state);font-weight:var(--ha-font-weight-normal,400);line-height:calc(var(--k-state) + 7.6px);letter-spacing:0}
+ha-card.flip .state{font-size:var(--k-name);font-weight:var(--myhs-font-weight-strong,500);line-height:calc(var(--k-name) + 4.4px);letter-spacing:0}
 .row .temp{font-size:21px;letter-spacing:-.8px;overflow:visible}
 .row .info{flex:1;min-width:0;width:auto;margin:0;padding:0 10px}
 .row .buttons{flex:none;gap:8px;padding:0 12px 0 0}
@@ -617,6 +615,7 @@ class KachelBase extends HTMLElement {
       e.state.prepend(el);
     }
     e.state.hidden = !small;
+    this._card.classList.toggle("solo", !small);
     this._card.classList.toggle("flip", c.headline === "below" && c.show_name !== false && !!small);
 
     const pic = c.show_picture && (st.attributes.entity_picture_local || st.attributes.entity_picture);
@@ -2081,8 +2080,8 @@ ha-card{display:block;box-sizing:border-box;overflow:hidden;padding:4px 0;border
 .an .punkt{background:var(--k-farbe);border-color:var(--k-farbe);opacity:1}
 .text{flex:1;min-width:0}
 .text div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.was{font-size:14px;line-height:20px;letter-spacing:.1px}
-.dauer{font-size:12px;line-height:15px;letter-spacing:.4px;opacity:.6}
+.was{font-size:14px;line-height:20px;letter-spacing:0}
+.dauer{font-size:12px;line-height:15px;letter-spacing:0;opacity:.6}
 .wann{flex:none;font-size:13px;opacity:.8;font-variant-numeric:tabular-nums}
 .leer{padding:0 20px;font-size:14px;line-height:52px;opacity:.6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 `;
@@ -2230,7 +2229,7 @@ ha-card{--k-i:var(--text-color,var(--primary-text-color))}
 ha-card.on{--k-i:var(--custom_yellow,#ffe342)}
 .in ha-icon,.in ha-state-icon{color:var(--k-i)!important;--card-mod-icon-color:var(--k-i)!important;--icon-color:var(--k-i)!important;--state-icon-color:var(--k-i)!important;
   --tile-color:var(--k-i)!important;--bubble-icon-color:var(--k-i)!important;--icon-primary-color:var(--k-i)!important}
-.in span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:600;line-height:1.2;color:var(--primary-text-color)}
+.in span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:var(--ha-font-weight-normal,400);line-height:1.2;color:var(--primary-text-color)}
 ha-card.on{background:linear-gradient(135deg,rgba(255,227,66,.28) 0%,rgba(255,227,66,.28) 14%,rgba(255,227,66,0) 68%) border-box,
   linear-gradient(color-mix(in srgb,var(--text-color,var(--primary-text-color)) 9%,transparent),color-mix(in srgb,var(--text-color,var(--primary-text-color)) 9%,transparent)) border-box,
   linear-gradient(180deg,#2f2c1e 0%,#27241c 100%) border-box;background-color:#27241c;border-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--custom_yellow,#ffe342)}
@@ -2242,6 +2241,8 @@ ha-card.on .in span{color:#fff}
 .plus:active::before{opacity:.2}
 .plus:focus-visible::before{opacity:.25}
 .plus svg{position:absolute;top:15px;right:15px;width:14px;height:14px;stroke:var(--primary-text-color);stroke-width:1.6;stroke-linecap:round;pointer-events:none}
+ha-card{container-type:inline-size}
+@container (max-width:120px){.in span{font-size:14px}}
 `;
 class KachelStimmungen extends HTMLElement {
   static defaults = { columns: 2, height: 104, haptic: true };
