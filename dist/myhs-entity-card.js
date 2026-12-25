@@ -9,7 +9,7 @@
  *   custom:kachel-kamera    custom:kachel-alarm     custom:kachel-timer
  *   custom:kachel-zentral   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.40.1";
+const VERSION = "1.40.2";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -2495,26 +2495,26 @@ const define = (tag, cls) => { if (!customElements.get(tag)) customElements.defi
 define("kachel-karten-editor", KachelEditor);
 window.customCards = window.customCards || [];
 for (const [type, cls, name, description] of [
-  ["kachel-licht", KachelLicht, "MYHS Light Card", "Licht mit Ein/Aus-Button und Helligkeit"],
-  ["kachel-klima", KachelKlima, "MYHS Climate Card", "Modus-Stufen mit − und +"],
-  ["kachel-audio", KachelAudio, "MYHS Audio Card", "Play/Pause, Lautstärke und Quellenauswahl"],
-  ["kachel-player", KachelPlayer, "MYHS Media Player Card", "Cover, Titel, Fortschritt und Lautstärkeregler über die volle Breite"],
-  ["kachel-tv", KachelTv, "MYHS TV Card", "Ein/Aus, Quellen und Kanal hoch/runter"],
-  ["kachel-rollo", KachelRollo, "MYHS Cover Card", "Hoch und Runter, Tipp während der Fahrt stoppt"],
-  ["kachel-schloss", KachelSchloss, "MYHS Lock Card", "Verriegeln und Entriegeln"],
-  ["kachel-schalter", KachelSchalter, "MYHS Switch Card", "Steckdose, Schalter oder Automation"],
-  ["kachel-toggle", KachelToggle, "MYHS Toggle Card", "Schalter für Ein/Aus unten links"],
-  ["kachel-sensor", KachelSensor, "MYHS Sensor Card", "Sensorwert mit Warngrenzen oder Auswahlfeld (input_select)"],
-  ["kachel-verlauf", KachelVerlauf, "MYHS History Card", "Wert mit Kurve, z. B. Temperatur der letzten 24 Stunden"],
-  ["kachel-person", KachelPerson, "MYHS Person Card", "Zu Hause oder unterwegs, seit wann, mit Zusatzwerten"],
-  ["kachel-luft", KachelLuft, "MYHS Air Quality Card", "Bewertung mit Farbskala von gut bis schlecht"],
-  ["kachel-timer", KachelTimer, "MYHS Timer Card", "Restzeit mit Start, Pause und Abbrechen"],
-  ["kachel-kalender", KachelKalender, "MYHS Calendar Card", "Nächster Termin oder breite Terminliste"],
-  ["kachel-kamera", KachelKamera, "MYHS Camera Card", "Kamerabild, Livebild beim Antippen"],
-  ["kachel-alarm", KachelAlarm, "MYHS Alarm Card", "Zustand der Alarmanlage, Buttons optional"],
-  ["kachel-szene", KachelSzene, "MYHS Scene Card", "Szene oder Skript starten"],
-  ["kachel-stimmungen", KachelStimmungen, "MYHS Light Scenes Card (alt)", "Szenen eines Bereichs, mit Plus zum Dazumischen anderer Räume"],
-  ["kachel-zentral", KachelZentral, "MYHS Central Card", "Fasst mehrere Geräte zusammen, z. B. „In 3 Räumen aktiv“"],
+  ["kachel-licht", KachelLicht, "MYHS Light", "Licht mit Ein/Aus-Button und Helligkeit"],
+  ["kachel-klima", KachelKlima, "MYHS Climate", "Modus-Stufen mit − und +"],
+  ["kachel-audio", KachelAudio, "MYHS Audio", "Play/Pause, Lautstärke und Quellenauswahl"],
+  ["kachel-player", KachelPlayer, "MYHS Media", "Cover, Titel, Fortschritt und Lautstärkeregler über die volle Breite"],
+  ["kachel-tv", KachelTv, "MYHS TV", "Ein/Aus, Quellen und Kanal hoch/runter"],
+  ["kachel-rollo", KachelRollo, "MYHS Cover", "Hoch und Runter, Tipp während der Fahrt stoppt"],
+  ["kachel-schloss", KachelSchloss, "MYHS Lock", "Verriegeln und Entriegeln"],
+  ["kachel-schalter", KachelSchalter, "MYHS Switch", "Steckdose, Schalter oder Automation"],
+  ["kachel-toggle", KachelToggle, "MYHS Toggle", "Schalter für Ein/Aus unten links"],
+  ["kachel-sensor", KachelSensor, "MYHS Sensor", "Sensorwert mit Warngrenzen oder Auswahlfeld (input_select)"],
+  ["kachel-verlauf", KachelVerlauf, "MYHS History", "Wert mit Kurve, z. B. Temperatur der letzten 24 Stunden"],
+  ["kachel-person", KachelPerson, "MYHS Person", "Zu Hause oder unterwegs, seit wann, mit Zusatzwerten"],
+  ["kachel-luft", KachelLuft, "MYHS Air", "Bewertung mit Farbskala von gut bis schlecht"],
+  ["kachel-timer", KachelTimer, "MYHS Timer", "Restzeit mit Start, Pause und Abbrechen"],
+  ["kachel-kalender", KachelKalender, "MYHS Calendar", "Nächster Termin oder breite Terminliste"],
+  ["kachel-kamera", KachelKamera, "MYHS Camera", "Kamerabild, Livebild beim Antippen"],
+  ["kachel-alarm", KachelAlarm, "MYHS Alarm", "Zustand der Alarmanlage, Buttons optional"],
+  ["kachel-szene", KachelSzene, "MYHS Script", "Szene oder Skript starten"],
+  ["kachel-stimmungen", KachelStimmungen, "MYHS Scenes (alt)", "Szenen eines Bereichs, mit Plus zum Dazumischen anderer Räume"],
+  ["kachel-zentral", KachelZentral, "MYHS Central", "Fasst mehrere Geräte zusammen, z. B. „In 3 Räumen aktiv“"],
 ]) {
   define(type, cls);
   if (type === "kachel-stimmungen") continue;   // abgelöst durch MYHS Control Card: läuft weiter, steht aber nicht mehr zur Auswahl
