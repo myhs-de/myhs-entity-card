@@ -67,6 +67,16 @@ tap_action:
 
 Farben kommen aus den Theme-Variablen `--custom_<farbe>` und `--custom_rgb_<farbe>`, falls vorhanden, sonst aus eingebauten Ersatzwerten.
 
+### Farbstil
+
+`button_style` (im Editor: Aussehen → Farbstil) kennt drei Varianten:
+
+| Wert | Wirkung |
+|---|---|
+| `gray` | Graue Buttons (Standard) |
+| `background` | Buttons in der Hintergrundfarbe des Dashboards |
+| `native` | Kachel und Buttons genau in der Kachelfarbe des Themes (`ha-card-background`) |
+
 ## MYHS Zentral
 
 Fasst mehrere Entitäten zusammen und zeigt einen Satz wie „In 3 Räumen aktiv“. Unten sind bis zu vier eigene Buttons möglich.

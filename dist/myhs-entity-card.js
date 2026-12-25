@@ -9,7 +9,7 @@
  *   custom:myhs-camera-card    custom:myhs-alarm-card     custom:myhs-timer-card
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.42.1";
+const VERSION = "1.43.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -146,6 +146,16 @@ button.toggle.on .knob{transform:translateX(calc(var(--k-btn) * .73 - 8px))}
 .bgbtn button.toggle.on::before{background:linear-gradient(rgba(var(--k-rgb),.2),rgba(var(--k-rgb),.2)),var(--k-bb)}
 .bgbtn button:not(.toggle):active::before,.bgbtn.bright button:not(.toggle):active::before{opacity:calc(var(--k-bo,var(--kachel-button-opacity,.4)) * .6)}
 .bgbtn .extra button.on::before{background:rgb(var(--k-rgb));opacity:.45}
+/* Nativ: Kachel genau in der Kachelfarbe des Themes (ha-card-background), Buttons noch einmal dieselbe Farbe darüber.
+   Ist die Kachelfarbe deckend oder das Design hell, wären die Buttons unsichtbar: dann 5 % heller bzw. dunkler */
+.native{--k-nc:var(--ha-card-background,var(--card-background-color,#fff));--k-nb:var(--k-nc);background:var(--k-nc)}
+.native.solid{--k-nb:rgba(255,255,255,.05)}
+.native.bright{--k-nb:rgba(0,0,0,.05)}
+ha-card.native.glow{background:linear-gradient(135deg,rgba(var(--k-rgb),.32) 0%,rgba(var(--k-rgb),.32) 14%,rgba(var(--k-rgb),0) 68%),var(--k-nc)}
+.native button::before,.native .source::before,.native button.toggle::before{background:var(--k-nb);opacity:var(--k-bo,1)}
+.native button.toggle.on::before{background:linear-gradient(rgba(var(--k-rgb),.2),rgba(var(--k-rgb),.2)),var(--k-nb)}
+.native button:active::before{opacity:1;box-shadow:inset 0 0 0 99px rgba(128,128,128,.18)}
+.native .extra button.on::before{background:rgb(var(--k-rgb));opacity:.45}
 /* Auswahl-Button nur mit Symbol (Stimmungen) */
 .source.mini{justify-content:center;gap:4px;padding:0 8px}
 /* Breite Player-Karte */
@@ -511,6 +521,9 @@ class KachelBase extends HTMLElement {
     if (!this.isConnected) return;
     const m = getComputedStyle(this._e.name).color.match(/[\d.]+/g);
     if (m) this._card.classList.toggle("bright", m[0] * 0.299 + m[1] * 0.587 + m[2] * 0.114 < 128);
+    if (this._c.button_style !== "native") return;
+    const b = getComputedStyle(this._card).backgroundColor.match(/[\d.]+/g) || [];
+    this._card.classList.toggle("solid", b.length === 3);   // Kachelfarbe ohne Transparenz
   }
   _has(a) { const x = this._c[a]; return !!x && x.action !== "none"; }
   _cardAction(which) {
@@ -537,7 +550,7 @@ class KachelBase extends HTMLElement {
   _update(force) {
     const h = this._hass, c = this._c;
     if (!h || !c) return;
-    const now = [h.formatEntityState, h.entities, h.areas, c.button_style === "background" ? h.themes : 0, ...[c.entity, ...this.watched(), ...(c.state_entities || [])].map((id) => this.st(id))];
+    const now = [h.formatEntityState, h.entities, h.areas, ["background", "native"].includes(c.button_style) ? h.themes : 0, ...[c.entity, ...this.watched(), ...(c.state_entities || [])].map((id) => this.st(id))];
     if (!force && this._last && now.length === this._last.length && now.every((v, i) => v === this._last[i])) return;
     this._last = now;
 
@@ -547,7 +560,8 @@ class KachelBase extends HTMLElement {
     s.setProperty("--k-state", this._raw.state_size ? `${c.state_size}px` : "var(--ha-tile-info-secondary-font-size, var(--ha-font-size-s, 12px))");
     s.setProperty("--k-btn", `${this._raw.button_height || (this.wide ? 36 : this.constructor.defaults.button_height || 42)}px`);
     this._card.classList.toggle("bgbtn", c.button_style === "background");
-    if (c.button_style === "background") requestAnimationFrame(() => this._tone());
+    this._card.classList.toggle("native", c.button_style === "native");
+    if (["background", "native"].includes(c.button_style)) requestAnimationFrame(() => this._tone());
     const clear = c.button_transparency ?? (c.button_style === "background" ? this.constructor.backgroundClear : undefined);      // 0 = deckend, 100 = unsichtbar
     if (clear === undefined || clear === null || clear === "" || !Number.isFinite(+clear)) { s.removeProperty("--k-bo"); s.removeProperty("--k-bl"); }
     else {
@@ -2274,7 +2288,7 @@ const LABELS = {
   armed_vacation_icon: "Symbol Urlaub", disarmed_icon: "Symbol Unscharf",
   show_options: "Auswahlliste anzeigen (Quelle bzw. Effekt)", covers: "Einzelne Antriebe der Gruppe",
   button_transparency: "Transparenz der Buttons",
-  button_style: "Farbe der Buttons",
+  button_style: "Farbstil",
   button_action: "Aktion des Buttons",
   show_bar: "Fortschrittsbalken anzeigen", bar_min: "Balken leer bei", bar_max: "Balken voll bei", progress_entity: "Sensor mit Fortschritt in %", total_minutes: "Übliche Gesamtdauer",
   info_entities: "Zusatzwerte", show_since: "Anzeigen, seit wann", medium_above: "Mäßig ab", bad_above: "Schlecht ab",
@@ -2318,6 +2332,7 @@ const HELP = {
   covers: "Nur bei Gruppen: Tipp während der Fahrt stoppt alle. Leer lassen = nur diese Entität.",
   state_entities: "Ihr Zustand wird hinten angehängt, z. B. aktuelle Szene (input_select) oder Temperatur.",
   show_mood: "Zeigt die zuletzt gestartete Stimmung, bis das Licht aus- und wieder eingeschaltet wird.",
+  button_style: "Grau und Hintergrundfarbe färben nur die Buttons. Nativ nimmt für Kachel und Buttons genau die Kachelfarbe des Themes.",
   button_transparency: "0 % = deckend, 100 % = unsichtbar.",
   bar_max: "Zum Beispiel 3000 bei Watt. Leer lassen = kein Balken.",
   progress_entity: "Falls dein Gerät den Fortschritt selbst meldet.",
@@ -2381,7 +2396,8 @@ class KachelEditor extends HTMLElement {
   _base() { return { ...LOOK, ...this.card.defaults }; }
   _data() {
     const size = this._config.layout === "horizontal" ? { button_height: 36, icon_size: 24 } : this.card.defaults.button_height ? { button_height: this.card.defaults.button_height } : {};
-    size.button_transparency = (this._config.button_style || this._base().button_style) === "background" ? this.card.backgroundClear ?? 60 : 80;
+    const tint = this._config.button_style || this._base().button_style;
+    size.button_transparency = tint === "native" ? 0 : tint === "background" ? this.card.backgroundClear ?? 60 : 80;
     const data = { ...this._config };
     for (const k of LISTS) {              // halbfertiger Code: Einzelwert statt Liste
       if (k in data && !Array.isArray(data[k])) data[k] = data[k] ? [data[k]] : [];
@@ -2417,7 +2433,7 @@ class KachelEditor extends HTMLElement {
           { value: "auto", label: "Automatisch (Theme)" },
           ...Object.entries(COLORS).map(([value, [label]]) => ({ value, label }))] } } },
         { name: "button_style", selector: { select: { mode: "dropdown", options: [
-          { value: "gray", label: "Grau" }, { value: "background", label: "Hintergrundfarbe" }] } } },
+          { value: "gray", label: "Grau" }, { value: "background", label: "Hintergrundfarbe" }, { value: "native", label: "Nativ (Kachelfarbe des Themes)" }] } } },
         { name: "button_transparency", selector: { number: { min: 0, max: 100, step: 5, mode: "slider", unit_of_measurement: "%" } } },
         { name: "state_content", selector: { ui_state_content: {} }, context: { filter_entity: "entity" } },
         { name: "state_entities", selector: { entity: { multiple: true } } },

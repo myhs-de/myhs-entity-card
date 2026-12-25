@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.43.0
+
+- Dritter Farbstil „Nativ“ (`button_style: native`): Kachel und Buttons genau in der Kachelfarbe des Themes (`ha-card-background`), auch in Pop-ups mit eigener Kachelfarbe
+
 ## 1.42.1
 
 - Neue Beschreibung mit Bildern, Logo und Symbol
