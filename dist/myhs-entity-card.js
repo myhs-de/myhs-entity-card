@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.78.2";
+const VERSION = "1.79.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -2287,7 +2287,7 @@ class KachelLogbuch extends HTMLElement {
     this._card.style.setProperty("--k-farbe", colorOf(COLORS[this._c.color] ? this._c.color : "green"));
     this._prot = this._c.layout === "protokoll" || Array.isArray(this._c.entities) || !!this._c.domain;
     this._ids = [...new Set([this._c.entity, ...(this._c.entities || [])].filter(Boolean))];
-    this._card.classList.toggle("protokoll", this._prot);
+    this._card.classList.toggle("protokoll", this._c.layout === "protokoll");   // mehrere Geräte ohne „protokoll“: kompakte Liste wie bisher
     this._rows = this._sig = this._key = this._ev = this._alle = undefined;
     this._zeichnen();
     if (this.isConnected) this._laden();
@@ -2454,6 +2454,10 @@ class KachelLogbuch extends HTMLElement {
           }
           if (e.context_message && e.context_domain === "automation" && /^triggered/.test(e.context_message)) neben = `<b>${esc(this._ausloeser(e.context_message))}</b>` + (neben ? ` · ${esc(neben)}` : "");
           else neben = esc(neben);
+          if (this._c.layout !== "protokoll") {   // kompakt: Punkt, Gerät und Zustand, Dauer, Zeitpunkt
+            const an = ["on", "open", "unlocked", "home", "triggered", "playing", "heat", "cool"].includes(e.state) || (e.state === undefined);
+            return `<div class="zeile${an ? " an" : ""}" data-id="${esc(e.entity_id)}"><div class="punkt"></div><div class="text"><div class="was">${was}</div>${neben ? `<div class="dauer">${neben}</div>` : ""}</div><div class="wann">${esc(`${dayOf(d, lang)}, ${clockOf(d, lang)}`)}</div></div>`;
+          }
           const kopf = dt !== tag ? `<div class="tag">${esc((tag = dt))}</div>` : "";
           return `${kopf}<div class="eintrag" data-id="${esc(e.entity_id)}"><div class="zeit">${esc(d.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit", second: "2-digit" }))}</div><div class="inhalt"><div class="haupt">${was}${quelle}</div>${neben ? `<div class="neben">${neben}</div>` : ""}</div></div>`;
         }).join("");
