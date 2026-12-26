@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.72.0";
+const VERSION = "1.73.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -2820,6 +2820,129 @@ const OLD = {
 const NEW = Object.fromEntries(Object.entries(OLD).map(([a, b]) => [b, a]));
 const define = (tag, cls) => { if (!customElements.get(tag)) customElements.define(tag, cls); };
 define("kachel-karten-editor", KachelEditor);
+
+/* ======================================================================= */
+/*  MYHS Favoriten: baut Kacheln aus allem, was ein Label trägt            */
+/* ======================================================================= */
+/* Reihenfolge, in der eine passende MYHS-Karte gesucht wird */
+const FAV_TYPES = ["kachel-licht", "kachel-klima", "kachel-rollo", "kachel-schloss", "kachel-alarm", "kachel-kamera", "kachel-person",
+  "kachel-kalender", "kachel-luft", "kachel-tv", "kachel-audio", "kachel-szene", "kachel-schalter", "kachel-timer", "kachel-sensor"];
+/* Hauptentität eines Geräts: wichtigste Domäne zuerst */
+const FAV_MAIN = ["light", "climate", "cover", "lock", "alarm_control_panel", "media_player", "camera", "fan", "switch", "humidifier",
+  "siren", "vacuum", "person", "device_tracker", "calendar", "input_select", "select", "binary_sensor", "sensor"];
+class KachelFavoriten extends HTMLElement {
+  static getStubConfig() { return { label: "", columns: 2 }; }
+  static getConfigForm() {
+    return {
+      schema: [
+        { name: "label", required: true, selector: { label: {} } },
+        { type: "grid", name: "", schema: [
+          { name: "columns", selector: { number: { min: 1, max: 4, mode: "box" } } },
+          { name: "sort", selector: { select: { mode: "dropdown", options: [{ value: "name", label: "Name" }, { value: "area", label: "Raum, dann Name" }, { value: "type", label: "Gerätetyp, dann Name" }] } } },
+          { name: "headline", selector: { select: { mode: "dropdown", options: [{ value: "name", label: "Name groß" }, { value: "state", label: "Zustand groß" }, { value: "below", label: "Zustand unten groß" }] } } },
+          { name: "show_area", selector: { boolean: {} } }] },
+      ],
+      computeLabel: (s) => ({ label: "Label", columns: "Spalten", sort: "Sortierung", headline: "Textaufbau", show_area: "Raum anzeigen" })[s.name] ?? s.name,
+      computeHelper: (s) => (s.name === "label" ? "Alle Geräte und Entitäten mit diesem Label bekommen hier eine MYHS-Kachel. Einstellungen je Gerätetyp gehen im Code unter defaults (z. B. light: { use_toggle: true })." : undefined),
+    };
+  }
+  setConfig(c) {
+    if (!c) throw new Error("Keine Konfiguration");
+    this._c = { columns: 2, sort: "name", ...c };
+    this._key = "";
+    if (!this.shadowRoot) {
+      this.attachShadow({ mode: "open" }).innerHTML = `<style>:host{display:block}
+.grid{display:grid;gap:var(--grid-card-gap,8px);grid-template-columns:repeat(var(--fav-cols,2),minmax(0,1fr))}
+.hint{padding:16px;color:var(--secondary-text-color);font-size:14px;background:var(--ha-card-background,var(--card-background-color));border-radius:var(--ha-card-border-radius,12px)}</style><div class="grid"></div>`;
+      this._grid = this.shadowRoot.querySelector(".grid");
+      this._cards = new Map();
+    }
+    this._grid.style.setProperty("--fav-cols", String(this._c.columns || 2));
+    this._cards?.clear();
+    this._grid.replaceChildren();
+    if (this._hass) this._build();
+  }
+  set hass(h) {
+    this._hass = h;
+    this._build();
+  }
+  getCardSize() { return Math.ceil((this._list?.length || 1) / (this._c?.columns || 2)) * 3; }
+  getGridOptions() { return { columns: 12, rows: "auto" }; }
+  /* Label-Name → ID (der Editor speichert die ID, im Code darf auch der Name stehen) */
+  async _labelId() {
+    const want = String(this._c.label || "").trim();
+    if (!want) return "";
+    if (this._labels === undefined) {
+      this._labels = null;
+      try { this._labels = await this._hass.callWS({ type: "config/label_registry/list" }); } catch (e) { this._labels = []; }
+      this._key = ""; this._build();
+    }
+    const list = this._labels || [];
+    const hit = list.find((l) => l.label_id === want) || list.find((l) => (l.name || "").toLowerCase() === want.toLowerCase());
+    return hit ? hit.label_id : want;
+  }
+  _type(id) {
+    const st = this._hass.states[id];
+    if (!st) return null;
+    for (const t of FAV_TYPES) {
+      const cls = customElements.get(t);
+      if (!cls?.suits?.(this._hass, id)) continue;
+      if (t === "kachel-tv" && st.attributes.device_class !== "tv") continue;
+      if (t === "kachel-timer" && domainOf(id) !== "timer") continue;
+      return t;
+    }
+    return null;
+  }
+  async _build() {
+    const h = this._hass, c = this._c;
+    if (!h || !c) return;
+    const label = await this._labelId();
+    if (!label) return this._show([], "Bitte im Editor ein Label auswählen");
+    const ents = h.entities || {}, devs = h.devices || {}, ids = new Set();
+    for (const [id, e] of Object.entries(ents)) if (e.labels?.includes(label) && !e.hidden) ids.add(id);
+    for (const [did, d] of Object.entries(devs)) {
+      if (!d.labels?.includes(label)) continue;
+      const mine = Object.values(ents).filter((e) => e.device_id === did && !e.hidden && !e.entity_category && h.states[e.entity_id]);
+      const main = FAV_MAIN.map((dom) => mine.find((e) => domainOf(e.entity_id) === dom)).find(Boolean);
+      if (main) ids.add(main.entity_id);
+    }
+    const area = (id) => { const e = ents[id]; const a = e?.area_id || devs[e?.device_id]?.area_id; return (a && h.areas?.[a]?.name) || "~"; };
+    const name = (id) => h.states[id]?.attributes.friendly_name || id;
+    let list = [...ids].map((id) => ({ id, type: this._type(id) })).filter((x) => x.type);
+    const by = { name: (x) => name(x.id), area: (x) => `${area(x.id)}\u0000${name(x.id)}`, type: (x) => `${String(FAV_TYPES.indexOf(x.type)).padStart(2, "0")}${name(x.id)}` };
+    const key = by[c.sort] || by.name;
+    list.sort((a, b) => key(a).localeCompare(key(b), "de"));
+    this._show(list, `Keine Geräte mit dem Label „${(this._labels || []).find((l) => l.label_id === label)?.name || label}“ gefunden`);
+  }
+  _show(list, hint) {
+    this._list = list;
+    const key = JSON.stringify(list) + hint;
+    if (key !== this._key) {
+      this._key = key;
+      const old = this._cards;
+      this._cards = new Map();
+      const kids = list.map(({ id, type }) => {
+        const k = `${type}|${id}`;
+        let el = old.get(k);
+        if (!el) {
+          const tag = NEW[type] || type, cls = customElements.get(tag), c = this._c;
+          el = document.createElement(tag);
+          const dom = domainOf(id), extra = { ...(c.defaults?.all || {}), ...(c.defaults?.[dom] || {}), ...(c.defaults?.[type.replace("kachel-", "")] || {}) };
+          const look = {};
+          if (c.headline) look.headline = c.headline;
+          if (c.show_area !== undefined) look.show_area = c.show_area;
+          el.setConfig({ type: `custom:${tag}`, ...(cls?.preset?.(this._hass, id) || { entity: id }), entity: id, ...look, ...extra, ...(c.entities_config?.[id] || {}) });
+        }
+        this._cards.set(k, el);
+        return el;
+      });
+      if (!kids.length) { const d = document.createElement("div"); d.className = "hint"; d.textContent = hint; kids.push(d); }
+      this._grid.replaceChildren(...kids);
+    }
+    for (const el of this._cards.values()) el.hass = this._hass;
+  }
+}
+
 window.customCards = window.customCards || [];
 for (const [type, cls, name, description] of [
   ["kachel-licht", KachelLicht, "MYHS Licht", "Licht mit Ein/Aus-Button und Helligkeit"],
@@ -2856,4 +2979,7 @@ for (const [type, cls, name, description] of [
       return { config };
     } });
 }
+define("myhs-favorites-card", KachelFavoriten);
+if (!window.customCards.some((c) => c.type === "myhs-favorites-card")) window.customCards.push({ type: "myhs-favorites-card", name: "MYHS Favoriten",
+  description: "Alle Geräte und Entitäten mit einem Label automatisch als MYHS-Kacheln", preview: false });
 console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#fff;border-radius:3px 0 0 3px", "background:#333;color:#fff;border-radius:0 3px 3px 0");
