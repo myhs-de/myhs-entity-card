@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.96.0";
+const VERSION = "1.96.2";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -371,8 +371,8 @@ ha-card.tight:not(.popup):not(.row):not(.player) .temp{top:calc(1.8 * var(--k-s)
 ha-card.tight:not(.popup):not(.row):not(.player) .buttons>button>:is(ha-icon,ha-state-icon){top:calc(-.6 * var(--k-s))}
 ha-card.tight.flip:not(.popup):not(.row):not(.player) .name{line-height:calc(17.03 * var(--k-s))}
 ha-card.tight.flip:not(.popup):not(.row):not(.player) .state{line-height:calc(20.4 * var(--k-s))}
-ha-card.tight:not(.popup):not(.row):not(.player):not(.flip) .name{line-height:calc(20.4 * var(--k-s))}
-ha-card.tight:not(.popup):not(.row):not(.player):not(.flip) .state{line-height:calc(16 * var(--k-s))}
+ha-card.tight:not(.popup):not(.row):not(.player):not(.flip) .name{line-height:calc(21.03 * var(--k-s))}   /* zusammen genauso hoch wie Name klein / Zustand groß */
+ha-card.tight:not(.popup):not(.row):not(.player):not(.flip) .state{line-height:calc(16.4 * var(--k-s))}
 ha-card.tight:not(.popup):not(.row):not(.player) .buttons{padding:0 calc(9.6 * var(--k-s)) calc(9.6 * var(--k-s));gap:calc(5.2 * var(--k-s))}
 ha-card.tight:not(.popup):not(.row):not(.player) .buttons :is(button,.source){--mdc-icon-size:calc(20 * var(--k-s))}
 ha-card.tight:not(.popup):not(.row):not(.player) .source .moods{width:calc(22 * var(--k-s));height:calc(21 * var(--k-s))}
@@ -393,12 +393,16 @@ ha-card:not(.popup) button.toggle .knob{left:6.3px;top:6.1px;width:8.0px;height:
 ha-card:not(.popup) button.toggle.on .knob{background:rgb(var(--k-rgb));box-shadow:0 0 0 1.74px rgba(var(--k-rgb),.4);transform:translateX(calc(var(--k-btn) - 20.6px))}
 ha-card.bright:not(.popup) button.toggle:not(.on) .knob{background:#9e9e9e}
 /* Breite Audio-Kachel (ganze Zeile): wächst im selben Verhältnis wie eine halbe Kachel daneben, damit beide zusammenpassen */
+/* Höhe setzt die Karte selbst genau wie eine normale Kachel daneben; übriger Platz kommt zwischen Text und Fortschrittslinie */
+ha-card.player.tight:not(.popup){display:flex;flex-direction:column;overflow:hidden}
+ha-card.player.tight:not(.popup) .content{flex:none}
+ha-card.player.tight:not(.popup) .seek{margin:auto 0 0;padding-top:calc(6 * var(--k-s))}
 ha-card.player.tight:not(.popup){container-type:inline-size;--k-s:min(calc((100cqw - var(--ha-section-grid-column-gap,8px)) / 324), 1.15px);
   --k-name-d:calc(15.5 * var(--k-s));--k-btn-d:calc(38.3 * var(--k-s));--k-klein:calc(12 * var(--k-s))}
 ha-card.player.tight:not(.popup) .content{padding:calc(9.6 * var(--k-s)) calc(9.6 * var(--k-s)) calc(6.2 * var(--k-s));gap:calc(12 * var(--k-s))}
-ha-card.player.tight:not(.popup) .icon{margin-left:0;width:calc(52 * var(--k-s));height:calc(52 * var(--k-s));border-radius:calc(12 * var(--k-s));--mdc-icon-size:calc(34 * var(--k-s))}
+ha-card.player.tight:not(.popup) .icon{margin-left:0;width:calc(48 * var(--k-s));height:calc(48 * var(--k-s));border-radius:calc(12 * var(--k-s));--mdc-icon-size:calc(34 * var(--k-s))}
 ha-card.player.tight:not(.popup) .name{line-height:calc(20.4 * var(--k-s))}
-ha-card.player.tight:not(.popup) .sub{font-size:calc(12 * var(--k-s));line-height:calc(16.2 * var(--k-s))}
+ha-card.player.tight:not(.popup) .sub{font-size:calc(12 * var(--k-s));line-height:calc(15.4 * var(--k-s))}
 ha-card.player.tight:not(.popup) .bar{margin:0 calc(9.6 * var(--k-s)) calc(10 * var(--k-s));height:calc(3 * var(--k-s))}
 ha-card.player.tight:not(.popup) .seek .bar{margin-bottom:0}
 ha-card.player.tight:not(.popup) .time{padding:calc(4 * var(--k-s)) calc(9.6 * var(--k-s)) calc(2 * var(--k-s));font-size:calc(11 * var(--k-s))}
@@ -1764,11 +1768,24 @@ class KachelPlayer extends KachelAudio {
   getCardSize() { return 3; }
   getGridOptions() { return { columns: 12, rows: "auto", min_columns: 6 }; }
   connectedCallback() {                 // in einer Raster-Karte über alle Spalten gehen
+    super.connectedCallback?.();
     const box = this.parentElement;
     if (box?.localName === "hui-card") box.style.gridColumn = "1 / -1";
     this._tick();
+    // Auf den Seiten genau so hoch wie eine normale Kachel daneben (142,7 px × Maßstab einer halben Kachel)
+    if (!this._ro && window.ResizeObserver) this._ro = new ResizeObserver(() => this._hoehe());
+    if (this._ro && this._card) this._ro.observe(this._card);
   }
-  disconnectedCallback() { clearInterval(this._timer); this._timer = undefined; }
+  _hoehe() {
+    const c = this._card;
+    if (!c) return;
+    if (c.classList.contains("popup") || !c.classList.contains("tight") || this._raw?.layout === "horizontal") { c.style.height = ""; return; }
+    const gap = parseFloat(getComputedStyle(c).getPropertyValue("--ha-section-grid-column-gap")) || 8;
+    const k = Math.min((c.clientWidth - gap) / 324, 1.15);
+    const h = `${(142.7 * k).toFixed(2)}px`;
+    if (c.style.height !== h) c.style.height = h;
+  }
+  disconnectedCallback() { clearInterval(this._timer); this._timer = undefined; this._ro?.disconnect(); }
   _build() {
     super._build();
     this._card.classList.add("player");

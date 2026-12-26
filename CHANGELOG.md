@@ -1,5 +1,10 @@
 # Änderungen – MYHS Entity Card
 
+## 1.96.2
+
+- Breite Audio-Kachel: auf den Seiten genau so hoch wie eine normale Kachel daneben (misst ihre Breite selbst), Buttons unten an exakt derselben Stelle; Cover etwas kleiner und mehr Abstand zwischen Cover/Text und Fortschrittslinie
+- Kacheln mit großem Namen oben sind jetzt genau so hoch wie Kacheln mit großem Zustand unten
+
 ## 1.96.0
 
 - Vertikale Kacheln und breite Audio-Kachel insgesamt rund 6 % größer als die Vorlage (Bezug 162 px), Obergrenze 15 %
