@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.92.0
+
+- Vertikale Kacheln auf den Seiten skalieren komplett mit der Kachelbreite (Vorlage 172,2 px): Schrift, Symbol, Buttons, Schalter, Abstände und Höhe im selben Verhältnis. Ersetzt das Mitwachsen nur der Ränder aus 1.89.0/1.91.0. Horizontale Kacheln und Pop-ups bleiben fest
+
 ## 1.91.0
 
 - Breitere Kacheln: Rand links und rechts wächst je um 35 % der Mehrbreite gegenüber der Vorlage (172,2 px), Symbol, Text, Raumname und Buttons rücken dadurch deutlicher nach innen
