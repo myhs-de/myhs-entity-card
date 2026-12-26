@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.95.0
+
+- Breite Audio-Kachel (MYHS Mediaplayer) wächst im selben Verhältnis wie eine halbe Kachel daneben (Schrift, Cover, Buttons, Abstände), damit beide zusammenpassen
+
 ## 1.94.1
 
 - Breite Audio-Kachel (MYHS Mediaplayer) skaliert nicht mehr mit, andere Kacheln über die ganze Breite höchstens 6 %
