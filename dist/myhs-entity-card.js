@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.95.1";
+const VERSION = "1.96.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -358,8 +358,8 @@ ha-card.flip:not(.popup) .state{line-height:20.4px;margin-top:0}
 ha-card:not(.popup):not(.flip) .name{line-height:20.4px}
 ha-card:not(.popup):not(.flip) .state{line-height:16px;padding:0;margin:0}
 /* Vertikale Kacheln auf den Seiten: alles wächst im selben Verhältnis mit der Kachelbreite:
-   Schrift, Symbol, Buttons, Abstände und damit auch die Höhe. Bezug 168 px (Vorlage ist 172,2 px breit, so wirkt alles 2,5 % größer) */
-ha-card.tight:not(.popup):not(.row):not(.player){container-type:inline-size;--k-s:min(calc(100cqw / 168), 1.06px);   /* höchstens 6 % größer: breite Kacheln (ganze Zeile) wachsen nicht mit */
+   Schrift, Symbol, Buttons, Abstände und damit auch die Höhe. Bezug 162 px (Vorlage ist 172,2 px breit, so wirkt alles rund 6 % größer) */
+ha-card.tight:not(.popup):not(.row):not(.player){container-type:inline-size;--k-s:min(calc(100cqw / 162), 1.15px);   /* höchstens 15 % größer: breite Kacheln (ganze Zeile) wachsen nicht übermäßig mit */
   --k-icon-d:calc(26 * var(--k-s));--k-name-d:calc(15.5 * var(--k-s));--k-btn-d:calc(38.3 * var(--k-s));--k-klein:calc(12 * var(--k-s))}
 ha-card.tight:not(.popup):not(.row):not(.player) .icon{width:calc(36 * var(--k-s));height:calc(36 * var(--k-s));margin-left:calc(-2.5 * var(--k-s))}
 ha-card.tight:not(.popup):not(.row):not(.player) .temp{font-size:calc(30 * var(--k-s))}
@@ -393,7 +393,7 @@ ha-card:not(.popup) button.toggle .knob{left:6.3px;top:6.1px;width:8.0px;height:
 ha-card:not(.popup) button.toggle.on .knob{background:rgb(var(--k-rgb));box-shadow:0 0 0 1.74px rgba(var(--k-rgb),.4);transform:translateX(calc(var(--k-btn) - 20.6px))}
 ha-card.bright:not(.popup) button.toggle:not(.on) .knob{background:#9e9e9e}
 /* Breite Audio-Kachel (ganze Zeile): wächst im selben Verhältnis wie eine halbe Kachel daneben, damit beide zusammenpassen */
-ha-card.player.tight:not(.popup){container-type:inline-size;--k-s:min(calc((100cqw - var(--ha-section-grid-column-gap,8px)) / 336), 1.06px);
+ha-card.player.tight:not(.popup){container-type:inline-size;--k-s:min(calc((100cqw - var(--ha-section-grid-column-gap,8px)) / 324), 1.15px);
   --k-name-d:calc(15.5 * var(--k-s));--k-btn-d:calc(38.3 * var(--k-s));--k-klein:calc(12 * var(--k-s))}
 ha-card.player.tight:not(.popup) .content{padding:calc(9.6 * var(--k-s)) calc(9.6 * var(--k-s)) calc(6.2 * var(--k-s));gap:calc(12 * var(--k-s))}
 ha-card.player.tight:not(.popup) .icon{margin-left:0;width:calc(52 * var(--k-s));height:calc(52 * var(--k-s));border-radius:calc(12 * var(--k-s));--mdc-icon-size:calc(34 * var(--k-s))}
@@ -404,6 +404,7 @@ ha-card.player.tight:not(.popup) .seek .bar{margin-bottom:0}
 ha-card.player.tight:not(.popup) .time{padding:calc(4 * var(--k-s)) calc(9.6 * var(--k-s)) calc(2 * var(--k-s));font-size:calc(11 * var(--k-s))}
 ha-card.player.tight:not(.popup) :is(.foot,.extra){padding:0 calc(9.6 * var(--k-s)) calc(9.6 * var(--k-s));gap:calc(16 * var(--k-s))}
 ha-card.player.tight:not(.popup) .foot .buttons{gap:calc(5.2 * var(--k-s))}
+ha-card.player.tight:not(.popup).vb .foot button{flex:0 0 calc(var(--k-btn) * 1.3)}   /* so breit wie die Buttons einer Kachel mit drei Buttons */
 ha-card.player.tight:not(.popup) :is(.foot,.extra) :is(button,.source),ha-card.player.tight:not(.popup) .vol{--mdc-icon-size:calc(20 * var(--k-s))}
 ha-card.tight:not(.popup):not(.row):not(.player) button.toggle .knob{left:calc(6.3 * var(--k-s));top:calc(6.1 * var(--k-s));width:calc(8 * var(--k-s));height:calc(100% - 12.2 * var(--k-s));border-radius:calc(3.95 * var(--k-s));box-shadow:0 0 0 calc(1.74 * var(--k-s)) rgba(255,255,255,.4)}
 ha-card.tight:not(.popup):not(.row):not(.player) button.toggle.on .knob{box-shadow:0 0 0 calc(1.74 * var(--k-s)) rgba(var(--k-rgb),.4);transform:translateX(calc(var(--k-btn) - 20.6 * var(--k-s)))}

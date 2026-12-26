@@ -1,5 +1,10 @@
 # Änderungen – MYHS Entity Card
 
+## 1.96.0
+
+- Vertikale Kacheln und breite Audio-Kachel insgesamt rund 6 % größer als die Vorlage (Bezug 162 px), Obergrenze 15 %
+- Breite Audio-Kachel: Buttons unten so breit wie bei einer Kachel mit drei Buttons
+
 ## 1.95.1
 
 - Breite Audio-Kachel: Cover oben und Buttons unten mit demselben Abstand zum Rand wie die Buttons der übrigen Kacheln (9,6 px, wächst mit), Abstand zwischen den Buttons 5,2 px, Höhe wie eine normale Kachel
