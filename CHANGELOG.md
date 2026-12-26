@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.84.1
+
+- Seiten: kleine Zeile und Beschriftung oben rechts fest 11,4 px (unabhängig vom Theme), Buttons dunkler als die Kachel, Schalter als schmale Pille mit Rand, Szenen-Button direkt neben dem Schalter
+
 ## 1.84.0
 
 - Kacheln auf den Seiten nach Vorlage-Screenshots vermessen (bei 115 % Zoom): vertikal 142,6 px hoch (ohne Buttons 93,9), horizontal 62,6 px; Buttons 38,3 px hoch mit 5,2 px Abstand und 9,6 px Rand; kleine Zeile 11,4 px, große 14,7 px; Symbol 26 px; Text und Symbol neu ausgerichtet. In Pop-ups bleibt alles wie bisher

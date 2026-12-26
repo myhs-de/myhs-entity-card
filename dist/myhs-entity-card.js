@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.84.0";
+const VERSION = "1.84.1";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -350,7 +350,7 @@ ha-card:not(.popup).player.tight .sub{line-height:16.2px}
    (Kachel 142,6 px hoch, ohne Buttons 93,9; horizontal 62,6; Buttons 38,3 px, 5,2 px Abstand; kleine Zeile 11,4 px, große 14,7 px) */
 ha-card{--k-icon-d:28px;--k-name-d:16px;--k-btn-d:42px}
 ha-card.row{--k-icon-d:24px;--k-btn-d:36px}
-ha-card:not(.popup){--k-icon-d:26px;--k-name-d:14.7px;--k-btn-d:38.3px}
+ha-card:not(.popup){--k-icon-d:26px;--k-name-d:14.7px;--k-btn-d:38.3px;--k-klein:11.4px;--k-mehr:-.6px}   /* kleine Zeile fest wie die Vorlage, unabhängig vom Theme */
 ha-card.tight:not(.popup):not(.row) .icon{margin-left:-2.5px}
 ha-card.tight:not(.popup):not(.row) .info{margin-top:4.15px;padding:0 6px 0 1.5px}
 ha-card.tight:not(.popup):not(.row) .content{padding-bottom:10.25px}
@@ -366,6 +366,15 @@ ha-card.row:not(.popup) .info{padding:0 10px 0 13px}
 ha-card.row.flip:not(.popup) .name{line-height:16.3px}
 ha-card.row:not(.popup) .buttons{gap:5.2px;padding-right:10.4px}
 ha-card:not(.popup) .source.mini.mood{flex:none;width:calc(var(--k-btn) * 1.543)}
+/* Buttons auf den Seiten wie die Vorlage: dunkler als die Kachel (Schwarz 30 %), Szenen-Button direkt neben dem Schalter */
+ha-card:not(.popup) .buttons :is(button,.source)::before,ha-card:not(.popup) .buttons button.toggle::before,ha-card:not(.popup) .buttons button.toggle.on::before{background:#000;opacity:.3}
+ha-card.bright:not(.popup) .buttons :is(button,.source)::before,ha-card.bright:not(.popup) .buttons button.toggle::before,ha-card.bright:not(.popup) .buttons button.toggle.on::before{opacity:.07}
+ha-card:not(.popup) .buttons button:active::before{opacity:.45}
+ha-card:not(.popup) .buttons button.toggle~.source.narrow{margin-left:0}
+/* Schalter: schmale Pille mit Rand, ein = Farbe rechts, aus = weiß links */
+ha-card:not(.popup) button.toggle .knob{left:4.5px;top:3px;width:11px;height:calc(100% - 6px);border-radius:5.5px;background:#fff;box-shadow:0 0 0 1.5px rgba(255,255,255,.35)}
+ha-card:not(.popup) button.toggle.on .knob{background:rgb(var(--k-rgb));box-shadow:0 0 0 1.5px rgba(var(--k-rgb),.4);transform:translateX(calc(var(--k-btn) - 20px))}
+ha-card.bright:not(.popup) button.toggle:not(.on) .knob{background:#9e9e9e}
 `;
 
 /* ======================================================================= */
