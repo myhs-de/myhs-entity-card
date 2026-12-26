@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.90.0
+
+- Kacheln auf den Seiten standardmäßig mit 13 px Eckenradius (im Editor je Kachel oder im Theme mit `myhs-tile-radius` änderbar)
+
 ## 1.89.0
 
 - Seiten, vertikale Kacheln: seitliche Abstände von Symbol, Text, Raumname und Buttons wachsen mit der Kachelbreite (Vorlage 172,2 px), damit bei breiteren Kacheln die Verhältnisse gleich bleiben. Höhen bleiben fest
