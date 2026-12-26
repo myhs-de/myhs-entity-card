@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.78.0";
+const VERSION = "1.78.1";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -2285,7 +2285,7 @@ class KachelLogbuch extends HTMLElement {
       this._card.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); auf(ev); } });
     }
     this._card.style.setProperty("--k-farbe", colorOf(COLORS[this._c.color] ? this._c.color : "green"));
-    this._prot = this._c.layout === "protokoll" || Array.isArray(this._c.entities);
+    this._prot = this._c.layout === "protokoll" || Array.isArray(this._c.entities) || !!this._c.domain;
     this._ids = [...new Set([this._c.entity, ...(this._c.entities || [])].filter(Boolean))];
     this._card.classList.toggle("protokoll", this._prot);
     this._rows = this._sig = this._key = this._ev = this._alle = undefined;
@@ -2357,7 +2357,14 @@ class KachelLogbuch extends HTMLElement {
   }
   /* ---------- Protokoll: Einträge aus dem Logbuch von Home Assistant, mit Auslöser (Benutzer, Automation) ---------- */
   /* expand: Gruppen (z. B. Licht Wohnbereich) durch ihre einzelnen Lampen ersetzen */
-  _alleIds() { return this._c.expand ? gruppeAuf(this._hass, this._ids) : this._ids; }
+  _alleIds() {
+    const h = this._hass;
+    if (this._c.domain) {   // alle Geräte eines Bereichs, z. B. alle Lampen im Haus (ohne Gruppen)
+      const doms = [].concat(this._c.domain);
+      return Object.values(h?.states || {}).filter((x) => doms.includes(domainOf(x.entity_id)) && !Array.isArray(x.attributes.entity_id) && !x.attributes.is_hue_group && !h.entities?.[x.entity_id]?.hidden).map((x) => x.entity_id);
+    }
+    return this._c.expand ? gruppeAuf(h, this._ids) : this._ids;
+  }
   async _ladenProt() {
     const h = this._hass, ids = (this._alle = this._alleIds()).filter((id) => h?.states[id]);
     if (h?.callWS && !this._ziele) lbZiele(h).then((z) => { this._ziele = z; this._sig = undefined; this._zeichnen(); });
@@ -2404,7 +2411,7 @@ class KachelLogbuch extends HTMLElement {
     const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const ids = this._alle || this._ids, mehrere = ids.length > 1;
     let html;
-    if (!this._ids.some((id) => h.states[id])) html = `<div class="leer">Entität nicht gefunden</div>`;
+    if (!ids.some((id) => h.states[id])) html = `<div class="leer">Entität nicht gefunden</div>`;
     else if (!this._ev) html = `<div class="leer">Wird geladen …</div>`;
     else {
       // Dauer: bis zum nächsten Zustand derselben Entität
