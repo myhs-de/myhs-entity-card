@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.74.0";
+const VERSION = "1.75.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -2165,6 +2165,8 @@ ha-card{display:block;box-sizing:border-box;overflow:hidden;padding:4px 0;border
 ha-card.protokoll{padding:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;cursor:default}
 .protokoll .tag{font-size:14px;line-height:18px;margin:16px 2px 9px;opacity:.9}
 .protokoll .tag:first-child{margin-top:2px}
+.protokoll .kopf{font-size:18px;line-height:23px;font-weight:var(--myhs-font-weight-strong,600);margin:2px 2px 4px;overflow-wrap:anywhere}
+.protokoll .kopf+.tag{margin-top:4px}
 .eintrag{display:flex;gap:14px;padding:11px 14px;margin-bottom:8px;border-radius:var(--ha-card-border-radius,12px);cursor:pointer;
   background:var(--ha-card-background,var(--card-background-color));box-shadow:var(--ha-card-box-shadow,none)}
 .eintrag:last-child{margin-bottom:0}
@@ -2192,6 +2194,7 @@ class KachelLogbuch extends HTMLElement {
       { name: "entity", selector: { entity: {} } },
       { name: "layout", selector: { select: { mode: "dropdown", options: [{ value: "kompakt", label: "Kompakt (Liste)" }, { value: "protokoll", label: "Protokoll (wie Loxone)" }] } } },
       { name: "entities", selector: { entity: { multiple: true } } },
+      { name: "headline", selector: { boolean: {} } },
       { type: "grid", name: "", schema: [
         { name: "hours", selector: { select: { mode: "dropdown", options: [[24, "24 Stunden"], [48, "2 Tage"], [168, "7 Tage"]].map(([v, label]) => ({ value: String(v), label })) } } },
         { name: "entries", selector: { number: { min: 1, max: 20, step: 1, mode: "box" } } }] },
@@ -2372,6 +2375,16 @@ class KachelLogbuch extends HTMLElement {
           return `${kopf}<div class="eintrag" data-id="${esc(e.entity_id)}"><div class="zeit">${esc(d.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit", second: "2-digit" }))}</div><div class="inhalt"><div class="haupt">${was}${quelle}</div>${neben ? `<div class="neben">${esc(neben)}</div>` : ""}</div></div>`;
         }).join("");
       }
+    }
+    const hl = this._c.headline;
+    if (hl) {   // „Gerät • Raum“ über der Liste
+      let t = typeof hl === "string" ? hl : "";
+      if (!t) {
+        const id = this._ids[0], en = h.entities?.[id], dv = en?.device_id && h.devices?.[en.device_id];
+        const raum = h.areas?.[en?.area_id || dv?.area_id]?.name;
+        t = [this._name(id), raum].filter(Boolean).join(" • ");
+      }
+      html = `<div class="kopf">${esc(t)}</div>` + html;
     }
     if (html === this._sig) return;
     this._sig = html;
