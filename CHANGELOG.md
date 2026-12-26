@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.95.1
+
+- Breite Audio-Kachel: Cover oben und Buttons unten mit demselben Abstand zum Rand wie die Buttons der übrigen Kacheln (9,6 px, wächst mit), Abstand zwischen den Buttons 5,2 px, Höhe wie eine normale Kachel
+
 ## 1.95.0
 
 - Breite Audio-Kachel (MYHS Mediaplayer) wächst im selben Verhältnis wie eine halbe Kachel daneben (Schrift, Cover, Buttons, Abstände), damit beide zusammenpassen

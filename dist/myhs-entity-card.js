@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.95.0";
+const VERSION = "1.95.1";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -395,15 +395,15 @@ ha-card.bright:not(.popup) button.toggle:not(.on) .knob{background:#9e9e9e}
 /* Breite Audio-Kachel (ganze Zeile): wächst im selben Verhältnis wie eine halbe Kachel daneben, damit beide zusammenpassen */
 ha-card.player.tight:not(.popup){container-type:inline-size;--k-s:min(calc((100cqw - var(--ha-section-grid-column-gap,8px)) / 336), 1.06px);
   --k-name-d:calc(15.5 * var(--k-s));--k-btn-d:calc(38.3 * var(--k-s));--k-klein:calc(12 * var(--k-s))}
-ha-card.player.tight:not(.popup) .content{padding:calc(12 * var(--k-s)) calc(14 * var(--k-s)) calc(10 * var(--k-s));gap:calc(14 * var(--k-s))}
-ha-card.player.tight:not(.popup) .icon{width:calc(56 * var(--k-s));height:calc(56 * var(--k-s));border-radius:calc(12 * var(--k-s));--mdc-icon-size:calc(34 * var(--k-s))}
+ha-card.player.tight:not(.popup) .content{padding:calc(9.6 * var(--k-s)) calc(9.6 * var(--k-s)) calc(6.2 * var(--k-s));gap:calc(12 * var(--k-s))}
+ha-card.player.tight:not(.popup) .icon{margin-left:0;width:calc(52 * var(--k-s));height:calc(52 * var(--k-s));border-radius:calc(12 * var(--k-s));--mdc-icon-size:calc(34 * var(--k-s))}
 ha-card.player.tight:not(.popup) .name{line-height:calc(20.4 * var(--k-s))}
 ha-card.player.tight:not(.popup) .sub{font-size:calc(12 * var(--k-s));line-height:calc(16.2 * var(--k-s))}
-ha-card.player.tight:not(.popup) .bar{margin:0 calc(16 * var(--k-s)) calc(14 * var(--k-s));height:calc(3 * var(--k-s))}
+ha-card.player.tight:not(.popup) .bar{margin:0 calc(9.6 * var(--k-s)) calc(10 * var(--k-s));height:calc(3 * var(--k-s))}
 ha-card.player.tight:not(.popup) .seek .bar{margin-bottom:0}
-ha-card.player.tight:not(.popup) .time{padding:calc(5 * var(--k-s)) calc(16 * var(--k-s)) calc(2 * var(--k-s));font-size:calc(11 * var(--k-s))}
-ha-card.player.tight:not(.popup) :is(.foot,.extra){padding:0 calc(14 * var(--k-s)) calc(12 * var(--k-s));gap:calc(16 * var(--k-s))}
-ha-card.player.tight:not(.popup) .foot .buttons{gap:calc(8 * var(--k-s))}
+ha-card.player.tight:not(.popup) .time{padding:calc(4 * var(--k-s)) calc(9.6 * var(--k-s)) calc(2 * var(--k-s));font-size:calc(11 * var(--k-s))}
+ha-card.player.tight:not(.popup) :is(.foot,.extra){padding:0 calc(9.6 * var(--k-s)) calc(9.6 * var(--k-s));gap:calc(16 * var(--k-s))}
+ha-card.player.tight:not(.popup) .foot .buttons{gap:calc(5.2 * var(--k-s))}
 ha-card.player.tight:not(.popup) :is(.foot,.extra) :is(button,.source),ha-card.player.tight:not(.popup) .vol{--mdc-icon-size:calc(20 * var(--k-s))}
 ha-card.tight:not(.popup):not(.row):not(.player) button.toggle .knob{left:calc(6.3 * var(--k-s));top:calc(6.1 * var(--k-s));width:calc(8 * var(--k-s));height:calc(100% - 12.2 * var(--k-s));border-radius:calc(3.95 * var(--k-s));box-shadow:0 0 0 calc(1.74 * var(--k-s)) rgba(255,255,255,.4)}
 ha-card.tight:not(.popup):not(.row):not(.player) button.toggle.on .knob{box-shadow:0 0 0 calc(1.74 * var(--k-s)) rgba(var(--k-rgb),.4);transform:translateX(calc(var(--k-btn) - 20.6 * var(--k-s)))}
