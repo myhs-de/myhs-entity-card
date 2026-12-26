@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.94.1
+
+- Breite Audio-Kachel (MYHS Mediaplayer) skaliert nicht mehr mit, andere Kacheln über die ganze Breite höchstens 6 %
+
 ## 1.94.0
 
 - Vertikale Kacheln: alle Abstände skalieren mit (auch Innenrand rechts, Lage der Soll-Temperatur, Symbole in den Buttons), Bezugsbreite 168 px statt 172,2 px: alles wirkt rund 2,5 % größer als die Vorlage
