@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.86.1
+
+- Seiten: Schalter-Pille nach Vorlage verkleinert (8 × 26,1 px, Rand 1,74 px), Rand beim ausgeschalteten Schalter wie in der Vorlage
+
 ## 1.86.0
 
 - Seiten: Schrift 12 / 15,5 px (Averta wirkt damit mindestens so groß wie die Vorlage), Lage von Name, Zustand und Raumname neu nachgemessen

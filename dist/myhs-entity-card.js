@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.86.0";
+const VERSION = "1.86.1";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -372,8 +372,9 @@ ha-card.bright:not(.popup) .buttons :is(button,.source)::before,ha-card.bright:n
 ha-card:not(.popup) .buttons button:active::before{opacity:.45}
 ha-card:not(.popup) .buttons button.toggle~.source.narrow{margin-left:0}
 /* Schalter: schmale Pille mit Rand, ein = Farbe rechts, aus = weiß links */
-ha-card:not(.popup) button.toggle .knob{left:4.5px;top:3px;width:11px;height:calc(100% - 6px);border-radius:5.5px;background:#fff;box-shadow:0 0 0 1.5px rgba(255,255,255,.35)}
-ha-card:not(.popup) button.toggle.on .knob{background:rgb(var(--k-rgb));box-shadow:0 0 0 1.5px rgba(var(--k-rgb),.4);transform:translateX(calc(var(--k-btn) - 20px))}
+/* Maße nach Vorlage: Füllung 8 × 26,1 px, Rand 1,74 px, 6,3 px vom Button-Rand */
+ha-card:not(.popup) button.toggle .knob{left:6.3px;top:6.1px;width:8.0px;height:calc(100% - 12.2px);border-radius:3.95px;background:#fff;box-shadow:0 0 0 1.74px rgba(255,255,255,.4)}
+ha-card:not(.popup) button.toggle.on .knob{background:rgb(var(--k-rgb));box-shadow:0 0 0 1.74px rgba(var(--k-rgb),.4);transform:translateX(calc(var(--k-btn) - 20.6px))}
 ha-card.bright:not(.popup) button.toggle:not(.on) .knob{background:#9e9e9e}
 `;
 
