@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.96.3
+
+- Breite Audio-Kachel: Cover beginnt genau dort, wo in den Kacheln das Symbol beginnt; Buttons unten exakt so breit wie bei einer halben Kachel mit drei Buttons
+
 ## 1.96.2
 
 - Breite Audio-Kachel: auf den Seiten genau so hoch wie eine normale Kachel daneben (misst ihre Breite selbst), Buttons unten an exakt derselben Stelle; Cover etwas kleiner und mehr Abstand zwischen Cover/Text und Fortschrittslinie

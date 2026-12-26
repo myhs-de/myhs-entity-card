@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.96.2";
+const VERSION = "1.96.3";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -399,7 +399,7 @@ ha-card.player.tight:not(.popup) .content{flex:none}
 ha-card.player.tight:not(.popup) .seek{margin:auto 0 0;padding-top:calc(6 * var(--k-s))}
 ha-card.player.tight:not(.popup){container-type:inline-size;--k-s:min(calc((100cqw - var(--ha-section-grid-column-gap,8px)) / 324), 1.15px);
   --k-name-d:calc(15.5 * var(--k-s));--k-btn-d:calc(38.3 * var(--k-s));--k-klein:calc(12 * var(--k-s))}
-ha-card.player.tight:not(.popup) .content{padding:calc(9.6 * var(--k-s)) calc(9.6 * var(--k-s)) calc(6.2 * var(--k-s));gap:calc(12 * var(--k-s))}
+ha-card.player.tight:not(.popup) .content{padding:calc(13 * var(--k-s)) calc(9.6 * var(--k-s)) calc(5.4 * var(--k-s)) calc(10.5 * var(--k-s));gap:calc(12 * var(--k-s))}   /* Cover genau dort, wo in den Kacheln das Symbol beginnt */
 ha-card.player.tight:not(.popup) .icon{margin-left:0;width:calc(48 * var(--k-s));height:calc(48 * var(--k-s));border-radius:calc(12 * var(--k-s));--mdc-icon-size:calc(34 * var(--k-s))}
 ha-card.player.tight:not(.popup) .name{line-height:calc(20.4 * var(--k-s))}
 ha-card.player.tight:not(.popup) .sub{font-size:calc(12 * var(--k-s));line-height:calc(15.4 * var(--k-s))}
@@ -408,7 +408,8 @@ ha-card.player.tight:not(.popup) .seek .bar{margin-bottom:0}
 ha-card.player.tight:not(.popup) .time{padding:calc(4 * var(--k-s)) calc(9.6 * var(--k-s)) calc(2 * var(--k-s));font-size:calc(11 * var(--k-s))}
 ha-card.player.tight:not(.popup) :is(.foot,.extra){padding:0 calc(9.6 * var(--k-s)) calc(9.6 * var(--k-s));gap:calc(16 * var(--k-s))}
 ha-card.player.tight:not(.popup) .foot .buttons{gap:calc(5.2 * var(--k-s))}
-ha-card.player.tight:not(.popup).vb .foot button{flex:0 0 calc(var(--k-btn) * 1.3)}   /* so breit wie die Buttons einer Kachel mit drei Buttons */
+ha-card.player.tight:not(.popup).vb .foot button{flex:0 0 calc(44.13 * var(--k-s))}   /* genau so breit wie die Buttons einer halben Kachel mit drei Buttons: (162 − 2 × 9,6 − 2 × 5,2) / 3 */
+ha-card.player.tight:not(.popup) .icon img{width:100%;height:100%;margin:0}
 ha-card.player.tight:not(.popup) :is(.foot,.extra) :is(button,.source),ha-card.player.tight:not(.popup) .vol{--mdc-icon-size:calc(20 * var(--k-s))}
 ha-card.tight:not(.popup):not(.row):not(.player) button.toggle .knob{left:calc(6.3 * var(--k-s));top:calc(6.1 * var(--k-s));width:calc(8 * var(--k-s));height:calc(100% - 12.2 * var(--k-s));border-radius:calc(3.95 * var(--k-s));box-shadow:0 0 0 calc(1.74 * var(--k-s)) rgba(255,255,255,.4)}
 ha-card.tight:not(.popup):not(.row):not(.player) button.toggle.on .knob{box-shadow:0 0 0 calc(1.74 * var(--k-s)) rgba(var(--k-rgb),.4);transform:translateX(calc(var(--k-btn) - 20.6 * var(--k-s)))}
