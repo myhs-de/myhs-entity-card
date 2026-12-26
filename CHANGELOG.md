@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.93.1
+
+- Ausgleich für den Rand zum Handyrand aus 1.93.0 wieder entfernt: Inhalt skaliert wieder nur im Verhältnis zur Kachelbreite (wie 1.92.0)
+
 ## 1.93.0
 
 - Vertikale Kacheln am Handy: Ist der Rand zum Handyrand im Theme kleiner als in der Vorlage (13,9 px), rückt der Inhalt um die Differenz nach innen. Symbol, Text und Buttons stehen damit immer an derselben Stelle wie in der Vorlage, egal wie nah die Kacheln am Rand sind

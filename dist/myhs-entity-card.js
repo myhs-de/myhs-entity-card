@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.93.0";
+const VERSION = "1.93.1";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -358,25 +358,21 @@ ha-card:not(.popup):not(.flip) .name{line-height:20.4px}
 ha-card:not(.popup):not(.flip) .state{line-height:16px;padding:0;margin:0}
 /* Vertikale Kacheln auf den Seiten: alles wächst im selben Verhältnis mit der Kachelbreite (Vorlage 172,2 px breit):
    Schrift, Symbol, Buttons, Abstände und damit auch die Höhe. Bei 172,2 px genau die Maße der Vorlage */
-/* --k-o: Ist der Rand zum Handyrand im Theme kleiner als in der Vorlage (13,9 px), rückt der Inhalt um die Differenz nach innen.
-   So stehen Symbol, Text und Buttons immer an derselben Stelle wie in der Vorlage, egal wie weit die Kacheln am Rand stehen */
-ha-card.tight:not(.popup):not(.row){--k-o:0px}
-@media (max-width:600px){ha-card.tight:not(.popup):not(.row){--k-o:max(0px,calc(13.9px - var(--ha-view-sections-narrow-column-gap,8px)))}}
 ha-card.tight:not(.popup):not(.row){container-type:inline-size;--k-s:calc(100cqw / 172.2);
   --k-icon-d:calc(26 * var(--k-s));--k-name-d:calc(15.5 * var(--k-s));--k-btn-d:calc(38.3 * var(--k-s));--k-klein:calc(12 * var(--k-s))}
-ha-card.tight:not(.popup):not(.row) .icon{width:calc(36 * var(--k-s));height:calc(36 * var(--k-s));margin-left:calc(5.5 * var(--k-s) - 8px + var(--k-o))}
+ha-card.tight:not(.popup):not(.row) .icon{width:calc(36 * var(--k-s));height:calc(36 * var(--k-s));margin-left:calc(5.5 * var(--k-s) - 8px)}
 ha-card.tight:not(.popup):not(.row) .temp{font-size:calc(30 * var(--k-s))}
 ha-card.tight:not(.popup):not(.row) .content{padding-top:calc(8 * var(--k-s));padding-bottom:calc(8.82 * var(--k-s))}
 ha-card.tight:not(.popup):not(.row):has(.buttons:empty) .content{padding-bottom:calc(7.92 * var(--k-s))}
-ha-card.tight:not(.popup):not(.row) .info{margin-top:calc(4.55 * var(--k-s));padding:0 calc(6px + var(--k-o)) 0 calc(9.5 * var(--k-s) - 8px + var(--k-o))}
+ha-card.tight:not(.popup):not(.row) .info{margin-top:calc(4.55 * var(--k-s));padding:0 6px 0 calc(9.5 * var(--k-s) - 8px)}
 ha-card.tight.flip:not(.popup):not(.row) .name{line-height:calc(17.03 * var(--k-s))}
 ha-card.tight.flip:not(.popup):not(.row) .state{line-height:calc(20.4 * var(--k-s))}
 ha-card.tight:not(.popup):not(.row):not(.flip) .name{line-height:calc(20.4 * var(--k-s))}
 ha-card.tight:not(.popup):not(.row):not(.flip) .state{line-height:calc(16 * var(--k-s))}
-ha-card.tight:not(.popup):not(.row) .buttons{padding:0 calc(9.6 * var(--k-s) + var(--k-o)) calc(9.6 * var(--k-s));gap:calc(5.2 * var(--k-s))}
+ha-card.tight:not(.popup):not(.row) .buttons{padding:0 calc(9.6 * var(--k-s)) calc(9.6 * var(--k-s));gap:calc(5.2 * var(--k-s))}
 ha-card.tight:not(.popup):not(.row) .buttons :is(button,.source){--mdc-icon-size:calc(20 * var(--k-s))}
 ha-card.tight:not(.popup):not(.row) .source .moods{width:calc(22 * var(--k-s));height:calc(21 * var(--k-s))}
-ha-card.tight:not(.popup):not(.row) .corner{top:calc(12.7 * var(--k-s));right:calc(10.6 * var(--k-s) + var(--k-o));font-size:calc(12 * var(--k-s))!important;line-height:calc(14.4 * var(--k-s))!important;padding:0;margin:0}   /* auch gegen eine Größe aus dem Theme */
+ha-card.tight:not(.popup):not(.row) .corner{top:calc(12.7 * var(--k-s));right:calc(10.6 * var(--k-s));font-size:calc(12 * var(--k-s))!important;line-height:calc(14.4 * var(--k-s))!important;padding:0;margin:0}   /* auch gegen eine Größe aus dem Theme */
 ha-card.row:not(.popup){height:62.6px!important}
 ha-card.row:not(.popup) .info{padding:2.61px 10px 0 13px}
 ha-card.row.flip:not(.popup) .name{line-height:15.18px}
