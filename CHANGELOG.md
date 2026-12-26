@@ -1,8 +1,12 @@
 # Änderungen – MYHS Entity Card
 
+## 1.90.1
+
+- Eckenradius wieder nur aus dem Theme (`ha-card-border-radius`), ohne Theme-Wert 13 px; im Editor je Kachel änderbar
+
 ## 1.90.0
 
-- Kacheln auf den Seiten standardmäßig mit 13 px Eckenradius (im Editor je Kachel oder im Theme mit `myhs-tile-radius` änderbar)
+- Kacheln auf den Seiten standardmäßig mit 13 px Eckenradius
 
 ## 1.89.0
 

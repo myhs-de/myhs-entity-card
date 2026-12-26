@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.90.0";
+const VERSION = "1.90.1";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -350,7 +350,7 @@ ha-card:not(.popup).player.tight .sub{line-height:16.2px}
    (Kachel 142,6 px hoch, ohne Buttons 93,9; horizontal 62,6; Buttons 38,3 px, 5,2 px Abstand; Schrift 12 / 15,5 px: Averta wirkt so gleich groß wie die Schrift der Vorlage) */
 ha-card{--k-icon-d:28px;--k-name-d:16px;--k-btn-d:42px}
 ha-card.row{--k-icon-d:24px;--k-btn-d:36px}
-ha-card:not(.popup){border-radius:var(--k-rad,var(--myhs-tile-radius,13px))}   /* Kacheln auf den Seiten: 13 px, außer im Editor oder Theme anders */
+ha-card{border-radius:var(--k-rad,var(--ha-card-border-radius,13px))}   /* Eckenradius nur aus dem Theme (ha-card-border-radius), ohne Theme-Wert 13 px; im Editor je Kachel änderbar */
 ha-card:not(.popup){--k-icon-d:26px;--k-name-d:15.5px;--k-btn-d:38.3px;--k-klein:12px;--k-mehr:0px}   /* kleine Zeile fest wie die Vorlage, unabhängig vom Theme */
 /* Seitliche Abstände wachsen mit der Kachelbreite (Vorlage: 172,2 px breit), damit Symbol, Text und Buttons
    bei breiteren Kacheln nicht an den Rand rücken. Höhen bleiben fest */
@@ -2839,7 +2839,7 @@ const LABELS = {
 const HELP = {
   glow_strength: "Leer lassen = Wert aus dem Theme (myhs-card-glow). Wirkt nur mit „Farbverlauf, wenn aktiv“. Rote Warnungen behalten ihre Stärke.",
   light_strength: "Leer lassen = Wert aus dem Theme (myhs-card-light). 0 = einfarbige Kachel.",
-  border_radius: "Leer lassen = 13 px auf den Seiten (im Theme änderbar mit myhs-tile-radius), in Pop-ups ha-card-border-radius.",
+  border_radius: "Leer lassen = Wert aus dem Theme (ha-card-border-radius), ohne Theme-Wert 13 px.",
   scenes: "Tipp auf die Kachel startet nur diese Stimmung und schaltet die übrigen Räume aus. Das Plus erscheint, wenn in einem anderen Raum schon eine Stimmung läuft.",
   entities: "Leer lassen = Mitglieder der Gruppe. {n} im Text steht für die Anzahl, {g} für alle. Buttons lassen sich im Code-Editor unter „buttons“ eintragen.",
   mood_entity: "Bei Hue die Auswahl „Szene“ des Raums (select). Adaptive Lighting: den Schalter switch.adaptive_lighting_… wählen, dann steht „Adaptiv“ da. Es zählt die erste Quelle in der Liste, die gerade aktiv ist.",
