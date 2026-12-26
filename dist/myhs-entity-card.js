@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.77.0";
+const VERSION = "1.78.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -2179,6 +2179,22 @@ ha-card.protokoll{padding:0;background:none;-webkit-backdrop-filter:none;backdro
 .neben b{font-weight:var(--myhs-font-weight-strong,600)}
 .protokoll .leer{padding:12px 14px;line-height:18px;white-space:normal;border-radius:var(--ha-card-border-radius,12px);background:var(--ha-card-background,var(--card-background-color))}
 `;
+/* Mitglieder einer Gruppe: Licht-/Helfer-Gruppen haben entity_id, Hue-Räume und -Zonen nur „lights“ mit Namen.
+   Verschachtelte Gruppen (Licht Zentral → Räume → Lampen) werden bis zu den einzelnen Lampen aufgelöst. */
+const gruppeAuf = (h, start) => {
+  const out = [], auf = (id, tiefe) => {
+    const a = h?.states[id]?.attributes || {};
+    let m = Array.isArray(a.entity_id) ? a.entity_id : null;
+    if (!m && Array.isArray(a.lights) && domainOf(id) === "light") {
+      const namen = new Map(Object.values(h.states).filter((x) => x.entity_id.startsWith("light.") && !x.attributes.is_hue_group).map((x) => [x.attributes.friendly_name, x.entity_id]));
+      m = a.lights.map((n) => namen.get(n)).filter(Boolean);
+    }
+    if (tiefe < 4 && m?.length) m.forEach((x) => auf(x, tiefe + 1)); else if (h?.states[id] && !out.includes(id)) out.push(id);
+  };
+  [].concat(start).forEach((id) => auf(id, 0));
+  return out;
+};
+
 /* Ziele im Dashboard: Pop-up je Gerät (Hash), Ansichten (Favoriten je Benutzer, Automatik). Einmal je Dashboard laden */
 const LB_ZIELE = {};
 const lbZiele = (h) => {
@@ -2234,6 +2250,7 @@ class KachelLogbuch extends HTMLElement {
       { name: "layout", selector: { select: { mode: "dropdown", options: [{ value: "kompakt", label: "Kompakt (Liste)" }, { value: "protokoll", label: "Protokoll (wie Loxone)" }] } } },
       { name: "entities", selector: { entity: { multiple: true } } },
       { name: "headline", selector: { boolean: {} } },
+      { name: "expand", selector: { boolean: {} } },
       { type: "grid", name: "", schema: [
         { name: "hours", selector: { select: { mode: "dropdown", options: [[24, "24 Stunden"], [48, "2 Tage"], [168, "7 Tage"]].map(([v, label]) => ({ value: String(v), label })) } } },
         { name: "entries", selector: { number: { min: 1, max: 20, step: 1, mode: "box" } } }] },
@@ -2271,7 +2288,7 @@ class KachelLogbuch extends HTMLElement {
     this._prot = this._c.layout === "protokoll" || Array.isArray(this._c.entities);
     this._ids = [...new Set([this._c.entity, ...(this._c.entities || [])].filter(Boolean))];
     this._card.classList.toggle("protokoll", this._prot);
-    this._rows = this._sig = this._key = this._ev = undefined;
+    this._rows = this._sig = this._key = this._ev = this._alle = undefined;
     this._zeichnen();
     if (this.isConnected) this._laden();
   }
@@ -2280,7 +2297,7 @@ class KachelLogbuch extends HTMLElement {
       const alt = this._hass;
       this._hass = h;
       if (!this._ev) { if (this.isConnected) this._laden(); return; }
-      if (alt && this._ids.some((id) => alt.states[id] !== h.states[id])) { clearTimeout(this._neu); this._neu = setTimeout(() => this._laden(), 1500); }
+      if (alt && (this._alle || this._ids).some((id) => alt.states[id] !== h.states[id])) { clearTimeout(this._neu); this._neu = setTimeout(() => this._laden(), 1500); }
       return;
     }
     const alt = this._st;
@@ -2339,8 +2356,10 @@ class KachelLogbuch extends HTMLElement {
     return `${d} ${d === 1 ? "Tag" : "Tage"}${h % 24 ? ` ${h % 24} Std.` : ""}`;
   }
   /* ---------- Protokoll: Einträge aus dem Logbuch von Home Assistant, mit Auslöser (Benutzer, Automation) ---------- */
+  /* expand: Gruppen (z. B. Licht Wohnbereich) durch ihre einzelnen Lampen ersetzen */
+  _alleIds() { return this._c.expand ? gruppeAuf(this._hass, this._ids) : this._ids; }
   async _ladenProt() {
-    const h = this._hass, ids = this._ids.filter((id) => h?.states[id]);
+    const h = this._hass, ids = (this._alle = this._alleIds()).filter((id) => h?.states[id]);
     if (h?.callWS && !this._ziele) lbZiele(h).then((z) => { this._ziele = z; this._sig = undefined; this._zeichnen(); });
     if (!h?.callWS || !ids.length) { this._zeichnen(); return; }
     const key = this._key = {};
@@ -2383,13 +2402,13 @@ class KachelLogbuch extends HTMLElement {
   _zeichnenProt() {
     const h = this._hass, lang = h.locale?.language, std = this._stunden(), filt = this._c.state_filter;
     const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    const mehrere = this._ids.length > 1;
+    const ids = this._alle || this._ids, mehrere = ids.length > 1;
     let html;
     if (!this._ids.some((id) => h.states[id])) html = `<div class="leer">Entität nicht gefunden</div>`;
     else if (!this._ev) html = `<div class="leer">Wird geladen …</div>`;
     else {
       // Dauer: bis zum nächsten Zustand derselben Entität
-      const alle = this._ev.filter((e) => e.entity_id && this._ids.includes(e.entity_id)).sort((a, b) => a.when - b.when), naechst = new Map(), letzt = {};
+      const alle = this._ev.filter((e) => e.entity_id && ids.includes(e.entity_id)).sort((a, b) => a.when - b.when), naechst = new Map(), letzt = {};
       for (const e of alle) {
         if (e.state === undefined || GONE.includes(e.state)) continue;
         if (letzt[e.entity_id]) naechst.set(letzt[e.entity_id], e.when);
@@ -3087,9 +3106,15 @@ class KachelFavoriten extends HTMLElement {
   async _build() {
     const h = this._hass, c = this._c;
     if (!h || !c) return;
+    const ents = h.entities || {}, devs = h.devices || {};
+    if (c.group) {   // alle einzelnen Geräte einer Gruppe, z. B. die Lampen von „Licht Wohnbereich“
+      const ids = new Set(gruppeAuf(h, c.group)), name = (id) => h.states[id]?.attributes.friendly_name || id;
+      const list = [...ids].map((id) => ({ id, type: this._type(id) })).filter((x) => x.type).sort((a, b) => name(a.id).localeCompare(name(b.id), "de"));
+      return this._show(list, "Keine Geräte in dieser Gruppe gefunden");
+    }
     const label = await this._labelId();
     if (!label) return this._show([], "Bitte im Editor ein Label auswählen");
-    const ents = h.entities || {}, devs = h.devices || {}, ids = new Set();
+    const ids = new Set();
     for (const [id, e] of Object.entries(ents)) if (e.labels?.includes(label) && !e.hidden) ids.add(id);
     for (const [did, d] of Object.entries(devs)) {
       if (!d.labels?.includes(label)) continue;
