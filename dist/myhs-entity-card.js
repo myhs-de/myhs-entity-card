@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.76.1";
+const VERSION = "1.76.2";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -2197,7 +2197,7 @@ const lbZiele = (h) => {
       if (o.type === "custom:myhs-popup-card" && o.hash) {
         hashes.add(o.hash);
         const kopf = (o.cards || []).find((c) => c?.type === "custom:myhs-header-card");
-        if (kopf?.title !== "Aktivität") {
+        if (!/^Aktivität/.test(kopf?.title || "")) {   // „Aktivität“ / „Aktivitätsprotokoll“ = Verlauf-Untermenü
           const k = kopf?.items?.[0]?.entity;
           if (k && !haupt.has(k)) haupt.set(k, o.hash);
           const alle = ents((o.cards || []).filter((c) => c !== kopf), []);
