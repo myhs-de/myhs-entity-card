@@ -102,7 +102,7 @@ ha-card.glow{background:var(--k-gv),
 .temp .f small{font-size:1em;line-height:.78;opacity:.6;position:relative;top:-.14em}   /* Unterkante auf Höhe der Zahl */
 .info{width:100%;box-sizing:border-box;padding:0 8px;margin-top:7px;text-align:left}
 .info div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--primary-text-color)}
-/* Schrift wie in der Loxone-App: große Zeile Semibold (Averta 500; 600 würde als Bold gezeichnet), kleine Zeile Regular. Dicker: myhs-font-weight-strong: 700 im Theme */
+/* Schrift: große Zeile Semibold (Averta 500; 600 würde als Bold gezeichnet), kleine Zeile Regular. Dicker: myhs-font-weight-strong: 700 im Theme */
 .name{font-size:var(--k-name);font-weight:var(--myhs-font-weight-strong,500);line-height:var(--ha-line-height-normal,1.6);letter-spacing:0}
 .state{font-size:var(--k-state);font-weight:var(--ha-font-weight-normal,400);line-height:var(--ha-line-height-condensed,1.2);letter-spacing:0;opacity:var(--myhs-text-small,.75)}   /* kleine Zeile etwas zurückhaltender als die große */
 .buttons{position:relative;display:flex;gap:12px;padding:0 12px 12px;pointer-events:none}
@@ -129,7 +129,7 @@ ha-card:not(.row) .content{margin:var(--k-b) var(--k-b) 0}
 ha-card:not(.row) .buttons{margin:0 var(--k-b) var(--k-b)}
 /* Kompakt: weniger Höhe, Buttons bleiben gleich groß */
 /* Symbol, Name, Zustand, Raumname und Buttons 12 px vom Rand (links wie rechts, Symbol auch oben) */
-/* Senkrechte Abstände nach Loxone-Screenshots, umgerechnet auf 115 % Zoom: Symbol 12, große/kleine Zeile 10,7 auseinander, Buttons ab 97, Rand rundum 12 px */
+/* Senkrechte Abstände abgestimmt und umgerechnet auf 115 % Zoom: Symbol 12, große/kleine Zeile 10,7 auseinander, Buttons ab 97, Rand rundum 12 px */
 .tight .content{padding-top:8px;padding-bottom:9.8px}
 .tight.flip .content{padding-bottom:8.6px}
 .tight.flip .state{margin-top:1.2px}
@@ -2161,7 +2161,7 @@ ha-card{display:block;box-sizing:border-box;overflow:hidden;padding:4px 0;border
 .dauer{font-size:12px;line-height:15px;letter-spacing:0;opacity:.6}
 .wann{flex:none;font-size:13px;opacity:.8;font-variant-numeric:tabular-nums}
 .leer{padding:0 20px;font-size:14px;line-height:52px;opacity:.6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-/* Protokoll: wie das Aktivitätsprotokoll von Loxone, Datum als Zwischenzeile, jeder Eintrag eine eigene Karte */
+/* Protokoll: Aktivitätsprotokoll, Datum als Zwischenzeile, jeder Eintrag eine eigene Karte */
 ha-card.protokoll{padding:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;cursor:default}
 .protokoll .tag{font-size:14px;line-height:18px;margin:16px 2px 9px;opacity:.9}
 .protokoll .tag:first-child{margin-top:2px}
@@ -2247,7 +2247,7 @@ class KachelLogbuch extends HTMLElement {
   static schema() {
     return [
       { name: "entity", selector: { entity: {} } },
-      { name: "layout", selector: { select: { mode: "dropdown", options: [{ value: "kompakt", label: "Kompakt (Liste)" }, { value: "protokoll", label: "Protokoll (wie Loxone)" }] } } },
+      { name: "layout", selector: { select: { mode: "dropdown", options: [{ value: "kompakt", label: "Kompakt (Liste)" }, { value: "protokoll", label: "Protokoll (Karten mit Datum)" }] } } },
       { name: "entities", selector: { entity: { multiple: true } } },
       { name: "headline", selector: { boolean: {} } },
       { name: "expand", selector: { boolean: {} } },

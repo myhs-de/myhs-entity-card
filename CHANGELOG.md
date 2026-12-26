@@ -115,18 +115,18 @@
 
 ## 1.49.0
 
-- Vertikale Kacheln: Abstände innen nach der Loxone-App abgestimmt (umgerechnet auf 115 % Zoom). Etwas mehr Luft zwischen Name, Zustand und Buttons, Buttons 38 statt 42 px hoch, dadurch 1 px niedrigere Kacheln
+- Vertikale Kacheln: Abstände innen nach Vorlage abgestimmt (umgerechnet auf 115 % Zoom). Etwas mehr Luft zwischen Name, Zustand und Buttons, Buttons 38 statt 42 px hoch, dadurch 1 px niedrigere Kacheln
 - Raumname oben rechts bündig mit den Buttons
 
 ## 1.48.0
 
-- Vertikale Kacheln: Symbol, Text und Buttons stehen links auf einer Linie, wie in der Loxone-App. Die Buttons sitzen dafür 2 px weiter innen (auch rechts und unten), Symbol und Text 2 px weiter links
+- Vertikale Kacheln: Symbol, Text und Buttons stehen links auf einer Linie. Die Buttons sitzen dafür 2 px weiter innen (auch rechts und unten), Symbol und Text 2 px weiter links
 
 ## 1.47.0
 
-- Schrift wie in der Loxone-App (nach Screenshots gemessen): große Zeile überall Semibold statt Bold, kleine Zeile Regular ohne zusätzlichen Buchstabenabstand. Wem das zu dünn ist: `myhs-font-weight-strong: "700"` im Theme macht sie wieder fett
-- Kleine Zeile in voller Textfarbe statt abgeschwächt, Raumname oben rechts etwas heller, beides wie in Loxone
-- Horizontale Karten ohne Zustandszeile: Name in Regular, wie die Listen in der Loxone-App
+- Schrift neu abgestimmt: große Zeile überall Semibold statt Bold, kleine Zeile Regular ohne zusätzlichen Buchstabenabstand. Wem das zu dünn ist: `myhs-font-weight-strong: "700"` im Theme macht sie wieder fett
+- Kleine Zeile in voller Textfarbe statt abgeschwächt, Raumname oben rechts etwas heller
+- Horizontale Karten ohne Zustandszeile: Name in Regular
 - MYHS Stimmungen: Beschriftung 15 px Regular statt 14 px Bold
 
 ## 1.46.0
