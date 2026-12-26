@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.88.0
+
+- Farbverlauf ist jetzt optional: auf den Seiten standardmäßig aus. Wer ihn im Editor einschaltet („Farbverlauf (optional)“), bekommt den bisherigen Verlauf (12 % aktiv, 3 % hell wenn aus) oder die eigene Stärke aus den Reglern, unabhängig vom Theme. Pop-ups ohne eigene Angabe bleiben wie bisher
+
 ## 1.87.0
 
 - Editor: im Abschnitt mit den Größen drei neue Regler je Kachel: „Farbverlauf, wenn aktiv (Stärke)“ (`glow_strength`, 0–40 %), „Heller Verlauf, wenn aus (Stärke)“ (`light_strength`, 0–10 %) und „Eckenradius“ (`border_radius`, px). Leer = Wert aus dem Theme

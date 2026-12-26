@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.87.0";
+const VERSION = "1.88.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -69,7 +69,7 @@ for (const t of ["pointerdown", "touchstart"]) window.addEventListener?.(t, () =
 /* ---------- Standardwerte ---------- */
 const LOOK = {
   layout: "vertical", headline: "name", show_area: false, corner: "none", compact: true, button_style: "native",
-  show_picture: true, show_name: true, show_state: true, glow: true, haptic: true, percent_on_change: false,
+  show_picture: true, show_name: true, show_state: true, glow: false, haptic: true, percent_on_change: false,
   icon_size: 28, name_size: 16, state_size: 12, button_height: 42,
 };
 
@@ -701,15 +701,22 @@ class KachelBase extends HTMLElement {
     s.setProperty("--k-rgb", rgbOf(base));
     s.setProperty("--k-gl", base === "red" ? "var(--myhs-card-glow-alert,.32)" : "var(--myhs-card-glow,.12)");   // Warnungen kräftig, alles andere ruhig
     // Eigene Werte aus dem Editor gehen vor dem Theme: Verlauf aktiv/aus und Eckenradius
-    const rw = this._raw;
-    if (rw.glow_strength != null && rw.glow_strength !== "" && base !== "red") s.setProperty("--k-gl", String(Number(rw.glow_strength) / 100));
-    if (rw.light_strength != null && rw.light_strength !== "") s.setProperty("--myhs-card-light", String(Number(rw.light_strength) / 100)); else s.removeProperty("--myhs-card-light");
+    // Verlauf ist optional: auf den Seiten nur, wenn „Farbverlauf“ eingeschaltet ist (dann eigene Stärke oder 12 % / 3 %),
+    // in Pop-ups ohne eigene Angabe wie bisher nach Theme
+    const rw = this._raw, popup = this._card.classList.contains("popup"), own = rw.glow !== undefined;
+    const glowOn = own ? !!c.glow : popup;
+    const setv = (v) => v != null && v !== "";
+    if (setv(rw.glow_strength) && base !== "red") s.setProperty("--k-gl", String(Number(rw.glow_strength) / 100));
+    else if (own && c.glow && base !== "red") s.setProperty("--k-gl", ".12");
+    if (setv(rw.light_strength)) s.setProperty("--myhs-card-light", String(Number(rw.light_strength) / 100));
+    else if (own && c.glow) s.setProperty("--myhs-card-light", ".03");
+    else s.removeProperty("--myhs-card-light");
     if (rw.border_radius != null && rw.border_radius !== "") s.setProperty("--ha-card-border-radius", `${rw.border_radius}px`); else s.removeProperty("--ha-card-border-radius");
     s.setProperty("--k-color", COLORS[key]
       ? (this.active(st) || glow ? colorOf(key) : "var(--state-inactive-color)") : themeColor(st));
-    this._card.classList.toggle("glow", !!(c.glow && glow));
-    this._card.classList.toggle("rest", !!c.glow && !glow);
-    this._card.classList.toggle("flat", !c.glow);
+    this._card.classList.toggle("glow", glowOn && !!glow);
+    this._card.classList.toggle("rest", glowOn && !glow);
+    this._card.classList.toggle("flat", !glowOn);
     e.tap.setAttribute("aria-label", name);
     const [big, small] = this.lines(st);
     e.name.textContent = big;
@@ -2065,7 +2072,7 @@ class KachelZentral extends KachelBase {
   static domains = [];
   static anyEntity = true;
   static color = "blue";
-  static defaults = { headline: "below", active_color_always: false, glow: true, buttons_when_active: false, button_style: "native" };
+  static defaults = { headline: "below", active_color_always: false, glow: false, buttons_when_active: false, button_style: "native" };
   static backgroundClear = 50;          // Transparenz der Buttons bei „Hintergrundfarbe“, solange nichts eingestellt ist
   _build() { this.classList.add("central"); super._build(); }
   // Home Assistant meldet hier, wo die Karte liegt: „grid“ = direkt im Abschnitt
@@ -2806,7 +2813,7 @@ const LABELS = {
   layout: "Anordnung", show_volume: "Leiser/Lauter anzeigen",
   entity: "Entität", name: "Name", icon: "Symbol", color: "Farbe", state_content: "Zustandsanzeige",
   tap_action: "Beim Antippen", hold_action: "Beim Gedrückthalten",
-  show_picture: "Bild statt Symbol (falls vorhanden)", show_state: "Zustand anzeigen", glow: "Farbverlauf, wenn aktiv",
+  show_picture: "Bild statt Symbol (falls vorhanden)", show_state: "Zustand anzeigen", glow: "Farbverlauf (optional)",
   haptic: "Haptisches Feedback", icon_size: "Symbolgröße", name_size: "Schriftgröße Name",
   glow_strength: "Farbverlauf, wenn aktiv (Stärke)", light_strength: "Heller Verlauf, wenn aus (Stärke)", border_radius: "Eckenradius",
   state_size: "Schriftgröße Zustand", button_height: "Button-Höhe",
@@ -2974,7 +2981,7 @@ class KachelEditor extends HTMLElement {
       const v = value[k];
       if (v === undefined || v === null || v === "" || (Array.isArray(v) && !v.length && k !== "state_content")) continue;
       const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-      if (k in base && same(v, base[k]) && !["button_height", "icon_size"].includes(k)) continue;
+      if (k in base && same(v, base[k]) && !["button_height", "icon_size", "glow"].includes(k)) continue;
       if (["button_height", "icon_size", "button_transparency"].includes(k) && !(k in this._config) && same(v, shown[k])) continue;
       if (k in auto && !(k in this._config) && same(v, shown[k])) continue;   // nur automatisch erkannt
       if (k === "color" && v === "auto") continue;
