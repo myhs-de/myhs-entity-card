@@ -33,7 +33,7 @@
 | MYHS Umschalter | `custom:myhs-toggle-card` | Schieber für Ein/Aus |
 | MYHS Sensor | `custom:myhs-sensor-card` | Messwerte mit Warngrenzen, Auswahlfelder und Updates |
 | MYHS Verlauf | `custom:myhs-history-card` | Wert mit Kurve, von 6 Stunden bis 30 Tage |
-| MYHS Logbuch | `custom:myhs-logbook-card` | Wann ein Gerät ein- und ausgeschaltet wurde und wie lange. Mit `layout: protokoll` als Aktivitätsprotokoll wie bei Loxone: Datum, Uhrzeit, wer oder welche Automation geschaltet hat; mehrere Geräte mit `entities`, `state_filter` blendet Zustände aus, `headline: true` zeigt „Gerät • Raum“ darüber (oder eigener Text). Tippen öffnet das Pop-up des Geräts, der Benutzer das Pop-up `#anwesenheitzentral` (oder `user_path`, sonst Ansicht `favoriten-<vorname>`), die Automation ihr Aktivität-Pop-up bzw. die Ansicht `automationen` |
+| MYHS Logbuch | `custom:myhs-logbook-card` | Wann ein Gerät ein- und ausgeschaltet wurde und wie lange. Mit `layout: protokoll` als Aktivitätsprotokoll wie bei Loxone: Datum, Uhrzeit, wer oder welche Automation geschaltet hat; mehrere Geräte mit `entities`, `state_filter` blendet Zustände aus, `headline: true` zeigt den Gerätenamen darüber (oder eigener Text). Tippen öffnet das Pop-up des Geräts, der Benutzer das Pop-up `#anwesenheitzentral` (oder `user_path`, sonst Ansicht `favoriten-<vorname>`), die Automation ihr Aktivität-Pop-up bzw. die Ansicht `automationen` |
 | MYHS Person | `custom:myhs-person-card` | Zu Hause oder unterwegs, mit Zusatzwerten |
 | MYHS Luftqualität | `custom:myhs-air-quality-card` | Bewertung mit Farbskala |
 | MYHS Timer | `custom:myhs-timer-card` | Restzeit mit Start, Pause und Abbrechen |

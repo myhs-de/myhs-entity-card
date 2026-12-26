@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.76.3";
+const VERSION = "1.76.4";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -2433,13 +2433,8 @@ class KachelLogbuch extends HTMLElement {
       }
     }
     const hl = this._c.headline;
-    if (hl) {   // „Gerät • Raum“ über der Liste
-      let t = typeof hl === "string" ? hl : "";
-      if (!t) {
-        const id = this._ids[0], en = h.entities?.[id], dv = en?.device_id && h.devices?.[en.device_id];
-        const raum = h.areas?.[en?.area_id || dv?.area_id]?.name;
-        t = [this._name(id), raum].filter(Boolean).join(" • ");
-      }
+    if (hl) {   // Name des Geräts über der Liste (ohne Raum: der steht meist schon im Namen)
+      const t = typeof hl === "string" ? hl : this._name(this._ids[0]);
       html = `<div class="kopf">${esc(t)}</div>` + html;
     }
     if (html === this._sig) return;
