@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.76.4";
+const VERSION = "1.77.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -2174,7 +2174,7 @@ ha-card.protokoll{padding:0;background:none;-webkit-backdrop-filter:none;backdro
 .inhalt{flex:1;min-width:0;overflow-wrap:anywhere}
 .haupt{font-size:13px;line-height:18px}
 .haupt b{font-weight:var(--myhs-font-weight-strong,600)}
-.haupt b.link{cursor:pointer}
+.haupt b.link,.kopf .link{cursor:pointer}
 .neben{font-size:12px;line-height:16px;margin-top:5px;opacity:.5}
 .neben b{font-weight:var(--myhs-font-weight-strong,600)}
 .protokoll .leer{padding:12px 14px;line-height:18px;white-space:normal;border-radius:var(--ha-card-border-radius,12px);background:var(--ha-card-background,var(--card-background-color))}
@@ -2184,7 +2184,7 @@ const LB_ZIELE = {};
 const lbZiele = (h) => {
   const dash = location.pathname.split("/")[1] || "lovelace";
   return (LB_ZIELE[dash] ||= h.callWS({ type: "lovelace/config", url_path: dash === "lovelace" ? null : dash }).then((cfg) => {
-    const haupt = new Map(), irgend = new Map(), views = new Set(), hashes = new Set();
+    const haupt = new Map(), irgend = new Map(), views = new Set(), hashes = new Set(), titel = new Map();
     const ents = (o, out) => {
       if (Array.isArray(o)) o.forEach((x) => ents(x, out));
       else if (o && typeof o === "object") for (const [k, v] of Object.entries(o)) {
@@ -2210,9 +2210,9 @@ const lbZiele = (h) => {
       }
       Object.values(o).forEach(lauf);
     };
-    (cfg.views || []).forEach((v) => { if (v.path) views.add(v.path); lauf(v); });
-    return { dash, haupt, irgend, views, hashes };
-  }).catch(() => ({ dash, haupt: new Map(), irgend: new Map(), views: new Set(), hashes: new Set() })));
+    (cfg.views || []).forEach((v) => { if (v.path) { views.add(v.path); if (v.title) titel.set(v.title.toLowerCase(), v.path); } lauf(v); });
+    return { dash, haupt, irgend, views, hashes, titel };
+  }).catch(() => ({ dash, haupt: new Map(), irgend: new Map(), views: new Set(), hashes: new Set(), titel: new Map() })));
 };
 const slugOf = (t) => (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "ss").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
 
@@ -2253,7 +2253,7 @@ class KachelLogbuch extends HTMLElement {
       this._card = this.shadowRoot.querySelector("ha-card");
       const auf = (ev) => {
         const nav = this._prot && ev?.target?.closest?.("[data-nav]")?.dataset.nav;
-        const id = this._prot ? ev?.target?.closest?.(".eintrag")?.dataset.id : this._c.entity;
+        const id = this._prot ? ev?.target?.closest?.("[data-id]")?.dataset.id : this._c.entity;
         if (!id && !nav) return;
         const ziel = nav || (this._prot && this._ziele && (this._ziele.haupt.get(id) || this._ziele.irgend.get(id)));
         if (ziel) {   // vorhandenes Pop-up des Geräts, Favoriten des Benutzers oder Pop-up der Automation
@@ -2433,9 +2433,19 @@ class KachelLogbuch extends HTMLElement {
       }
     }
     const hl = this._c.headline;
-    if (hl) {   // Name des Geräts über der Liste (ohne Raum: der steht meist schon im Namen)
-      const t = typeof hl === "string" ? hl : this._name(this._ids[0]);
-      html = `<div class="kopf">${esc(t)}</div>` + html;
+    if (typeof hl === "string") html = `<div class="kopf">${esc(hl)}</div>` + html;
+    else if (hl) {   // „Gerät • Raum“: Raum aus dem Gerätenamen herausgenommen, beides antippbar
+      const id = this._ids[0], en = h.entities?.[id], dv = en?.device_id && h.devices?.[en.device_id];
+      const raum = h.areas?.[en?.area_id || dv?.area_id]?.name, name = this._name(id);
+      let geraet = name;
+      if (raum) {
+        const rw = raum.toLowerCase().split(/[\s-]+/).filter(Boolean);
+        const rest = name.split(/\s+/).filter((w) => { const x = w.toLowerCase().replace(/[^a-zäöüß]/g, ""); return !(x.length >= 3 && rw.some((r) => r.startsWith(x))); });
+        if (rest.length) geraet = rest.join(" ");
+      }
+      const z = this._ziele;
+      const rv = raum && z && ([slugOf(raum).replace(/_/g, "-"), slugOf(raum)].find((p) => z.views.has(p)) || z.titel.get(raum.toLowerCase()));
+      html = `<div class="kopf"><span class="link" data-id="${esc(id)}">${esc(geraet)}</span>${raum ? ` • <span class="link"${rv ? ` data-nav="/${esc(z.dash)}/${esc(rv)}"` : ""}>${esc(raum)}</span>` : ""}</div>` + html;
     }
     if (html === this._sig) return;
     this._sig = html;
