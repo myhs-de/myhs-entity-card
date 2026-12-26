@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.79.1";
+const VERSION = "1.80.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -2251,6 +2251,7 @@ class KachelLogbuch extends HTMLElement {
       { name: "entities", selector: { entity: { multiple: true } } },
       { name: "headline", selector: { boolean: {} } },
       { name: "expand", selector: { boolean: {} } },
+      { name: "max_rows", selector: { number: { min: 2, max: 20, step: 1, mode: "box" } } },
       { type: "grid", name: "", schema: [
         { name: "hours", selector: { select: { mode: "dropdown", options: [[24, "24 Stunden"], [48, "2 Tage"], [168, "7 Tage"]].map(([v, label]) => ({ value: String(v), label })) } } },
         { name: "entries", selector: { number: { min: 1, max: 20, step: 1, mode: "box" } } }] },
@@ -2287,7 +2288,9 @@ class KachelLogbuch extends HTMLElement {
     this._card.style.setProperty("--k-farbe", colorOf(COLORS[this._c.color] ? this._c.color : "green"));
     this._prot = this._c.layout === "protokoll" || Array.isArray(this._c.entities) || !!this._c.domain;
     this._ids = [...new Set([this._c.entity, ...(this._c.entities || [])].filter(Boolean))];
-    this._card.classList.toggle("protokoll", this._c.layout === "protokoll");   // mehrere Geräte ohne „protokoll“: kompakte Liste wie bisher
+    this._card.classList.toggle("protokoll", this._c.layout === "protokoll");
+    const zeilen = this._c.layout !== "protokoll" && numOf(this._c.max_rows);   // kompakte Liste: nach x Zeilen innen scrollen
+    Object.assign(this._card.style, zeilen ? { maxHeight: `${zeilen * 52 + 8}px`, overflowY: "auto", overscrollBehavior: "contain", WebkitOverflowScrolling: "touch" } : { maxHeight: "", overflowY: "", overscrollBehavior: "" });   // mehrere Geräte ohne „protokoll“: kompakte Liste wie bisher
     this._rows = this._sig = this._key = this._ev = this._alle = undefined;
     this._zeichnen();
     if (this.isConnected) this._laden();
