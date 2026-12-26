@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.79.0";
+const VERSION = "1.79.1";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -2438,6 +2438,7 @@ class KachelLogbuch extends HTMLElement {
           } else if (/^triggered/.test(e.message || "")) was = `Ausgelöst durch <b>${esc(this._ausloeser(e.message))}</b>`;
           else if (e.message === "started") was = "Gestartet";
           else was = esc(e.message || "");
+          const kurz = e.state !== undefined ? was : "";
           if (e.state !== undefined) was = esc(was);
           if (mehrere) was = `<b>${esc(e.name || this._name(e.entity_id))}</b>: ${was}`;
           let quelle = "";
@@ -2454,9 +2455,12 @@ class KachelLogbuch extends HTMLElement {
           }
           if (e.context_message && e.context_domain === "automation" && /^triggered/.test(e.context_message)) neben = `<b>${esc(this._ausloeser(e.context_message))}</b>` + (neben ? ` · ${esc(neben)}` : "");
           else neben = esc(neben);
-          if (this._c.layout !== "protokoll") {   // kompakt: Punkt, Gerät und Zustand, Dauer, Zeitpunkt
+          if (this._c.layout !== "protokoll") {   // kompakt, genau wie bei einem Gerät: Zustand groß, darunter Gerät und Dauer
             const an = ["on", "open", "unlocked", "home", "triggered", "playing", "heat", "cool"].includes(e.state) || (e.state === undefined);
-            return `<div class="zeile${an ? " an" : ""}" data-id="${esc(e.entity_id)}"><div class="punkt"></div><div class="text"><div class="was">${was}</div>${neben ? `<div class="dauer">${neben}</div>` : ""}</div><div class="wann">${esc(`${dayOf(d, lang)}, ${clockOf(d, lang)}`)}</div></div>`;
+            const bis = naechst.get(e), dauer = e.state === undefined ? "" : bis ? this._dauer((bis - e.when) * 1000) : `seit ${this._dauer(Date.now() - e.when * 1000)}`;
+            const k = e.state !== undefined ? kurz : e.message === "started" ? "Gestartet" : "Ausgelöst";
+            const unten = [mehrere ? e.name || this._name(e.entity_id) : "", dauer].filter(Boolean).join(" · ");
+            return `<div class="zeile${an ? " an" : ""}" data-id="${esc(e.entity_id)}"><div class="punkt"></div><div class="text"><div class="was">${esc(k)}</div>${unten ? `<div class="dauer">${esc(unten)}</div>` : ""}</div><div class="wann">${esc(`${dayOf(d, lang)}, ${clockOf(d, lang)}`)}</div></div>`;
           }
           const kopf = dt !== tag ? `<div class="tag">${esc((tag = dt))}</div>` : "";
           return `${kopf}<div class="eintrag" data-id="${esc(e.entity_id)}"><div class="zeit">${esc(d.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit", second: "2-digit" }))}</div><div class="inhalt"><div class="haupt">${was}${quelle}</div>${neben ? `<div class="neben">${neben}</div>` : ""}</div></div>`;
