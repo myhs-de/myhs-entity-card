@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.73.0";
+const VERSION = "1.74.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -2161,6 +2161,19 @@ ha-card{display:block;box-sizing:border-box;overflow:hidden;padding:4px 0;border
 .dauer{font-size:12px;line-height:15px;letter-spacing:0;opacity:.6}
 .wann{flex:none;font-size:13px;opacity:.8;font-variant-numeric:tabular-nums}
 .leer{padding:0 20px;font-size:14px;line-height:52px;opacity:.6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Protokoll: wie das Aktivitätsprotokoll von Loxone, Datum als Zwischenzeile, jeder Eintrag eine eigene Karte */
+ha-card.protokoll{padding:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;cursor:default}
+.protokoll .tag{font-size:14px;line-height:18px;margin:16px 2px 9px;opacity:.9}
+.protokoll .tag:first-child{margin-top:2px}
+.eintrag{display:flex;gap:14px;padding:11px 14px;margin-bottom:8px;border-radius:var(--ha-card-border-radius,12px);cursor:pointer;
+  background:var(--ha-card-background,var(--card-background-color));box-shadow:var(--ha-card-box-shadow,none)}
+.eintrag:last-child{margin-bottom:0}
+.zeit{flex:none;min-width:62px;font-size:13px;line-height:18px;opacity:.5;font-variant-numeric:tabular-nums}
+.inhalt{flex:1;min-width:0;overflow-wrap:anywhere}
+.haupt{font-size:13px;line-height:18px}
+.haupt b{font-weight:var(--myhs-font-weight-strong,600)}
+.neben{font-size:12px;line-height:16px;margin-top:5px;opacity:.5}
+.protokoll .leer{padding:12px 14px;line-height:18px;white-space:normal;border-radius:var(--ha-card-border-radius,12px);background:var(--ha-card-background,var(--card-background-color))}
 `;
 class KachelLogbuch extends HTMLElement {
   static defaults = { hours: 168, entries: 5, color: "green", haptic: true };
@@ -2177,13 +2190,15 @@ class KachelLogbuch extends HTMLElement {
   static schema() {
     return [
       { name: "entity", selector: { entity: {} } },
+      { name: "layout", selector: { select: { mode: "dropdown", options: [{ value: "kompakt", label: "Kompakt (Liste)" }, { value: "protokoll", label: "Protokoll (wie Loxone)" }] } } },
+      { name: "entities", selector: { entity: { multiple: true } } },
       { type: "grid", name: "", schema: [
         { name: "hours", selector: { select: { mode: "dropdown", options: [[24, "24 Stunden"], [48, "2 Tage"], [168, "7 Tage"]].map(([v, label]) => ({ value: String(v), label })) } } },
         { name: "entries", selector: { number: { min: 1, max: 20, step: 1, mode: "box" } } }] },
       { name: "color", selector: { select: { mode: "dropdown", options: Object.entries(COLORS).map(([value, [label]]) => ({ value, label })) } } },
       { name: "haptic", selector: { boolean: {} } }];
   }
-  getCardSize() { return 1 + this._anzahl(); }
+  getCardSize() { return (this._prot ? 2 : 1) + this._anzahl(); }
   getGridOptions() { return { columns: 12, rows: "auto", min_columns: 6 }; }
   _anzahl() { return Math.min(50, Math.max(1, numOf(this._c?.entries) || 5)); }
   _stunden() { return Math.min(8760, Math.max(1, numOf(this._c?.hours) || 168)); }
@@ -2194,19 +2209,31 @@ class KachelLogbuch extends HTMLElement {
     if (!this.shadowRoot) {
       this.attachShadow({ mode: "open" }).innerHTML = `<style>${LOG_CSS}</style><ha-card role="button" tabindex="0"></ha-card>`;
       this._card = this.shadowRoot.querySelector("ha-card");
-      const auf = () => {
+      const auf = (ev) => {
+        const id = this._prot ? ev?.target?.closest?.(".eintrag")?.dataset.id : this._c.entity;
+        if (!id) return;
         if (this._c.haptic) { const ev = new Event("haptic", { bubbles: true, composed: true }); ev.detail = "light"; window.dispatchEvent(ev); }
-        fire(this, "hass-more-info", { entityId: this._c.entity });
+        fire(this, "hass-more-info", { entityId: id });
       };
       this._card.addEventListener("click", auf);
-      this._card.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); auf(); } });
+      this._card.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); auf(ev); } });
     }
     this._card.style.setProperty("--k-farbe", colorOf(COLORS[this._c.color] ? this._c.color : "green"));
-    this._rows = this._sig = this._key = undefined;
+    this._prot = this._c.layout === "protokoll" || Array.isArray(this._c.entities);
+    this._ids = [...new Set([this._c.entity, ...(this._c.entities || [])].filter(Boolean))];
+    this._card.classList.toggle("protokoll", this._prot);
+    this._rows = this._sig = this._key = this._ev = undefined;
     this._zeichnen();
     if (this.isConnected) this._laden();
   }
   set hass(h) {
+    if (this._prot) {
+      const alt = this._hass;
+      this._hass = h;
+      if (!this._ev) { if (this.isConnected) this._laden(); return; }
+      if (alt && this._ids.some((id) => alt.states[id] !== h.states[id])) { clearTimeout(this._neu); this._neu = setTimeout(() => this._laden(), 1500); }
+      return;
+    }
     const alt = this._st;
     this._hass = h;
     this._st = h?.states[this._c?.entity];
@@ -2221,9 +2248,10 @@ class KachelLogbuch extends HTMLElement {
     clearInterval(this._takt);
     this._takt = setInterval(() => { if (!document.hidden) this._zeichnen(); }, 30000);   // „seit 5 Min.“ mitzählen
   }
-  disconnectedCallback() { clearInterval(this._takt); this._key = undefined; }
+  disconnectedCallback() { clearInterval(this._takt); clearTimeout(this._neu); this._key = undefined; }
 
   async _laden() {
+    if (this._prot) return this._ladenProt();
     const id = this._c?.entity, h = this._hass;
     if (!h?.callWS || !id || !h.states[id]) return;
     const key = this._key = {};
@@ -2261,8 +2289,97 @@ class KachelLogbuch extends HTMLElement {
     if (d < 1) return m % 60 ? `${h} Std. ${m % 60} Min.` : `${h} Std.`;
     return `${d} ${d === 1 ? "Tag" : "Tage"}${h % 24 ? ` ${h % 24} Std.` : ""}`;
   }
+  /* ---------- Protokoll: Einträge aus dem Logbuch von Home Assistant, mit Auslöser (Benutzer, Automation) ---------- */
+  async _ladenProt() {
+    const h = this._hass, ids = this._ids.filter((id) => h?.states[id]);
+    if (!h?.callWS || !ids.length) { this._zeichnen(); return; }
+    const key = this._key = {};
+    const von = Date.now() - this._stunden() * 3600000;
+    try {
+      const r = await h.callWS({ type: "logbook/get_events", start_time: new Date(von).toISOString(), end_time: new Date(Date.now() + 60000).toISOString(), entity_ids: ids });
+      if (this._key !== key) return;
+      this._ev = r || []; this._fehler = false;
+    } catch (e) {
+      if (this._key !== key) return;
+      console.warn("MYHS Logbuch: Logbuch konnte nicht geladen werden", ids, e);
+      this._ev = this._ev || []; this._fehler = true;
+    }
+    this._zeichnen();
+  }
+  _benutzer(uid) {
+    const h = this._hass;
+    if (h.user?.id === uid) return h.user.name;
+    const p = Object.values(h.states).find((s) => s.entity_id.startsWith("person.") && s.attributes.user_id === uid);
+    return p?.attributes.friendly_name;
+  }
+  _name(id) { return this._hass.states[id]?.attributes.friendly_name || id; }
+  _ausloeser(m) {   // englische Meldung des Logbuchs („triggered by state of …“) → Deutsch
+    const t = m.replace(/^triggered by /, ""), n = (id) => this._name(id);
+    let x;
+    if (/^time pattern/.test(t)) return "Zeitmuster";
+    if (/^time/.test(t)) return "Zeitplan";
+    if ((x = t.match(/^numeric state of (\S+)/))) return `Wert von ${n(x[1])}`;
+    if ((x = t.match(/^state of (\S+)/))) return `Zustand von ${n(x[1])}`;
+    if ((x = t.match(/^event (\S+)/))) return `Ereignis ${x[1]}`;
+    if ((x = t.match(/^action (\S+)/))) return `Aktion ${x[1]}`;
+    if (/^Home Assistant start/i.test(t)) return "Start von Home Assistant";
+    if (/^sun/.test(t)) return "Sonnenstand";
+    if (/^device/.test(t)) return "Gerät";
+    if (/^zone/.test(t)) return "Zone";
+    if (/^webhook/.test(t)) return "Webhook";
+    if (/^template/.test(t)) return "Vorlage";
+    return t;
+  }
+  _zeichnenProt() {
+    const h = this._hass, lang = h.locale?.language, std = this._stunden(), filt = this._c.state_filter;
+    const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const mehrere = this._ids.length > 1;
+    let html;
+    if (!this._ids.some((id) => h.states[id])) html = `<div class="leer">Entität nicht gefunden</div>`;
+    else if (!this._ev) html = `<div class="leer">Wird geladen …</div>`;
+    else {
+      // Dauer: bis zum nächsten Zustand derselben Entität
+      const alle = this._ev.filter((e) => e.entity_id && this._ids.includes(e.entity_id)).sort((a, b) => a.when - b.when), naechst = new Map(), letzt = {};
+      for (const e of alle) {
+        if (e.state === undefined || GONE.includes(e.state)) continue;
+        if (letzt[e.entity_id]) naechst.set(letzt[e.entity_id], e.when);
+        letzt[e.entity_id] = e;
+      }
+      const liste = alle.filter((e) => !(e.state !== undefined && (GONE.includes(e.state) || (filt?.length && !filt.includes(e.state))))).reverse().slice(0, this._anzahl());
+      if (!liste.length) html = `<div class="leer">${this._fehler ? "Verlauf nicht verfügbar" : `In den letzten ${std > 48 ? `${Math.round(std / 24)} Tagen` : `${std} Stunden`} keine Einträge`}</div>`;
+      else {
+        let tag = "";
+        html = liste.map((e) => {
+          const d = new Date(e.when * 1000), dt = d.toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" });
+          const st = h.states[e.entity_id], dom = domainOf(e.entity_id);
+          let was, neben = "";
+          if (e.state !== undefined) {
+            const schalter = !["binary_sensor", "sensor", "lock", "person", "device_tracker", "cover", "climate", "media_player", "input_select", "select", "update", "sun"].includes(dom);
+            was = this._c.state_texts?.[e.state] || (schalter && e.state === "on" ? (dom === "automation" ? "Aktiviert" : "Eingeschaltet") : schalter && e.state === "off" ? (dom === "automation" ? "Deaktiviert" : "Ausgeschaltet") : st ? h.formatEntityState(st, e.state) : e.state);
+            const bis = naechst.get(e);
+            neben = bis ? `Dauer ${this._dauer((bis - e.when) * 1000)}` : `Seit ${this._dauer(Date.now() - e.when * 1000)}`;
+          } else if (/^triggered/.test(e.message || "")) was = `Ausgelöst durch <b>${esc(this._ausloeser(e.message))}</b>`;
+          else if (e.message === "started") was = "Gestartet";
+          else was = esc(e.message || "");
+          if (e.state !== undefined) was = esc(was);
+          if (mehrere) was = `${esc(e.name || this._name(e.entity_id))}: ${was}`;
+          let quelle = "";
+          if (e.context_event_type === "automation_triggered" || (e.context_domain === "automation" && e.context_event_type !== "call_service")) quelle = ` durch Automation <b>${esc(e.context_name || e.context_entity_id_name || "")}</b>`;
+          else if (e.context_event_type === "script_started") quelle = ` durch Skript <b>${esc(e.context_name || e.context_entity_id_name || "")}</b>`;
+          else if (e.context_user_id) { const u = this._benutzer(e.context_user_id); quelle = u ? ` via App durch Benutzer <b>${esc(u)}</b>` : " via App"; }
+          if (e.context_message && e.context_domain === "automation" && /^triggered/.test(e.context_message)) neben = this._ausloeser(e.context_message) + (neben ? ` · ${neben}` : "");
+          const kopf = dt !== tag ? `<div class="tag">${esc((tag = dt))}</div>` : "";
+          return `${kopf}<div class="eintrag" data-id="${esc(e.entity_id)}"><div class="zeit">${esc(d.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit", second: "2-digit" }))}</div><div class="inhalt"><div class="haupt">${was}${quelle}</div>${neben ? `<div class="neben">${esc(neben)}</div>` : ""}</div></div>`;
+        }).join("");
+      }
+    }
+    if (html === this._sig) return;
+    this._sig = html;
+    this._card.innerHTML = html;
+  }
   _zeichnen() {
     if (!this._card || !this._hass) return;
+    if (this._prot) return this._zeichnenProt();
     const st = this._st, lang = this._hass.locale?.language, std = this._stunden();
     const zeit = std > 48 ? `${Math.round(std / 24)} Tagen` : `${std} Stunden`;
     const text = !st ? "Entität nicht gefunden" : !this._rows ? "Wird geladen …" : this._fehler && !this._rows.length ? "Verlauf nicht verfügbar" : `In den letzten ${zeit} ${["binary_sensor", "sensor", "lock"].includes(domainOf(this._c.entity)) ? "keine Änderung" : "nicht geschaltet"}`;
