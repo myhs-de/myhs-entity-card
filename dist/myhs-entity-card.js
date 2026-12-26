@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.81.0";
+const VERSION = "1.82.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -2316,13 +2316,20 @@ class KachelLogbuch extends HTMLElement {
   }
   get hass() { return this._hass; }
   connectedCallback() {
+    // Erst laden, wenn die Karte zu sehen ist: Logbücher in geschlossenen Pop-ups fragen Home Assistant nicht beim Start alle gleichzeitig ab
+    if (!this._io && "IntersectionObserver" in window) this._io = new IntersectionObserver((es) => {
+      this._sichtbar = es.some((e) => e.isIntersecting);
+      if (this._sichtbar && (this._wartet || (this._prot && this._geladen && Date.now() - this._geladen > 120000))) { this._wartet = false; this._laden(); }
+    });
+    if (this._io && this._card) this._io.observe(this._card);
     this._laden();
     clearInterval(this._takt);
-    this._takt = setInterval(() => { if (!document.hidden) this._zeichnen(); }, 30000);   // „seit 5 Min.“ mitzählen
+    this._takt = setInterval(() => { if (!document.hidden && this._sichtbar !== false) this._zeichnen(); }, 30000);   // „seit 5 Min.“ mitzählen
   }
-  disconnectedCallback() { clearInterval(this._takt); clearTimeout(this._neu); this._key = undefined; }
+  disconnectedCallback() { clearInterval(this._takt); clearTimeout(this._neu); this._io?.disconnect(); this._key = undefined; }
 
   async _laden() {
+    if (this._io && !this._sichtbar) { this._wartet = true; return; }
     if (this._prot) return this._ladenProt();
     const id = this._c?.entity, h = this._hass;
     if (!h?.callWS || !id || !h.states[id]) return;
@@ -2380,7 +2387,7 @@ class KachelLogbuch extends HTMLElement {
     try {
       const r = await h.callWS({ type: "logbook/get_events", start_time: new Date(von).toISOString(), end_time: new Date(Date.now() + 60000).toISOString(), entity_ids: ids });
       if (this._key !== key) return;
-      this._ev = r || []; this._fehler = false;
+      this._ev = r || []; this._fehler = false; this._geladen = Date.now();
     } catch (e) {
       if (this._key !== key) return;
       console.warn("MYHS Logbuch: Logbuch konnte nicht geladen werden", ids, e);
