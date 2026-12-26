@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.75.0";
+const VERSION = "1.76.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -2174,9 +2174,46 @@ ha-card.protokoll{padding:0;background:none;-webkit-backdrop-filter:none;backdro
 .inhalt{flex:1;min-width:0;overflow-wrap:anywhere}
 .haupt{font-size:13px;line-height:18px}
 .haupt b{font-weight:var(--myhs-font-weight-strong,600)}
+.haupt b.link{cursor:pointer}
 .neben{font-size:12px;line-height:16px;margin-top:5px;opacity:.5}
 .protokoll .leer{padding:12px 14px;line-height:18px;white-space:normal;border-radius:var(--ha-card-border-radius,12px);background:var(--ha-card-background,var(--card-background-color))}
 `;
+/* Ziele im Dashboard: Pop-up je Gerät (Hash), Ansichten (Favoriten je Benutzer, Automatik). Einmal je Dashboard laden */
+const LB_ZIELE = {};
+const lbZiele = (h) => {
+  const dash = location.pathname.split("/")[1] || "lovelace";
+  return (LB_ZIELE[dash] ||= h.callWS({ type: "lovelace/config", url_path: dash === "lovelace" ? null : dash }).then((cfg) => {
+    const haupt = new Map(), irgend = new Map(), views = new Set();
+    const ents = (o, out) => {
+      if (Array.isArray(o)) o.forEach((x) => ents(x, out));
+      else if (o && typeof o === "object") for (const [k, v] of Object.entries(o)) {
+        if ((k === "entity" || k === "entity_id") && typeof v === "string" && /^[a-z_]+\.[a-z0-9_]+$/.test(v)) out.push(v); else ents(v, out);
+      }
+      return out;
+    };
+    const lauf = (o) => {
+      if (Array.isArray(o)) return o.forEach(lauf);
+      if (!o || typeof o !== "object") return;
+      if (o.type === "custom:myhs-popup-card" && o.hash) {
+        const kopf = (o.cards || []).find((c) => c?.type === "custom:myhs-header-card");
+        if (kopf?.title !== "Aktivität") {
+          const k = kopf?.items?.[0]?.entity;
+          if (k && !haupt.has(k)) haupt.set(k, o.hash);
+          const alle = ents((o.cards || []).filter((c) => c !== kopf), []);
+          if (alle[0] && !irgend.has(alle[0])) irgend.set(alle[0], o.hash);
+        } else {
+          const k = kopf?.items?.[0]?.entity;
+          if (k?.startsWith("automation.") && !haupt.has("verlauf:" + k)) haupt.set("verlauf:" + k, o.hash);
+        }
+      }
+      Object.values(o).forEach(lauf);
+    };
+    (cfg.views || []).forEach((v) => { if (v.path) views.add(v.path); lauf(v); });
+    return { dash, haupt, irgend, views };
+  }).catch(() => ({ dash, haupt: new Map(), irgend: new Map(), views: new Set() })));
+};
+const slugOf = (t) => (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "ss").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+
 class KachelLogbuch extends HTMLElement {
   static defaults = { hours: 168, entries: 5, color: "green", haptic: true };
   static formOnly = true;                    // Editor zeigt nur die eigenen Felder
@@ -2213,8 +2250,15 @@ class KachelLogbuch extends HTMLElement {
       this.attachShadow({ mode: "open" }).innerHTML = `<style>${LOG_CSS}</style><ha-card role="button" tabindex="0"></ha-card>`;
       this._card = this.shadowRoot.querySelector("ha-card");
       const auf = (ev) => {
+        const nav = this._prot && ev?.target?.closest?.("[data-nav]")?.dataset.nav;
         const id = this._prot ? ev?.target?.closest?.(".eintrag")?.dataset.id : this._c.entity;
-        if (!id) return;
+        if (!id && !nav) return;
+        const ziel = nav || (this._prot && this._ziele && (this._ziele.haupt.get(id) || this._ziele.irgend.get(id)));
+        if (ziel) {   // vorhandenes Pop-up des Geräts, Favoriten des Benutzers oder Pop-up der Automation
+          if (this._c.haptic) { const e2 = new Event("haptic", { bubbles: true, composed: true }); e2.detail = "light"; window.dispatchEvent(e2); }
+          fire(this, "hass-action", { config: { tap_action: { action: "navigate", navigation_path: ziel } }, action: "tap" });
+          return;
+        }
         if (this._c.haptic) { const ev = new Event("haptic", { bubbles: true, composed: true }); ev.detail = "light"; window.dispatchEvent(ev); }
         fire(this, "hass-more-info", { entityId: id });
       };
@@ -2295,6 +2339,7 @@ class KachelLogbuch extends HTMLElement {
   /* ---------- Protokoll: Einträge aus dem Logbuch von Home Assistant, mit Auslöser (Benutzer, Automation) ---------- */
   async _ladenProt() {
     const h = this._hass, ids = this._ids.filter((id) => h?.states[id]);
+    if (h?.callWS && !this._ziele) lbZiele(h).then((z) => { this._ziele = z; this._sig = undefined; this._zeichnen(); });
     if (!h?.callWS || !ids.length) { this._zeichnen(); return; }
     const key = this._key = {};
     const von = Date.now() - this._stunden() * 3600000;
@@ -2367,9 +2412,15 @@ class KachelLogbuch extends HTMLElement {
           if (e.state !== undefined) was = esc(was);
           if (mehrere) was = `${esc(e.name || this._name(e.entity_id))}: ${was}`;
           let quelle = "";
-          if (e.context_event_type === "automation_triggered" || (e.context_domain === "automation" && e.context_event_type !== "call_service")) quelle = ` durch Automation <b>${esc(e.context_name || e.context_entity_id_name || "")}</b>`;
-          else if (e.context_event_type === "script_started") quelle = ` durch Skript <b>${esc(e.context_name || e.context_entity_id_name || "")}</b>`;
-          else if (e.context_user_id) { const u = this._benutzer(e.context_user_id); quelle = u ? ` via App durch Benutzer <b>${esc(u)}</b>` : " via App"; }
+          const z = this._ziele, link = (text, ziel) => `<b${ziel ? ` class="link" data-nav="${esc(ziel)}"` : ""}>${esc(text)}</b>`;
+          if (e.context_event_type === "automation_triggered" || (e.context_domain === "automation" && e.context_event_type !== "call_service")) {
+            const ae = e.context_entity_id, ziel = z && (z.haupt.get("verlauf:" + ae) || (z.views.has("automationen") ? `/${z.dash}/automationen` : ""));
+            quelle = ` durch Automation ${link(e.context_name || e.context_entity_id_name || "", ziel)}`;
+          } else if (e.context_event_type === "script_started") quelle = ` durch Skript <b>${esc(e.context_name || e.context_entity_id_name || "")}</b>`;
+          else if (e.context_user_id) {
+            const u = this._benutzer(e.context_user_id), v = u && z && [`favoriten-${slugOf(u.split(" ")[0])}`, `favoriten-${slugOf(u)}`].find((p) => z.views.has(p));
+            quelle = u ? ` via App durch Benutzer ${link(u, v ? `/${z.dash}/${v}` : "")}` : " via App";
+          }
           if (e.context_message && e.context_domain === "automation" && /^triggered/.test(e.context_message)) neben = this._ausloeser(e.context_message) + (neben ? ` · ${neben}` : "");
           const kopf = dt !== tag ? `<div class="tag">${esc((tag = dt))}</div>` : "";
           return `${kopf}<div class="eintrag" data-id="${esc(e.entity_id)}"><div class="zeit">${esc(d.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit", second: "2-digit" }))}</div><div class="inhalt"><div class="haupt">${was}${quelle}</div>${neben ? `<div class="neben">${esc(neben)}</div>` : ""}</div></div>`;
