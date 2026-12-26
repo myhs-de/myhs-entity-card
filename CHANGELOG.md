@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.91.0
+
+- Breitere Kacheln: Rand links und rechts wächst je um 35 % der Mehrbreite gegenüber der Vorlage (172,2 px), Symbol, Text, Raumname und Buttons rücken dadurch deutlicher nach innen
+
 ## 1.90.1
 
 - Eckenradius wieder nur aus dem Theme (`ha-card-border-radius`), ohne Theme-Wert 13 px; im Editor je Kachel änderbar
