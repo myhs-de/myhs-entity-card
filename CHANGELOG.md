@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.87.0
+
+- Editor: im Abschnitt mit den Größen drei neue Regler je Kachel: „Farbverlauf, wenn aktiv (Stärke)“ (`glow_strength`, 0–40 %), „Heller Verlauf, wenn aus (Stärke)“ (`light_strength`, 0–10 %) und „Eckenradius“ (`border_radius`, px). Leer = Wert aus dem Theme
+
 ## 1.86.1
 
 - Seiten: Schalter-Pille nach Vorlage verkleinert (8 × 26,1 px, Rand 1,74 px), Rand beim ausgeschalteten Schalter wie in der Vorlage

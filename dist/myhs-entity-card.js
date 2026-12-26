@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.86.1";
+const VERSION = "1.87.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -700,6 +700,11 @@ class KachelBase extends HTMLElement {
     const base = COLORS[key] ? key : this.constructor.color;
     s.setProperty("--k-rgb", rgbOf(base));
     s.setProperty("--k-gl", base === "red" ? "var(--myhs-card-glow-alert,.32)" : "var(--myhs-card-glow,.12)");   // Warnungen kräftig, alles andere ruhig
+    // Eigene Werte aus dem Editor gehen vor dem Theme: Verlauf aktiv/aus und Eckenradius
+    const rw = this._raw;
+    if (rw.glow_strength != null && rw.glow_strength !== "" && base !== "red") s.setProperty("--k-gl", String(Number(rw.glow_strength) / 100));
+    if (rw.light_strength != null && rw.light_strength !== "") s.setProperty("--myhs-card-light", String(Number(rw.light_strength) / 100)); else s.removeProperty("--myhs-card-light");
+    if (rw.border_radius != null && rw.border_radius !== "") s.setProperty("--ha-card-border-radius", `${rw.border_radius}px`); else s.removeProperty("--ha-card-border-radius");
     s.setProperty("--k-color", COLORS[key]
       ? (this.active(st) || glow ? colorOf(key) : "var(--state-inactive-color)") : themeColor(st));
     this._card.classList.toggle("glow", !!(c.glow && glow));
@@ -2803,6 +2808,7 @@ const LABELS = {
   tap_action: "Beim Antippen", hold_action: "Beim Gedrückthalten",
   show_picture: "Bild statt Symbol (falls vorhanden)", show_state: "Zustand anzeigen", glow: "Farbverlauf, wenn aktiv",
   haptic: "Haptisches Feedback", icon_size: "Symbolgröße", name_size: "Schriftgröße Name",
+  glow_strength: "Farbverlauf, wenn aktiv (Stärke)", light_strength: "Heller Verlauf, wenn aus (Stärke)", border_radius: "Eckenradius",
   state_size: "Schriftgröße Zustand", button_height: "Button-Höhe",
   button_icon: "Button-Symbol", button_text: "Button-Text", allow_stop: "Laufendes Skript stoppen",
   glow_when: "Farbverlauf, wenn", up_icon: "Symbol hoch", down_icon: "Symbol runter",
@@ -2819,6 +2825,9 @@ const LABELS = {
   minus_icon: "Symbol −", plus_icon: "Symbol +",
 };
 const HELP = {
+  glow_strength: "Leer lassen = Wert aus dem Theme (myhs-card-glow). Wirkt nur mit „Farbverlauf, wenn aktiv“. Rote Warnungen behalten ihre Stärke.",
+  light_strength: "Leer lassen = Wert aus dem Theme (myhs-card-light). 0 = einfarbige Kachel.",
+  border_radius: "Leer lassen = Wert aus dem Theme (ha-card-border-radius).",
   scenes: "Tipp auf die Kachel startet nur diese Stimmung und schaltet die übrigen Räume aus. Das Plus erscheint, wenn in einem anderen Raum schon eine Stimmung läuft.",
   entities: "Leer lassen = Mitglieder der Gruppe. {n} im Text steht für die Anzahl, {g} für alle. Buttons lassen sich im Code-Editor unter „buttons“ eintragen.",
   mood_entity: "Bei Hue die Auswahl „Szene“ des Raums (select). Adaptive Lighting: den Schalter switch.adaptive_lighting_… wählen, dann steht „Adaptiv“ da. Es zählt die erste Quelle in der Liste, die gerade aktiv ist.",
@@ -2933,7 +2942,10 @@ class KachelEditor extends HTMLElement {
         { type: "grid", name: "", schema: [
           ...[...(c.layout === "horizontal" ? [] : ["compact"]), "show_name", "show_state", "percent_on_change", "show_area", "show_picture", "glow", "haptic"].map((name) => ({ name, selector: { boolean: {} } })),
           { name: "icon_size", selector: px(20, 60) }, { name: "button_height", selector: px(32, 64) },
-          { name: "name_size", selector: px(12, 24) }, { name: "state_size", selector: px(10, 20) }] }] },
+          { name: "name_size", selector: px(12, 24) }, { name: "state_size", selector: px(10, 20) },
+          { name: "glow_strength", selector: { number: { min: 0, max: 40, step: 1, mode: "slider", unit_of_measurement: "%" } } },
+          { name: "light_strength", selector: { number: { min: 0, max: 10, step: 1, mode: "slider", unit_of_measurement: "%" } } },
+          { name: "border_radius", selector: px(0, 30) }] }] },
       ...(stateList(this._hass, c.entity).length ? [{ type: "expandable", name: "", flatten: true, title: "Eigene Zustandstexte", icon: "mdi:form-textbox", schema: [
         { type: "grid", name: "", schema: stateList(this._hass, c.entity).map((x) => ({ name: `st__${x}`, selector: { text: {} } })) }] }] : [])];
   }
