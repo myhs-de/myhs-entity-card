@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.85.0";
+const VERSION = "1.86.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -347,23 +347,23 @@ ha-card:not(.popup).player.tight .sub{line-height:16.2px}
 .row .buttons{flex:none;gap:8px;padding:0 12px 0 0}
 .row button{flex:none;width:var(--k-btn)}
 /* Standardgrößen: Pop-ups wie bisher; auf den Seiten nach Vorlage-Screenshots gemessen, umgerechnet auf 115 % Zoom
-   (Kachel 142,6 px hoch, ohne Buttons 93,9; horizontal 62,6; Buttons 38,3 px, 5,2 px Abstand; Schrift 11,7 / 15,1 px: Averta wirkt so gleich groß wie die Schrift der Vorlage) */
+   (Kachel 142,6 px hoch, ohne Buttons 93,9; horizontal 62,6; Buttons 38,3 px, 5,2 px Abstand; Schrift 12 / 15,5 px: Averta wirkt so gleich groß wie die Schrift der Vorlage) */
 ha-card{--k-icon-d:28px;--k-name-d:16px;--k-btn-d:42px}
 ha-card.row{--k-icon-d:24px;--k-btn-d:36px}
-ha-card:not(.popup){--k-icon-d:26px;--k-name-d:15.1px;--k-btn-d:38.3px;--k-klein:11.7px;--k-mehr:-.3px}   /* kleine Zeile fest wie die Vorlage, unabhängig vom Theme */
+ha-card:not(.popup){--k-icon-d:26px;--k-name-d:15.5px;--k-btn-d:38.3px;--k-klein:12px;--k-mehr:0px}   /* kleine Zeile fest wie die Vorlage, unabhängig vom Theme */
 ha-card.tight:not(.popup):not(.row) .icon{margin-left:-2.5px}
-ha-card.tight:not(.popup):not(.row) .info{margin-top:4.5px;padding:0 6px 0 1.5px}
-ha-card.tight:not(.popup):not(.row) .content{padding-bottom:9.43px}
-ha-card.tight:not(.popup):not(.row):has(.buttons:empty) .content{padding-bottom:8.53px}
+ha-card.tight:not(.popup):not(.row) .info{margin-top:4.55px;padding:0 6px 0 1.5px}
+ha-card.tight:not(.popup):not(.row) .content{padding-bottom:8.82px}
+ha-card.tight:not(.popup):not(.row):has(.buttons:empty) .content{padding-bottom:7.92px}
 ha-card.tight:not(.popup):not(.row) .buttons{padding:0 9.6px 9.6px;gap:5.2px}
-ha-card.tight:not(.popup):not(.row) .corner{top:12.65px;right:10.6px;font-size:11.7px!important;line-height:14.4px!important;padding:0;margin:0}   /* fest wie die Vorlage, auch wenn das Theme etwas anderes vorgibt */
-ha-card.flip:not(.popup) .name{line-height:16.47px}
+ha-card.tight:not(.popup):not(.row) .corner{top:12.7px;right:10.6px;font-size:12px!important;line-height:14.4px!important;padding:0;margin:0}   /* fest wie die Vorlage, auch wenn das Theme etwas anderes vorgibt */
+ha-card.flip:not(.popup) .name{line-height:17.03px}
 ha-card.flip:not(.popup) .state{line-height:20.4px;margin-top:0}
 ha-card:not(.popup):not(.flip) .name{line-height:20.4px}
 ha-card:not(.popup):not(.flip) .state{line-height:16px;padding:0;margin:0}
 ha-card.row:not(.popup){height:62.6px!important}
-ha-card.row:not(.popup) .info{padding:2.2px 10px 0 13px}
-ha-card.row.flip:not(.popup) .name{line-height:16.4px}
+ha-card.row:not(.popup) .info{padding:2.61px 10px 0 13px}
+ha-card.row.flip:not(.popup) .name{line-height:15.18px}
 ha-card.row:not(.popup) .buttons{gap:5.2px;padding-right:10.4px}
 ha-card:not(.popup) .source.mini.mood{flex:none;width:calc(var(--k-btn) * 1.543)}
 /* Buttons auf den Seiten wie die Vorlage: dunkler als die Kachel (Schwarz 30 %), Szenen-Button direkt neben dem Schalter */

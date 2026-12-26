@@ -1,5 +1,10 @@
 # Änderungen – MYHS Entity Card
 
+## 1.86.0
+
+- Seiten: Schrift 12 / 15,5 px (Averta wirkt damit mindestens so groß wie die Vorlage), Lage von Name, Zustand und Raumname neu nachgemessen
+- Eckenradius geprüft: 12,2 px im Theme entspricht der Vorlage
+
 ## 1.85.0
 
 - Seiten: Schrift 11,7 / 15,1 px, damit Averta so groß wirkt wie die Schrift der Vorlage (gleiche x-Höhe und fast gleiche Breite); Lage von Name und Zustand pixelgenau nachgemessen (Abweichung höchstens 0,6 px)
