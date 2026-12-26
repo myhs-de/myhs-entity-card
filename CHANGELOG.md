@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.93.0
+
+- Vertikale Kacheln am Handy: Ist der Rand zum Handyrand im Theme kleiner als in der Vorlage (13,9 px), rückt der Inhalt um die Differenz nach innen. Symbol, Text und Buttons stehen damit immer an derselben Stelle wie in der Vorlage, egal wie nah die Kacheln am Rand sind
+
 ## 1.92.0
 
 - Vertikale Kacheln auf den Seiten skalieren komplett mit der Kachelbreite (Vorlage 172,2 px): Schrift, Symbol, Buttons, Schalter, Abstände und Höhe im selben Verhältnis. Ersetzt das Mitwachsen nur der Ränder aus 1.89.0/1.91.0. Horizontale Kacheln und Pop-ups bleiben fest
