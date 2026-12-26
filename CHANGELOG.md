@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.84.2
+
+- Seiten: Raumname oben rechts fest 11,4 px, auch wenn das Theme eine andere Größe vorgibt
+
 ## 1.84.1
 
 - Seiten: kleine Zeile und Beschriftung oben rechts fest 11,4 px (unabhängig vom Theme), Buttons dunkler als die Kachel, Schalter als schmale Pille mit Rand, Szenen-Button direkt neben dem Schalter

@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.84.1";
+const VERSION = "1.84.2";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -356,7 +356,7 @@ ha-card.tight:not(.popup):not(.row) .info{margin-top:4.15px;padding:0 6px 0 1.5p
 ha-card.tight:not(.popup):not(.row) .content{padding-bottom:10.25px}
 ha-card.tight:not(.popup):not(.row):has(.buttons:empty) .content{padding-bottom:9.35px}
 ha-card.tight:not(.popup):not(.row) .buttons{padding:0 9.6px 9.6px;gap:5.2px}
-ha-card.tight:not(.popup):not(.row) .corner{top:12.45px;right:10.6px;line-height:14.4px;padding:0;margin:0}
+ha-card.tight:not(.popup):not(.row) .corner{top:12.45px;right:10.6px;font-size:11.4px!important;line-height:14.4px!important;padding:0;margin:0}   /* fest wie die Vorlage, auch wenn das Theme etwas anderes vorgibt */
 ha-card.flip:not(.popup) .name{line-height:16px}
 ha-card.flip:not(.popup) .state{line-height:20.4px;margin-top:0}
 ha-card:not(.popup):not(.flip) .name{line-height:20.4px}
