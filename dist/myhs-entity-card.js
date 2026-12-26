@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.93.1";
+const VERSION = "1.93.2";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -339,7 +339,8 @@ ha-card:not(.popup){--k-klein:calc(var(--ha-tile-info-secondary-font-size,var(--
 ha-card:not(.popup):not(.flip) .state{line-height:calc((var(--k-state) - var(--k-aus)) * 1.2);padding:2px 0;margin:-2px 0}   /* Rand nach innen: g, j und y werden nicht abgeschnitten */
 ha-card.flip:not(.popup) .name{line-height:calc(var(--k-state) - var(--k-aus) + 7.6px)}
 ha-card:not(.popup) .corner{font-size:calc(12px + var(--k-mehr));line-height:14.4px;padding:2px 0;margin:-2px 0}
-ha-card.tight:not(.popup) .corner{max-width:calc(100% - 68px)}   /* bis knapp neben Symbol oder Soll-Temperatur, damit z. B. „Pascal Zimmer“ ganz passt */
+ha-card.tight:not(.popup) .corner{max-width:calc(100% - 68px)}
+ha-card.tight:not(.popup):not(.row) .corner{max-width:calc(100% - 68 * var(--k-s))}   /* bis knapp neben Symbol oder Soll-Temperatur, damit z. B. „Pascal Zimmer“ ganz passt */
 ha-card:not(.popup).player .sub{font-size:calc(12px + var(--k-mehr));line-height:18px}
 ha-card:not(.popup).player.tight .sub{line-height:16.2px}
 .row .temp{font-size:21px;letter-spacing:-.8px;overflow:visible}
@@ -356,15 +357,18 @@ ha-card.flip:not(.popup) .name{line-height:17.03px}
 ha-card.flip:not(.popup) .state{line-height:20.4px;margin-top:0}
 ha-card:not(.popup):not(.flip) .name{line-height:20.4px}
 ha-card:not(.popup):not(.flip) .state{line-height:16px;padding:0;margin:0}
-/* Vertikale Kacheln auf den Seiten: alles wächst im selben Verhältnis mit der Kachelbreite (Vorlage 172,2 px breit):
-   Schrift, Symbol, Buttons, Abstände und damit auch die Höhe. Bei 172,2 px genau die Maße der Vorlage */
-ha-card.tight:not(.popup):not(.row){container-type:inline-size;--k-s:calc(100cqw / 172.2);
+/* Vertikale Kacheln auf den Seiten: alles wächst im selben Verhältnis mit der Kachelbreite:
+   Schrift, Symbol, Buttons, Abstände und damit auch die Höhe. Bezug 168 px (Vorlage ist 172,2 px breit, so wirkt alles 2,5 % größer) */
+ha-card.tight:not(.popup):not(.row){container-type:inline-size;--k-s:calc(100cqw / 168);
   --k-icon-d:calc(26 * var(--k-s));--k-name-d:calc(15.5 * var(--k-s));--k-btn-d:calc(38.3 * var(--k-s));--k-klein:calc(12 * var(--k-s))}
-ha-card.tight:not(.popup):not(.row) .icon{width:calc(36 * var(--k-s));height:calc(36 * var(--k-s));margin-left:calc(5.5 * var(--k-s) - 8px)}
+ha-card.tight:not(.popup):not(.row) .icon{width:calc(36 * var(--k-s));height:calc(36 * var(--k-s));margin-left:calc(-2.5 * var(--k-s))}
 ha-card.tight:not(.popup):not(.row) .temp{font-size:calc(30 * var(--k-s))}
 ha-card.tight:not(.popup):not(.row) .content{padding-top:calc(8 * var(--k-s));padding-bottom:calc(8.82 * var(--k-s))}
 ha-card.tight:not(.popup):not(.row):has(.buttons:empty) .content{padding-bottom:calc(7.92 * var(--k-s))}
-ha-card.tight:not(.popup):not(.row) .info{margin-top:calc(4.55 * var(--k-s));padding:0 6px 0 calc(9.5 * var(--k-s) - 8px)}
+ha-card.tight:not(.popup):not(.row) .info{margin-top:calc(4.55 * var(--k-s));padding:0 calc(6 * var(--k-s)) 0 calc(1.5 * var(--k-s))}
+ha-card.tight:not(.popup):not(.row) .content{padding-left:calc(8 * var(--k-s));padding-right:calc(8 * var(--k-s))}
+ha-card.tight:not(.popup):not(.row) .temp{top:calc(1.8 * var(--k-s));left:calc(-1 * var(--k-s))}
+ha-card.tight:not(.popup):not(.row) .buttons>button>:is(ha-icon,ha-state-icon){top:calc(-.6 * var(--k-s))}
 ha-card.tight.flip:not(.popup):not(.row) .name{line-height:calc(17.03 * var(--k-s))}
 ha-card.tight.flip:not(.popup):not(.row) .state{line-height:calc(20.4 * var(--k-s))}
 ha-card.tight:not(.popup):not(.row):not(.flip) .name{line-height:calc(20.4 * var(--k-s))}

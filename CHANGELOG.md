@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.94.0
+
+- Vertikale Kacheln: alle Abstände skalieren mit (auch Innenrand rechts, Lage der Soll-Temperatur, Symbole in den Buttons), Bezugsbreite 168 px statt 172,2 px: alles wirkt rund 2,5 % größer als die Vorlage
+
 ## 1.93.1
 
 - Ausgleich für den Rand zum Handyrand aus 1.93.0 wieder entfernt: Inhalt skaliert wieder nur im Verhältnis zur Kachelbreite (wie 1.92.0)
