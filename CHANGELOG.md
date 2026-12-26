@@ -1,5 +1,10 @@
 # Änderungen – MYHS Entity Card
 
+## 1.84.0
+
+- Kacheln auf den Seiten nach Vorlage-Screenshots vermessen (bei 115 % Zoom): vertikal 142,6 px hoch (ohne Buttons 93,9), horizontal 62,6 px; Buttons 38,3 px hoch mit 5,2 px Abstand und 9,6 px Rand; kleine Zeile 11,4 px, große 14,7 px; Symbol 26 px; Text und Symbol neu ausgerichtet. In Pop-ups bleibt alles wie bisher
+- Eigene Angaben (`button_height`, `icon_size`, `name_size`, `state_size`) gehen weiterhin vor; die kleine Zeile lässt sich im Theme mit `myhs-text-small-plus` vergrößern
+
 ## 1.72.0
 
 - Logbuch: Fenster, Türen, Bewegung, Schlösser und andere Sensoren zeigen ihren echten Zustand (z. B. „Offen“ statt „Eingeschaltet“). Eigene Texte mit `state_texts`, z. B. `{"on": "Offen"}`
