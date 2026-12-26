@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.78.1";
+const VERSION = "1.78.2";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -2296,7 +2296,8 @@ class KachelLogbuch extends HTMLElement {
     if (this._prot) {
       const alt = this._hass;
       this._hass = h;
-      if (!this._ev) { if (this.isConnected) this._laden(); return; }
+      // Erstes Laden läuft schon: nicht bei jedem Zustandswechsel im Haus neu starten (sonst wird es nie fertig)
+      if (!this._ev) { if (!this._key && this.isConnected) this._laden(); return; }
       if (alt && (this._alle || this._ids).some((id) => alt.states[id] !== h.states[id])) { clearTimeout(this._neu); this._neu = setTimeout(() => this._laden(), 1500); }
       return;
     }
