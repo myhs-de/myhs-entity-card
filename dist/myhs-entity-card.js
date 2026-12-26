@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.76.2";
+const VERSION = "1.76.3";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -2176,6 +2176,7 @@ ha-card.protokoll{padding:0;background:none;-webkit-backdrop-filter:none;backdro
 .haupt b{font-weight:var(--myhs-font-weight-strong,600)}
 .haupt b.link{cursor:pointer}
 .neben{font-size:12px;line-height:16px;margin-top:5px;opacity:.5}
+.neben b{font-weight:var(--myhs-font-weight-strong,600)}
 .protokoll .leer{padding:12px 14px;line-height:18px;white-space:normal;border-radius:var(--ha-card-border-radius,12px);background:var(--ha-card-background,var(--card-background-color))}
 `;
 /* Ziele im Dashboard: Pop-up je Gerät (Hash), Ansichten (Favoriten je Benutzer, Automatik). Einmal je Dashboard laden */
@@ -2411,7 +2412,7 @@ class KachelLogbuch extends HTMLElement {
           else if (e.message === "started") was = "Gestartet";
           else was = esc(e.message || "");
           if (e.state !== undefined) was = esc(was);
-          if (mehrere) was = `${esc(e.name || this._name(e.entity_id))}: ${was}`;
+          if (mehrere) was = `<b>${esc(e.name || this._name(e.entity_id))}</b>: ${was}`;
           let quelle = "";
           const z = this._ziele, link = (text, ziel) => `<b${ziel ? ` class="link" data-nav="${esc(ziel)}"` : ""}>${esc(text)}</b>`;
           if (e.context_event_type === "automation_triggered" || (e.context_domain === "automation" && e.context_event_type !== "call_service")) {
@@ -2424,9 +2425,10 @@ class KachelLogbuch extends HTMLElement {
             const ziel = this._c.user_path || (z?.hashes.has("#anwesenheitzentral") ? "#anwesenheitzentral" : v ? `/${z.dash}/${v}` : "");
             quelle = u ? ` via App durch Benutzer ${link(u, ziel)}` : " via App";
           }
-          if (e.context_message && e.context_domain === "automation" && /^triggered/.test(e.context_message)) neben = this._ausloeser(e.context_message) + (neben ? ` · ${neben}` : "");
+          if (e.context_message && e.context_domain === "automation" && /^triggered/.test(e.context_message)) neben = `<b>${esc(this._ausloeser(e.context_message))}</b>` + (neben ? ` · ${esc(neben)}` : "");
+          else neben = esc(neben);
           const kopf = dt !== tag ? `<div class="tag">${esc((tag = dt))}</div>` : "";
-          return `${kopf}<div class="eintrag" data-id="${esc(e.entity_id)}"><div class="zeit">${esc(d.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit", second: "2-digit" }))}</div><div class="inhalt"><div class="haupt">${was}${quelle}</div>${neben ? `<div class="neben">${esc(neben)}</div>` : ""}</div></div>`;
+          return `${kopf}<div class="eintrag" data-id="${esc(e.entity_id)}"><div class="zeit">${esc(d.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit", second: "2-digit" }))}</div><div class="inhalt"><div class="haupt">${was}${quelle}</div>${neben ? `<div class="neben">${neben}</div>` : ""}</div></div>`;
         }).join("");
       }
     }
