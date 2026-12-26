@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.88.0";
+const VERSION = "1.89.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -351,12 +351,15 @@ ha-card:not(.popup).player.tight .sub{line-height:16.2px}
 ha-card{--k-icon-d:28px;--k-name-d:16px;--k-btn-d:42px}
 ha-card.row{--k-icon-d:24px;--k-btn-d:36px}
 ha-card:not(.popup){--k-icon-d:26px;--k-name-d:15.5px;--k-btn-d:38.3px;--k-klein:12px;--k-mehr:0px}   /* kleine Zeile fest wie die Vorlage, unabhängig vom Theme */
-ha-card.tight:not(.popup):not(.row) .icon{margin-left:-2.5px}
-ha-card.tight:not(.popup):not(.row) .info{margin-top:4.55px;padding:0 6px 0 1.5px}
+/* Seitliche Abstände wachsen mit der Kachelbreite (Vorlage: 172,2 px breit), damit Symbol, Text und Buttons
+   bei breiteren Kacheln nicht an den Rand rücken. Höhen bleiben fest */
+ha-card.tight:not(.popup):not(.row){container-type:inline-size;--k-s:calc(100cqw / 172.2)}
+ha-card.tight:not(.popup):not(.row) .icon{margin-left:calc(10.5 * var(--k-s) - 13px)}
+ha-card.tight:not(.popup):not(.row) .info{margin-top:4.55px;padding:0 6px 0 calc(9.5 * var(--k-s) - 8px)}
 ha-card.tight:not(.popup):not(.row) .content{padding-bottom:8.82px}
 ha-card.tight:not(.popup):not(.row):has(.buttons:empty) .content{padding-bottom:7.92px}
-ha-card.tight:not(.popup):not(.row) .buttons{padding:0 9.6px 9.6px;gap:5.2px}
-ha-card.tight:not(.popup):not(.row) .corner{top:12.7px;right:10.6px;font-size:12px!important;line-height:14.4px!important;padding:0;margin:0}   /* fest wie die Vorlage, auch wenn das Theme etwas anderes vorgibt */
+ha-card.tight:not(.popup):not(.row) .buttons{padding:0 calc(9.6 * var(--k-s)) 9.6px;gap:calc(5.2 * var(--k-s))}
+ha-card.tight:not(.popup):not(.row) .corner{top:12.7px;right:calc(10.6 * var(--k-s));font-size:12px!important;line-height:14.4px!important;padding:0;margin:0}   /* fest wie die Vorlage, auch wenn das Theme etwas anderes vorgibt */
 ha-card.flip:not(.popup) .name{line-height:17.03px}
 ha-card.flip:not(.popup) .state{line-height:20.4px;margin-top:0}
 ha-card:not(.popup):not(.flip) .name{line-height:20.4px}

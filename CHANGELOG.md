@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.89.0
+
+- Seiten, vertikale Kacheln: seitliche Abstände von Symbol, Text, Raumname und Buttons wachsen mit der Kachelbreite (Vorlage 172,2 px), damit bei breiteren Kacheln die Verhältnisse gleich bleiben. Höhen bleiben fest
+
 ## 1.88.0
 
 - Farbverlauf ist jetzt optional: auf den Seiten standardmäßig aus. Wer ihn im Editor einschaltet („Farbverlauf (optional)“), bekommt den bisherigen Verlauf (12 % aktiv, 3 % hell wenn aus) oder die eigene Stärke aus den Reglern, unabhängig vom Theme. Pop-ups ohne eigene Angabe bleiben wie bisher
