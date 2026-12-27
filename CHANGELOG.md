@@ -1,5 +1,11 @@
 # Änderungen – MYHS Entity Card
 
+## 1.99.0
+
+- Detail-Pop-ups: niedrigere 64 px Listenzeilen mit 14 px Eckenradius, 44 px Steuerbuttons, 16 px reguläre einzeilige Namen und 16/13 px für Name/Zustand.
+- Flache Detailflächen, stimmige Schaltergeometrie und gelbe Lichtakzente, schmale kontrastreiche Slider, dezente Navigationspfeile bei Zeilen ohne eigene Buttons.
+- Vorhandene individuelle Temperatur- und Beschattungsleisten, Foto- und EPG-Layouts sowie alle Entitäten und Aktionen bleiben erhalten. Dashboard-Kacheln und frühere Themes bleiben kompatibel.
+
 ## 1.98.0
 
 - Neuer optionaler Referenzstil für die MYHS Entity Cards: transparente Wallpaper-Flächen, abgestimmte Maße (14 px Ecken, 44 px Steuerbuttons, 72 px horizontale Zeilen) und gleichmäßige Rasterzeilen. Aktivierung über `myhs-loxone-reference: "1"` im Theme; bestehende Themes bleiben nutzbar.

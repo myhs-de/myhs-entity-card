@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.98.0";
+const VERSION = "1.99.0";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -580,32 +580,69 @@ ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup).bright b
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup).bright button.toggle.lx-light-toggle.on .knob{
   background:var(--myhs-lx-toggle-yellow-knob-on,#FFFFFF)!important;
 }
-/* Standard rows inside the MYHS pop-ups use the same text and vertical geometry. Deliberately short
-   temperature and shading bars with myhs-menu-bar remain separate; pop-up background design is untouched. */
-ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup{font-family:"MYHS Loxone Reference","LOXONE Sans",var(--primary-font-family,sans-serif);font-synthesis:none}
-ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup:not(.lx-custom-toolbar){
-  --k-icon-d:32px!important;--k-name-d:18px!important;--k-klein:14px!important;--k-mehr:0px;--k-btn-d:44px!important;
+/* Reference detail cards: low list rows, normal single-line labels, and compact controls.
+   Keep the custom temperature/shading toolbar and user-supplied photo/EPG layouts separate. */
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup{
+  font-family:"MYHS Loxone Reference","LOXONE Sans",var(--primary-font-family,sans-serif);font-synthesis:none;
 }
-ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.row:not(.lx-custom-toolbar){height:72px!important;min-height:72px}
-ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.row:not(.lx-custom-toolbar) .content{padding:12px 0 12px 12px;gap:0;min-width:0}
-ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.row:not(.lx-custom-toolbar) .icon{width:40px;height:48px;margin:0;--mdc-icon-size:32px}
-ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.row:not(.lx-custom-toolbar) .info{margin:0;padding:0 16px}
-ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.row:not(.lx-custom-toolbar) .buttons{margin:0;padding:0 12px 0 0;gap:6px}
-ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.row:not(.lx-custom-toolbar) .buttons :is(button,.source){height:44px;--mdc-icon-size:21px}
-ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.row:not(.lx-custom-toolbar) button.toggle .knob{left:7px;top:7px;width:9px;height:30px;border-radius:8px!important}
-ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.row:not(.lx-custom-toolbar) button.toggle.on .knob{transform:translateX(21px)}
-ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup button.toggle.lx-light-toggle.on .knob{background:#FFE647!important;box-shadow:0 0 0 2px rgba(255,230,71,.4)!important}
-ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.bright button.toggle.lx-light-toggle.on::before{background:#FFE647!important;opacity:1!important}
-ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.bright button.toggle.lx-light-toggle.on .knob{background:#fff!important;box-shadow:0 0 0 2px rgba(255,255,255,.4)!important}
-
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup:not(.lx-custom-toolbar){
+  --k-icon-d:24px!important;--k-name-d:16px!important;--k-klein:13px!important;--k-mehr:0px;--k-btn-d:var(--myhs-popup-action-size,44px)!important;
+}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup:not(.lx-custom-toolbar):not(.lx-custom-surface):not(.photo){
+  background:var(--myhs-lx-popup-card-surface,var(--myhs-menu-card,var(--ha-card-background)))!important;
+  border:0!important;box-shadow:none!important;border-radius:var(--myhs-popup-row-radius,14px)!important;
+}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.row:not(.lx-custom-toolbar):not(.lx-custom-surface){
+  height:max(var(--myhs-popup-row-height,64px),calc(var(--k-btn) + 16px))!important;min-height:var(--myhs-popup-row-height,64px);
+}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.row:not(.lx-custom-toolbar) .content{padding:8px 0 8px 16px;gap:0;min-width:0}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.row:not(.lx-custom-toolbar) .icon{width:26px;height:40px;margin:0;--mdc-icon-size:var(--k-icon)}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.row:not(.lx-custom-toolbar) .info{margin:0;padding:0 12px;min-width:0}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.row.solo:not(.lx-custom-toolbar) .name{
+  font-weight:400!important;line-height:22px!important;font-size:var(--k-name)!important;opacity:1;
+}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.row:not(.lx-custom-toolbar) .buttons{margin:0;padding:0 16px 0 0;gap:6px}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup:not(.lx-custom-toolbar) :is(.buttons,.foot,.extra) :is(button,.source){
+  height:var(--k-btn);border-radius:11px;--mdc-icon-size:22px;
+}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup:not(.lx-custom-toolbar) :is(.buttons,.foot,.extra) :is(button,.source)::before{
+  background:var(--myhs-popup-button-fill,rgba(0,0,0,.26))!important;opacity:1!important;transition:none;
+}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup:not(.lx-custom-toolbar) button.toggle{
+  width:var(--k-btn);flex:none;
+}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup:not(.lx-custom-toolbar) button.toggle::before{
+  background:var(--myhs-lx-toggle-track-off,var(--myhs-popup-button-fill))!important;
+}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup:not(.lx-custom-toolbar) button.toggle .knob{
+  left:7px;top:7px;width:9px;height:calc(var(--k-btn) - 14px);border-radius:8px!important;
+  background:var(--myhs-lx-toggle-knob-off,#fff)!important;box-shadow:0 0 0 2px var(--myhs-lx-toggle-frame-off,rgba(255,255,255,.3));
+}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup:not(.lx-custom-toolbar) button.toggle.on .knob{transform:translateX(calc(var(--k-btn) - 23px))}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup:not(.lx-custom-toolbar) button.toggle.on:not(.lx-light-toggle)::before{background:var(--myhs-lx-toggle-track-on,#8DFF70)!important}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup:not(.lx-custom-toolbar) button.toggle.on:not(.lx-light-toggle) .knob{
+  background:var(--myhs-lx-toggle-knob-on,#8DFF70)!important;box-shadow:0 0 0 2px var(--myhs-lx-toggle-frame-on,rgba(141,255,112,.4))!important;
+}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup:not(.lx-custom-toolbar) button.toggle.lx-light-toggle.on::before{background:var(--myhs-lx-toggle-yellow-track-on,var(--myhs-lx-toggle-track-on))!important}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup:not(.lx-custom-toolbar) button.toggle.lx-light-toggle.on .knob{
+  background:var(--myhs-lx-toggle-yellow-knob-on,#FFE647)!important;box-shadow:0 0 0 2px var(--myhs-lx-toggle-yellow-frame-on,rgba(255,230,71,.4))!important;
+}
 ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup:not(.lx-custom-toolbar) :is(ha-icon,ha-state-icon)[data-lx-icon]{
   background-color:currentColor;-webkit-mask:var(--lx-icon-src) center/contain no-repeat;mask:var(--lx-icon-src) center/contain no-repeat;
-  width:var(--mdc-icon-size,32px);height:var(--mdc-icon-size,32px);flex-shrink:0;
+  width:var(--mdc-icon-size,24px);height:var(--mdc-icon-size,24px);flex-shrink:0;
 }
-ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup:not(.lx-custom-toolbar) button.toggle.on:not(.lx-light-toggle)::before{background:var(--myhs-lx-toggle-track-on)!important;opacity:1!important}
-ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup:not(.lx-custom-toolbar) button.toggle.on:not(.lx-light-toggle) .knob{
-  background:var(--myhs-lx-toggle-knob-on)!important;box-shadow:0 0 0 2px var(--myhs-lx-toggle-frame-on)!important;
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-detail-link.row:not(.lx-custom-toolbar):not(:has(.buttons>*))::after{
+  content:"";width:8px;height:8px;border-right:1.5px solid currentColor;border-top:1.5px solid currentColor;
+  transform:rotate(45deg);margin:0 22px 0 0;opacity:.7;flex:none;pointer-events:none;
 }
+ha-card.lx-reference-popup .vol input::-webkit-slider-runnable-track{
+  height:4px;border-radius:4px;background:linear-gradient(to right,var(--myhs-popup-slider-fill,var(--primary-text-color)) var(--v,0%),var(--myhs-popup-slider-track,rgba(128,128,128,.25)) var(--v,0%));
+}
+ha-card.lx-reference-popup .vol input::-webkit-slider-thumb{width:17px;height:17px;margin-top:-6.5px;background:var(--myhs-popup-slider-fill,var(--primary-text-color))}
+ha-card.lx-reference-popup .vol input::-moz-range-track{height:4px;border-radius:4px;background:var(--myhs-popup-slider-track,rgba(128,128,128,.25))}
+ha-card.lx-reference-popup .vol input::-moz-range-progress{height:4px;background:var(--myhs-popup-slider-fill,var(--primary-text-color))}
+ha-card.lx-reference-popup .vol input::-moz-range-thumb{width:17px;height:17px;border:none;border-radius:50%;background:var(--myhs-popup-slider-fill,var(--primary-text-color))}
+
 
 `;
 
@@ -644,6 +681,8 @@ class KachelBase extends HTMLElement {
     // The configuration contains some particularly compact temperature/shutter toolbars.
     const ownStyle = typeof this._raw.uix?.style === "string" ? this._raw.uix.style : "";
     this._card.classList.toggle("lx-custom-toolbar", popup && /myhs-menu-bar/.test(ownStyle));
+    this._card.classList.toggle("lx-custom-surface", popup && /(?:background(?:-color|-image)?|height)\s*:/i.test(ownStyle));
+    this._card.classList.toggle("lx-detail-link", popup && ["navigate","more-info"].includes(this._c.tap_action?.action));
     this._card.classList.toggle("lx-controls-hidden", /\.buttons\s*\{[^}]*display\s*:\s*none/i.test(ownStyle));
     if (this._raw.headline == null) this._c.headline = this._referenceTheme ? "below" : (this.constructor.defaults.headline || LOOK.headline);
     if (this instanceof KachelLicht && this._raw.use_toggle == null) this._c.use_toggle = this._reference || KachelLicht.defaults.use_toggle;

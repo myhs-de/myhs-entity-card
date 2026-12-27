@@ -94,7 +94,7 @@ Der neue Stil ist Opt-in: In einem separat angelegten MYHS-Theme `myhs-loxone-re
 | `myhs-lx-toggle-track-off`, `myhs-lx-toggle-knob-off` | Inaktiver Schalter |
 | `myhs-lx-grid-gap` | Abstand im Favoritenraster (12 px) |
 
-Der Referenzstil nutzt 14 px Eckenradius, 44 px Buttons, 72 px horizontale Zeilen und die Typografie 18/14 px. Individuelle Größenangaben wie `button_height`, `name_size` und `icon_size` bleiben möglich. Bewusst kurze, eigene Popup-Bedienleisten behalten ihr Format.
+Der Referenzstil nutzt 14 px Eckenradius, 44 px Buttons, 72 px horizontale Zeilen und die Typografie 18/14 px. Individuelle Größenangaben wie `button_height`, `name_size` und `icon_size` bleiben möglich. Ab 1.99.0 nutzen Detailfenster 64 px Listenzeilen, 14 px Radius, 44 px Bedienelemente, 16 px Regular für einzeilige Namen, 16/13 px für zweizeilige Zustände und kontrastreiche Slider. Navigationszeilen ohne eigene Buttons erhalten einen dezenten Pfeil. Eigene Popup-Bedienleisten sowie Bild- und Sonderlayouts bleiben erhalten.
 
 Die Karte kann optional lokal installierte Schriftarten und Symbole unter `/local/myhs/loxone/` verwenden. Original-Assets sind **nicht** Bestandteil dieses Repositories. Fehlen die lokalen SVGs, werden die normalen Home-Assistant-Symbole angezeigt; die Schrift fällt auf die konfigurierte Schriftfamilie zurück. Eigene Wallpaper werden wie gewohnt im Theme bzw. Dashboard eingebunden.
 
