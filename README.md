@@ -53,6 +53,7 @@ Im visuellen Editor lässt sich unter „Kartendesign“ zwischen Theme folgen, 
 | MYHS Szene | `custom:myhs-scene-card` | Szenen und Skripte starten |
 | MYHS Zentral | `custom:myhs-central-card` | Fasst mehrere Geräte zusammen, z. B. „In 3 Räumen aktiv“ |
 | MYHS Info-Pillen | `custom:myhs-info-pills-card` | Kompakte Wetter-, News- und Sensorinformationen mit frei wählbarem Pop-up-Ziel |
+| MYHS Wetter | `custom:myhs-weather-card` | Live-Wetter mit lokalen Sensoren und stündlichen/täglichen Vorhersagen |
 
 ## Installation
 
@@ -231,3 +232,38 @@ pills:
 Die Hash-Ziele müssen in der gleichen Ansicht vorhanden sein. Für tatsächliche Nachrichten
 eine vorhandene HA-Entität mit `mode: state` bzw. `mode: attribute` verwenden; die Karte
 ruft selbst keine externen Nachrichtenquellen ab.
+
+### 1.106.0 – MYHS Wetter
+
+Eigenständige Wetterkarte in den vorhandenen MYHS-Themes, mit getrennten Bereichen
+für aktuelles Wetter und Vorhersage. Die Temperatur kann von einem lokalen
+Außentemperatur-Sensor übernommen werden; wenn dieser ausfällt, wird die Temperatur
+der Wetter-Entität angezeigt, sofern verfügbar. Die Karte bezieht Prognosen über
+die Home-Assistant-WebSocket-Verbindung (`weather/subscribe_forecast`). Je nach
+Fähigkeiten der Wetter-Entität stehen die stündliche, tägliche und Tag-/Nacht-
+Vorhersage zur Verfügung. Keine externe Wetterabfrage der Karte.
+
+```yaml
+type: custom:myhs-weather-card
+entity: weather.zuhause
+name: Zuhause
+temperature_entity: sensor.aussentemperatur
+feels_like_entity: sensor.gefuehlte_temperatur
+forecast_type: hourly
+hourly_count: 24
+daily_count: 7
+decimals: 0
+show_current: true
+show_forecast: true
+show_feels_like: true
+forecast_action:
+  action: navigate
+  navigation_path: '#wetter-verlauf'
+```
+
+Entitäten und Pop-up-Hash an die eigene Installation anpassen. Die Wetter-, Mess- und
+Vorhersage-Entitäten, der Zeitraum, Farben, Icon, Dezimalstellen und Aktionen
+lassen sich im visuellen Karteneditor konfigurieren. Bei fehlenden Prognosen wird
+ein entsprechender Hinweis statt erfundener Daten angezeigt. Für die HA-API siehe
+[Home Assistant Contributors – Weather forecast card](https://contributors.home-assistant.io/design/dashboards/weather-forecast-card/).
+

@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.106.0
+
+- Neue MYHS Wetter-Karte: aktuelle Wetterbedingungen, lokale Außentemperatur, gefühlte Temperatur, dynamische stündliche/tägliche Vorhersage mit Niederschlag und Tag-/Nacht-Modus sofern unterstützt. Individuell konfigurierbar; HA-WebSocket-Abonnements und sichere Daten-Fallbacks.
+
 ## 1.105.0
 
 - Neue MYHS Info-Pillen mit Live-Wetter-/Sensorzuständen, frei wählbaren Aktionen, Themenfarben, Scroll-/Wrap-Layout und visuellem Editor.

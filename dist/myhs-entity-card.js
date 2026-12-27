@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.105.0";
+const VERSION = "1.106.0";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -4259,5 +4259,210 @@ class MyhsInfoPillsEditor extends HTMLElement {
 define("myhs-info-pills-editor",MyhsInfoPillsEditor);
 define("myhs-info-pills-card",MyhsInfoPills);
 if(!window.customCards.some(c=>c.type==="myhs-info-pills-card"))window.customCards.push({type:"myhs-info-pills-card",name:"MYHS Info-Pillen",description:"Individuelle Wetter-, News- und Sensor-Pillen mit Pop-up-Aktionen",preview:true});
+
+/* MYHS weather dashboard: HA state and forecast subscriptions, no external weather calls. */
+const MYHS_WEATHER_LABELS = {
+  sunny:"Sonnig","clear-night":"Klar",cloudy:"Bewölkt",partlycloudy:"Teilweise bewölkt",rainy:"Regen",
+  pouring:"Starkregen",snowy:"Schnee","snowy-rainy":"Schneeregen",fog:"Nebel",hail:"Hagel",
+  lightning:"Gewitter","lightning-rainy":"Gewitter mit Regen",windy:"Windig","windy-variant":"Windig",exceptional:"Unwetter"
+};
+const MYHS_WEATHER_MODES = [["hourly","Stündlich",2],["daily","Täglich",1],["twice_daily","Tag / Nacht",4]];
+function myhsWeatherNumber(v){return v===null||v===undefined||typeof v==="boolean"||String(v).trim()===""||!Number.isFinite(Number(v))?null:Number(v);}
+function myhsWeatherNumeric(v,locale="de",digits=0){
+  const n=myhsWeatherNumber(v);if(n===null)return "–";
+  try{return n.toLocaleString(locale,{minimumFractionDigits:digits,maximumFractionDigits:digits});}catch{return String(n);}
+}
+function myhsWeatherCondition(condition,h,st){
+  if(!condition||["unavailable","unknown"].includes(condition))return "Wetterzustand nicht verfügbar";
+  try{
+    if(st&&h?.formatEntityState){const x=h.formatEntityState(st);if(x&&x!==condition)return x;}
+    const x=h?.localize?.("component.weather.entity_component._.state."+condition);if(x)return x;
+  }catch{}
+  return MYHS_WEATHER_LABELS[condition]||String(condition);
+}
+function myhsWeatherIcon(condition){
+  if(condition==="sunny"&&(window.customIcons?.local||window.customIconsets?.local))return "local:sun";
+  return MYHS_PILL_WEATHER_ICONS[condition==="clear-night"?"clear_night":condition]||"mdi:weather-cloudy";
+}
+function myhsWeatherAccent(condition){
+  if(condition==="sunny")return "var(--custom_yellow,#F0B936)";
+  if(condition==="clear-night")return "var(--custom_purple,#A990F4)";
+  if(/rain|pouring|thunder|lightning|hail/.test(condition||""))return "var(--custom_blue,#3497E7)";
+  if(/snow/.test(condition||""))return "var(--custom_cyan,#5DCCE4)";
+  return "var(--secondary-text-color,var(--primary-text-color))";
+}
+function myhsWeatherCurrent(c,h){
+  const st=h?.states?.[c.entity],a=st?.attributes||{},valid=!myhsPillUnknown(st);
+  const ts=h?.states?.[c.temperature_entity],fs=h?.states?.[c.feels_like_entity];
+  const unit=a.temperature_unit||h?.config?.unit_system?.temperature||"";
+  const useTemp=!myhsPillUnknown(ts)&&myhsWeatherNumber(ts.state)!==null;
+  const useFeels=!myhsPillUnknown(fs)&&myhsWeatherNumber(fs.state)!==null;
+  const condition=valid?st.state:"";
+  return {
+    name:c.name||a.friendly_name||"Wetter",condition,
+    conditionText:myhsWeatherCondition(condition,h,valid?st:null),
+    temperature:useTemp?myhsWeatherNumber(ts.state):(valid?myhsWeatherNumber(a.temperature):null),
+    unit:useTemp?ts.attributes?.unit_of_measurement||unit:unit,
+    feelsLike:useFeels?myhsWeatherNumber(fs.state):(valid?myhsWeatherNumber(a.apparent_temperature):null),
+    feelsUnit:useFeels?fs.attributes?.unit_of_measurement||unit:unit,
+    feelsEntity:useFeels?c.feels_like_entity:null,
+    icon:c.icon||myhsWeatherIcon(condition),accent:c.color?myhsPillColor(c.color):myhsWeatherAccent(condition)
+  };
+}
+function myhsWeatherForecastModes(state){
+  const features=myhsWeatherNumber(state?.attributes?.supported_features);
+  if(!features)return MYHS_WEATHER_MODES.slice(0,2).map(([v])=>v);
+  const supported=MYHS_WEATHER_MODES.filter(([, ,flag])=>features&flag).map(([v])=>v);
+  return supported.length?supported:MYHS_WEATHER_MODES.slice(0,2).map(([v])=>v);
+}
+function myhsWeatherForecastData(forecast,count){
+  if(!Array.isArray(forecast))return [];
+  return forecast.filter(x=>x&&Number.isFinite(Date.parse(x.datetime))).slice().sort((a,b)=>Date.parse(a.datetime)-Date.parse(b.datetime)).slice(0,count);
+}
+function myhsWeatherTime(datetime,mode,h){
+  const d=new Date(datetime),loc=h?.locale?.language||"de",zone=h?.config?.time_zone;
+  try{
+    const options=mode==="hourly"?{hour:"2-digit",minute:"2-digit"}:{weekday:"short",day:"2-digit",month:"2-digit"};
+    return new Intl.DateTimeFormat(loc,{...options,...(zone?{timeZone:zone}:{})}).format(d);
+  }catch{return d.toLocaleString();}
+}
+class MyhsWeatherCard extends HTMLElement {
+  constructor(){
+    super();this.attachShadow({mode:"open"});
+    this.shadowRoot.innerHTML=`<style>
+      :host{display:block;width:100%;min-width:0;color:var(--primary-text-color);font-family:var(--ha-font-family-body,var(--primary-font-family,system-ui,sans-serif))}
+      .shell{display:grid;gap:12px;min-width:0}.panel{display:block;width:100%;box-sizing:border-box;min-width:0;border:0;border-radius:var(--myhs-weather-radius,18px);background:var(--myhs-card-flat,var(--ha-card-background,var(--card-background-color,#282828)));box-shadow:var(--ha-card-box-shadow,none);color:inherit;overflow:hidden}
+      [hidden]{display:none!important}.current{padding:18px 18px 16px}.current-action{appearance:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;width:100%;padding:0;border:none;background:none;color:inherit;font:inherit;cursor:pointer}
+      .current-action:disabled{cursor:default}.current-action:focus-visible,.link:focus-visible,.tab:focus-visible,.feels-action:focus-visible{outline:2px solid var(--myhs-accent-color,var(--primary-color));outline-offset:3px}
+      .place{font-size:var(--myhs-card-title-size,18px);font-weight:550;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.reading{display:flex;align-items:flex-start;line-height:1;gap:3px;margin:9px 0 7px;min-width:0;font-variant-numeric:tabular-nums;white-space:nowrap}.number{font-size:clamp(44px,13vw,60px);font-weight:500;letter-spacing:-.055em;overflow:hidden;text-overflow:ellipsis}.unit{font-size:25px;line-height:1.2;font-weight:450;margin-top:3px;color:var(--secondary-text-color,var(--primary-text-color))}
+      .condition{font-weight:500;font-size:16px;line-height:1.4;overflow-wrap:anywhere}.weather-icon{display:inline-flex;align-items:center;justify-content:center;--mdc-icon-size:clamp(54px,17vw,72px);width:var(--mdc-icon-size);height:var(--mdc-icon-size);margin:0;color:var(--weather-accent,var(--primary-color))}
+      .feels-action{display:inline-flex;gap:6px;align-items:center;margin:14px 0 0;padding:7px 10px;border:0;border-radius:10px;font:inherit;font-size:14px;color:var(--secondary-text-color,var(--primary-text-color));background:color-mix(in srgb,var(--primary-text-color) 6%,transparent);cursor:pointer}.feels-action:disabled{cursor:default}.feels-action strong{font-weight:600;color:var(--primary-text-color);font-variant-numeric:tabular-nums}
+      .forecast{padding:16px 14px 10px}.forecast-title{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:12px}.forecast-title h3{margin:0;font-size:var(--myhs-card-title-size,18px);line-height:1.3;font-weight:600}.link{background:none;color:var(--primary-text-color);border:0;font:inherit;font-size:13px;font-weight:550;padding:8px 0 8px 8px;cursor:pointer;min-height:40px;white-space:nowrap}
+      .tabs{display:flex;gap:4px;padding:4px;border-radius:13px;background:color-mix(in srgb,var(--primary-text-color) 5%,transparent);margin:0 0 10px}.tab{appearance:none;flex:1;min-width:0;min-height:38px;border:0;padding:5px 8px;border-radius:10px;background:transparent;color:var(--secondary-text-color,var(--primary-text-color));font:inherit;font-size:14px;font-weight:550;cursor:pointer;white-space:nowrap}.tab[aria-pressed="true"]{color:var(--primary-text-color);background:color-mix(in srgb,var(--primary-text-color) 12%,transparent)}
+      .forecast-data{min-width:0}.hourly{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(62px,1fr);gap:9px;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;padding:6px 0 10px}.hour{display:grid;grid-template-rows:auto 28px auto 42px auto;align-content:center;justify-items:center;gap:6px;min-width:0;text-align:center}.f-time{font-size:12px;color:var(--secondary-text-color,var(--primary-text-color));white-space:nowrap}.f-icon{color:var(--weather-accent);display:inline-flex;--mdc-icon-size:25px;width:25px;height:25px;align-items:center;justify-content:center}.f-temp{font-size:15px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}.f-bar-track{height:42px;width:13px;border-radius:7px;background:color-mix(in srgb,var(--primary-text-color) 7%,transparent);display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}.f-bar{width:100%;height:var(--bar-height,0%);border-radius:7px;background:var(--myhs-weather-graph-color,var(--custom_blue,#3497E7));opacity:.85}.rain{font-size:12px;color:var(--myhs-weather-precip-color,var(--custom_blue,#3497E7));white-space:nowrap;font-variant-numeric:tabular-nums}
+      .range-note{font-size:12px;margin:2px 0 0;color:var(--secondary-text-color,var(--primary-text-color));line-height:1.5}.daily{display:grid;gap:0}.day{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,auto) minmax(54px,auto);align-items:center;gap:10px;padding:10px 0;min-height:38px;border-bottom:1px solid color-mix(in srgb,var(--primary-text-color) 9%,transparent)}.day:last-child{border-bottom:0}.day .f-time{font-size:14px;font-weight:550;color:var(--primary-text-color);white-space:normal}.day .f-temp{text-align:right}.low{color:var(--secondary-text-color,var(--primary-text-color));font-weight:400}.day .rain{text-align:right}.empty{font-size:14px;color:var(--secondary-text-color,var(--primary-text-color));padding:16px 4px;line-height:1.5}.source{font-size:11px;color:var(--secondary-text-color,var(--primary-text-color));padding:5px 0 1px;line-height:1.3;overflow-wrap:anywhere}
+      @media(max-width:350px){.current{padding:14px}.forecast{padding:12px 10px}.day{gap:6px}}
+    </style><div class="shell">
+      <ha-card class="panel current" id="current">
+        <button type="button" class="current-action" id="current-action">
+          <div><div class="place" id="place"></div><div class="reading"><span class="number" id="number"></span><span class="unit" id="unit"></span></div><div class="condition" id="condition"></div></div><ha-icon class="weather-icon" id="icon"></ha-icon>
+        </button>
+        <button type="button" class="feels-action" id="feels" hidden>Gefühlt <strong id="feels-value"></strong></button>
+      </ha-card>
+      <ha-card class="panel forecast" id="forecast"><div class="forecast-title"><h3>Vorhersage</h3><button type="button" class="link" id="details" hidden>Verlauf ›</button></div><div class="tabs" role="group" aria-label="Vorhersagezeitraum" id="tabs"></div><div class="forecast-data" id="data" aria-live="polite"></div><div class="source" id="source" hidden></div></ha-card>
+    </div>`;
+    this._e={};for(const id of ["current","current-action","place","number","unit","condition","icon","feels","feels-value","forecast","details","tabs","data","source"])this._e[id]=this.shadowRoot.getElementById(id);
+    this._e["current-action"].addEventListener("click",()=>this._dispatch(this._c.tap_action||{action:"more-info"},this._c.entity));
+    this._e.feels.addEventListener("click",()=>{const v=myhsWeatherCurrent(this._c,this._h);if(v.feelsEntity)this._dispatch({action:"more-info"},v.feelsEntity);});
+    this._e.details.addEventListener("click",()=>this._dispatch(this._c.forecast_action,this._c.forecast_entity||this._c.entity));
+  }
+  static getStubConfig(hass){const entity=Object.keys(hass?.states||{}).find(id=>id.startsWith("weather."))||"weather.home";return {entity,forecast_type:"hourly",show_current:true,show_forecast:true};}
+  static getConfigForm(){
+    const entity=domain=>({entity:{...(domain?{domain}: {})}}),number=(min,max)=>({number:{min,max,step:1,mode:"box"}});
+    return {schema:[
+      {name:"name",selector:{text:{}}},{name:"entity",required:true,selector:entity("weather")},
+      {name:"forecast_entity",selector:entity("weather")},{name:"temperature_entity",selector:entity("sensor")},{name:"feels_like_entity",selector:entity("sensor")},
+      {name:"show_current",selector:{boolean:{}}},{name:"show_forecast",selector:{boolean:{}}},{name:"show_feels_like",selector:{boolean:{}}},
+      {name:"icon",selector:{icon:{}}},{name:"color",selector:{select:{mode:"dropdown",options:[{value:"",label:"Automatisch"},{value:"accent",label:"Theme-Akzent"},...Object.entries(COLORS).map(([value,[label]])=>({value,label}))]}}},
+      {name:"decimals",selector:number(0,2)},{name:"hourly_count",selector:number(3,48)},{name:"daily_count",selector:number(3,14)},
+      {name:"forecast_type",selector:{select:{mode:"dropdown",options:MYHS_WEATHER_MODES.map(([value,label])=>({value,label}))}}},
+      {name:"tap_action",selector:{ui_action:{default_action:"more-info"}}},{name:"forecast_action",selector:{ui_action:{default_action:"none"}}}
+    ],computeLabel:f=>({name:"Ort / Bezeichnung",entity:"Aktuelles Wetter",forecast_entity:"Andere Vorhersage-Entität",temperature_entity:"Eigener Außentemperatur-Sensor",feels_like_entity:"Sensor gefühlte Temperatur",show_current:"Aktuelles Wetter anzeigen",show_forecast:"Vorhersage anzeigen",show_feels_like:"Gefühlte Temperatur anzeigen",icon:"Eigenes Wetter-Icon (optional)",color:"Icon-Farbe",decimals:"Nachkommastellen",hourly_count:"Anzahl Stunden",daily_count:"Anzahl Tage",forecast_type:"Startansicht",tap_action:"Aktion beim Tippen",forecast_action:"Verlauf öffnen"})[f.name]||f.name};
+  }
+  getGridOptions(){return {columns:12,rows:"auto",min_columns:4};}getCardSize(){return this._c?.show_forecast===false?3:6;}
+  setConfig(config){
+    if(domainOf(config?.entity)!=="weather")throw Error("MYHS Wetter: Eine weather.-Entität ist erforderlich");
+    if(config.forecast_entity&&domainOf(config.forecast_entity)!=="weather")throw Error("MYHS Wetter: Vorhersage-Entität muss weather. verwenden");
+    this._c={...config};this._cancel();this._mode=config.forecast_type||"hourly";this._tabsKey="";this._forecast=null;this._status="loading";
+    this._e.current.hidden=config.show_current===false;this._e.forecast.hidden=config.show_forecast===false;
+    this._e.details.hidden=!config.forecast_action||config.forecast_action.action==="none";this._e["current-action"].disabled=config.tap_action?.action==="none";
+    this._updateCurrent();this._chooseMode();this._drawForecast();this._subscribe();
+  }
+  set hass(h){const old=this._h;this._h=h;if(!this._c)return;
+    this._updateCurrent();this._chooseMode();this._subscribe();
+    const fid=this._c.forecast_entity||this._c.entity,oa=old?.states?.[fid]?.attributes||{},na=h?.states?.[fid]?.attributes||{};
+    if(old?.locale?.language!==h?.locale?.language||old?.config?.time_zone!==h?.config?.time_zone||oa.temperature_unit!==na.temperature_unit||oa.precipitation_unit!==na.precipitation_unit||oa.attribution!==na.attribution)this._drawForecast();
+  }
+  connectedCallback(){this._subscribe();}
+  disconnectedCallback(){this._cancel();}
+  _dispatch(action,entity){if(!action||action.action==="none")return;fire(this,"hass-action",{config:{entity,tap_action:action},action:"tap"});}
+  _digits(){return Math.max(0,Math.min(2,Math.round(myhsWeatherNumber(this._c?.decimals)??0)));}
+  _updateCurrent(){
+    if(!this._c)return;const d=myhsWeatherCurrent(this._c,this._h),loc=this._h?.locale?.language||"de",precision=this._digits();
+    this._e.place.textContent=d.name;this._e.number.textContent=myhsWeatherNumeric(d.temperature,loc,precision);this._e.unit.textContent=d.temperature===null?"":d.unit;
+    this._e.condition.textContent=d.conditionText;this._e.icon.setAttribute("icon",d.icon);this._e.icon.style.setProperty("--weather-accent",d.accent);
+    this._e.feels.hidden=this._c.show_feels_like===false||d.feelsLike===null;
+    this._e.feels.disabled=!d.feelsEntity;this._e["feels-value"].textContent=d.feelsLike===null?"":myhsWeatherNumeric(d.feelsLike,loc,precision)+d.feelsUnit;
+    this._e["current-action"].setAttribute("aria-label",[d.name,myhsWeatherNumeric(d.temperature,loc,precision)+d.unit,d.conditionText].join(", "));
+  }
+  _forecastState(){return this._h?.states?.[this._c.forecast_entity||this._c.entity];}
+  _chooseMode(){
+    const modes=myhsWeatherForecastModes(this._forecastState());if(!modes.includes(this._mode))this._mode=modes[0];
+    const key=JSON.stringify([modes,this._mode]);if(key===this._tabsKey)return;this._tabsKey=key;
+    this._e.tabs.hidden=modes.length<2;
+    this._e.tabs.replaceChildren(...MYHS_WEATHER_MODES.filter(([v])=>modes.includes(v)).map(([mode,label])=>{
+      const b=this._node("button","tab",label);b.type="button";b.setAttribute("aria-pressed",String(mode===this._mode));
+      b.addEventListener("click",()=>{if(mode===this._mode)return;this._mode=mode;this._cancel();this._forecast=null;this._status="loading";this._chooseMode();this._drawForecast();this._subscribe();});return b;
+    }));
+  }
+  _cancel(){
+    const old=this._sub;this._sub=null;if(!old)return;old.active=false;clearTimeout(old.timer);if(typeof old.stop==="function")try{old.stop();}catch{}
+  }
+  _subscribe(){
+    if(!this.isConnected||!this._c||this._c.show_forecast===false)return;
+    const entity=this._c.forecast_entity||this._c.entity,st=this._forecastState(),connection=this._h?.connection,mode=this._mode;
+    if(!connection?.subscribeMessage||myhsPillUnknown(st)){
+      if(this._sub)this._cancel();if(this._status!=="unavailable"||this._forecast){this._forecast=null;this._status="unavailable";this._drawForecast();}return;
+    }
+    if(this._sub?.connection===connection&&this._sub.entity===entity&&this._sub.mode===mode)return;
+    this._cancel();const sub={connection,entity,mode,active:true,stop:null,timer:null};this._sub=sub;this._forecast=null;this._status="loading";this._drawForecast();
+    sub.timer=setTimeout(()=>{if(sub.active&&this._status==="loading"){this._status="unavailable";this._drawForecast();}},10000);
+    Promise.resolve().then(()=>sub.active?connection.subscribeMessage(event=>{
+      if(!sub.active||this._sub!==sub||event?.type&&event.type!==mode)return;
+      clearTimeout(sub.timer);this._forecast=Array.isArray(event?.forecast)?event.forecast:[];this._status=this._forecast.length?"ready":"empty";this._drawForecast();
+    },{type:"weather/subscribe_forecast",entity_id:entity,forecast_type:mode}):null).then(stop=>{
+      if(!sub.active){if(typeof stop==="function")stop();}else sub.stop=stop;
+    }).catch(()=>{if(sub.active){clearTimeout(sub.timer);this._status="unavailable";this._drawForecast();}});
+  }
+  _node(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=String(text);return n;}
+  _forecastIcon(entry){const n=this._node("ha-icon","f-icon");n.setAttribute("icon",myhsWeatherIcon(entry.condition));n.style.setProperty("--weather-accent",myhsWeatherAccent(entry.condition));n.setAttribute("title",myhsWeatherCondition(entry.condition,this._h));return n;}
+  _drawForecast(){
+    if(!this._c)return;const root=this._e.data,st=this._forecastState(),a=st?.attributes||{},loc=this._h?.locale?.language||"de";
+    const attribution=a.attribution||"";this._e.source.hidden=!attribution;this._e.source.textContent=attribution;
+    const count=this._mode==="hourly"?Math.max(3,Math.min(48,Number(this._c.hourly_count)||24)):Math.max(3,Math.min(28,(Number(this._c.daily_count)||7)*(this._mode==="twice_daily"?2:1)));
+    const data=myhsWeatherForecastData(this._forecast,count),tempUnit=a.temperature_unit||this._h?.config?.unit_system?.temperature||"",rainUnit=a.precipitation_unit||"";
+    if(!data.length){
+      const empty=this._node("div","empty",this._status==="loading"?"Vorhersage wird geladen …":"Für diesen Zeitraum sind keine Vorhersagedaten verfügbar.");
+      if(this._status==="unavailable"&&this._h?.connection?.subscribeMessage&&!myhsPillUnknown(st)){
+        const retry=this._node("button","link","Erneut versuchen");retry.type="button";retry.addEventListener("click",()=>{this._cancel();this._subscribe();});root.replaceChildren(empty,retry);
+      }else root.replaceChildren(empty);return;
+    }
+    const temperature=x=>myhsWeatherNumber(x)===null?"–":myhsWeatherNumeric(x,loc,this._digits())+tempUnit;
+    const rain=x=>{const p=myhsWeatherNumber(x.precipitation_probability),q=myhsWeatherNumber(x.precipitation);return p!==null?myhsWeatherNumeric(p,loc,0)+" %":q!==null?myhsWeatherNumeric(q,loc,1)+(rainUnit?" "+rainUnit:""):"–";};
+    const values=data.map(x=>myhsWeatherNumber(x.temperature)).filter(x=>x!==null),lo=values.length?Math.min(...values):0,hi=values.length?Math.max(...values):0,span=hi-lo;
+    if(this._mode==="hourly"){
+      const old=root.querySelector(".hourly"),scroll=old?.scrollLeft||0,row=this._node("div","hourly");
+      row.setAttribute("aria-label","Stündliche Vorhersage");
+      data.forEach((f,i)=>{
+        const col=this._node("div","hour"),when=myhsWeatherTime(f.datetime,"hourly",this._h),temp=temperature(f.temperature),r=rain(f),v=myhsWeatherNumber(f.temperature);
+        const t=this._node("span","f-time",when),icon=this._forecastIcon(f),label=this._node("span","f-temp",temp),track=this._node("div","f-bar-track"),bar=this._node("div","f-bar");
+        track.setAttribute("aria-hidden","true");bar.style.setProperty("--bar-height",(v===null?0:span?18+82*(v-lo)/span:60)+"%");track.append(bar);
+        col.title=[when,myhsWeatherCondition(f.condition,this._h),temp,r!=="–"?"Niederschlag "+r:""].filter(Boolean).join(" · ");col.append(t,icon,label,track,this._node("span","rain",r));row.append(col);
+      });
+      const range=values.length?this._node("p","range-note","Temperaturspanne "+temperature(lo)+" bis "+temperature(hi)+" · Niederschlag je Stunde"):this._node("p","range-note","Niederschlag je Stunde");
+      root.replaceChildren(row,range);row.scrollLeft=scroll;
+    }else{
+      const list=this._node("div","daily");
+      for(const f of data){
+        const row=this._node("div","day"),time=myhsWeatherTime(f.datetime,this._mode,this._h)+(this._mode==="twice_daily"&&typeof f.is_daytime==="boolean"?(f.is_daytime?" · Tag":" · Nacht"):""),temp=this._node("span","f-temp");
+        if(myhsWeatherNumber(f.templow)!==null){temp.append(this._node("span","low",temperature(f.templow)+" / "));}temp.append(this._node("span","",temperature(f.temperature)));
+        row.append(this._node("span","f-time",time),this._forecastIcon(f),temp,this._node("span","rain",rain(f)));list.append(row);
+      }
+      root.replaceChildren(list);
+    }
+  }
+}
+define("myhs-weather-card",MyhsWeatherCard);
+if(!window.customCards.some(c=>c.type==="myhs-weather-card"))window.customCards.push({type:"myhs-weather-card",name:"MYHS Wetter",description:"Aktuelles Wetter, eigene Messwerte und stündliche/tägliche HA-Vorhersagen",preview:true});
 
 console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#fff;border-radius:3px 0 0 3px", "background:#333;color:#fff;border-radius:0 3px 3px 0");
