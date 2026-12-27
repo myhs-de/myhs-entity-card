@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.105.0
+
+- Neue MYHS Info-Pillen mit Live-Wetter-/Sensorzuständen, frei wählbaren Aktionen, Themenfarben, Scroll-/Wrap-Layout und visuellem Editor.
+
 ## 1.104.0
 
 - Central list geometry, centered adaptive toolbars, existing local icon provider alias resolution, MDI fallback for light-off. No action changes.

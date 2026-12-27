@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.104.0";
+const VERSION = "1.105.0";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -4080,5 +4080,184 @@ class MyhsPopupToolbar extends HTMLElement {
 }
 define("myhs-popup-toolbar-card",MyhsPopupToolbar);
 if(!window.customCards.some(c=>c.type==="myhs-popup-toolbar-card"))window.customCards.push({type:"myhs-popup-toolbar-card",name:"MYHS Popup Toolbar",description:"Zentrierte eigene Buttons mit Home-Assistant-Aktionen und Templates",preview:false});
+
+/* Configurable MYHS home-screen information pills. State comes only from Home Assistant. */
+const MYHS_PILL_WEATHER_ICONS = {
+  sunny:"mdi:weather-sunny",clear_night:"mdi:weather-night",cloudy:"mdi:weather-cloudy",
+  partlycloudy:"mdi:weather-partly-cloudy",rainy:"mdi:weather-rainy",pouring:"mdi:weather-pouring",
+  snowy:"mdi:weather-snowy","snowy-rainy":"mdi:weather-snowy-rainy",fog:"mdi:weather-fog",
+  hail:"mdi:weather-hail",lightning:"mdi:weather-lightning","lightning-rainy":"mdi:weather-lightning-rainy",
+  windy:"mdi:weather-windy","windy-variant":"mdi:weather-windy-variant",exceptional:"mdi:alert-circle-outline"
+};
+const myhsPillUnknown = st => !st || ["unknown","unavailable"].includes(st.state);
+function myhsPillColor(color) {
+  if (!color || color==="default") return "var(--primary-text-color)";
+  if (color==="accent") return "var(--myhs-accent-color,var(--primary-color))";
+  if (COLORS[color]) return colorOf(color);
+  if (/^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(color)) return color;
+  return "var(--primary-text-color)";
+}
+function myhsPillInfo(p,h) {
+  const st=h?.states?.[p.entity], mode=p.mode || (domainOf(p.entity||"")==="weather" ? "weather" : p.entity ? "state" : "label");
+  const unavailable=!!p.entity && myhsPillUnknown(st);
+  const a=st?.attributes||{}, label=p.name ?? a.friendly_name ?? (p.entity||"Info");
+  const valueSt=p.value_entity?h?.states?.[p.value_entity]:null;
+  const format=(raw,unit)=>{
+    if (raw===null || raw===undefined || raw==="" || ["unknown","unavailable"].includes(String(raw))) return "–";
+    let x=String(raw);
+    if (typeof raw==="number" || (typeof raw==="string"&&raw.trim()!==""&&Number.isFinite(Number(raw)))){
+      const digits=p.decimals===undefined?undefined:Math.min(3,Math.max(0,Number(p.decimals)||0));
+      try{x=Number(raw).toLocaleString(h?.locale?.language||"de",digits===undefined?{maximumFractionDigits:2}:{minimumFractionDigits:digits,maximumFractionDigits:digits});}catch{}
+    }
+    return x+(unit?(String(unit).startsWith("°")?"":" ")+unit:"");
+  };
+  let value="";
+  if (mode==="custom") value=String(p.value??"");
+  else if (mode==="weather"){
+    const fallbackUnit=a.temperature_unit||h?.config?.unit_system?.temperature||"°C";
+    const raw=valueSt&&!myhsPillUnknown(valueSt)?valueSt.state:unavailable?undefined:a.temperature;
+    const unit=p.unit??(valueSt&&!myhsPillUnknown(valueSt)?valueSt.attributes?.unit_of_measurement||fallbackUnit:fallbackUnit);
+    value=format(raw,unit);
+  } else if (mode==="attribute") {
+    const raw=unavailable?undefined:a[p.attribute];
+    value=format(typeof raw==="object"&&raw!==null?undefined:raw,p.unit);
+  } else if(mode==="state"){
+    if(unavailable) value="–";
+    else if(p.unit!==undefined||p.decimals!==undefined) value=format(st.state,p.unit??a.unit_of_measurement);
+    else {
+      try { value=h?.formatEntityState?.(st)||format(st.state,a.unit_of_measurement); } catch { value=format(st.state,a.unit_of_measurement); }
+    }
+  }
+  const action=p.tap_action||(p.entity?{action:"more-info"}:{action:"none"});
+  const weatherIcon=MYHS_PILL_WEATHER_ICONS[st?.state==="clear-night"?"clear_night":st?.state]||"mdi:weather-cloudy";
+  const icon=p.icon==="none"?"":p.icon||((mode==="weather")?weatherIcon:a.icon||(p.entity?"mdi:information-outline":"mdi:circle-small"));
+  return {label,value,action,icon,unavailable,hidden:!!(p.hide_unavailable&&unavailable),showLabel:p.show_name!==false,autoStateIcon:!!(p.entity&&!p.icon&&mode!=="weather"&&st),st,condition:mode==="weather"&&!unavailable&&p.show_condition?st.state:""};
+}
+class MyhsInfoPills extends HTMLElement {
+  constructor(){
+    super();this.attachShadow({mode:"open"});
+    this.shadowRoot.innerHTML=`<style>
+      :host{display:block;width:100%;min-width:0;color:var(--primary-text-color);font-family:var(--ha-font-family-body,var(--primary-font-family,system-ui,sans-serif))}
+      .pills{display:flex;align-items:center;gap:var(--pill-gap,8px);padding:3px 1px 5px;min-width:0;max-width:100%;box-sizing:border-box;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-inline:contain}
+      .pills::-webkit-scrollbar{display:none}.pills.wrap{flex-wrap:wrap;overflow:visible}
+      .pill{appearance:none;-webkit-appearance:none;display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;gap:8px;min-width:0;max-width:min(100%,var(--pill-max,260px));min-height:var(--pill-height,44px);box-sizing:border-box;padding:7px 13px;border:1px solid var(--myhs-pill-border,transparent);border-radius:999px;background:var(--myhs-pill-background,var(--myhs-card-flat,var(--ha-card-background,var(--card-background-color,#242424))));color:inherit;font:inherit;font-size:var(--myhs-pill-font-size,14px);line-height:1.25;text-align:left;white-space:nowrap;cursor:pointer;box-shadow:none;-webkit-tap-highlight-color:transparent}
+      .pill:focus-visible{outline:2px solid var(--myhs-accent-color,var(--primary-color));outline-offset:1px}.pill:active:not(:disabled){filter:brightness(.93)}.pill:disabled{cursor:default}
+      .pill[hidden]{display:none!important}.pill ha-icon,.pill ha-state-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;--mdc-icon-size:20px;color:var(--pill-color);margin:0}
+      .pill-name,.pill-value,.pill-condition{min-width:0;text-overflow:ellipsis;overflow:hidden}.pill-name{font-weight:500}.pill-value{font-weight:650;font-variant-numeric:tabular-nums;max-width:14ch}.pill-condition{color:var(--secondary-text-color);font-size:.87em;max-width:12ch}.pill.unavailable .pill-value{color:var(--secondary-text-color)}
+      @media(prefers-reduced-motion:no-preference){.pill{transition:filter .12s}}
+    </style><div class="pills" role="group" aria-label="Informationen" id="pills"></div>`;
+    this._root=this.shadowRoot.getElementById("pills");this._entries=[];
+  }
+  static getStubConfig(hass){
+    const weather=Object.keys(hass?.states||{}).find(id=>id.startsWith("weather."));
+    return {layout:"scroll",pills:[weather?{entity:weather,name:"Wetter",mode:"weather",color:"blue",decimals:0}:{name:"Wetter",icon:"mdi:weather-partly-cloudy",mode:"label",color:"blue"},{name:"News",icon:"mdi:newspaper-variant-outline",mode:"label",color:"accent",tap_action:{action:"none"}}]};
+  }
+  static getConfigElement(){return document.createElement("myhs-info-pills-editor");}
+  getGridOptions(){return {columns:12,rows:"auto",min_columns:4};}
+  getCardSize(){return 1;}
+  setConfig(config){
+    if(!Array.isArray(config?.pills))throw Error("MYHS Info-Pillen: pills muss eine Liste sein");
+    if(config.pills.some(p=>!p||typeof p!=="object"||Array.isArray(p)))throw Error("MYHS Info-Pillen: Jede Pille benötigt eine Konfiguration");
+    this._c={...config,pills:config.pills.map(p=>({...p}))};
+    this._root.classList.toggle("wrap",config.layout==="wrap");
+    const clamp=(val,d,lo,hi)=>Number.isFinite(Number(val))?Math.max(lo,Math.min(hi,Number(val))):d;
+    this.style.setProperty("--pill-height",clamp(config.height,44,40,72)+"px");
+    this.style.setProperty("--pill-gap",clamp(config.gap,8,2,24)+"px");
+    this.style.setProperty("--pill-max",clamp(config.max_width,260,100,500)+"px");
+    const scroll=this._root.scrollLeft;
+    this._entries=this._c.pills.map((p,i)=>{
+      const b=document.createElement("button");b.type="button";b.className="pill";
+      const label=document.createElement("span");label.className="pill-name";
+      const value=document.createElement("span");value.className="pill-value";
+      const condition=document.createElement("span");condition.className="pill-condition";
+      b.append(label,value,condition);
+      b.addEventListener("click",ev=>{
+        ev.stopPropagation();const current=this._c.pills[i],info=myhsPillInfo(current,this._h);
+        if(info.action.action==="none")return;
+        if(this._c.haptic!==false){const e=new Event("haptic",{bubbles:true,composed:true});e.detail="light";window.dispatchEvent(e);}
+        fire(this,"hass-action",{config:{entity:current.entity,tap_action:info.action},action:"tap"});
+      });
+      return {b,label,value,condition,icon:null,iconType:null};
+    });
+    this._root.replaceChildren(...this._entries.map(x=>x.b));this._update();this._root.scrollLeft=scroll;
+  }
+  set hass(h){this._h=h;this._update();}
+  _update(){
+    if(!this._c)return;
+    for(let i=0;i<this._entries.length;i++){
+      const p=this._c.pills[i],e=this._entries[i],info=myhsPillInfo(p,this._h);
+      const kind=info.icon?(info.autoStateIcon?"ha-state-icon":"ha-icon"):"";
+      if(kind!==e.iconType){
+        e.icon?.remove();e.icon=kind?document.createElement(kind):null;e.iconType=kind;
+        if(e.icon)e.b.prepend(e.icon);
+      }
+      if(e.icon){
+        if(kind==="ha-state-icon")Object.assign(e.icon,{hass:this._h,stateObj:info.st});
+        else {const v=info.icon==="mdi:weather-sunny"&&(window.customIcons?.local||window.customIconsets?.local)?"local:sun":preferredMyhsIcon(info.icon);if(e.icon.getAttribute("icon")!==v)e.icon.setAttribute("icon",v);}
+      }
+      e.b.style.setProperty("--pill-color",myhsPillColor(p.color));e.b.hidden=info.hidden;
+      e.b.classList.toggle("unavailable",info.unavailable);e.b.disabled=info.action.action==="none";
+      e.label.hidden=!info.showLabel||!info.label;e.label.textContent=info.label;
+      e.value.hidden=!info.value;e.value.textContent=info.value;
+      let condition=info.condition;
+      if(condition)try{condition=this._h?.formatEntityState?.(info.st)||condition;}catch{}
+      e.condition.hidden=!condition;e.condition.textContent=condition;
+      const title=[info.label,info.value,condition].filter(Boolean).join(" · ");e.b.title=title;e.b.setAttribute("aria-label",title);
+    }
+  }
+}
+class MyhsInfoPillsEditor extends HTMLElement {
+  constructor(){super();this.attachShadow({mode:"open"});this.shadowRoot.innerHTML=`<style>:host{display:block}#form{display:grid;gap:12px}.item{border:1px solid var(--divider-color,#8886);border-radius:12px;padding:12px;min-width:0}.head{display:flex;gap:6px;align-items:center;margin-bottom:12px}.head strong{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.head button,.add{font:inherit;color:var(--primary-text-color);border:1px solid var(--divider-color,#8886);background:var(--card-background-color);border-radius:8px;min-height:40px;padding:6px 10px;cursor:pointer}.head button:disabled{opacity:.35}.add{color:var(--primary-color);font-weight:600}.note{font-size:13px;color:var(--secondary-text-color);margin:0}</style><div id="form"></div>`;this._root=this.shadowRoot.getElementById("form");}
+  setConfig(c){const sig=JSON.stringify(c);if(sig===this._sig)return;this._c={...c,pills:Array.isArray(c.pills)?c.pills.map(p=>({...p})):[]};this._sig=sig;this._render();}
+  set hass(h){this._h=h;for(const f of this._forms||[])f.hass=h;if(!this._forms)this._render();}
+  connectedCallback(){this._render();}
+  _emit(c,rebuild=false){
+    this._c=c;this._sig=JSON.stringify(c);fire(this,"config-changed",{config:c});if(rebuild)this._render();
+  }
+  _btn(text,title,fn,disabled=false){const b=document.createElement("button");b.type="button";b.textContent=text;b.title=title;b.setAttribute("aria-label",title);b.disabled=disabled;b.addEventListener("click",fn);return b;}
+  _move(i,d){const a=[...this._c.pills];if(i+d<0||i+d>=a.length)return;[a[i],a[i+d]]=[a[i+d],a[i]];this._emit({...this._c,pills:a},true);}
+  _form(schema,data,fn){
+    const f=document.createElement("ha-form");f.hass=this._h;f.schema=schema;f.data=data;
+    const labels={layout:"Anordnung",height:"Höhe (px)",gap:"Abstand (px)",max_width:"Max. Breite (px)",haptic:"Haptik",name:"Bezeichnung",entity:"Entität",value_entity:"Alternative Temperatur-Entität",icon:"Icon (auch local:)",color:"Icon-Farbe",mode:"Anzeige",attribute:"Attributname",value:"Fester Text",unit:"Einheit (optional)",decimals:"Nachkommastellen",show_name:"Bezeichnung anzeigen",show_condition:"Wetterzustand anzeigen",hide_unavailable:"Bei Nichtverfügbarkeit ausblenden",tap_action:"Aktion beim Tippen (z. B. Pop-up / Navigation)"};
+    f.computeLabel=x=>labels[x.name]||x.name;f.addEventListener("value-changed",ev=>{ev.stopPropagation();fn(ev.detail.value||{});});this._forms.push(f);return f;
+  }
+  async _render(){
+    if(!this.isConnected||!this._c||!this._h)return;
+    const generation=(this._gen||0)+1;this._gen=generation;await loadForm();if(this._gen!==generation||!this.isConnected)return;
+    this._forms=[];const select=options=>({select:{mode:"dropdown",options:options.map(([value,label])=>({value,label}))}}),num=(min,max)=>({number:{min,max,step:1,mode:"box"}});
+    const gs=[{name:"layout",selector:select([["scroll","Horizontal scrollen"],["wrap","Umbrechen"]])},{name:"height",selector:num(40,72)},{name:"gap",selector:num(2,24)},{name:"max_width",selector:num(100,500)},{name:"haptic",selector:{boolean:{}}}];
+    const gdata={layout:this._c.layout||"scroll",height:this._c.height??44,gap:this._c.gap??8,max_width:this._c.max_width??260,haptic:this._c.haptic!==false};
+    const global=this._form(gs,gdata,v=>this._emit({...this._c,...v}));
+    const schema=[{name:"name",selector:{text:{}}},{name:"entity",selector:{entity:{}}},{name:"icon",selector:{icon:{}}},{name:"color",selector:select([["default","Textfarbe"],["accent","Theme-Akzent"],...Object.entries(COLORS).map(([v,[l]])=>[v,l])])},{name:"mode",selector:select([["label","Nur Bezeichnung"],["state","Entitätswert"],["weather","Wettertemperatur"],["attribute","Attribut"],["custom","Fester Text"]])},{name:"value_entity",selector:{entity:{}}},{name:"attribute",selector:{text:{}}},{name:"value",selector:{text:{}}},{name:"unit",selector:{text:{}}},{name:"decimals",selector:num(0,3)},{name:"show_name",selector:{boolean:{}}},{name:"show_condition",selector:{boolean:{}}},{name:"hide_unavailable",selector:{boolean:{}}},{name:"tap_action",selector:{ui_action:{default_action:"none"}}}];
+    const children=[global];this._c.pills.forEach((p,i)=>{
+      const item=document.createElement("div");item.className="item";const head=document.createElement("div");head.className="head";const title=document.createElement("strong");title.textContent=p.name||p.entity||"Pille "+(i+1);
+      const del=()=>this._emit({...this._c,pills:this._c.pills.filter((_,n)=>n!==i)},true);
+      head.append(title,this._btn("↑","Nach links / oben verschieben",()=>this._move(i,-1),i===0),this._btn("↓","Nach rechts / unten verschieben",()=>this._move(i,1),i===this._c.pills.length-1),this._btn("×","Pille entfernen",del));
+      const data={...p,mode:p.mode||(domainOf(p.entity||"")==="weather"?"weather":p.entity?"state":"label"),color:p.color||"default",show_name:p.show_name!==false,show_condition:!!p.show_condition,hide_unavailable:!!p.hide_unavailable,tap_action:p.tap_action||(p.entity?{action:"more-info"}:{action:"none"})};
+      // Show only options relevant to the selected display mode. Retain the hidden YAML values.
+      const fields=schema.filter(f=>{
+        if(f.name==="value_entity"||f.name==="show_condition")return data.mode==="weather";
+        if(f.name==="attribute")return data.mode==="attribute";
+        if(f.name==="value")return data.mode==="custom";
+        if(f.name==="unit"||f.name==="decimals")return ["weather","state","attribute"].includes(data.mode);
+        if(f.name==="hide_unavailable")return !!data.entity;
+        return true;
+      }).map(f=>f.name==="color"&&!f.selector.select.options.some(o=>o.value===data.color)?{...f,selector:select([...[...f.selector.select.options].map(x=>[x.value,x.label]),[data.color,data.color]])}:f);
+      const form=this._form(fields,data,v=>{
+        const a=[...this._c.pills],next={...a[i]};
+        for(const field of fields){const k=field.name;if(k in v)next[k]=v[k];else delete next[k];}
+        const rebuild=(next.mode||"label")!==data.mode||!!next.entity!==!!data.entity;
+        a[i]=next;title.textContent=next.name||next.entity||"Pille "+(i+1);this._emit({...this._c,pills:a},rebuild);
+      });
+      item.append(head,form);children.push(item);
+    });
+    const add=this._btn("+ Pille hinzufügen","Pille hinzufügen",()=>this._emit({...this._c,pills:[...this._c.pills,{name:"Neue Pille",mode:"label",color:"default",tap_action:{action:"none"}}]},true));add.className="add";
+    const note=document.createElement("p");note.className="note";note.textContent="Für ein MYHS-Pop-up als Aktion „Navigieren“ wählen und den Hash des Pop-ups eintragen. Werte und Nachrichten stammen aus deinen HA-Entitäten.";
+    this._root.replaceChildren(...children,add,note);
+  }
+}
+define("myhs-info-pills-editor",MyhsInfoPillsEditor);
+define("myhs-info-pills-card",MyhsInfoPills);
+if(!window.customCards.some(c=>c.type==="myhs-info-pills-card"))window.customCards.push({type:"myhs-info-pills-card",name:"MYHS Info-Pillen",description:"Individuelle Wetter-, News- und Sensor-Pillen mit Pop-up-Aktionen",preview:true});
 
 console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#fff;border-radius:3px 0 0 3px", "background:#333;color:#fff;border-radius:0 3px 3px 0");

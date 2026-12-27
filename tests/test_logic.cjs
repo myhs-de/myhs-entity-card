@@ -1,0 +1,36 @@
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const assert=require('node:assert/strict');
+const file=path.resolve(__dirname,'../dist/myhs-entity-card.js');
+const definitions=new Map();
+const sandbox={HTMLElement:class {},window:{addEventListener(){}},customElements:{get:key=>definitions.get(key),define:(key,value)=>{assert(!definitions.has(key),key);definitions.set(key,value)}},console:{info(){}},setTimeout,clearTimeout};
+vm.createContext(sandbox);vm.runInContext(fs.readFileSync(file,'utf8'),sandbox,{filename:file});
+const expected=['light','climate','audio','media-player','tv','cover','lock','switch','toggle','sensor','history','logbook','person','air-quality','timer','calendar','camera','alarm','scene','central','favorites','ventilation','audio-player','popup-toolbar','info-pills'];
+for(const name of expected)assert(definitions.has(`myhs-${name}-card`),name);
+assert.equal(sandbox.window.customCards.filter(c=>c.type.startsWith('myhs-')).length,expected.length);
+const C=definitions.get('myhs-ventilation-card');
+const st=(state,percentage,step=10,supported_features=1)=>({entity_id:'fan.test',state,attributes:{percentage,percentage_step:step,supported_features,friendly_name:'Test-Lüfter'}});
+const card=new C();card._c={...C.defaults};card._hass={states:{},formatEntityState:s=>s.state};let calls=[];card.call=(...args)=>calls.push(JSON.parse(JSON.stringify(args)));
+function state(s){card._hass.states[s.entity_id]=s;return s;}function buttons(s){return card.buttons(state(s));}
+function pick(s,id){const b=buttons(s).find(x=>x.id===id);assert(b,id);assert(!b.disabled);calls=[];b.tap();return calls.at(-1)}
+assert.equal(card.stateText(st('on',30)),'30 % · Lüftung');
+assert.equal(card.stateText(st('off',60)),'off');
+assert.equal(card.stateText(st('unavailable',60)),'unavailable');
+assert.equal(card.level(st('off',60)),0);
+assert.equal(buttons(st('on',30)).length,3);
+assert.equal(buttons(st('on',undefined,10,0)).length,1);
+assert(buttons(st('unavailable',30)).every(x=>x.disabled));
+assert(buttons(st('on',100)).find(b=>b.id==='faster').disabled);
+assert(buttons(st('off',80)).find(b=>b.id==='slower').disabled);
+assert.deepEqual(pick(st('on',30),'faster'),['fan.set_percentage',{percentage:40},{entity_id:'fan.test'}]);
+assert.deepEqual(pick(st('on',10),'slower'),['fan.turn_off',{}, {entity_id:'fan.test'}]);
+assert.deepEqual(pick(st('off',60),'faster'),['fan.set_percentage',{percentage:10},{entity_id:'fan.test'}]);
+assert.deepEqual(pick(st('on',33,100/3),'faster'),['fan.set_percentage',{percentage:67},{entity_id:'fan.test'}]);
+assert.deepEqual(pick(st('on',67,100/3),'slower'),['fan.set_percentage',{percentage:33},{entity_id:'fan.test'}]);
+assert.deepEqual(pick(st('on',100,100/3),'slower'),['fan.set_percentage',{percentage:67},{entity_id:'fan.test'}]);
+assert.deepEqual(pick(st('on',94),'faster'),['fan.set_percentage',{percentage:100},{entity_id:'fan.test'}]);
+card._c.speed_step=25;assert.deepEqual(pick(st('on',50),'faster'),['fan.set_percentage',{percentage:75},{entity_id:'fan.test'}]);
+card._c.speed_controls=false;assert.equal(buttons(st('on',50)).length,1);
+assert(card.getGridOptions().columns===6);card._c.layout='horizontal';assert(card.getGridOptions().columns===12);
+console.log(`PASS: ${expected.length} card types registered, including all upstream public types. Ventilation status, step size, device capability, 0/100% limits, fractional speed steps, unavailable state, service arguments and grid options verified with mocked data.`);

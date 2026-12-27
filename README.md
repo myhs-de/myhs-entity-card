@@ -52,6 +52,7 @@ Im visuellen Editor lässt sich unter „Kartendesign“ zwischen Theme folgen, 
 | MYHS Alarmanlage | `custom:myhs-alarm-card` | Zustand und Scharfschalten |
 | MYHS Szene | `custom:myhs-scene-card` | Szenen und Skripte starten |
 | MYHS Zentral | `custom:myhs-central-card` | Fasst mehrere Geräte zusammen, z. B. „In 3 Räumen aktiv“ |
+| MYHS Info-Pillen | `custom:myhs-info-pills-card` | Kompakte Wetter-, News- und Sensorinformationen mit frei wählbarem Pop-up-Ziel |
 
 ## Installation
 
@@ -194,3 +195,39 @@ Unified MYHS palette (including foreground, grey and light blue); 44px default c
 ### 1.104.0
 
 Central list geometry, centered adaptive toolbars, existing local icon provider alias resolution, MDI fallback for light-off. No action changes.
+
+### 1.105.0 – MYHS Info-Pillen
+
+Die neue Karte ist vollständig im visuellen Editor konfigurierbar: Pille hinzufügen, entfernen,
+verschieben, Entität/Attribut, Wettertemperatur (optional separater Temperatursensor), statischer
+Text, Symbol, Farbe, Nachkommastellen und Aktion auswählen. Bei Nichtverfügbarkeit kann eine Pille
+ausgeblendet werden. Die Karte übernimmt die Farben des bestehenden Themes; Layout scrollt horizontal
+oder bricht um. Die Höhe, der Abstand und die maximale Breite sind frei einstellbar. Für Pop-ups die
+Aktion „Navigieren“ mit dem Hash eines im selben Dashboard-View konfigurierten MYHS-Pop-ups verwenden.
+
+```yaml
+type: custom:myhs-info-pills-card
+layout: scroll
+height: 44
+gap: 8
+pills:
+  - name: Wetter
+    entity: weather.zuhause  # Eigene Wetter-Entität einsetzen
+    mode: weather
+    decimals: 0
+    color: blue
+    tap_action:
+      action: navigate
+      navigation_path: '#wetter'
+  - name: News
+    icon: mdi:newspaper-variant-outline
+    mode: label
+    color: accent
+    tap_action:
+      action: navigate
+      navigation_path: '#news'
+```
+
+Die Hash-Ziele müssen in der gleichen Ansicht vorhanden sein. Für tatsächliche Nachrichten
+eine vorhandene HA-Entität mit `mode: state` bzw. `mode: attribute` verwenden; die Karte
+ruft selbst keine externen Nachrichtenquellen ab.
