@@ -10,7 +10,37 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.97.0";
+const VERSION = "1.98.0";
+const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
+const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
+const LX_ASSET_STATUS = new Map();
+function lxIconAvailable(file, notify) {
+  let status = LX_ASSET_STATUS.get(file);
+  if (status === true) return true;
+  if (status === false || typeof Image !== "function") return false;
+  if (!status) {
+    const image = new Image();
+    status = { image, callbacks: new Set([notify]) };
+    LX_ASSET_STATUS.set(file, status);
+    image.onload = () => {
+      LX_ASSET_STATUS.set(file, true);
+      for (const callback of status.callbacks) callback();
+    };
+    image.onerror = () => { LX_ASSET_STATUS.set(file, false); status.callbacks.clear(); };
+    image.src = LX_ASSET_ROOT + "/icons/" + file;
+  } else {
+    status.callbacks.add(notify);
+  }
+  return LX_ASSET_STATUS.get(file) === true;
+}
+if (typeof document !== "undefined" && document.head && !document.getElementById("myhs-loxone-reference-fonts")) {
+  const stylesheet = document.createElement("style");
+  stylesheet.id = "myhs-loxone-reference-fonts";
+  stylesheet.textContent = [400,500,600,700].map((w) => '@font-face{font-family:"MYHS Loxone Reference";font-style:normal;font-weight:'+w+';font-display:swap;src:url("'+LX_ASSET_ROOT+'/fonts/loxone-'+(w===400?'regular':'semibold')+'.woff") format("woff")}').join("\n");
+  document.head.append(stylesheet);
+}
+
+/* MYHS: optionales Referenzdesign, Theme-gesteuerte Glasflächen & Lüftung. */
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -80,14 +110,17 @@ const NATIVE_CLEAR = 10;
 const CSS = `
 :host{display:block;-webkit-tap-highlight-color:transparent}
 ha-card{position:relative;display:block;height:fit-content;padding:0;overflow:hidden;border:none;box-shadow:none;outline:none;transition:none;
-  background:var(--card-background-color,var(--ha-card-background,#fff))}
+  background:var(--k-page-surface,var(--card-background-color,var(--ha-card-background,#fff)))}
+/* Eigene Glass-Oberfläche nur auf Dashboard-Seiten. Pop-ups behalten ihr Menü-Design. */
+ha-card:not(.popup){--k-page-surface:var(--myhs-card-glass,var(--card-background-color,var(--ha-card-background,#fff)));
+  -webkit-backdrop-filter:var(--ha-card-backdrop-filter,none);backdrop-filter:var(--ha-card-backdrop-filter,none)}
 /* Schräger Verlauf aus der Ecke oben links. An: in der Farbe der Kategorie. Aus: ein leichtes Weiß in derselben Form, nur auf den Seiten und nicht in Pop-ups.
    Wie dunkel die Kachel selbst ist, legt das Theme fest (ha-card-background) */
 ha-card.rest:not(.popup){--k-gw:linear-gradient(135deg,rgba(255,255,255,var(--myhs-card-light,.03)) 0%,rgba(255,255,255,var(--myhs-card-light,.03)) 14%,rgba(255,255,255,0) 68%);
-  background:var(--k-gw),var(--card-background-color,var(--ha-card-background,#fff))}
+  background:var(--k-gw),var(--k-page-surface,var(--card-background-color,var(--ha-card-background,#fff)))}
 ha-card.glow{--k-gv:linear-gradient(135deg,rgba(var(--k-rgb),var(--k-gl)) 0%,rgba(var(--k-rgb),var(--k-gl)) 14%,rgba(var(--k-rgb),0) 68%)}
 ha-card.glow{background:var(--k-gv),
-  var(--card-background-color,var(--ha-card-background,#fff))}
+  var(--k-page-surface,var(--card-background-color,var(--ha-card-background,#fff)))}
 .tap{position:absolute;inset:0;outline:none}
 .tap.on{cursor:pointer}
 .keys .tap:focus-visible{box-shadow:inset 0 0 0 2px var(--k-color)}
@@ -165,9 +198,9 @@ button.toggle.on .knob{transform:translateX(calc(var(--k-btn) * .73 - 8px))}
    Ist die Kachelfarbe deckend oder das Design hell, wären die Buttons unsichtbar: dann 5 % heller bzw. dunkler */
 .native{--k-nc:var(--ha-card-background,var(--card-background-color,#fff));--k-nb:var(--k-nc);background:var(--k-nc)}
 /* Ohne Verlauf (glow: false, z. B. Listen), nur auf den Seiten: eigene einfarbige Füllung, damit sie sich vom Hintergrund abheben */
-ha-card.flat:not(.popup){background:var(--myhs-card-flat,var(--card-background-color,var(--ha-card-background,#fff)))}
+ha-card.flat:not(.popup){background:var(--myhs-card-flat,var(--k-page-surface,var(--card-background-color,var(--ha-card-background,#fff))))}
 ha-card.native.flat:not(.popup){background:var(--myhs-card-flat,var(--k-nc))}
-.native:not(.popup){--k-nb:var(--myhs-card-button,var(--k-nc))}
+.native:not(.popup){--k-nc:var(--myhs-card-glass,var(--ha-card-background,var(--card-background-color,#fff)));--k-nb:var(--myhs-card-button,var(--k-nc))}
 .native.solid{--k-nb:rgba(255,255,255,.05)}
 .native.bright{--k-nb:rgba(0,0,0,.05)}
 ha-card.native.rest:not(.popup){background:var(--k-gw),var(--k-nc)}
@@ -352,7 +385,7 @@ ha-card:not(.popup).player.tight .sub{line-height:16.2px}
 ha-card{--k-icon-d:28px;--k-name-d:16px;--k-btn-d:42px}
 ha-card.row{--k-icon-d:24px;--k-btn-d:36px}
 ha-card{border-radius:var(--k-rad,var(--ha-card-border-radius,13px))}   /* Eckenradius nur aus dem Theme (ha-card-border-radius), ohne Theme-Wert 13 px; im Editor je Kachel änderbar */
-ha-card:not(.popup){--k-icon-d:26px;--k-name-d:15.5px;--k-btn-d:38.3px;--k-klein:12px;--k-mehr:0px}   /* kleine Zeile fest wie die Vorlage, unabhängig vom Theme */
+ha-card:not(.popup){--k-icon-d:calc(var(--myhs-entity-icon-size,26) * 1px);--k-name-d:calc(var(--myhs-entity-name-size,15.5) * 1px);--k-btn-d:calc(var(--myhs-entity-button-height,38.3) * 1px);--k-klein:calc(var(--myhs-entity-state-size,12) * 1px);--k-mehr:0px}   /* kleine Zeile fest wie die Vorlage, unabhängig vom Theme */
 ha-card.flip:not(.popup) .name{line-height:17.03px}
 ha-card.flip:not(.popup) .state{line-height:20.4px;margin-top:0}
 ha-card:not(.popup):not(.flip) .name{line-height:20.4px}
@@ -360,7 +393,7 @@ ha-card:not(.popup):not(.flip) .state{line-height:16px;padding:0;margin:0}
 /* Vertikale Kacheln auf den Seiten: alles wächst im selben Verhältnis mit der Kachelbreite:
    Schrift, Symbol, Buttons, Abstände und damit auch die Höhe. Bezug 162 px (Vorlage ist 172,2 px breit, so wirkt alles rund 6 % größer) */
 ha-card.tight:not(.popup):not(.row):not(.player){container-type:inline-size;--k-s:min(calc(100cqw / 172), 1.15px);   /* höchstens 15 % größer: breite Kacheln (ganze Zeile) wachsen nicht übermäßig mit */
-  --k-icon-d:calc(26 * var(--k-s));--k-name-d:calc(15.5 * var(--k-s));--k-btn-d:calc(38.3 * var(--k-s));--k-klein:calc(12 * var(--k-s))}
+  --k-icon-d:calc(var(--myhs-entity-icon-size,26) * var(--k-s));--k-name-d:calc(var(--myhs-entity-name-size,15.5) * var(--k-s));--k-btn-d:calc(var(--myhs-entity-button-height,38.3) * var(--k-s));--k-klein:calc(var(--myhs-entity-state-size,12) * var(--k-s))}
 ha-card.tight:not(.popup):not(.row):not(.player) .icon{width:calc(36 * var(--k-s));height:calc(36 * var(--k-s));margin-left:calc(-2.5 * var(--k-s))}
 ha-card.tight:not(.popup):not(.row):not(.player) .temp{font-size:calc(30 * var(--k-s))}
 ha-card.tight:not(.popup):not(.row):not(.player) .content{padding-top:calc(8 * var(--k-s));padding-bottom:calc(8.82 * var(--k-s))}
@@ -377,15 +410,15 @@ ha-card.tight:not(.popup):not(.row):not(.player) .buttons{padding:0 calc(9.6 * v
 ha-card.tight:not(.popup):not(.row):not(.player) .buttons :is(button,.source){--mdc-icon-size:calc(20 * var(--k-s))}
 ha-card.tight:not(.popup):not(.row):not(.player) .source .moods{width:calc(22 * var(--k-s));height:calc(21 * var(--k-s))}
 ha-card.tight:not(.popup):not(.row):not(.player) .corner{top:calc(12.7 * var(--k-s));right:calc(10.6 * var(--k-s));font-size:calc(12 * var(--k-s))!important;line-height:calc(14.4 * var(--k-s))!important;padding:0;margin:0}   /* auch gegen eine Größe aus dem Theme */
-ha-card.row:not(.popup){height:62.6px!important}
+ha-card.row:not(.popup){height:var(--myhs-entity-row-height,62.6px)!important}
 ha-card.row:not(.popup) .info{padding:2.61px 10px 0 13px}
 ha-card.row.flip:not(.popup) .name{line-height:15.18px}
 ha-card.row:not(.popup) .buttons{gap:5.2px;padding-right:10.4px}
 ha-card:not(.popup) .source.mini.mood{flex:none;width:calc(var(--k-btn) * 1.543)}
 /* Buttons auf den Seiten wie die Vorlage: dunkler als die Kachel (Schwarz 30 %), Szenen-Button direkt neben dem Schalter */
-ha-card:not(.popup) .buttons :is(button,.source)::before,ha-card:not(.popup) .buttons button.toggle::before,ha-card:not(.popup) .buttons button.toggle.on::before{background:#000;opacity:.3}
-ha-card.bright:not(.popup) .buttons :is(button,.source)::before,ha-card.bright:not(.popup) .buttons button.toggle::before,ha-card.bright:not(.popup) .buttons button.toggle.on::before{opacity:.07}
-ha-card:not(.popup) .buttons button:active::before{opacity:.45}
+ha-card:not(.popup) .buttons :is(button,.source)::before,ha-card:not(.popup) .buttons button.toggle::before,ha-card:not(.popup) .buttons button.toggle.on::before{background:var(--myhs-dashboard-button-fill,rgba(0,0,0,.3));opacity:1}
+ha-card.bright:not(.popup) .buttons :is(button,.source)::before,ha-card.bright:not(.popup) .buttons button.toggle::before,ha-card.bright:not(.popup) .buttons button.toggle.on::before{background:var(--myhs-dashboard-button-fill,rgba(0,0,0,.07));opacity:1}
+ha-card:not(.popup) .buttons button:active::before{background:var(--myhs-dashboard-button-pressed,rgba(0,0,0,.45));opacity:1}
 ha-card:not(.popup) .buttons button.toggle~.source.narrow{margin-left:0}
 /* Schalter: schmale Pille mit Rand, ein = Farbe rechts, aus = weiß links */
 /* Maße nach Vorlage: Füllung 8 × 26,1 px, Rand 1,74 px, 6,3 px vom Button-Rand */
@@ -399,7 +432,7 @@ ha-card.player.tight:not(.popup) .content{flex:none}
 ha-card.player.tight:not(.popup) .seek{margin:0;padding-top:calc(6 * var(--k-s))}
 ha-card.player.tight:not(.popup) .foot{margin-top:auto}   /* übriger Platz zwischen „Live“/Zeit und den Buttons */
 ha-card.player.tight:not(.popup){container-type:inline-size;--k-s:min(calc((100cqw - var(--ha-section-grid-column-gap,8px)) / 344), 1.15px);
-  --k-name-d:calc(15.5 * var(--k-s));--k-btn-d:calc(38.3 * var(--k-s));--k-klein:calc(12 * var(--k-s))}
+  --k-name-d:calc(var(--myhs-entity-name-size,15.5) * var(--k-s));--k-btn-d:calc(var(--myhs-entity-button-height,38.3) * var(--k-s));--k-klein:calc(var(--myhs-entity-state-size,12) * var(--k-s))}
 ha-card.player.tight:not(.popup) .content{padding:calc(13 * var(--k-s)) calc(9.6 * var(--k-s)) calc(4 * var(--k-s)) calc(10.5 * var(--k-s));gap:calc(12 * var(--k-s))}   /* Cover genau dort, wo in den Kacheln das Symbol beginnt */
 ha-card.player.tight:not(.popup) .icon{margin-left:0;width:calc(44 * var(--k-s));height:calc(44 * var(--k-s));border-radius:calc(12 * var(--k-s));--mdc-icon-size:calc(34 * var(--k-s))}
 ha-card.player.tight:not(.popup) .name{line-height:calc(18 * var(--k-s))}
@@ -414,6 +447,166 @@ ha-card.player.tight:not(.popup) .icon img{width:100%;height:100%;margin:0}
 ha-card.player.tight:not(.popup) :is(.foot,.extra) :is(button,.source),ha-card.player.tight:not(.popup) .vol{--mdc-icon-size:calc(20 * var(--k-s))}
 ha-card.tight:not(.popup):not(.row):not(.player) button.toggle .knob{left:calc(6.3 * var(--k-s));top:calc(6.1 * var(--k-s));width:calc(8 * var(--k-s));height:calc(100% - 12.2 * var(--k-s));border-radius:calc(3.95 * var(--k-s));box-shadow:0 0 0 calc(1.74 * var(--k-s)) rgba(255,255,255,.4)}
 ha-card.tight:not(.popup):not(.row):not(.player) button.toggle.on .knob{box-shadow:0 0 0 calc(1.74 * var(--k-s)) rgba(var(--k-rgb),.4);transform:translateX(calc(var(--k-btn) - 20.6 * var(--k-s)))}
+/* Reference layout, CSS px at 100% browser zoom. Only active in reference themes. */
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup){
+  --k-icon-d:32px!important;--k-name-d:18px!important;--k-btn-d:44px!important;--k-klein:14px!important;
+  --k-mehr:0px;--k-b:0px;--k-tx:0px;--k-s:1px;
+  font-family:"MYHS Loxone Reference","LOXONE Sans",var(--primary-font-family,sans-serif);font-weight:400;
+  box-sizing:border-box;border:0!important;border-radius:var(--k-rad,14px);
+  background:var(--myhs-card-glass,var(--ha-card-background,var(--card-background-color,#fff)))!important;box-shadow:var(--myhs-lx-shadow,none);
+  -webkit-backdrop-filter:var(--ha-card-backdrop-filter,none);backdrop-filter:var(--ha-card-backdrop-filter,none);
+}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup):not(.row):not(.player):not(.photo){
+  display:flex;flex-direction:column;container-type:normal;min-height:0;
+}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup):not(.row):not(.player):not(.photo) .content{
+  margin:0;padding:13px 11px 0;flex:none;
+}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup):not(.row):not(.player):not(.photo):has(.buttons:empty) .content,
+:host(.central) ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup):not(.row).top .content{padding-bottom:11px}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup):not(.row):not(.player) .icon{
+  width:var(--k-icon);height:var(--k-icon);margin:0;--mdc-icon-size:var(--k-icon);
+}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup):not(.row):not(.player) .icon img{width:var(--k-icon);height:var(--k-icon);margin:0}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup):not(.row):not(.player) .info{margin:10px 0 0;padding:0}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) .info :is(.name,.state){letter-spacing:0;padding:0;margin:0;color:var(--myhs-lx-on-surface,var(--primary-text-color))}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup):not(.flip) .name,
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference.flip:not(.popup) .state{font-size:var(--k-name);line-height:24px;font-weight:600;opacity:1}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup):not(.flip) .state,
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference.flip:not(.popup) .name{font-size:var(--k-state);line-height:18px;font-weight:400;opacity:.8}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) .state ha-icon{--mdc-icon-size:16px;margin-right:6px;vertical-align:-2px}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup):not(.row):not(.player) .buttons{margin:0;padding:12px 11px 11px;gap:6px;margin-top:auto}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) .buttons:empty{display:none}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) :is(.buttons,.foot,.extra) :is(button,.source){
+  border-radius:8px;--mdc-icon-size:21px;height:var(--k-btn);font-weight:400;color:var(--myhs-lx-on-surface,var(--primary-text-color))
+}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) .buttons>button>:is(ha-icon,ha-state-icon){top:0}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) :is(.buttons,.foot,.extra) :is(button,.source)::before{
+  background:var(--myhs-card-button)!important;opacity:1!important;box-shadow:none!important
+}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) :is(.buttons,.foot,.extra) button:active::before{background:var(--myhs-dashboard-button-pressed,var(--myhs-card-button))!important}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) :is(.buttons,.foot,.extra) button.toggle{
+  flex:0 0 var(--k-btn);width:var(--k-btn);border-radius:10px!important;
+}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) :is(.buttons,.foot,.extra) button.toggle::before{background:var(--myhs-lx-toggle-track-off)!important}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) :is(.buttons,.foot,.extra) button.toggle.on::before{background:var(--myhs-lx-toggle-track-on)!important}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) :is(.buttons,.foot,.extra) button.toggle .knob{
+  left:7px;top:7px;width:9px;height:calc(100% - 14px);border-radius:8px!important;
+  background:var(--myhs-lx-toggle-knob-off);box-shadow:0 0 0 2px var(--myhs-lx-toggle-frame-off);
+  opacity:var(--myhs-lx-toggle-off-opacity,1);transform:none;
+}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) :is(.buttons,.foot,.extra) button.toggle.on .knob{
+  background:var(--myhs-lx-toggle-knob-on);box-shadow:0 0 0 2px var(--myhs-lx-toggle-frame-on);
+  opacity:1;transform:translateX(calc(var(--k-btn) - 23px));
+}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) .buttons .source.mood,
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) .buttons .source.narrow{flex:0 0 72px;width:72px;margin-left:0!important;gap:6px;padding:0}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) .source .moods{width:25px;height:24px}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) .source.moods+ha-icon,
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) .source ha-icon:last-of-type{--mdc-icon-size:16px;opacity:1}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) .temp{font-weight:400;font-size:30px;letter-spacing:-.7px;top:0;left:0;padding:0;position:relative}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference.row:not(.popup){height:72px!important;min-height:72px}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference.row:not(.popup) .content{padding:12px 0 12px 12px;gap:0;min-width:0}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference.row:not(.popup) .icon{width:40px;height:48px;margin:0;--mdc-icon-size:32px}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference.row:not(.popup) .temp{font-size:26px}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference.row:not(.popup) .info{margin:0;padding:0 16px}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference.row:not(.popup) .buttons{margin:0;padding:0 12px 0 0;gap:6px}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference.row:not(.popup) .buttons button{width:var(--k-btn);flex:none}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) .corner{top:13px;right:11px;font-size:14px!important;line-height:18px!important;margin:0;padding:0}
+:host(.central.fill) ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup):not(.row){height:100%;min-height:0}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) :is(ha-icon,ha-state-icon)[data-lx-icon]{
+  background-color:currentColor;-webkit-mask:var(--lx-icon-src) center/contain no-repeat;mask:var(--lx-icon-src) center/contain no-repeat;
+  width:var(--mdc-icon-size,32px);height:var(--mdc-icon-size,32px);flex-shrink:0;
+}
+/* Do not paint the entire mask with the visual representation of a previous HA icon. */
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup).player .info{margin:0;padding:0}
+
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) .temp{color:var(--myhs-lx-on-surface,var(--primary-text-color))}
+
+:host(.central) ha-card.lx-reference.lx-reference.lx-reference.lx-reference.top:not(.row):not(.popup) .buttons{position:absolute;top:11px;right:11px;bottom:auto;padding:0;margin:0;gap:6px}
+
+
+/* r2: uniform dimensions and actual font weights, including mixed grid rows. */
+:host(.lx-fill-host){display:flex;flex-direction:column;align-self:stretch;height:100%;min-height:0}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.row):not(.popup):not(.player):not(.photo):not(:has(>.chart,>.list,>.cam)){
+  height:auto;flex:1 0 auto;min-height:calc(24px + var(--k-icon) + 10px + var(--lx-text-height,42px) + var(--lx-action-height,calc(12px + var(--k-btn))));
+}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference.solo:not(.row):not(.popup){--lx-text-height:24px}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.row):not(.popup):is(:has(>.buttons:empty),.lx-controls-hidden,.top){--lx-action-height:0px}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.row):not(.popup).lx-controls-hidden .content{padding-bottom:11px}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.row):not(.popup) .buttons{flex:none}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.row):not(.popup) .content{box-sizing:border-box}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) .info :is(.name,.state),
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup:not(.lx-custom-toolbar) .info :is(.name,.state){
+  font-family:"MYHS Loxone Reference","LOXONE Sans",var(--primary-font-family,sans-serif)!important;font-synthesis:none;letter-spacing:0!important;
+}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup):not(.flip) .name,
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference.flip:not(.popup) .state,
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup:not(.lx-custom-toolbar):not(.flip) .name,
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup:not(.lx-custom-toolbar).flip .state{
+  font-weight:600!important;line-height:24px!important;font-size:var(--k-name)!important;opacity:1;
+}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup):not(.flip) .state,
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference.flip:not(.popup) .name,
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup:not(.lx-custom-toolbar):not(.flip) .state,
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup:not(.lx-custom-toolbar).flip .name{
+  font-weight:400!important;line-height:18px!important;font-size:var(--k-state)!important;opacity:.8;
+}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference .info .state[hidden],
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup .info .state[hidden]{display:none!important}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) .corner{font-family:"MYHS Loxone Reference","LOXONE Sans",var(--primary-font-family,sans-serif)!important;font-weight:400!important;font-synthesis:none}
+/* Tall temperatures and state marks must not enlarge the text line. */
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference .state ha-icon{display:inline-block;vertical-align:-2px;line-height:1;width:16px;height:16px}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference.row:not(.popup) .temp{font-size:26px}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup).photo .content .info :is(.name,.state){color:#fff!important}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference.photo:not(.popup){min-height:var(--myhs-lx-compact-photo-height,108px);height:100%}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference.player:not(.popup){min-height:164px;height:auto;flex:1 0 auto}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference.player:not(.popup) .content{padding:13px 11px 8px;gap:12px}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference.player:not(.popup) .icon{width:44px;height:44px;margin:0}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference.player:not(.popup) .sub{font-family:"MYHS Loxone Reference","LOXONE Sans",var(--primary-font-family,sans-serif);font-size:14px;line-height:18px;font-weight:400}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference.player:not(.popup) :is(.foot,.extra){padding:0 11px 11px;gap:6px}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference.player:not(.popup) .foot .buttons{gap:6px;padding:0;margin:0!important}
+/* Light has a yellow active accent (#FFE647), including light-domain toggle cards and yellow-labelled nightlights.
+   In dark mode the knob is yellow; in light mode the track is yellow. Other toggles retain the green theme accent. */
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) button.toggle.lx-light-toggle.on::before{
+  background:var(--myhs-lx-toggle-yellow-track-on,var(--myhs-lx-toggle-track-on))!important;
+}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) button.toggle.lx-light-toggle.on .knob{
+  background:var(--myhs-lx-toggle-yellow-knob-on,#FFE647)!important;box-shadow:0 0 0 2px var(--myhs-lx-toggle-yellow-frame-on,rgba(255,230,71,.4))!important;
+}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup).bright button.toggle.lx-light-toggle.on::before{
+  background:var(--myhs-lx-toggle-yellow-track-on,#FFE647)!important;
+}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup).bright button.toggle.lx-light-toggle.on .knob{
+  background:var(--myhs-lx-toggle-yellow-knob-on,#FFFFFF)!important;
+}
+/* Standard rows inside the MYHS pop-ups use the same text and vertical geometry. Deliberately short
+   temperature and shading bars with myhs-menu-bar remain separate; pop-up background design is untouched. */
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup{font-family:"MYHS Loxone Reference","LOXONE Sans",var(--primary-font-family,sans-serif);font-synthesis:none}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup:not(.lx-custom-toolbar){
+  --k-icon-d:32px!important;--k-name-d:18px!important;--k-klein:14px!important;--k-mehr:0px;--k-btn-d:44px!important;
+}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.row:not(.lx-custom-toolbar){height:72px!important;min-height:72px}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.row:not(.lx-custom-toolbar) .content{padding:12px 0 12px 12px;gap:0;min-width:0}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.row:not(.lx-custom-toolbar) .icon{width:40px;height:48px;margin:0;--mdc-icon-size:32px}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.row:not(.lx-custom-toolbar) .info{margin:0;padding:0 16px}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.row:not(.lx-custom-toolbar) .buttons{margin:0;padding:0 12px 0 0;gap:6px}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.row:not(.lx-custom-toolbar) .buttons :is(button,.source){height:44px;--mdc-icon-size:21px}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.row:not(.lx-custom-toolbar) button.toggle .knob{left:7px;top:7px;width:9px;height:30px;border-radius:8px!important}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.row:not(.lx-custom-toolbar) button.toggle.on .knob{transform:translateX(21px)}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup button.toggle.lx-light-toggle.on .knob{background:#FFE647!important;box-shadow:0 0 0 2px rgba(255,230,71,.4)!important}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.bright button.toggle.lx-light-toggle.on::before{background:#FFE647!important;opacity:1!important}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.bright button.toggle.lx-light-toggle.on .knob{background:#fff!important;box-shadow:0 0 0 2px rgba(255,255,255,.4)!important}
+
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup:not(.lx-custom-toolbar) :is(ha-icon,ha-state-icon)[data-lx-icon]{
+  background-color:currentColor;-webkit-mask:var(--lx-icon-src) center/contain no-repeat;mask:var(--lx-icon-src) center/contain no-repeat;
+  width:var(--mdc-icon-size,32px);height:var(--mdc-icon-size,32px);flex-shrink:0;
+}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup:not(.lx-custom-toolbar) button.toggle.on:not(.lx-light-toggle)::before{background:var(--myhs-lx-toggle-track-on)!important;opacity:1!important}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup:not(.lx-custom-toolbar) button.toggle.on:not(.lx-light-toggle) .knob{
+  background:var(--myhs-lx-toggle-knob-on)!important;box-shadow:0 0 0 2px var(--myhs-lx-toggle-frame-on)!important;
+}
+
 `;
 
 /* ======================================================================= */
@@ -431,7 +624,55 @@ class KachelBase extends HTMLElement {
   static color = "blue";
   static schema() { return []; }
 
-  connectedCallback() { this._card?.classList.toggle("popup", inPopup(this)); }
+  connectedCallback() {
+    this._card?.classList.toggle("popup", inPopup(this));
+    if (this._c && this._syncReferenceStyle()) this._update(true);
+    requestAnimationFrame(() => { if (this.isConnected && this._c && this._syncReferenceStyle()) this._update(true); });
+  }
+
+  _syncReferenceStyle() {
+    if (!this._card || !this._c) return false;
+    const themeEnabled = !!(this._raw.reference_style ?? (getComputedStyle(this).getPropertyValue("--myhs-loxone-reference").trim() === "1"));
+    const popup = inPopup(this), enabled = themeEnabled && !popup;
+    const changed = this._reference !== enabled || this._referenceTheme !== themeEnabled;
+    this._reference = enabled;
+    this._referenceTheme = themeEnabled;
+    this._card.classList.toggle("popup", popup);
+    this._card.classList.toggle("lx-reference", enabled);
+    this._card.classList.toggle("lx-reference-popup", themeEnabled && popup);
+    this.classList?.toggle("lx-fill-host", enabled && !this.wide);
+    // The configuration contains some particularly compact temperature/shutter toolbars.
+    const ownStyle = typeof this._raw.uix?.style === "string" ? this._raw.uix.style : "";
+    this._card.classList.toggle("lx-custom-toolbar", popup && /myhs-menu-bar/.test(ownStyle));
+    this._card.classList.toggle("lx-controls-hidden", /\.buttons\s*\{[^}]*display\s*:\s*none/i.test(ownStyle));
+    if (this._raw.headline == null) this._c.headline = this._referenceTheme ? "below" : (this.constructor.defaults.headline || LOOK.headline);
+    if (this instanceof KachelLicht && this._raw.use_toggle == null) this._c.use_toggle = this._reference || KachelLicht.defaults.use_toggle;
+    if (this instanceof KachelKlima && this._raw.temperature_as_icon == null) this._c.temperature_as_icon = this._reference || KachelKlima.defaults.temperature_as_icon;
+    if (this instanceof KachelKlima && this._raw.show_action == null) this._c.show_action = this._reference || KachelKlima.defaults.show_action;
+    if (this instanceof KachelToggle && this._raw.show_state == null) this._c.show_state = LOOK.show_state;
+    return changed;
+  }
+
+  _applyReferenceIcons() {
+    for (const el of this.shadowRoot.querySelectorAll("ha-icon,ha-state-icon")) {
+      let icon = el.icon || el.getAttribute("icon");
+      if (!icon && el.stateObj) {
+        const st = el.stateObj;
+        icon = st.attributes?.icon || ({
+          light: st.state === "on" ? "mdi:lightbulb" : "mdi:lightbulb-outline",
+          fan:"mdi:fan",cover:st.state==="closed"?"mdi:window-shutter":"mdi:window-shutter-open",
+          media_player:"mdi:music",switch:"mdi:power",input_boolean:"mdi:power",
+          lock:st.state==="locked"?"mdi:lock":"mdi:lock-open"
+        })[domainOf(st.entity_id)];
+      }
+      const file = this._referenceTheme && LX_ICON_FILES[icon];
+      this._onRefAssetReady ??= () => { if (this.isConnected && this._referenceTheme) this._applyReferenceIcons(); };
+      const available = !!file && lxIconAvailable(file, this._onRefAssetReady);
+      el.toggleAttribute("data-lx-icon", available);
+      if (available) el.style.setProperty("--lx-icon-src", 'url("'+LX_ASSET_ROOT+'/icons/'+file+'")');
+      else el.style.removeProperty("--lx-icon-src");
+    }
+  }
 
   static getConfigElement() {
     const el = document.createElement("kachel-karten-editor");
@@ -642,6 +883,7 @@ class KachelBase extends HTMLElement {
     const k = this._card, s = k.style;
     s.removeProperty("--k-nb");
     if (!this.wide || !k.classList.contains("flat") || k.classList.contains("popup")) return;
+    if (getComputedStyle(k).getPropertyValue("--myhs-card-glass").trim()) return; // Glas über einem Bild wird nicht deckend verrechnet.
     const read = (css) => {
       const p = document.createElement("i");
       p.style.cssText = `display:none;background:${css}`;
@@ -687,7 +929,8 @@ class KachelBase extends HTMLElement {
   _update(force) {
     const h = this._hass, c = this._c;
     if (!h || !c) return;
-    const now = [h.formatEntityState, h.entities, h.areas, ["background", "native"].includes(c.button_style) ? h.themes : 0, ...[c.entity, ...this.watched(), ...(c.state_entities || [])].map((id) => this.st(id))];
+    if(this._syncReferenceStyle()) force = true;
+    const now = [h.formatEntityState, h.entities, h.areas, h.themes, ...[c.entity, ...this.watched(), ...(c.state_entities || [])].map((id) => this.st(id))];
     if (!force && this._last && now.length === this._last.length && now.every((v, i) => v === this._last[i])) return;
     this._last = now;
 
@@ -697,10 +940,10 @@ class KachelBase extends HTMLElement {
     s.setProperty("--k-name", this._raw.name_size ? `${c.name_size}px` : "var(--k-name-d)");
     s.setProperty("--k-state", this._raw.state_size ? `${c.state_size}px` : "var(--k-klein)");
     s.setProperty("--k-aus", this._raw.state_size ? "0px" : "var(--k-mehr)");
-    s.setProperty("--k-btn", this._raw.button_height ? `${this._raw.button_height}px` : (this.constructor.defaults.button_height || 42) !== 42 ? `${this.constructor.defaults.button_height}px` : "var(--k-btn-d)");
+    s.setProperty("--k-btn", this._raw.button_height ? `${this._raw.button_height}px` : !this._reference && !(this._referenceTheme && this.wide && !this._card.classList.contains("lx-custom-toolbar")) && (this.constructor.defaults.button_height || 42) !== 42 ? `${this.constructor.defaults.button_height}px` : "var(--k-btn-d)");
     this._card.classList.toggle("bgbtn", c.button_style === "background");
     this._card.classList.toggle("native", c.button_style === "native");
-    if (["background", "native"].includes(c.button_style)) requestAnimationFrame(() => this._tone());
+    requestAnimationFrame(() => this._tone());
     const clear = c.button_transparency ?? (c.button_style === "background" ? this.constructor.backgroundClear : c.button_style === "native" ? NATIVE_CLEAR : undefined);      // 0 = deckend, 100 = unsichtbar
     if (clear === undefined || clear === null || clear === "" || !Number.isFinite(+clear)) { s.removeProperty("--k-bo"); s.removeProperty("--k-bl"); }
     else {
@@ -729,12 +972,15 @@ class KachelBase extends HTMLElement {
       e.name.textContent = c.name || "Keine Entität";
       e.state.textContent = c.entity ? `${c.entity} nicht gefunden` : "Bitte im Editor auswählen";
       e.state.hidden = false;
+      this._card.classList.remove("solo","flip");
       this._drawButtons([]);
+      this._applyReferenceIcons();
       return;
     }
 
     const name = this._name(st), glow = this.glowing(st);
-    const key = this.activeColor(st) || c.color;
+    const key = this._referenceTheme && domainOf(st.entity_id) === "light" ? "yellow" :
+      this.activeColor(st) || (this._reference && this instanceof KachelLueftung && this._raw.color == null ? "orange" : c.color);
     const base = COLORS[key] ? key : this.constructor.color;
     s.setProperty("--k-rgb", rgbOf(base));
     s.setProperty("--k-gl", base === "red" ? "var(--myhs-card-glow-alert,.32)" : "var(--myhs-card-glow,.12)");   // Warnungen kräftig, alles andere ruhig
@@ -778,6 +1024,7 @@ class KachelBase extends HTMLElement {
     else if (this.iconName(st) || c.icon) this._icon("ha-icon", { icon: this.iconName(st) || c.icon });
     else this._icon("ha-state-icon", { hass: h, stateObj: st });
     this._drawButtons(this.buttons(st).filter(Boolean));
+    this._applyReferenceIcons();
   }
 
   _icon(kind, props) {
@@ -809,7 +1056,7 @@ class KachelBase extends HTMLElement {
     const gone = GONE.includes(st.state), real = st.state === "on";
     if (this._want === real) { clearTimeout(this._wait); this._want = undefined; }
     const on = this._want ?? real;
-    return { id: "tg", toggle: true, on, label: `${this._name(st)} ein/aus`, dim: gone, disabled: gone, tap: () => {
+    return { id: "tg", toggle: true, toggleAccent: domainOf(st.entity_id) === "light" || this._c.color === "yellow" ? "yellow" : "green", on, label: `${this._name(st)} ein/aus`, dim: gone, disabled: gone, tap: () => {
       this._want = !on;                 // sofort umschalten; ohne Rückmeldung nach 4 s zurück
       clearTimeout(this._wait);
       this._wait = setTimeout(() => { this._want = undefined; this._update(true); }, 4000);
@@ -843,7 +1090,11 @@ class KachelBase extends HTMLElement {
         return undefined;
       }
       if (b.options) return this._fillSource(el, b);
-      if (b.toggle) { el.classList.toggle("on", b.on); el.setAttribute("aria-checked", String(b.on)); }
+      if (b.toggle) {
+        el.classList.toggle("on", b.on);
+        el.classList.toggle("lx-light-toggle", b.toggleAccent === "yellow");
+        el.setAttribute("aria-checked", String(b.on));
+      }
       else if (b.field) {
         const icon = el.firstChild, fill = el.querySelector(".fill");
         fill.hidden = b.fill === undefined;
@@ -987,6 +1238,54 @@ class KachelToggle extends KachelBase {
   }
   disconnectedCallback() { clearTimeout(this._wait); this._want = undefined; }
   buttons(st) { return [this.switchButton(st), this._c.show_moods && this._zentralMood(this.moodButton(st))]; }
+}
+
+/* MYHS Lüftung: eigene Ventilator-Karte mit tatsächlicher Intensität und Stufenwahl. */
+class KachelLueftung extends KachelBase {
+  static domains = ["fan"];
+  static color = "cyan";
+  static defaults = { headline: "below", icon: "mdi:fan", state_content: ["state"], show_bar: false,
+    speed_controls: true, speed_step: 0, minus_icon: "mdi:minus", plus_icon: "mdi:plus",
+    tap_action: { action: "more-info" } };
+  static schema() {
+    return [ { name: "speed_controls", selector: { boolean: {} } },
+      { name: "speed_step", selector: { number: { min: 0, max: 100, step: 1, mode: "box", unit_of_measurement: "%" } } } ];
+  }
+  _speed(st) {
+    if (st.state === "off") return 0;
+    const n = numOf(st.attributes.percentage);
+    return n === undefined ? undefined : Math.max(0, Math.min(100, n));
+  }
+  stateText(st) {
+    if (GONE.includes(st.state)) return super.stateText(st);
+    if (this.ownState(st)) return this.ownState(st);
+    const p = this._speed(st);
+    return st.state !== "on" || p === undefined ? super.stateText(st) : `${Math.round(p)} % · Lüftung`;
+  }
+  level(st) { return this._speed(st); }
+  buttons(st) {
+    const disabled = GONE.includes(st.state), p = this._speed(st), c = this._c;
+    const target = { entity_id: st.entity_id };
+    const buttons = [{ id: "power", icon: "mdi:power", label: `${this._name(st)} ein/aus`, disabled, dim: disabled,
+      tap: () => this.call("fan.toggle", {}, target) }];
+    const supported = (Number(st.attributes.supported_features) & 1) !== 0 || (st.attributes.supported_features == null && numOf(st.attributes.percentage) !== undefined);
+    if (!c.speed_controls || !supported || p === undefined) return buttons;
+    const configured = numOf(c.speed_step), device = numOf(st.attributes.percentage_step);
+    const step = Math.max(1, Math.min(100, configured > 0 ? configured : device > 0 ? device : 10));
+    const adjust = (dir) => {
+      const current = this.st(st.entity_id);
+      if (!current || GONE.includes(current.state)) return;
+      const now = this._speed(current);
+      if (now === undefined) return;
+      // Nächste/letzte Stufe; Rundung für Ventilatoren mit z.B. 33,33-%-Stufen.
+      const index = dir > 0 ? Math.floor((now + 0.51) / step) + 1 : Math.ceil((now - 0.51) / step) - 1;
+      const percentage = Math.round(Math.max(0, Math.min(100, index * step)));
+      this.call(percentage === 0 ? "fan.turn_off" : "fan.set_percentage", percentage === 0 ? {} : { percentage }, target);
+    };
+    buttons.push({ id: "slower", icon: c.minus_icon, label: "Lüftung reduzieren", disabled: disabled || p <= 0, dim: disabled || p <= 0, tap: () => adjust(-1) },
+      { id: "faster", icon: c.plus_icon, label: "Lüftung erhöhen", disabled: disabled || p >= 100, dim: disabled || p >= 100, tap: () => adjust(1) });
+    return buttons;
+  }
 }
 
 /* --- Sensoren und Auswahlfelder --- */
@@ -2837,6 +3136,7 @@ class KachelStimmungen extends HTMLElement {
 /*  Visueller Editor                                                       */
 /* ======================================================================= */
 const LABELS = {
+  speed_controls: "Intensität einstellen", speed_step: "Individuelle Stufengröße (0 = automatisch)",
   scenes: "Stimmungen", columns: "Kacheln pro Reihe", height: "Höhe der Kacheln",
   entities: "Diese Entitäten zählen", second_entity: "Zweite Zeile (Entität)", buttons_when_active: "Buttons nur zeigen, wenn aktiv", text_none: "Text, wenn nichts aktiv ist", text_one: "Text bei genau einem", text_many: "Text bei mehreren", text_all: "Text, wenn alle aktiv sind",
   show_moods: "Stimmungs-Button anzeigen", show_action: "Heizt/Kühlt/Erreicht als Symbol", heat_icon: "Symbol Heizen", cool_icon: "Symbol Kühlen", ok_icon: "Symbol Temperatur erreicht",
@@ -2884,6 +3184,7 @@ const LABELS = {
   minus_icon: "Symbol −", plus_icon: "Symbol +",
 };
 const HELP = {
+  speed_step: "0 übernimmt die Stufengröße des Ventilators, ohne Geräteangabe werden 10 % verwendet.",
   glow_strength: "Leer lassen = Wert aus dem Theme (myhs-card-glow). Wirkt nur mit „Farbverlauf, wenn aktiv“. Rote Warnungen behalten ihre Stärke.",
   light_strength: "Leer lassen = Wert aus dem Theme (myhs-card-light). 0 = einfarbige Kachel.",
   border_radius: "Leer lassen = Wert aus dem Theme (ha-card-border-radius), ohne Theme-Wert 13 px.",
@@ -3115,6 +3416,7 @@ const DEMOS = {
   "kachel-tv": () => ({ config: { entity: "media_player.demo", name: "Fernseher", color: "blue", icon: "mdi:television", source_1: "HDMI", source_1_icon: "mdi:video-input-hdmi", source_2: "YouTube", source_2_icon: "mdi:youtube", ...own(KachelTv) }, states: [demoState("media_player.demo", "on", { source: "HDMI" })] }),
   "kachel-rollo": () => ({ config: { entity: "cover.demo", name: "Rollladen", color: "purple", icon: "mdi:window-shutter-open", ...own(KachelRollo) }, states: [demoState("cover.demo", "open", { current_position: 60, supported_features: 15 })] }),
   "kachel-schloss": () => ({ config: { entity: "lock.demo", name: "Haustür", color: "green", icon: "mdi:lock-open-variant", ...own(KachelSchloss) }, states: [demoState("lock.demo", "unlocked")] }),
+  "kachel-lueftung": () => ({ config: { entity: "fan.demo", name: "Lüftung", icon: "mdi:fan" }, states: [demoState("fan.demo", "on", { percentage: 30, percentage_step: 10, supported_features: 1 })] }),
   "kachel-schalter": () => ({ config: { entity: "switch.demo", name: "Steckdose", color: "green", icon: "mdi:power-socket-de", ...own(KachelSchalter) }, states: [demoState("switch.demo", "on")] }),
   "kachel-toggle": () => ({ config: { entity: "switch.demo", name: "Automatik", icon: "mdi:robot", color: "amber" }, states: [demoState("switch.demo", "on")] }),
   "kachel-sensor": () => ({ config: { entity: "sensor.demo", name: "Akku", icon: "mdi:battery-70", color: "green", glow_always: true }, states: [demoState("sensor.demo", "72", { unit_of_measurement: "%", device_class: "battery" })] }),
@@ -3144,6 +3446,7 @@ const OLD = {
   "myhs-cover-card": "kachel-rollo",
   "myhs-lock-card": "kachel-schloss",
   "myhs-switch-card": "kachel-schalter",
+  "myhs-ventilation-card": "kachel-lueftung",
   "myhs-toggle-card": "kachel-toggle",
   "myhs-sensor-card": "kachel-sensor",
   "myhs-history-card": "kachel-verlauf",
@@ -3166,7 +3469,7 @@ define("kachel-karten-editor", KachelEditor);
 /* ======================================================================= */
 /* Reihenfolge, in der eine passende MYHS-Karte gesucht wird */
 const FAV_TYPES = ["kachel-licht", "kachel-klima", "kachel-rollo", "kachel-schloss", "kachel-alarm", "kachel-kamera", "kachel-person",
-  "kachel-kalender", "kachel-luft", "kachel-tv", "kachel-audio", "kachel-szene", "kachel-schalter", "kachel-timer", "kachel-sensor"];
+  "kachel-kalender", "kachel-luft", "kachel-tv", "kachel-audio", "kachel-szene", "kachel-lueftung", "kachel-schalter", "kachel-timer", "kachel-sensor"];
 /* Hauptentität eines Geräts: wichtigste Domäne zuerst */
 const FAV_MAIN = ["light", "climate", "cover", "lock", "alarm_control_panel", "media_player", "camera", "fan", "switch", "humidifier",
   "siren", "vacuum", "person", "device_tracker", "calendar", "input_select", "select", "binary_sensor", "sensor"];
@@ -3192,8 +3495,8 @@ class KachelFavoriten extends HTMLElement {
     this._key = "";
     if (!this.shadowRoot) {
       this.attachShadow({ mode: "open" }).innerHTML = `<style>:host{display:block}
-.grid{display:grid;gap:var(--grid-card-gap,8px);grid-template-columns:repeat(var(--fav-cols,2),minmax(0,1fr))}
-.hint{padding:16px;color:var(--secondary-text-color);font-size:14px;background:var(--ha-card-background,var(--card-background-color));border-radius:var(--ha-card-border-radius,12px)}</style><div class="grid"></div>`;
+.grid{display:grid;gap:var(--myhs-lx-grid-gap,var(--grid-card-gap,8px));align-items:stretch;grid-template-columns:repeat(var(--fav-cols,2),minmax(0,1fr))}
+.hint{padding:16px;color:var(--secondary-text-color);font-size:14px;background:var(--ha-card-background,var(--card-background-color));border-radius:var(--ha-card-border-radius,12px);backdrop-filter:var(--ha-card-backdrop-filter,none)}</style><div class="grid"></div>`;
       this._grid = this.shadowRoot.querySelector(".grid");
       this._cards = new Map();
     }
@@ -3298,6 +3601,7 @@ for (const [type, cls, name, description] of [
   ["kachel-tv", KachelTv, "MYHS Fernseher", "Ein/Aus, Quellen und Kanal hoch/runter"],
   ["kachel-rollo", KachelRollo, "MYHS Beschattung", "Hoch und Runter, Tipp während der Fahrt stoppt"],
   ["kachel-schloss", KachelSchloss, "MYHS Türschloss", "Verriegeln und Entriegeln"],
+  ["kachel-lueftung", KachelLueftung, "MYHS Lüftung", "Ventilator mit Ein/Aus, Intensität und Stufenwahl"],
   ["kachel-schalter", KachelSchalter, "MYHS Schalter", "Steckdose, Schalter oder Automation"],
   ["kachel-toggle", KachelToggle, "MYHS Umschalter", "Schalter für Ein/Aus unten links"],
   ["kachel-sensor", KachelSensor, "MYHS Sensor", "Sensorwert mit Warngrenzen oder Auswahlfeld (input_select)"],

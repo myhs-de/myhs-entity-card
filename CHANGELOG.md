@@ -1,5 +1,13 @@
 # Änderungen – MYHS Entity Card
 
+## 1.98.0
+
+- Neuer optionaler Referenzstil für die MYHS Entity Cards: transparente Wallpaper-Flächen, abgestimmte Maße (14 px Ecken, 44 px Steuerbuttons, 72 px horizontale Zeilen) und gleichmäßige Rasterzeilen. Aktivierung über `myhs-loxone-reference: "1"` im Theme; bestehende Themes bleiben nutzbar.
+- Einheitliche Typografie: Hauptzeile 18/24 px Semibold, Nebenzeile 14/18 px Regular. Normale Popup-Zeilen ebenfalls abgestimmt; kurze, individuell konfigurierte Temperatur- und Beschattungsleisten bleiben erhalten.
+- Aktive Lichtschalter und gelb konfigurierte Nachtlichter verwenden den gelben Akzent; andere Umschalter bleiben grün. Zustandsanzeigen gemäß Kartenkonfiguration bleiben erhalten.
+- MYHS Lüftung (`custom:myhs-ventilation-card`): Intensität, Ein/Aus und optionale prozentuale Stufensteuerung.
+- Lokal bereitgestellte Schriften und Icons sind optional. Ohne lokale Dateien bleiben Home-Assistant-Symbole und Schrift-Fallbacks sichtbar. Keine externen Original-Assets sind Bestandteil des Repositories.
+
 ## 1.97.0
 - Kacheln skalieren jetzt 1 : 1 wie die Vorlage: alle Größen und Abstände wachsen exakt im Verhältnis zur Kachelbreite (vorher rund 6 % zu groß, die Kachel wirkte zu hoch und voll).
 - Breite Audio-Kachel skaliert gleich mit.

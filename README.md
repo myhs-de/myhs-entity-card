@@ -2,7 +2,7 @@
 
 # MYHS Entity Card
 
-19 Kacheln für Home Assistant: Licht, Klima, Audio, Beschattung, Kamera und mehr. Alle im gleichen Stil und komplett im visuellen Editor auf Deutsch einstellbar.
+22 Kartentypen für Home Assistant (einschließlich Favoriten): Licht, Klima, Audio, Beschattung, Kamera und mehr. Alle im gleichen Stil und komplett im visuellen Editor auf Deutsch einstellbar.
 
 - **Einheitlich:** gleiche Maße, Farben und Buttons für jede Geräteart
 - **Zwei Formen:** Kachel mit Buttons unten oder Zeile mit Buttons rechts
@@ -36,6 +36,7 @@
 | MYHS Favoriten | `custom:myhs-favorites-card` | Kacheln für alle Geräte mit einem Label (`label`) oder für alle Lampen einer Gruppe (`group`, z. B. `light.wohnzimmer`) |
 | MYHS Logbuch | `custom:myhs-logbook-card` | Wann ein Gerät ein- und ausgeschaltet wurde und wie lange. Mit `layout: protokoll` als Aktivitätsprotokoll: Datum, Uhrzeit, wer oder welche Automation geschaltet hat; mehrere Geräte mit `entities`, `state_filter` blendet Zustände aus, `headline: true` zeigt „Gerät • Raum“ darüber (Raum wird aus dem Gerätenamen herausgenommen, beides antippbar) (oder eigener Text). `expand: true` löst Gruppen in einzelne Lampen auf (auch Hue-Räume), `domain: light` zeigt alle Lampen im Haus. Mehrere Geräte ohne `layout: protokoll` erscheinen als kompakte Liste. `max_rows: 5` macht die kompakte Liste nach 5 Zeilen scrollbar, `max_height` (z. B. `calc(100vh - 240px)`) begrenzt auf eine feste Höhe. Tippen öffnet das Pop-up des Geräts, der Benutzer das Pop-up `#anwesenheitzentral` (oder `user_path`, sonst Ansicht `favoriten-<vorname>`), die Automation ihr Aktivität-Pop-up bzw. die Ansicht `automationen` |
 | MYHS Person | `custom:myhs-person-card` | Zu Hause oder unterwegs, mit Zusatzwerten |
+| MYHS Lüftung | `custom:myhs-ventilation-card` | Intensität, Ein/Aus und optionale Stufensteuerung für Ventilatoren |
 | MYHS Luftqualität | `custom:myhs-air-quality-card` | Bewertung mit Farbskala |
 | MYHS Timer | `custom:myhs-timer-card` | Restzeit mit Start, Pause und Abbrechen |
 | MYHS Kalender | `custom:myhs-calendar-card` | Nächster Termin oder Terminliste |
@@ -78,6 +79,24 @@ Farben kommen aus den Theme-Variablen `--custom_<farbe>` und `--custom_rgb_<farb
 | `gray` | Graue Buttons |
 | `background` | Buttons in der Hintergrundfarbe des Dashboards, Standard bei horizontalen Kacheln |
 | `native` | Kachel und Buttons genau in der Kachelfarbe des Themes (`ha-card-background`), Standard bei Kacheln mit Buttons unten, mit 10 % Transparenz (`button_transparency`) |
+
+## Optionaler Referenzstil (ab 1.98.0)
+
+Der neue Stil ist Opt-in: In einem separat angelegten MYHS-Theme `myhs-loxone-reference: "1"` setzen. Die bisherige Gestaltung bleibt ohne diese Variable erhalten. Für den hellen und dunklen Modus sowie Wallpaper kannst du die Farben und Schalterakzente unabhängig konfigurieren.
+
+| Theme-Variable | Zweck |
+|---|---|
+| `myhs-card-glass` | Kartenfläche, z. B. `rgba(255,255,255,0.40)` für helles Wallpaper oder `rgba(0,0,0,0.40)` für dunkles Wallpaper |
+| `ha-card-backdrop-filter` | `blur(15px)` für Wallpaper, andernfalls `none` |
+| `myhs-card-button` | Buttonfläche, z. B. `rgba(0,0,0,0.05)` (hell) oder `rgba(0,0,0,0.30)` (dunkel) |
+| `myhs-lx-toggle-track-on`, `myhs-lx-toggle-knob-on` | Normaler aktiver Schalter: grüner Akzent |
+| `myhs-lx-toggle-yellow-track-on`, `myhs-lx-toggle-yellow-knob-on` | Aktiver Lichtschalter: gelber Akzent |
+| `myhs-lx-toggle-track-off`, `myhs-lx-toggle-knob-off` | Inaktiver Schalter |
+| `myhs-lx-grid-gap` | Abstand im Favoritenraster (12 px) |
+
+Der Referenzstil nutzt 14 px Eckenradius, 44 px Buttons, 72 px horizontale Zeilen und die Typografie 18/14 px. Individuelle Größenangaben wie `button_height`, `name_size` und `icon_size` bleiben möglich. Bewusst kurze, eigene Popup-Bedienleisten behalten ihr Format.
+
+Die Karte kann optional lokal installierte Schriftarten und Symbole unter `/local/myhs/loxone/` verwenden. Original-Assets sind **nicht** Bestandteil dieses Repositories. Fehlen die lokalen SVGs, werden die normalen Home-Assistant-Symbole angezeigt; die Schrift fällt auf die konfigurierte Schriftfamilie zurück. Eigene Wallpaper werden wie gewohnt im Theme bzw. Dashboard eingebunden.
 
 ## MYHS Zentral
 
