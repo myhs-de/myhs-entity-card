@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.117.0
+
+- Überschriftenkarte: linker Einzug 5 px, untere Rasterkorrektur -6 px. Positionsauswahl für ersten Abschnitt (14 px oben) oder zwischen Kachelgruppen (0 px oben), weiterhin frei einstellbar. Vorhandene explizite Abstände bleiben erhalten.
+
 ## 1.116.0
 
 - Kompakter Standardabstand für MYHS Überschrift im Sections-Raster: oben 0 px, unten -4 px. Unterer Slider erlaubt nun negative Korrekturen bis -6 px. Explizite bestehende Abstände bleiben erhalten.
