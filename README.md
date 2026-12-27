@@ -295,3 +295,7 @@ bottom_spacing: -6
 Optional: `variant: muted`, `icon: local:star`, `navigation_path: /dashboard-mobil/raeume`. Keine zusätzliche Ressource erforderlich; die Karte ist Bestandteil der Entity Card.
 
 Für die erste Überschrift unter der Topbar: `placement: first`. Ein ausdrücklich gesetztes `top_spacing` hat Vorrang.
+
+### Navigationsaktion der Überschrift
+
+Im visuellen Editor unter **Aktion → Navigieren** ein Dashboard oder eine Ansicht aus der gruppierten Auswahl wählen. Die verfügbaren Ziele werden direkt aus Home Assistant geladen, einschließlich zugänglicher versteckter Dashboards und Unteransichten. Ein Pfeil neben der Überschrift kennzeichnet das hinterlegte Ziel. Mit **Keine Aktion** verschwindet er. Gespeicherte `navigation_path`-Werte bleiben kompatibel; ein nicht mehr gelistetes Ziel wird weiterhin angezeigt. Fehlgeschlagene Anfragen lassen sich über **Aktualisieren** erneut versuchen.

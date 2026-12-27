@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.118.0
+
+- Überschriftenkarte: Aktion „Navigieren“ mit gruppierter Dashboard- und Ansichten-Auswahl statt manueller URL-Eingabe, inklusive Unteransichten, Aktualisieren, Kompatibilität alter Ziele und sichtbarem Navigationspfeil. Aktion „Keine Aktion“ blendet den Pfeil aus.
+
 ## 1.117.0
 
 - Überschriftenkarte: linker Einzug 5 px, untere Rasterkorrektur -6 px. Positionsauswahl für ersten Abschnitt (14 px oben) oder zwischen Kachelgruppen (0 px oben), weiterhin frei einstellbar. Vorhandene explizite Abstände bleiben erhalten.

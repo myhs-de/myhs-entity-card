@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.117.0";
+const VERSION = "1.118.0";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -4562,7 +4562,7 @@ if(!window.customCards.some(c=>c.type==="myhs-weather-card"))window.customCards.
 console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#fff;border-radius:3px 0 0 3px", "background:#333;color:#fff;border-radius:0 3px 3px 0");
 
 /**
- * MYHS Heading Card v1.0.2
+ * MYHS Heading Card v1.0.3
  * Standalone Home Assistant Lovelace resource, no dependencies.
  */
 (() => {
@@ -4582,7 +4582,8 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
     top_spacing: clamp(c.top_spacing, c.placement === "first" ? 14 : 0, 0, 48),
     bottom_spacing: clamp(c.bottom_spacing, -6, -6, 24),
     icon: typeof c.icon === "string" ? c.icon.trim() : "",
-    navigation_path: path(c.navigation_path ?? c.tap_action?.navigation_path)
+    navigation_path: path(c.navigation_path ?? c.tap_action?.navigation_path),
+    navigation_action: c.tap_action?.action === "none" ? "none" : (c.tap_action?.action === "navigate" || path(c.navigation_path ?? c.tap_action?.navigation_path) ? "navigate" : "none")
   });
   const emit = (node, config) => node.dispatchEvent(new CustomEvent("config-changed", {
     detail: { config }, bubbles: true, composed: true
@@ -4623,7 +4624,7 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
       this.style.setProperty("--mh-bottom", Math.max(0, c.bottom_spacing) + "px");
       this.style.setProperty("--mh-bottom-adjust", Math.min(0, c.bottom_spacing) + "px");
       this._wrap.classList.toggle("muted", c.variant === "muted");
-      const label = document.createElement(c.navigation_path && c.heading ? "a" : "span");
+      const label = document.createElement(c.navigation_action === "navigate" && c.navigation_path && c.heading ? "a" : "span");
       label.className = "label";
       if (c.icon) {
         const icon = document.createElement("ha-icon");
@@ -4670,6 +4671,10 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
           output {font-variant-numeric:tabular-nums;color:var(--secondary-text-color);white-space:nowrap}
           input[type=range] {width:100%;margin:0;accent-color:var(--myhs-navigation-accent,var(--primary-color));height:28px;cursor:pointer}
           .hint {color:var(--secondary-text-color);font-size:12px;font-weight:400;line-height:1.45}
+          .navigation {display:grid;gap:7px}.navigation[hidden]{display:none}
+          .nav-status {display:flex;align-items:center;justify-content:space-between;gap:8px}
+          .refresh {font:inherit;font-size:12px;color:var(--primary-text-color);background:none;border:0;text-decoration:underline;cursor:pointer;padding:6px;flex-shrink:0}
+          .refresh:disabled {opacity:.5;cursor:default}
         </style>
         <div class="fields">
           <label>Überschrift<input id="heading" type="text" placeholder="z. B. Favoriten"></label>
@@ -4678,9 +4683,13 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
           <label><span class="range-head">Abstand nach oben<output id="top-value" for="top_spacing"></output></span><input id="top_spacing" type="range" min="0" max="48" step="1"><span class="hint">Zusätzlich zum Rasterabstand des Dashboards. Das Positionsprofil setzt den oberen Abstand auf 0 oder 14 px.</span></label>
           <label><span class="range-head">Abstand nach unten<output id="bottom-value" for="bottom_spacing"></output></span><input id="bottom_spacing" type="range" min="-6" max="24" step="1"><span class="hint">Negative Werte verringern den vorhandenen Rasterabstand.</span></label>
           <label>Icon (optional)<input id="icon" type="text" placeholder="local:… oder mdi:…"></label>
-          <label>Navigation (optional)<input id="navigation_path" type="text" placeholder="/dashboard-mobil/raeume"></label>
+          <label>Aktion<select id="navigation_action"><option value="none">Keine Aktion</option><option value="navigate">Navigieren</option></select></label>
+          <div class="navigation" id="navigation-fields" hidden>
+            <label>Dashboard / Ansicht<select id="navigation_path"></select></label>
+            <div class="nav-status"><span id="navigation-status" class="hint" role="status"></span><button id="navigation-refresh" type="button" class="refresh">Aktualisieren</button></div>
+          </div>
         </div>`;
-      this._keys = ["heading","variant","placement","top_spacing","bottom_spacing","icon","navigation_path"];
+      this._keys = ["heading","variant","placement","top_spacing","bottom_spacing","icon"];
       for (const key of this._keys) {
         const input = this.shadowRoot.getElementById(key);
         input.addEventListener(key.endsWith("_spacing") || key === "heading" ? "input" : "change", () => {
@@ -4696,6 +4705,16 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
           emit(this, next);
         });
       }
+      this._groups = [];
+      this._navLoading = false;
+      this._navRequest = 0;
+      this.shadowRoot.getElementById("navigation_action").addEventListener("change", () => this._setNavigationAction());
+      this.shadowRoot.getElementById("navigation_path").addEventListener("change", () => this._setNavigationPath());
+      this.shadowRoot.getElementById("navigation-refresh").addEventListener("click", () => this._loadNavigation(true));
+    }
+    set hass(value) {
+      this._hass = value;
+      if (this._c && normal(this._c).navigation_action === "navigate") this._loadNavigation();
     }
     setConfig(config) {
       this._c = { ...config };
@@ -4706,6 +4725,100 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
         if (el.value !== value && this.shadowRoot.activeElement !== el) el.value = value;
       }
       this._updateOutputs();
+      this._renderNavigation();
+      if (c.navigation_action === "navigate") this._loadNavigation();
+    }
+    _setNavigationAction() {
+      if (!this._c) return;
+      const action = this.shadowRoot.getElementById("navigation_action").value === "navigate" ? "navigate" : "none";
+      const current = normal(this._c).navigation_path;
+      const next = { ...this._c, navigation_path:current, tap_action:{action, ...(current ? {navigation_path:current} : {})} };
+      this._c = next;
+      this._renderNavigation();
+      emit(this, next);
+      if (action === "navigate") this._loadNavigation();
+    }
+    _setNavigationPath() {
+      if (!this._c) return;
+      const target = path(this.shadowRoot.getElementById("navigation_path").value);
+      const next = { ...this._c, navigation_path:target, tap_action:{action:"navigate", ...(target ? {navigation_path:target} : {})} };
+      this._c = next;
+      emit(this, next);
+    }
+    _renderNavigation() {
+      const c = normal(this._c || {});
+      const enabled = c.navigation_action === "navigate";
+      const action = this.shadowRoot.getElementById("navigation_action");
+      if (action.value !== c.navigation_action) action.value = c.navigation_action;
+      this.shadowRoot.getElementById("navigation-fields").hidden = !enabled;
+      const select = this.shadowRoot.getElementById("navigation_path");
+      const makeOption = (value, label) => {const el = document.createElement("option");el.value=value;el.textContent=label;return el;};
+      const items = [makeOption("", this._navLoading ? "Dashboards werden geladen …" : "Ziel auswählen")];
+      let matched = !c.navigation_path;
+      for (const group of this._groups) {
+        const node = document.createElement("optgroup");node.label=group.name;
+        for (const target of group.targets) {
+          node.append(makeOption(target.path,target.name));
+          if (target.path === c.navigation_path) matched=true;
+        }
+        items.push(node);
+      }
+      if (!matched) items.push(makeOption(c.navigation_path, "Gespeichertes Ziel: " + c.navigation_path));
+      select.replaceChildren(...items);
+      select.value = c.navigation_path;
+      this.shadowRoot.getElementById("navigation-status").textContent = this._navLoading ? "Verfügbare Ansichten werden geladen …" : (this._navMessage || "");
+      this.shadowRoot.getElementById("navigation-refresh").disabled = this._navLoading;
+    }
+    async _loadNavigation(force=false) {
+      const h=this._hass;
+      if (!h || typeof h.callWS !== "function") return;
+      const panels=Object.entries(h.panels || {}).filter(([,p])=>p?.component_name === "lovelace");
+      const signature=JSON.stringify([h.user?.id, h.user?.is_admin, panels.map(([id,p])=>[id,p.url_path,p.title])]);
+      if (!force && signature===this._navSignature && (this._navLoading || this._navLoaded)) return;
+      this._navSignature=signature;
+      this._navLoaded=false;
+      this._navLoading=true;
+      const ticket=++this._navRequest;
+      this._renderNavigation();
+      const dashboards=new Map();
+      const add=(id,name)=> {
+        if(typeof id!=="string" || !id || !/^[a-zA-Z0-9_-]+$/.test(id)) return;
+        const prior=dashboards.get(id);
+        dashboards.set(id,{id,name:String(name || prior?.name || id)});
+      };
+      for (const [id,p] of panels) add(p.url_path || id,p.title);
+      let failures=0;
+      try {
+        const result=await h.callWS({type:"lovelace/dashboards/list"});
+        if (Array.isArray(result)) for (const d of result) {
+          if (d?.require_admin && h.user?.is_admin===false) continue;
+          add(d?.url_path,d?.title);
+        }
+      } catch { failures++; }
+      // The default dashboard is not necessarily in the dashboards/list result.
+      if (!panels.length) add("lovelace","Übersicht");
+      const groups=await Promise.all([...dashboards.values()].map(async d=>{
+        const base="/"+d.id;
+        const targets=[{path:base,name:"Dashboard öffnen"}];
+        const seen=new Set([base]);
+        try {
+          const config=await h.callWS({type:"lovelace/config",url_path:d.id==="lovelace"?null:d.id});
+          if(Array.isArray(config?.views)) config.views.forEach((v,i)=>{
+            const route=String(v?.path || i).replace(/^\/+|\/+$/g,"");
+            if (!route || route.includes("\\") || route.includes("..") || route.includes("#") || route.includes("?")) return;
+            const target=base+"/"+route;
+            if(seen.has(target)) return;
+            seen.add(target);
+            targets.push({path:target,name:String(v?.title || v?.path || "Ansicht "+(i+1))+(v?.subview?" (Unteransicht)":"")});
+          });
+        } catch { failures++; }
+        return {name:d.name,targets};
+      }));
+      if(ticket!==this._navRequest) return;
+      this._groups=groups.sort((a,b)=>a.name.localeCompare(b.name,"de"));
+      this._navLoading=false;this._navLoaded=true;
+      this._navMessage=failures ? "Einige Dashboards oder Ansichten konnten nicht geladen werden." : (groups.length?"":"Keine Dashboards verfügbar.");
+      this._renderNavigation();
     }
     _updateOutputs() {
       for (const [key,out] of [["top_spacing","top-value"],["bottom_spacing","bottom-value"]]) {
