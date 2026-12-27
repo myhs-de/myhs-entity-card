@@ -2,7 +2,7 @@
 
 # MYHS Entity Card
 
-22 Kartentypen für Home Assistant (einschließlich Favoriten): Licht, Klima, Audio, Beschattung, Kamera und mehr. Alle im gleichen Stil und komplett im visuellen Editor auf Deutsch einstellbar.
+23 Kartentypen für Home Assistant (einschließlich Favoriten): Licht, Klima, Audio, Beschattung, Kamera und mehr. Alle im gleichen Stil. Die Gerätekarten sind im visuellen Editor auf Deutsch einstellbar; der Audioplayer wird per YAML konfiguriert.
 
 - **Einheitlich:** gleiche Maße, Farben und Buttons für jede Geräteart
 - **Zwei Formen:** Kachel mit Buttons unten oder Zeile mit Buttons rechts
@@ -152,3 +152,24 @@ buttons:
 - [MYHS Navigation Bar](https://github.com/myhs-de/myhs-navigation-bar): Navigationsleiste und Kopfleiste
 
 Ältere Bezeichnungen wie `custom:kachel-licht` funktionieren weiter. Alle Änderungen stehen im [Änderungsprotokoll](CHANGELOG.md).
+
+
+## MYHS Audio Player (ab 1.100.0)
+
+Der Player ersetzt eine separate Sonos-Dashboard-Karte, nicht die Home-Assistant-Sonos-Integration. Er lädt die bereitgestellten Medienquellen und Albumcover über die vorhandenen Entitäten.
+
+```yaml
+type: custom:myhs-audio-player-card
+entity: media_player.wohnzimmer
+entities:
+  - media_player.wohnzimmer
+  - media_player.kueche
+discover_sonos: true
+favorites:
+  - Lieblingssender
+start_view: home
+```
+
+`entity` legt den anfänglichen Lautsprecher fest. Ohne `entity` erscheint eine Lautsprecherauswahl. `discover_sonos` ergänzt bekannte Sonos-Geräte aus dem HA-Entitätsregister. `favorites` sortiert vorhandene Medienfavoriten nach Wunsch; es werden keine neuen Sender erzeugt. Suche und Warteschlange setzen entsprechende HA-Dienste voraus; die Bibliothek hängt vom Player ab. Optional können tatsächliche Einstellungsentitäten mit `settings_entities` eingebunden werden.
+
+Bei Navigationszeilen im Referenzdesign: `reference_variant: overview` für einfache Raum-/Gewerke-Links und `reference_variant: detail_link` für zentrale Popup-Detailzeilen mit Navigation.

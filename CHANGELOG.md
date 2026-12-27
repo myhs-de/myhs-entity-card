@@ -1,5 +1,11 @@
 # Änderungen – MYHS Entity Card
 
+## 1.100.0
+
+- Breite Audiokachel: Steuerleiste nutzt die gesamte Breite; Volume-, Playback- und Quellenauswahl bleiben getrennt und zentriert.
+- Referenz-Modus: ausgeglichene Raum-/Gewerke-Zeilen, konsistente Dashboard-Kacheln und zentrale Detailzeilen mit eigener Pfeilaktion.
+- Neue Karte `custom:myhs-audio-player-card`: Medienquellen/Favoriten, Bibliothek, Suche (wenn unterstützt), vergrößerter Player, Gruppen und Sonos-Warteschlange über HA-Dienste. Keine proprietären Radioangebote enthalten.
+
 ## 1.99.0
 
 - Detail-Pop-ups: niedrigere 64 px Listenzeilen mit 14 px Eckenradius, 44 px Steuerbuttons, 16 px reguläre einzeilige Namen und 16/13 px für Name/Zustand.
