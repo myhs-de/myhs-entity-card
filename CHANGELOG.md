@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.116.0
+
+- Kompakter Standardabstand für MYHS Überschrift im Sections-Raster: oben 0 px, unten -4 px. Unterer Slider erlaubt nun negative Korrekturen bis -6 px. Explizite bestehende Abstände bleiben erhalten.
+
 ## 1.115.0
 
 - Neue MYHS Überschrift: transparente Abschnittsüberschrift mit Theme-Typografie und visuellem Editor. Slider für oberen und unteren Abstand, optional dezente Darstellung, Icon und Navigation.

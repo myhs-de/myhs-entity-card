@@ -283,13 +283,13 @@ ein entsprechender Hinweis statt erfundener Daten angezeigt. Für die HA-API sie
 
 ## MYHS Überschrift (`custom:myhs-heading-card`)
 
-Transparente Abschnittsüberschrift für Kachelgruppen, mit MYHS-Theme-Typografie und visuellem Editor. Der obere Abstand ist per Slider von 0 bis 48 px, der untere von 0 bis 24 px einstellbar. Die Abstände werden zusätzlich zum Rasterabstand des Dashboards angewendet.
+Transparente Abschnittsüberschrift für Kachelgruppen, mit MYHS-Theme-Typografie und visuellem Editor. Der obere Abstand ist per Slider von 0 bis 48 px, der untere von -6 bis 24 px einstellbar. Die Abstände werden zusätzlich zum Rasterabstand des Dashboards angewendet. Negative untere Werte verkleinern den Rasterabstand. Standard: 0 px oben und -4 px unten.
 
 ```yaml
 type: custom:myhs-heading-card
 heading: Favoriten
-top_spacing: 4
-bottom_spacing: 0
+top_spacing: 0
+bottom_spacing: -4
 ```
 
 Optional: `variant: muted`, `icon: local:star`, `navigation_path: /dashboard-mobil/raeume`. Keine zusätzliche Ressource erforderlich; die Karte ist Bestandteil der Entity Card.

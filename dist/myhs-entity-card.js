@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.115.0";
+const VERSION = "1.116.0";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -4562,7 +4562,7 @@ if(!window.customCards.some(c=>c.type==="myhs-weather-card"))window.customCards.
 console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#fff;border-radius:3px 0 0 3px", "background:#333;color:#fff;border-radius:0 3px 3px 0");
 
 /**
- * MYHS Heading Card v1.0.0
+ * MYHS Heading Card v1.0.1
  * Standalone Home Assistant Lovelace resource, no dependencies.
  */
 (() => {
@@ -4578,8 +4578,8 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
     ...c,
     heading: String(c.heading ?? c.name ?? "Überschrift"),
     variant: c.variant === "muted" ? "muted" : "normal",
-    top_spacing: clamp(c.top_spacing, 4, 0, 48),
-    bottom_spacing: clamp(c.bottom_spacing, 0, 0, 24),
+    top_spacing: clamp(c.top_spacing, 0, 0, 48),
+    bottom_spacing: clamp(c.bottom_spacing, -4, -6, 24),
     icon: typeof c.icon === "string" ? c.icon.trim() : "",
     navigation_path: path(c.navigation_path ?? c.tap_action?.navigation_path)
   });
@@ -4593,8 +4593,8 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
       this.attachShadow({ mode: "open" });
       this.shadowRoot.innerHTML = `
         <style>
-          :host {display:block;min-width:0;width:100%;box-sizing:border-box;color:var(--primary-text-color,#202020);font-family:var(--ha-font-family-body,var(--primary-font-family,system-ui,sans-serif))}
-          .wrap {box-sizing:border-box;padding:var(--mh-top,4px) 6px var(--mh-bottom,0px);background:transparent}
+          :host {display:flow-root;min-width:0;width:100%;box-sizing:border-box;margin-block-end:var(--mh-bottom-adjust,-4px);color:var(--primary-text-color,#202020);font-family:var(--ha-font-family-body,var(--primary-font-family,system-ui,sans-serif))}
+          .wrap {box-sizing:border-box;padding:var(--mh-top,0px) 6px var(--mh-bottom,0px);background:transparent}
           .heading {margin:0;min-width:0;font:inherit;font-size:var(--myhs-dashboard-section-title-size,16px);font-weight:var(--myhs-dashboard-section-title-weight,600);line-height:var(--myhs-dashboard-section-title-line-height,22px)}
           .wrap.muted .heading {font-size:var(--myhs-popup-section-title-size,14px);font-weight:var(--myhs-popup-section-title-weight,600);line-height:var(--myhs-popup-section-title-line-height,20px);color:var(--myhs-popup-section-text,var(--secondary-text-color,#6a6a6a))}
           .label {display:flex;align-items:center;gap:7px;min-width:0;color:inherit;text-decoration:none}
@@ -4610,7 +4610,7 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
       this._wrap = this.shadowRoot.querySelector(".wrap");
       this._heading = this.shadowRoot.querySelector(".heading");
     }
-    static getStubConfig() { return { heading:"Überschrift", top_spacing:4, bottom_spacing:0 }; }
+    static getStubConfig() { return { heading:"Überschrift", top_spacing:0, bottom_spacing:-4 }; }
     static getConfigElement() { return document.createElement(EDITOR); }
     getGridOptions() { return { columns:12, rows:"auto", min_columns:2 }; }
     getCardSize() { return 1; }
@@ -4619,7 +4619,8 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
       this._c = normal(input);
       const c = this._c;
       this.style.setProperty("--mh-top", c.top_spacing + "px");
-      this.style.setProperty("--mh-bottom", c.bottom_spacing + "px");
+      this.style.setProperty("--mh-bottom", Math.max(0, c.bottom_spacing) + "px");
+      this.style.setProperty("--mh-bottom-adjust", Math.min(0, c.bottom_spacing) + "px");
       this._wrap.classList.toggle("muted", c.variant === "muted");
       const label = document.createElement(c.navigation_path && c.heading ? "a" : "span");
       label.className = "label";
@@ -4672,8 +4673,8 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
         <div class="fields">
           <label>Überschrift<input id="heading" type="text" placeholder="z. B. Favoriten"></label>
           <label>Darstellung<select id="variant"><option value="normal">Standard</option><option value="muted">Dezent</option></select></label>
-          <label><span class="range-head">Abstand nach oben<output id="top-value" for="top_spacing"></output></span><input id="top_spacing" type="range" min="0" max="48" step="1"><span class="hint">Zusätzlich zum Rasterabstand des Dashboards.</span></label>
-          <label><span class="range-head">Abstand nach unten<output id="bottom-value" for="bottom_spacing"></output></span><input id="bottom_spacing" type="range" min="0" max="24" step="1"></label>
+          <label><span class="range-head">Abstand nach oben<output id="top-value" for="top_spacing"></output></span><input id="top_spacing" type="range" min="0" max="48" step="1"><span class="hint">Zusätzlich zum Rasterabstand des Dashboards. 0 px ist die kompakte Einstellung.</span></label>
+          <label><span class="range-head">Abstand nach unten<output id="bottom-value" for="bottom_spacing"></output></span><input id="bottom_spacing" type="range" min="-6" max="24" step="1"><span class="hint">Negative Werte verringern den vorhandenen Rasterabstand.</span></label>
           <label>Icon (optional)<input id="icon" type="text" placeholder="local:… oder mdi:…"></label>
           <label>Navigation (optional)<input id="navigation_path" type="text" placeholder="/dashboard-mobil/raeume"></label>
         </div>`;
