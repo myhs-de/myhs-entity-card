@@ -186,3 +186,7 @@ Bei Navigationszeilen im Referenzdesign: `reference_variant: overview` für einf
 ### MYHS Popup Toolbar (ab 1.101.0)
 
 Die Karte verwendet native Buttons anstelle verschachtelter Mushroom-Chips. Dadurch sitzt jede Grafik mittig in ihrer eigenen Bedienfläche. Bestehende `chips` mit `type: template` oder `type: conditional`, `icon`, `content`, `tap_action` und `hold_action` können übernommen werden. `toolbar_style` nimmt optionale CSS-Regeln auf, auch mit HA-Jinja-Templates; für verbundene Leisten stehen `toolbar_layout: joined`, `single` und `state` zur Verfügung. Beim Audioplayer scrollt nur der Mittelteil – Kopf- und Fußleiste belegen feste Bereiche. In MYHS-Popups dazu Navigation Bar ab 1.55.0 nutzen.
+
+### 1.103.0
+
+Unified MYHS palette (including foreground, grey and light blue); 44px default controls; adaptive switch outline/knob contrast; centered standard buttons. Explicit sizes and user actions retained.

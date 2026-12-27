@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.103.0
+
+- Unified MYHS palette (including foreground, grey and light blue); 44px default controls; adaptive switch outline/knob contrast; centered standard buttons. Explicit sizes and user actions retained.
+
 ## 1.102.0
 
 - Toggle-Farbe folgt der aktiven Symbolfarbe in Dashboard und Pop-up, inkl. automatischer Theme-Farbe und neutralem Nicht-verfügbar-Zustand.

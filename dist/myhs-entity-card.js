@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.102.0";
+const VERSION = "1.103.0";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -44,20 +44,55 @@ if (typeof document !== "undefined" && document.head && !document.getElementById
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
-  yellow: ["Gelb", "255,193,7"],
-  amber: ["Amber", "255,160,0"],
-  orange: ["Orange", "255,112,32"],
-  red: ["Rot", "244,67,54"],
-  pink: ["Pink", "233,30,99"],
-  purple: ["Lila", "146,107,199"],
-  blue: ["Blau", "33,150,243"],
-  cyan: ["Türkis", "0,188,212"],
-  green: ["Grün", "76,175,80"],
-  light_green: ["Hellgrün", "139,195,74"],
+  yellow: ["Gelb", "255,230,71"],
+  amber: ["Amber", "255,184,74"],
+  orange: ["Orange", "255,125,48"],
+  red: ["Rot", "255,0,84"],
+  pink: ["Pink", "255,92,221"],
+  purple: ["Lila", "164,112,255"],
+  blue: ["Blau", "15,164,255"],
+  cyan: ["Türkis", "0,224,255"],
+  green: ["Grün", "141,255,112"],
+  light_green: ["Hellgrün", "185,245,66"],
   brown: ["Braun", "141,110,99"],
+  light_blue: ["Hellblau", "93,220,245"],
+  grey: ["Grau", "160,162,168"],
+  neutral: ["Neutral", "142,142,142"],
+  lime: ["Limette", "141,255,112"],
+  white: ["Vordergrund (hell/dunkel)", "255,255,255"],
 };
 const rgbOf = (c) => `var(--custom_rgb_${c}, ${COLORS[c][1]})`;
-const colorOf = (c) => `var(--custom_${c}, rgb(${rgbOf(c)}))`;
+const colorOf = (c) => c === "white" ? "var(--custom_white,var(--primary-text-color,#fff))" : `var(--custom_${c}, rgb(${rgbOf(c)}))`;
+
+// WCAG relative luminance, with the rendered theme surface as a practical contrast estimate.
+function myhsRGBA(value) {
+  const x = String(value || "").trim();
+  if (/^#[0-9a-f]{6}$/i.test(x)) return [1,3,5].map(i=>parseInt(x.slice(i,i+2),16)).concat(1);
+  if (!/^(?:rgba?\(|color\(srgb )/i.test(x)) return null;
+  const n = (x.match(/-?\d*\.?\d+(?:e[+-]?\d+)?/gi)||[]).map(Number);
+  if (n.length < 3 || n.slice(0,3).some(q=>!Number.isFinite(q))) return null;
+  const mult=x.startsWith("color(")?255:1;
+  return n.slice(0,3).map(q=>Math.min(255,Math.max(0,q*mult))).concat(Math.min(1,Math.max(0,n[3]??1)));
+}
+function myhsOver(top,bottom) {
+  return top.slice(0,3).map((v,i)=>v*top[3]+bottom[i]*(1-top[3])).concat(1);
+}
+function myhsContrast(a,b) {
+  const luminance=c=>c.slice(0,3).map(q=>q/255).map(q=>q<=.04045?q/12.92:((q+.055)/1.055)**2.4).reduce((r,q,i)=>r+q*[.2126,.7152,.0722][i],0);
+  const x=luminance(a),y=luminance(b);
+  return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);
+}
+function myhsToggleTone(accent,track,light) {
+  const white=[255,255,255,1], ink=[24,24,24,1];
+  if (!accent || !track) return null;
+  const visible=myhsOver(accent,track);
+  // Keep the selected accent; only adjust the knob/outline for readability.
+  if(light) {
+    const dark=myhsContrast(ink,visible)>myhsContrast(white,visible);
+    return {ink:dark?"#181818":"#FFFFFF",ring:dark?"rgba(24,24,24,.45)":"rgba(255,255,255,.50)"};
+  }
+  return {ink:null, ring:myhsContrast(visible,track)<4.5?"rgba(255,255,255,.60)":null};
+}
 
 const GONE = ["unavailable", "unknown"];
 /* Hauptschalter von Adaptive Lighting (nicht die Schlafmodus-/Farbe-/Helligkeit-Schalter) */
@@ -449,7 +484,7 @@ ha-card.tight:not(.popup):not(.row):not(.player) button.toggle .knob{left:calc(6
 ha-card.tight:not(.popup):not(.row):not(.player) button.toggle.on .knob{box-shadow:0 0 0 calc(1.74 * var(--k-s)) rgba(var(--k-rgb),.4);transform:translateX(calc(var(--k-btn) - 20.6 * var(--k-s)))}
 /* Reference layout, CSS px at 100% browser zoom. Only active in reference themes. */
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup){
-  --k-icon-d:31px!important;--k-name-d:18px!important;--k-btn-d:43px!important;--k-klein:14px!important;
+  --k-icon-d:var(--myhs-card-icon-size,32px)!important;--k-name-d:var(--myhs-card-title-size,18px)!important;--k-btn-d:var(--myhs-card-control-size,44px)!important;--k-klein:var(--myhs-card-secondary-size,14px)!important;
   --k-mehr:0px;--k-b:0px;--k-tx:0px;--k-s:1px;
   font-family:"MYHS Loxone Reference","LOXONE Sans",var(--primary-font-family,sans-serif);font-weight:400;
   box-sizing:border-box;border:0!important;border-radius:var(--k-rad,14px);
@@ -496,7 +531,7 @@ ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) :is(.but
   opacity:var(--myhs-lx-toggle-off-opacity,1);transform:none;
 }
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) :is(.buttons,.foot,.extra) button.toggle.on .knob{
-  background:var(--myhs-toggle-active-color,var(--k-color))!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--myhs-toggle-active-color,var(--k-color)) 40%,transparent)!important;
+  background:var(--myhs-toggle-active-color,var(--k-color))!important;box-shadow:0 0 0 2px var(--myhs-toggle-active-ring,color-mix(in srgb,var(--myhs-toggle-active-color,var(--k-color)) 50%,transparent))!important;
   opacity:1;transform:translateX(calc(var(--k-btn) - 23px));
 }
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) .buttons .source.mood,
@@ -603,7 +638,7 @@ ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-po
   font-family:"MYHS Loxone Reference","LOXONE Sans",var(--primary-font-family,sans-serif);font-synthesis:none;
 }
 ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup:not(.lx-custom-toolbar){
-  --k-icon-d:24px!important;--k-name-d:17px!important;--k-klein:14px!important;--k-mehr:0px;--k-btn-d:var(--myhs-popup-action-size,44px)!important;
+  --k-icon-d:24px!important;--k-name-d:var(--myhs-popup-title-size,17px)!important;--k-klein:var(--myhs-card-secondary-size,14px)!important;--k-mehr:0px;--k-btn-d:var(--myhs-popup-action-size,var(--myhs-card-control-size,44px))!important;
 }
 ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup:not(.lx-custom-toolbar):not(.lx-custom-surface):not(.photo){
   background:var(--myhs-lx-popup-card-surface,var(--myhs-menu-card,var(--ha-card-background)))!important;
@@ -626,7 +661,7 @@ ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-po
   background:var(--myhs-popup-button-fill,rgba(0,0,0,.26))!important;opacity:1!important;transition:none;
 }
 ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup:not(.lx-custom-toolbar) button.toggle{
-  width:var(--k-btn);flex:none;
+  width:var(--k-btn);flex:none;border-radius:10px!important;
 }
 ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup:not(.lx-custom-toolbar) button.toggle::before{
   background:var(--myhs-lx-toggle-track-off,var(--myhs-popup-button-fill))!important;
@@ -676,7 +711,7 @@ ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-po
 }
 ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup button.toggle.on .knob {
   background:var(--myhs-toggle-active-color,var(--k-color))!important;
-  box-shadow:0 0 0 2px color-mix(in srgb,var(--myhs-toggle-active-color,var(--k-color)) 40%,transparent)!important;
+  box-shadow:0 0 0 2px var(--myhs-toggle-active-ring,color-mix(in srgb,var(--myhs-toggle-active-color,var(--k-color)) 50%,transparent))!important;
 }
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference.bright:not(.popup) :is(.buttons,.foot,.extra) button.toggle.on::before,
 ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.bright button.toggle.on::before {
@@ -684,11 +719,21 @@ ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-po
 }
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference.bright:not(.popup) :is(.buttons,.foot,.extra) button.toggle.on .knob,
 ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.bright button.toggle.on .knob {
-  background:#fff!important;box-shadow:0 0 0 2px rgba(255,255,255,.4)!important;
+  background:var(--myhs-toggle-knob-ink,#fff)!important;box-shadow:0 0 0 2px var(--myhs-toggle-active-ring,rgba(255,255,255,.45))!important;
 }
 /* Old themes also use the icon color; other legacy controls are unchanged. */
 ha-card:not(.lx-reference):not(.lx-reference-popup) button.toggle.on .knob {
   background:var(--myhs-toggle-active-color,var(--k-color))!important;
+}
+
+/* Standard MYHS controls: predictable hit area, symmetric icon centering. */
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) .buttons > button:not(.toggle):not(.both),
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup:not(.lx-custom-toolbar) .buttons > button:not(.toggle):not(.both) {
+  display:grid;place-items:center;place-content:center;padding:0;
+}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) .buttons > button:not(.toggle):not(.both) > :is(ha-icon,ha-state-icon),
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup:not(.lx-custom-toolbar) .buttons > button:not(.toggle):not(.both) > :is(ha-icon,ha-state-icon) {
+  position:static;inset:auto;margin:0;transform:none;align-self:center;justify-self:center;
 }
 
 
@@ -970,10 +1015,28 @@ class KachelBase extends HTMLElement {
     if (!this.isConnected) return;
     const m = getComputedStyle(this._e.name).color.match(/[\d.]+/g);
     if (m) this._card.classList.toggle("bright", m[0] * 0.299 + m[1] * 0.587 + m[2] * 0.114 < 128);
+    if (this._referenceTheme) this._toggleTone();
     if (this._c.button_style !== "native") return;
     const b = getComputedStyle(this._card).backgroundColor.match(/[\d.]+/g) || [];
     this._card.classList.toggle("solid", b.length === 3);   // Kachelfarbe ohne Transparenz
     this._even();
+  }
+
+  _toggleTone() {
+    const card=this._card, light=card.classList.contains("bright");
+    const page=myhsRGBA(getComputedStyle(card).getPropertyValue("--primary-background-color")) || (light?[245,245,245,1]:[18,18,18,1]);
+    const surface=myhsOver(myhsRGBA(getComputedStyle(card).backgroundColor)||[0,0,0,0],page);
+    for(const button of card.querySelectorAll("button.toggle")) {
+      button.style.removeProperty("--myhs-toggle-active-ring");
+      button.style.removeProperty("--myhs-toggle-knob-ink");
+      if(!button.classList.contains("on"))continue;
+      const track=myhsRGBA(getComputedStyle(button,"::before").backgroundColor);
+      const knob=button.querySelector(".knob");
+      const accent=light?track:myhsRGBA(knob && getComputedStyle(knob).backgroundColor);
+      const tone=myhsToggleTone(accent,light?surface:myhsOver(track||[0,0,0,0],surface),light);
+      if(tone?.ring)button.style.setProperty("--myhs-toggle-active-ring",tone.ring);
+      if(tone?.ink)button.style.setProperty("--myhs-toggle-knob-ink",tone.ink);
+    }
   }
 
   /* Horizontale Kacheln haben auf den Seiten eine eigene, meist hellere Füllung (myhs-card-flat). Damit die Buttons trotzdem
