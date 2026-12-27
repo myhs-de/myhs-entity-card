@@ -1,5 +1,12 @@
 # Änderungen – MYHS Entity Card
 
+## 1.111.0
+
+- Minimierte Medienübersicht ohne zusätzliche Kopfleiste; gesamte Mini-Wiedergabekarte öffnet den großen Player (Play/Pause bleibt eine separate Aktion).
+- Transparente Warteschlange und Gruppenansicht ohne dahinterliegende Player-Elemente. Feste untere Steuerung ohne zusätzliche Hintergrundleiste.
+- Gruppierung: Mitgliedschaft, Einzelwiedergabe und Lautstärke je Lautsprecher sowie gemeinsame Steuerung; Lautsprecherwahl im Gruppenbereich.
+- Vorhandene lokale Symbole für Playlist, Lautsprecher, Wiedergabe, Lautstärke und Pfeile; Icon-Auswahl für Navigation zwischen Titeln, Shuffle und Repeat.
+
 ## 1.110.0
 
 - Sonos-Favoriten über typisierte Unterordner abrufen: Radio und Playlist mit echten Sonos-Thumbnails; zusätzlich explizite Sonos-Playlists (optional).

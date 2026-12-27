@@ -164,7 +164,7 @@ buttons:
 Ältere Bezeichnungen wie `custom:kachel-licht` funktionieren weiter. Alle Änderungen stehen im [Änderungsprotokoll](CHANGELOG.md).
 
 
-## MYHS Audio Player (1.110.0)
+## MYHS Audio Player (1.111.0)
 
 Der Player ersetzt eine separate Sonos-Dashboard-Karte, nicht die Home-Assistant-Sonos-Integration. Die Karte startet in der Wiedergabeansicht. Der Pfeil minimiert den Player animiert; nur die Übersicht mit **Zuletzt gespielt, Radio, Playlists und Inputs** scrollt. Mini-Player, Gruppierung und Lautstärke bleiben unten sichtbar.
 
@@ -182,7 +182,7 @@ Der Player ersetzt eine separate Sonos-Dashboard-Karte, nicht die Home-Assistant
 
 Radio und Playlists lesen die verschachtelten Sonos-Favoritenordner einschließlich der von Sonos gelieferten Cover. Zusätzlich werden Sonos-eigene gespeicherte Playlists direkt über den Sonos-Playlistcontainer geladen (mit include_sonos_playlists: false deaktivierbar). Keine allgemeine HA-Medienbibliothek. Die automatische Zuordnung nutzt Sonos-Metadaten; wenn nur Favoritennamen verfügbar sind, können die Namen im visuellen Editor manuell zugeordnet werden. Optional steht der Sonos-Favoritensensor (normalerweise sensor.sonos_favorites, ggf. in HA aktivieren) zur Verfügung. Inputs zeigen ausschließlich TV, sofern der Sonos-Lautsprecher TV als Quelle meldet. Der lokale Verlauf enthält über diese Karte gestartete Sonos-Favoriten und Sonos-Playlists. Der große Player hat nur zwei Kopfschaltflächen: minimieren und Wiedergabeliste. Die Warteschlange nutzt sonos.get_queue und sonos.play_queue. Senderlogos werden nur angezeigt, wenn Sonos/HA gültige, erreichbare Bild-URLs liefern. favorites sortiert vorhandene Favoriten, erzeugt aber keine neuen Medien.
 
-Alle Optionen sind im visuellen Editor einstellbar. Alte start_view-Angaben werden ignoriert: der Player startet immer groß. Ohne feste entity erscheint bei mehreren Geräten die Lautsprecherauswahl. discover_sonos ergänzt bekannte Sonos-Geräte aus dem HA-Entitätsregister. Keine Suche, generische Bibliothek oder zusätzliche Menüansicht.
+Alle Optionen sind im visuellen Editor einstellbar. Alte start_view-Angaben werden ignoriert: der Player startet immer groß. Ohne feste entity erscheint bei mehreren Geräten die Lautsprecherauswahl im Gruppierungsfenster. Die Medienübersicht hat keine eigene Kopfleiste; ein Tippen auf die kleine Wiedergabekarte öffnet den großen Player. Warteschlange und Gruppierung sind eigenständige transparente Ansichten ohne sichtbare Hintergrundfläche der unteren Leiste. Die Gruppierung zeigt je Lautsprecher Mitgliedschaft, Wiedergabe und Lautstärke; gemeinsame Steuerung unten. Bei installiertem local:-Iconanbieter nutzt der Player vorhandene lokale Pfeil-, Wiedergabe-, Lautstärke-, Playlist- und Lautsprecher-Symbole. Für vorherigen/nächsten Titel, Zufall und Wiederholung stehen Icon-Felder im visuellen Editor zur Verfügung. discover_sonos ergänzt bekannte Sonos-Geräte aus dem HA-Entitätsregister. Keine Suche, generische Bibliothek oder zusätzliche Menüansicht.
 
 Bei Navigationszeilen im Referenzdesign: `reference_variant: overview` für einfache Raum-/Gewerke-Links und `reference_variant: detail_link` für zentrale Popup-Detailzeilen mit Navigation.
 
