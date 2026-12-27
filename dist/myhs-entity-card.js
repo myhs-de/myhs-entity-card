@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.103.0";
+const VERSION = "1.104.0";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -679,18 +679,22 @@ ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-po
   content:"";width:8px;height:8px;border-right:1.5px solid currentColor;border-top:1.5px solid currentColor;
   transform:rotate(45deg);margin:0 22px 0 0;opacity:.7;flex:none;pointer-events:none;
 }
-ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-central-detail.row {
-  height:var(--myhs-popup-two-line-height,72px)!important;min-height:var(--myhs-popup-two-line-height,72px);
-  --k-icon-d:30px!important;--k-name-d:17px!important;--k-klein:13px!important;
+/* Central lists share the MYHS detail surface, with consistent touch targets and text hierarchy. */
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.myhs-central-row.row:not(.lx-custom-toolbar):not(.lx-custom-surface) {
+  height:max(var(--myhs-central-row-height,70px),calc(var(--k-btn) + 18px))!important;
+  min-height:max(var(--myhs-central-row-height,70px),calc(var(--k-btn) + 18px));
+  --k-icon-d:var(--myhs-central-icon-size,32px)!important;
+  --k-name-d:var(--myhs-central-title-size,17px)!important;
+  --k-klein:var(--myhs-central-secondary-size,14px)!important;
 }
-ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-central-detail.row .content {padding:10px 0 10px 20px}
-ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-central-detail.row .icon {width:32px;height:40px;--mdc-icon-size:30px}
-ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-central-detail.row .info {padding:0 13px}
-ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-central-detail.row .name {font-weight:400!important;font-size:17px!important;line-height:22px!important;color:var(--primary-text-color)!important;opacity:1}
-ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-central-detail.row .state {font-weight:400!important;font-size:14px!important;line-height:19px!important;color:var(--primary-text-color)!important;opacity:1}
-ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-central-detail.row .buttons {padding-right:16px}
-ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-central-detail.row .buttons button {width:40px;height:42px;flex:none;border-radius:9px}
-ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-central-detail.row .buttons button ha-icon {--mdc-icon-size:22px;margin:0;top:0;transform:none}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.myhs-central-row.row:not(.lx-custom-toolbar):not(.lx-custom-surface) .content {padding:9px 0 9px 14px;min-width:0}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.myhs-central-row.row:not(.lx-custom-toolbar):not(.lx-custom-surface) .icon {width:var(--k-icon);height:40px;--mdc-icon-size:var(--k-icon)}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.myhs-central-row.row:not(.lx-custom-toolbar):not(.lx-custom-surface) .info {padding:0 12px;min-width:0}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.myhs-central-row.row:not(.lx-custom-toolbar):not(.lx-custom-surface) .buttons {padding-right:12px;gap:6px;flex-shrink:0}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.myhs-central-row.row:not(.lx-custom-toolbar):not(.lx-custom-surface) .buttons button {height:var(--k-btn);border-radius:11px}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.myhs-central-row.row:not(.lx-custom-toolbar):not(.lx-custom-surface) .buttons button:not(.both):not(.toggle) {min-width:var(--k-btn);flex:none}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.myhs-central-row.row:not(.lx-custom-toolbar):not(.lx-custom-surface).lx-central-detail .name {font-weight:500!important;font-size:var(--myhs-central-title-size,17px)!important;line-height:22px!important;opacity:1}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.myhs-central-row.row:not(.lx-custom-toolbar):not(.lx-custom-surface).lx-central-detail .state {font-weight:400!important;font-size:var(--myhs-central-secondary-size,14px)!important;line-height:19px!important}
 ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-custom-toolbar .buttons button {
   display:flex;align-items:center;justify-content:center;margin:0;--mdc-icon-size:22px;
 }
@@ -748,6 +752,39 @@ const inPopup = (el) => {
   return false;
 };
 
+// Inspect the nearest overlay rather than the dashboard or an unrelated outer popup.
+const inCentralPopup = (el) => {
+  for (let n = el; n; n = n.parentNode || n.host) {
+    if (n.localName === "myhs-popup-flaeche") return n.getAttribute?.("data-myhs-popup-layout") === "central";
+  }
+  return false;
+};
+// Use existing Home Assistant user-installed local icons for matching controls.
+// A standard MDI icon remains available when the local provider is not installed.
+const MYHS_LOCAL_ALIASES = Object.freeze({
+  "mdi:plus":"local:add-1","mdi:minus":"local:substract-1",
+  "mdi:power":"local:onnoff","mdi:play":"local:control-play","mdi:pause":"local:control-pause",
+  "mdi:volume-minus":"local:volume-down","mdi:volume-plus":"local:volume-up",
+  "mdi:chevron-right":"local:arrow-right-2","mdi:chevron-left":"local:arrow-left-2",
+  "mdi:chevron-down":"local:arrow-down-2","mdi:chevron-up":"local:arrow-up-2",
+  "mdi:arrow-up":"local:arrow-up-2","mdi:arrow-down":"local:arrow-down-2",
+  "mdi:lightbulb":"local:lightbulb-3-on","mdi:lightbulb-outline":"local:lightbulb-3",
+  "mdi:lightbulb-off-outline":"local:lightbulb-3-off","mdi:brightness-6":"local:brightness",
+  "mdi:fan":"local:fan-1","mdi:snowflake":"local:snowflake","mdi:thermometer":"local:thermometer",
+  "mdi:music":"local:music-note","mdi:music-note":"local:music-note","mdi:television":"local:tv-screen-1",
+  "mdi:lock":"local:lock-close-1","mdi:lock-open":"local:lock-open-1",
+  "mdi:home":"local:home-3","mdi:home-outline":"local:home-3",
+  "mdi:window-shutter":"local:blinds-half-closed","mdi:window-shutter-open":"local:blinds-opened",
+  "mdi:weather-night":"local:night-mode","mdi:clock-outline":"local:clock-3",
+  "mdi:refresh":"local:refresh","mdi:playlist-music":"local:playlist-4"
+});
+function preferredMyhsIcon(icon, enabled=true) {
+  if (!enabled) return icon;
+  const local = window.customIcons?.local || window.customIconsets?.local;
+  if (local) return MYHS_LOCAL_ALIASES[icon] || icon;
+  return icon === "local:lightbulb-3-off" ? "mdi:lightbulb-off-outline" : icon;
+}
+
 class KachelBase extends HTMLElement {
   static defaults = {};
   static domains = [];
@@ -764,7 +801,10 @@ class KachelBase extends HTMLElement {
     if (!this._card || !this._c) return false;
     const themeEnabled = !!(this._raw.reference_style ?? (getComputedStyle(this).getPropertyValue("--myhs-loxone-reference").trim() === "1"));
     const popup = inPopup(this), enabled = themeEnabled && !popup;
-    const changed = this._reference !== enabled || this._referenceTheme !== themeEnabled;
+    const central = themeEnabled && popup && this.wide && (inCentralPopup(this) || ["detail_link","central_row"].includes(this._raw.reference_variant));
+    const changed = this._reference !== enabled || this._referenceTheme !== themeEnabled || this._centralPopup !== central;
+    this._centralPopup = central;
+    this._card.classList.toggle("myhs-central-row", central);
     this._reference = enabled;
     this._referenceTheme = themeEnabled;
     this._card.classList.toggle("popup", popup);
@@ -798,6 +838,18 @@ class KachelBase extends HTMLElement {
           media_player:"mdi:music",switch:"mdi:power",input_boolean:"mdi:power",
           lock:st.state==="locked"?"mdi:lock":"mdi:lock-open"
         })[domainOf(st.entity_id)];
+      }
+      // Resolve generated ha-icon controls through the existing local icon provider.
+      // Keep native HA state-icon resolution and restore MDI outside the MYHS detail theme.
+      if (el.localName === "ha-icon") {
+        this._localIconOrigins ??= new WeakMap();
+        const previous = this._localIconOrigins.get(el);
+        const original = previous?.resolved === icon ? previous.original : icon;
+        const resolved = preferredMyhsIcon(original, this._referenceTheme);
+        if (resolved !== icon) el.icon = resolved;
+        if (resolved !== original) this._localIconOrigins.set(el,{original,resolved});
+        else this._localIconOrigins.delete(el);
+        icon = resolved;
       }
       const file = this._referenceTheme && LX_ICON_FILES[icon];
       this._onRefAssetReady ??= () => { if (this.isConnected && this._referenceTheme) this._applyReferenceIcons(); };
@@ -3895,7 +3947,7 @@ class MyhsAudioPlayer extends HTMLElement {
   _step(i,delta){const v=this._volume(i);return v!==null&&this._supports(4,i)?this._service("media_player","volume_set",{volume_level:Math.max(0,Math.min(100,v+delta))/100},i):this._service("media_player",delta>0?"volume_up":"volume_down",{},i);}
   _groupAction(action){const ids=this._group();if(action==="play"||action==="pause")return this._service("media_player",action==="play"?"media_play":"media_pause",{},this._coordinator());return Promise.all(ids.map(i=>this._step(i,action==="up"?3:-3)));}
   _make(tag,cls="",value){const e=document.createElement(tag);if(cls)e.className=cls;if(value!==undefined)e.textContent=String(value);return e;}
-  _icon(icon){const n=this._make("ha-icon");n.setAttribute("icon",icon);return n;}
+  _icon(icon){const n=this._make("ha-icon");n.setAttribute("icon",preferredMyhsIcon(icon));return n;}
   _button(icon,label,fn,cls="",disabled=false){const b=this._make("button",cls);b.type="button";b.setAttribute("aria-label",label);b.title=label;b.disabled=disabled;if(icon)b.append(this._icon(icon));b.addEventListener("click",e=>{e.stopPropagation();if(!b.disabled)fn?.();});return b;}
   _textButton(label,fn,cls=""){const b=this._button(null,label,fn,cls);b.textContent=label;return b;}
   _art(url){const d=this._make("div","cover");d.append(this._icon("mdi:music-note"));if(typeof url==="string"&&(/^(https?:\/\/|\/[^/])/.test(url))){const img=this._make("img");img.alt="";img.loading="lazy";img.src=url.startsWith("/")&&this._h?.hassUrl?this._h.hassUrl(url):url;img.addEventListener("error",()=>img.remove());d.append(img);}return d;}
@@ -3958,6 +4010,10 @@ class MyhsPopupToolbar extends HTMLElement {
       .chip-container>button{display:grid!important;grid-auto-flow:column;place-content:center!important;place-items:center!important;padding:0!important;align-items:center!important;justify-content:center!important;gap:5px!important}
       .chip-container>button[hidden]{display:none!important}
       .chip-container>button>ha-icon{margin:0!important;position:static!important;transform:none!important;align-self:center!important;justify-self:center!important}
+      /* The central toolbar keeps its icons centered, with consistent gaps and hit areas even after a saved template style. */
+      :host([central-layout="true"]) ha-card{margin:0!important}
+      :host([central-layout="true"]) .chip-container{gap:var(--myhs-central-toolbar-gap,8px)!important;flex-wrap:wrap!important;height:auto!important;align-items:stretch!important}
+      :host([central-layout="true"]) .chip-container>button{flex:1 1 54px!important;min-width:44px!important;height:var(--myhs-central-toolbar-height,54px)!important;max-height:none!important;border-radius:12px!important}
       :host([toolbar-layout="joined"]) .chip-container>:nth-child(2),
       :host([toolbar-layout="joined"]) .chip-container>:nth-child(3),
       :host([toolbar-layout="joined"]) .chip-container>:nth-child(4){background:transparent}
@@ -3970,13 +4026,14 @@ class MyhsPopupToolbar extends HTMLElement {
   getGridOptions(){return {columns:12,rows:"auto",min_columns:1};} getCardSize(){return 1;}
   setConfig(config){
     if(!Array.isArray(config.chips)||!config.chips.length)throw Error("MYHS Toolbar: chips muss eine Liste sein");
-    this._reset();this._c=config;this.setAttribute("toolbar-layout",config.toolbar_layout||"equal");
+    this._reset();this._c=config;this.setAttribute("toolbar-layout",config.toolbar_layout||"equal");this._syncCentralLayout();
     this._themeStyle.textContent=this._staticCSS(config.toolbar_style||"");
     this._buttons=config.chips.map((source,index)=>this._build(source,index));
     this._container.replaceChildren(...this._buttons.map(x=>x.button));this._update();this._ensureSubscriptions();
   }
-  set hass(h){if(this._h?.connection&&this._h.connection!==h?.connection)this._reset();this._h=h;this._update();this._ensureSubscriptions();}
-  connectedCallback(){this._ensureSubscriptions();} disconnectedCallback(){this._reset();}
+  set hass(h){if(this._h?.connection&&this._h.connection!==h?.connection)this._reset();this._h=h;this._syncCentralLayout();this._update();this._ensureSubscriptions();}
+  connectedCallback(){this._syncCentralLayout();this._ensureSubscriptions();} disconnectedCallback(){this._reset();}
+  _syncCentralLayout(){this.setAttribute("central-layout",String(this._c?.toolbar_layout==="central" || (inCentralPopup(this)&&(!this._c?.toolbar_layout||this._c.toolbar_layout==="equal"))));}
   _staticCSS(css){
     // Retain unconditional CSS while HA renders conditionally selected colors on the server.
     return css.replace(/\{%\s*if\b[\s\S]*?\{%\s*endif\s*%\}/g,"").replace(/\{%[\s\S]*?%\}/g,"").replace(/\{\{[\s\S]*?\}\}/g,"");
@@ -4005,7 +4062,7 @@ class MyhsPopupToolbar extends HTMLElement {
   _build(source,index){
     const chip=source.type==="conditional"?source.chip:source,button=document.createElement("button");
     button.type="button";const label=chip.entity||chip.icon||"Bedienung";button.title=label;button.setAttribute("aria-label",label);let text=null;
-    if(chip.icon){const icon=document.createElement("ha-icon");icon.setAttribute("icon",chip.icon);button.append(icon);}
+    if(chip.icon){const icon=document.createElement("ha-icon");icon.setAttribute("icon",preferredMyhsIcon(chip.icon));button.append(icon);}
     if(chip.content!==undefined){text=document.createElement("span");text.textContent=this._isTemplated(chip.content)?"–":String(chip.content);button.append(text);}
     const run=(kind)=>{const a=chip[kind+"_action"];if(!a||a.action==="none")return;fire(this,"hass-action",{config:{entity:chip.entity,tap_action:chip.tap_action,hold_action:chip.hold_action,double_tap_action:chip.double_tap_action},action:kind});};
     let timer,held=false,x=0,y=0;

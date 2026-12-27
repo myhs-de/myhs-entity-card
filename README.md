@@ -190,3 +190,7 @@ Die Karte verwendet native Buttons anstelle verschachtelter Mushroom-Chips. Dadu
 ### 1.103.0
 
 Unified MYHS palette (including foreground, grey and light blue); 44px default controls; adaptive switch outline/knob contrast; centered standard buttons. Explicit sizes and user actions retained.
+
+### 1.104.0
+
+Central list geometry, centered adaptive toolbars, existing local icon provider alias resolution, MDI fallback for light-off. No action changes.

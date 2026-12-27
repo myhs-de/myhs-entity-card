@@ -19,6 +19,16 @@ const h={states:{"light.a":{state:"off"},"light.b":{state:"off"}},connection:{su
  card._buttons[1].button.onclick({stopPropagation(){}});assert.equal(card.events.at(-1).detail.config.tap_action.navigation_path,"#test");
  card._buttons[0].button.onpointerdown({button:0,clientX:0,clientY:0});await new Promise(r=>setTimeout(r,520));card._buttons[0].button.onpointerup();card._buttons[0].button.onclick({stopPropagation(){}});assert.equal(card.events.at(-1).detail.action,"hold");
  card.disconnectedCallback();assert.equal(stops.length,2);
+ sandbox.window.customIcons={local:{}};
+ const central=new C();central.setConfig({toolbar_layout:"central",chips:[{type:"template",icon:"mdi:lightbulb-off-outline",tap_action:power.tap_action},cond]});
+ assert.equal(central.attributes["central-layout"],"true");
+ assert.equal(central._buttons[0].button.children[0].attributes.icon,"local:lightbulb-3-off");
+ central._buttons[0].button.onclick({stopPropagation(){}});
+ assert.equal(central.events.at(-1).detail.config.tap_action.perform_action,"light.toggle");
+ const inherited=new C();inherited.parentNode={localName:"myhs-popup-flaeche",getAttribute:()=>"central"};
+ inherited.setConfig({toolbar_layout:"equal",chips:[power]});assert.equal(inherited.attributes["central-layout"],"true");
+ inherited.setConfig({toolbar_layout:"joined",chips:[power]});assert.equal(inherited.attributes["central-layout"],"false");
+
  assert(code.includes("place-content:center!important;place-items:center!important"));assert(code.includes("--k-name-d:var(--myhs-card-title-size,18px)!important;--k-btn-d:var(--myhs-card-control-size,44px)!important;--k-klein:var(--myhs-card-secondary-size,14px)!important"));
  console.log("PASS: native button geometry rules, original action payloads, hold action, nested state conditions, live template results and unsubscribe.");
 })().catch(e=>{console.error(e);process.exit(1)});
