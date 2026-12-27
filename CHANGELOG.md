@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.114.0
+
+- Abgerundete Rechtecke für Minimieren, Wiedergabeliste, Gruppierung und Lautstärke (auch in der Gruppenansicht); Play/Pause bleibt rund, ohne farbigen Rand. Gemeinsamer Radius, im Theme optional anpassbar.
+
 ## 1.113.0
 
 - Aktiver Shuffle- und Repeat-Status in Türkis passend zur Zeitleiste, einschließlich Repeat One.
