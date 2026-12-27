@@ -1,5 +1,11 @@
 # Änderungen – MYHS Entity Card
 
+## 1.110.0
+
+- Sonos-Favoriten über typisierte Unterordner abrufen: Radio und Playlist mit echten Sonos-Thumbnails; zusätzlich explizite Sonos-Playlists (optional).
+- Inputs ausschließlich TV; keine doppelt gelisteten Radiosender oder sonstigen Quellen.
+- Großer Player ohne doppelten Raumtitel, zwei Kopfbuttons, größeres Cover und eigene MYHS-Player-Geometrie. Wiedergabeliste per Sonos-Warteschlange.
+
 ## 1.109.0
 
 - Vereinfachter MYHS Audio Player: startet groß, animiert zum Mini-Player; nur die Medienübersicht scrollt, Steuerung bleibt unten.
