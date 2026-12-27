@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.96.4";
+const VERSION = "1.97.0";
 
 /* ---------- Farben: zuerst die eigene Palette aus dem Theme, sonst Ersatzwert ---------- */
 const COLORS = {
@@ -359,7 +359,7 @@ ha-card:not(.popup):not(.flip) .name{line-height:20.4px}
 ha-card:not(.popup):not(.flip) .state{line-height:16px;padding:0;margin:0}
 /* Vertikale Kacheln auf den Seiten: alles wächst im selben Verhältnis mit der Kachelbreite:
    Schrift, Symbol, Buttons, Abstände und damit auch die Höhe. Bezug 162 px (Vorlage ist 172,2 px breit, so wirkt alles rund 6 % größer) */
-ha-card.tight:not(.popup):not(.row):not(.player){container-type:inline-size;--k-s:min(calc(100cqw / 162), 1.15px);   /* höchstens 15 % größer: breite Kacheln (ganze Zeile) wachsen nicht übermäßig mit */
+ha-card.tight:not(.popup):not(.row):not(.player){container-type:inline-size;--k-s:min(calc(100cqw / 172), 1.15px);   /* höchstens 15 % größer: breite Kacheln (ganze Zeile) wachsen nicht übermäßig mit */
   --k-icon-d:calc(26 * var(--k-s));--k-name-d:calc(15.5 * var(--k-s));--k-btn-d:calc(38.3 * var(--k-s));--k-klein:calc(12 * var(--k-s))}
 ha-card.tight:not(.popup):not(.row):not(.player) .icon{width:calc(36 * var(--k-s));height:calc(36 * var(--k-s));margin-left:calc(-2.5 * var(--k-s))}
 ha-card.tight:not(.popup):not(.row):not(.player) .temp{font-size:calc(30 * var(--k-s))}
@@ -398,7 +398,7 @@ ha-card.player.tight:not(.popup){display:flex;flex-direction:column;overflow:hid
 ha-card.player.tight:not(.popup) .content{flex:none}
 ha-card.player.tight:not(.popup) .seek{margin:0;padding-top:calc(6 * var(--k-s))}
 ha-card.player.tight:not(.popup) .foot{margin-top:auto}   /* übriger Platz zwischen „Live“/Zeit und den Buttons */
-ha-card.player.tight:not(.popup){container-type:inline-size;--k-s:min(calc((100cqw - var(--ha-section-grid-column-gap,8px)) / 324), 1.15px);
+ha-card.player.tight:not(.popup){container-type:inline-size;--k-s:min(calc((100cqw - var(--ha-section-grid-column-gap,8px)) / 344), 1.15px);
   --k-name-d:calc(15.5 * var(--k-s));--k-btn-d:calc(38.3 * var(--k-s));--k-klein:calc(12 * var(--k-s))}
 ha-card.player.tight:not(.popup) .content{padding:calc(13 * var(--k-s)) calc(9.6 * var(--k-s)) calc(4 * var(--k-s)) calc(10.5 * var(--k-s));gap:calc(12 * var(--k-s))}   /* Cover genau dort, wo in den Kacheln das Symbol beginnt */
 ha-card.player.tight:not(.popup) .icon{margin-left:0;width:calc(44 * var(--k-s));height:calc(44 * var(--k-s));border-radius:calc(12 * var(--k-s));--mdc-icon-size:calc(34 * var(--k-s))}
@@ -1783,7 +1783,7 @@ class KachelPlayer extends KachelAudio {
     if (!c) return;
     if (c.classList.contains("popup") || !c.classList.contains("tight") || this._raw?.layout === "horizontal") { c.style.height = ""; return; }
     const gap = parseFloat(getComputedStyle(c).getPropertyValue("--ha-section-grid-column-gap")) || 8;
-    const k = Math.min((c.clientWidth - gap) / 324, 1.15);
+    const k = Math.min((c.clientWidth - gap) / 344, 1.15);
     const h = `${(142.7 * k).toFixed(2)}px`;
     if (c.style.height !== h) c.style.height = h;
   }

@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.97.0
+- Kacheln skalieren jetzt 1 : 1 wie die Vorlage: alle Größen und Abstände wachsen exakt im Verhältnis zur Kachelbreite (vorher rund 6 % zu groß, die Kachel wirkte zu hoch und voll).
+- Breite Audio-Kachel skaliert gleich mit.
+
 ## 1.96.4
 
 - Breite Audio-Kachel: mehr Abstand zwischen „Live“/Zeit und den Buttons; dafür Cover und Textzeilen etwas kompakter, damit auch drei Textzeilen in die Höhe einer normalen Kachel passen
