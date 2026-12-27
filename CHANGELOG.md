@@ -1,5 +1,10 @@
 # Änderungen – MYHS Entity Card
 
+## 1.112.0
+
+- Vorheriger/nächster Titel, Shuffle und Repeat ohne sichtbare Kreisfläche; zentraler Play/Pause-Button ohne farbigen Rand.
+- Durchgehend sichtbare türkise Zeitleiste mit Positionsanzeige bzw. rückwärts/vorwärts wanderndem Live-Segment wie in der breiten Audiokachel; Pause/Leerlauf statisch, respektiert reduzierte Bewegung.
+
 ## 1.111.0
 
 - Minimierte Medienübersicht ohne zusätzliche Kopfleiste; gesamte Mini-Wiedergabekarte öffnet den großen Player (Play/Pause bleibt eine separate Aktion).

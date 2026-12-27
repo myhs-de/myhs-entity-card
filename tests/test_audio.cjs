@@ -1,5 +1,5 @@
 const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict"),path=require("node:path");
-class E {constructor(tag="host"){this.tagName=tag.toUpperCase();this.children=[];this.dataset={};this.style={};this.className="";this.classList={add:(k)=>this.className+=" "+k};this.attributes={};}
+class E {constructor(tag="host"){this.tagName=tag.toUpperCase();this.children=[];this.dataset={};this.style={setProperty(k,v){this[k]=v}};this.className="";this.classList={add:(k)=>this.className+=" "+k};this.attributes={};}
   append(...x){this.children.push(...x)} prepend(...x){this.children.unshift(...x)} replaceChildren(...x){this.children=x} setAttribute(k,v){this.attributes[k]=v} addEventListener(k,v){this["on"+k]=v} remove(){} focus(){}
   querySelectorAll(s){const out=[];for(const c of this.children){if(s==="[data-scroll]"&&c.dataset?.scroll)out.push(c);if(c.querySelectorAll)out.push(...c.querySelectorAll(s));}return out}querySelector(s){for(const c of this.children){if(s.startsWith(".")&&String(c.className).split(/\s+/).includes(s.slice(1)))return c;const n=c.querySelector?.(s);if(n)return n;}return null}getElementById(id){if(id==="audio"&&!this.audio){this.audio=new E("div");this.children.push(this.audio)}if(id==="audio")return this.audio;return null;}}
 class H extends E {attachShadow(){this.shadowRoot=new E("shadow");return this.shadowRoot}}
@@ -18,6 +18,13 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  card.setConfig({entity:id,discover_sonos:true,start_view:"home",playlist_sources:["Meine Sammlung"],volume_step:5});card.hass=h;await new Promise(r=>setTimeout(r,0));
  assert.equal(card._view,"now");assert.equal(card._ids().length,2);
  assert.equal(card._el.children[0].className,"audio-head now-head");assert.equal(card._el.children[0].children.length,2);assert.equal(card._el.children[0].children[1].attributes["aria-label"],"Wiedergabeliste");assert.match(card._el.children[1].className,/audio-middle/);assert.equal(card._el.children[2].className,"audio-tail");
+ const timed=card._timeline(),range=timed.children[0];assert.equal(range.type,"range");assert.equal(range.style["--au-progress"],"20%");assert.equal(timed.children[1].children[0].textContent,"00:20");
+ range.value=60;range.oninput();assert.equal(range.style["--au-progress"],"60%");assert.equal(timed.children[1].children[0].textContent,"01:00");range.onchange();assert.equal(calls.at(-1)[1],"media_seek");assert.equal(calls.at(-1)[2].seek_position,60);
+ const orig=h.states[id];h.states[id]={state:"playing",attributes:{...attrs,media_content_type:"radio",media_channel:"Radio A",media_duration:150}};
+ const live=card._timeline();assert.equal(live.children[0].children[0].className,"stream-track");assert.equal(live.children[0].children[0].children[0].className,"stream-segment running");assert.equal(live.children[1].children[0].textContent,"Live");const since=card._liveSince;card._timeline();assert.equal(card._liveSince,since);
+ h.states[id].state="paused";assert.equal(card._timeline().children[0].children[0].children[0].className,"stream-segment");
+ h.states[id].state="idle";assert.equal(card._timeline().children[0].children[0].className,"stream-track idle");
+ h.states[id]=orig;card._render();
  assert.equal(calls.filter(c=>c.type==="media_player/browse_media").length,4);
  assert.deepEqual(Array.from(card._sections.radio,i=>i.title),["Radio A"]);assert.match(card._sections.radio[0].thumbnail,/FV%3A2%2F1/);assert.equal(card._tile(card._sections.radio[0],"radio").children[0].children[1].src,card._sections.radio[0].thumbnail);
  assert.deepEqual(Array.from(card._sections.playlist,i=>i.title),["Mix B","Native Playlist","Meine Sammlung"]);
@@ -35,7 +42,7 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  assert(C.getConfigForm().schema.some(x=>x.name==="favorites_sensor"));
  assert(C.getConfigForm().schema.some(x=>x.name==="animate_player"));
  assert(C.getConfigForm().schema.some(x=>x.name==="shuffle_icon"));
- const src=card.shadowRoot.innerHTML;assert.match(src,/\.audio-tail\{[^}]*background:transparent/);assert.match(src,/\.queue-panel,\.group-panel\{[^}]*background:transparent/);
+ const src=card.shadowRoot.innerHTML;assert.match(src,/--au-timeline:var\(--myhs-audio-progress-color,#00cde7\)/);assert.match(src,/\.transport \.round\{background:transparent!important;border:0/);assert.match(src,/\.transport \.big\{[^}]*border:0/);assert.match(src,/animation:myhs-player-live 3.2s ease-in-out infinite alternate/);assert.match(src,/\.audio-tail\{[^}]*background:transparent/);assert.match(src,/\.queue-panel,\.group-panel\{[^}]*background:transparent/);
  sandbox.window.customIcons={local:{}};
  assert.equal(card._icon("mdi:playlist-play").attributes.icon,"local:playlist-4");
  assert.equal(card._icon("mdi:speaker-multiple").attributes.icon,"local:speakers");
