@@ -1,5 +1,12 @@
 # Änderungen – MYHS Entity Card
 
+## 1.113.0
+
+- Aktiver Shuffle- und Repeat-Status in Türkis passend zur Zeitleiste, einschließlich Repeat One.
+- Optionale Raumgruppen-Kacheln: Verbinden und Trennen über denselben konfigurierbaren HA-Schalter; echte Zustandsmarkierung, umkehrbare Logik, deaktiviert bei Nichtverfügbarkeit.
+- Separate Filterliste der sichtbaren Sonos-Lautsprecher im Gruppierungsfenster, ohne Veränderung der tatsächlichen Gruppenzusammensetzung.
+- Wiedergabelisten-Icon im visuellen Editor auswählbar; vorhandenes lokales Alternativsymbol playlist-3 als Standard.
+
 ## 1.112.0
 
 - Vorheriger/nächster Titel, Shuffle und Repeat ohne sichtbare Kreisfläche; zentraler Play/Pause-Button ohne farbigen Rand.
