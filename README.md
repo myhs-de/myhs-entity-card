@@ -10,6 +10,14 @@
 - **Hell und dunkel:** passt sich deinem Theme an und nutzt deine eigenen Farben
 - **Schnell:** zeichnet nur neu, wenn sich ein beteiligtes Gerät ändert
 
+
+### Neues Design: Toggle-Farben und visueller Editor
+
+Der aktive Toggle übernimmt automatisch genau die aktive Symbolfarbe (z. B. Gelb bei Licht, Lila bei Sonnenautomatik mit `color: purple`, Orange, Blau oder Pink bei entsprechend konfigurierten Funktionen). In hellen Themes ist die Spur farbig und der Knopf weiß; in dunklen Themes leuchtet der Knopf in der Symbolfarbe. Ausgeschaltete und nicht verfügbare Entitäten bleiben neutral. Die Header-/Navbar-Akzentfarbe beeinflusst die Funktionsfarben nicht.
+
+Im visuellen Editor lässt sich unter „Kartendesign“ zwischen Theme folgen, neuem MYHS-Design und klassischem Design wählen. Im neuen Design werden alte Regler für Button-Farbstil, Transparenz, kompakte Skalierung und dekorative Verläufe ausgeblendet. Größen sind optionale individuelle Überschreibungen; leere Felder verwenden die aktuellen Designwerte. Alte YAML-Einstellungen bleiben beim Bearbeiten erhalten. Eigene Icons aus einem vorhandenen Iconset (z. B. `local:add-1`) funktionieren weiter.
+
+
 ## Alle Karten
 
 ![Alle Karten, heller Modus](images/karten-hell.png)

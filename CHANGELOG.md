@@ -1,5 +1,10 @@
 # Änderungen – MYHS Entity Card
 
+## 1.102.0
+
+- Toggle-Farbe folgt der aktiven Symbolfarbe in Dashboard und Pop-up, inkl. automatischer Theme-Farbe und neutralem Nicht-verfügbar-Zustand.
+- Referenzdesign-sensitiver visueller Editor: aktuelle Defaults, optionale Größen, ausgeblendete unwirksame Altregler; vorhandene YAML-Konfiguration bleibt erhalten.
+
 ## 1.101.0
 
 - Dashboard-Kacheln: Referenz-Typografie wieder 18/14 px, Popup-Zeilen 17/14 px, ohne weitere unbeabsichtigte Schrumpfung.

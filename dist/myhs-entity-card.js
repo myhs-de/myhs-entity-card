@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.101.0";
+const VERSION = "1.102.0";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -85,10 +85,10 @@ function isActive(st) {
   return s !== "off";
 }
 
-function themeColor(st) {
+function themeColor(st, fallback = "var(--primary-color,#03a9f4)") {
   if (st.state === "unavailable") return "var(--state-unavailable-color)";
   const d = domainOf(st.entity_id), a = isActive(st) ? "active" : "inactive";
-  return `var(--state-${d}-${slug(st.state)}-color, var(--state-${d}-${a}-color, var(--state-${a}-color)))`;
+  return `var(--state-${d}-${slug(st.state)}-color, var(--state-${d}-${a}-color, var(--state-${a}-color, ${fallback})))`;
 }
 
 /* Fokus-Rahmen nur bei Tastaturbedienung, nicht nach Tippen oder wenn ein Pop-up den Fokus zurückgibt */
@@ -489,14 +489,14 @@ ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) :is(.but
   flex:0 0 var(--k-btn);width:var(--k-btn);border-radius:10px!important;
 }
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) :is(.buttons,.foot,.extra) button.toggle::before{background:var(--myhs-lx-toggle-track-off)!important}
-ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) :is(.buttons,.foot,.extra) button.toggle.on::before{background:var(--myhs-lx-toggle-track-on)!important}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) :is(.buttons,.foot,.extra) button.toggle.on::before{background:var(--myhs-lx-toggle-track-off,var(--myhs-card-button))!important}
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) :is(.buttons,.foot,.extra) button.toggle .knob{
   left:7px;top:7px;width:9px;height:calc(100% - 14px);border-radius:8px!important;
   background:var(--myhs-lx-toggle-knob-off);box-shadow:0 0 0 2px var(--myhs-lx-toggle-frame-off);
   opacity:var(--myhs-lx-toggle-off-opacity,1);transform:none;
 }
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) :is(.buttons,.foot,.extra) button.toggle.on .knob{
-  background:var(--myhs-lx-toggle-knob-on);box-shadow:0 0 0 2px var(--myhs-lx-toggle-frame-on);
+  background:var(--myhs-toggle-active-color,var(--k-color))!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--myhs-toggle-active-color,var(--k-color)) 40%,transparent)!important;
   opacity:1;transform:translateX(calc(var(--k-btn) - 23px));
 }
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) .buttons .source.mood,
@@ -597,20 +597,6 @@ ha-card.lx-reference.lx-reference.lx-reference.lx-reference.lx-overview-row.row:
   font-family:"MYHS Loxone Reference","LOXONE Sans",var(--primary-font-family,sans-serif),sans-serif!important;
   font-weight:400!important;font-size:18px!important;color:var(--myhs-lx-on-surface,var(--primary-text-color))!important;line-height:22px!important;
 }
-/* Light has a yellow active accent (#FFE647), including light-domain toggle cards and yellow-labelled nightlights.
-   In dark mode the knob is yellow; in light mode the track is yellow. Other toggles retain the green theme accent. */
-ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) button.toggle.lx-light-toggle.on::before{
-  background:var(--myhs-lx-toggle-yellow-track-on,var(--myhs-lx-toggle-track-on))!important;
-}
-ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) button.toggle.lx-light-toggle.on .knob{
-  background:var(--myhs-lx-toggle-yellow-knob-on,#FFE647)!important;box-shadow:0 0 0 2px var(--myhs-lx-toggle-yellow-frame-on,rgba(255,230,71,.4))!important;
-}
-ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup).bright button.toggle.lx-light-toggle.on::before{
-  background:var(--myhs-lx-toggle-yellow-track-on,#FFE647)!important;
-}
-ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup).bright button.toggle.lx-light-toggle.on .knob{
-  background:var(--myhs-lx-toggle-yellow-knob-on,#FFFFFF)!important;
-}
 /* Reference detail cards: low list rows, normal single-line labels, and compact controls.
    Keep the custom temperature/shading toolbar and user-supplied photo/EPG layouts separate. */
 ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup{
@@ -650,14 +636,6 @@ ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-po
   background:var(--myhs-lx-toggle-knob-off,#fff)!important;box-shadow:0 0 0 2px var(--myhs-lx-toggle-frame-off,rgba(255,255,255,.3));
 }
 ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup:not(.lx-custom-toolbar) button.toggle.on .knob{transform:translateX(calc(var(--k-btn) - 23px))}
-ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup:not(.lx-custom-toolbar) button.toggle.on:not(.lx-light-toggle)::before{background:var(--myhs-lx-toggle-track-on,#8DFF70)!important}
-ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup:not(.lx-custom-toolbar) button.toggle.on:not(.lx-light-toggle) .knob{
-  background:var(--myhs-lx-toggle-knob-on,#8DFF70)!important;box-shadow:0 0 0 2px var(--myhs-lx-toggle-frame-on,rgba(141,255,112,.4))!important;
-}
-ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup:not(.lx-custom-toolbar) button.toggle.lx-light-toggle.on::before{background:var(--myhs-lx-toggle-yellow-track-on,var(--myhs-lx-toggle-track-on))!important}
-ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup:not(.lx-custom-toolbar) button.toggle.lx-light-toggle.on .knob{
-  background:var(--myhs-lx-toggle-yellow-knob-on,#FFE647)!important;box-shadow:0 0 0 2px var(--myhs-lx-toggle-yellow-frame-on,rgba(255,230,71,.4))!important;
-}
 ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup:not(.lx-custom-toolbar) :is(ha-icon,ha-state-icon)[data-lx-icon]{
   background-color:currentColor;-webkit-mask:var(--lx-icon-src) center/contain no-repeat;mask:var(--lx-icon-src) center/contain no-repeat;
   width:var(--mdc-icon-size,24px);height:var(--mdc-icon-size,24px);flex-shrink:0;
@@ -691,6 +669,27 @@ ha-card.lx-reference-popup .vol input::-webkit-slider-thumb{width:17px;height:17
 ha-card.lx-reference-popup .vol input::-moz-range-track{height:4px;border-radius:4px;background:var(--myhs-popup-slider-track,rgba(128,128,128,.25))}
 ha-card.lx-reference-popup .vol input::-moz-range-progress{height:4px;background:var(--myhs-popup-slider-fill,var(--primary-text-color))}
 ha-card.lx-reference-popup .vol input::-moz-range-thumb{width:17px;height:17px;border:none;border-radius:50%;background:var(--myhs-popup-slider-fill,var(--primary-text-color))}
+
+/* The on-state uses the active icon color, not the navigation accent. */
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup button.toggle.on::before {
+  background:var(--myhs-lx-toggle-track-off,var(--myhs-popup-button-fill))!important;
+}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup button.toggle.on .knob {
+  background:var(--myhs-toggle-active-color,var(--k-color))!important;
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--myhs-toggle-active-color,var(--k-color)) 40%,transparent)!important;
+}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference.bright:not(.popup) :is(.buttons,.foot,.extra) button.toggle.on::before,
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.bright button.toggle.on::before {
+  background:var(--myhs-toggle-active-color,var(--k-color))!important;
+}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference.bright:not(.popup) :is(.buttons,.foot,.extra) button.toggle.on .knob,
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.bright button.toggle.on .knob {
+  background:#fff!important;box-shadow:0 0 0 2px rgba(255,255,255,.4)!important;
+}
+/* Old themes also use the icon color; other legacy controls are unchanged. */
+ha-card:not(.lx-reference):not(.lx-reference-popup) button.toggle.on .knob {
+  background:var(--myhs-toggle-active-color,var(--k-color))!important;
+}
 
 
 `;
@@ -804,6 +803,16 @@ class KachelBase extends HTMLElement {
   buttons() { return []; }
   stateText(st) { return this.contentText(st, this._c.state_content); }
   activeColor() { return undefined; }   // feste Farbe abhängig vom Zustand
+  _iconColorKey(st) {
+    return this.activeColor(st) || (COLORS[this._c.color] ? this._c.color :
+      this._referenceTheme && domainOf(st.entity_id) === "light" ? "yellow" :
+      this._reference && this instanceof KachelLueftung && this._raw.color == null ? "orange" : this._c.color);
+  }
+  _activeIconColor(st) {
+    const active = { ...st, state: "on" };
+    const key = this._iconColorKey(active);
+    return COLORS[key] ? colorOf(key) : themeColor(active, colorOf(this.constructor.color));
+  }
   iconText() { return undefined; }
   stateIcon() { return undefined; }
   iconName() { return undefined; }      // Symbol abhängig vom Zustand
@@ -1069,8 +1078,7 @@ class KachelBase extends HTMLElement {
     }
 
     const name = this._name(st), glow = this.glowing(st);
-    const key = this._referenceTheme && domainOf(st.entity_id) === "light" ? "yellow" :
-      this.activeColor(st) || (this._reference && this instanceof KachelLueftung && this._raw.color == null ? "orange" : c.color);
+    const key = this._iconColorKey(st);
     const base = COLORS[key] ? key : this.constructor.color;
     s.setProperty("--k-rgb", rgbOf(base));
     s.setProperty("--k-gl", base === "red" ? "var(--myhs-card-glow-alert,.32)" : "var(--myhs-card-glow,.12)");   // Warnungen kräftig, alles andere ruhig
@@ -1088,7 +1096,7 @@ class KachelBase extends HTMLElement {
     if (rw.border_radius != null && rw.border_radius !== "") { s.setProperty("--ha-card-border-radius", `${rw.border_radius}px`); s.setProperty("--k-rad", `${rw.border_radius}px`); }
     else { s.removeProperty("--ha-card-border-radius"); s.removeProperty("--k-rad"); }
     s.setProperty("--k-color", COLORS[key]
-      ? (this.active(st) || glow ? colorOf(key) : "var(--state-inactive-color)") : themeColor(st));
+      ? (this.active(st) || glow ? colorOf(key) : "var(--state-inactive-color)") : themeColor(st, colorOf(this.constructor.color)));
     this._card.classList.toggle("glow", glowOn && !!glow);
     this._card.classList.toggle("rest", glowOn && !glow);
     this._card.classList.toggle("flat", !glowOn);
@@ -1145,8 +1153,8 @@ class KachelBase extends HTMLElement {
   switchButton(st) {
     const gone = GONE.includes(st.state), real = st.state === "on";
     if (this._want === real) { clearTimeout(this._wait); this._want = undefined; }
-    const on = this._want ?? real;
-    return { id: "tg", toggle: true, toggleAccent: domainOf(st.entity_id) === "light" || this._c.color === "yellow" ? "yellow" : "green", on, label: `${this._name(st)} ein/aus`, dim: gone, disabled: gone, tap: () => {
+    const on = !gone && (this._want ?? real);
+    return { id: "tg", toggle: true, toggleColor: this._activeIconColor(st), on, label: `${this._name(st)} ein/aus`, dim: gone, disabled: gone, tap: () => {
       this._want = !on;                 // sofort umschalten; ohne Rückmeldung nach 4 s zurück
       clearTimeout(this._wait);
       this._wait = setTimeout(() => { this._want = undefined; this._update(true); }, 4000);
@@ -1182,7 +1190,7 @@ class KachelBase extends HTMLElement {
       if (b.options) return this._fillSource(el, b);
       if (b.toggle) {
         el.classList.toggle("on", b.on);
-        el.classList.toggle("lx-light-toggle", b.toggleAccent === "yellow");
+        el.style.setProperty("--myhs-toggle-active-color", b.toggleColor);
         el.setAttribute("aria-checked", String(b.on));
       }
       else if (b.field) {
@@ -3225,7 +3233,19 @@ class KachelStimmungen extends HTMLElement {
 /* ======================================================================= */
 /*  Visueller Editor                                                       */
 /* ======================================================================= */
+const DESIGN_OPTIONS = [{value:"theme",label:"Theme folgen"},{value:"reference",label:"Neues MYHS-Design"},{value:"legacy",label:"Klassisches Design"}];
+const REF_LEGACY_FIELDS = new Set(["button_style","button_transparency","compact","glow","glow_strength","light_strength"]);
+const REF_SIZE_FIELDS = new Set(["icon_size","name_size","state_size","button_height","border_radius"]);
+const editorDesign = (c) => c.reference_style === true ? "reference" : c.reference_style === false ? "legacy" : "theme";
+const editorReference = (el,c) => {
+  if(c.reference_style != null) return !!c.reference_style;
+  const marker=getComputedStyle(el).getPropertyValue("--myhs-loxone-reference").trim();
+  if(marker) return marker==="1";
+  const themes=el._hass?.themes, theme=themes?.themes?.[themes.theme];
+  return String(theme?.modes?.[themes.darkMode?"dark":"light"]?.["myhs-loxone-reference"] ?? theme?.["myhs-loxone-reference"] ?? "")==="1";
+};
 const LABELS = {
+  design_mode: "Kartendesign",
   speed_controls: "Intensität einstellen", speed_step: "Individuelle Stufengröße (0 = automatisch)",
   scenes: "Stimmungen", columns: "Kacheln pro Reihe", height: "Höhe der Kacheln",
   entities: "Diese Entitäten zählen", second_entity: "Zweite Zeile (Entität)", buttons_when_active: "Buttons nur zeigen, wenn aktiv", text_none: "Text, wenn nichts aktiv ist", text_one: "Text bei genau einem", text_many: "Text bei mehreren", text_all: "Text, wenn alle aktiv sind",
@@ -3274,6 +3294,11 @@ const LABELS = {
   minus_icon: "Symbol −", plus_icon: "Symbol +",
 };
 const HELP = {
+  design_mode: "Theme folgen übernimmt das aktive MYHS-Theme. Das klassische Design zeigt auch die alten Verlauf- und Button-Einstellungen.",
+  icon_size: "Leer = Standard des Designs. Optional individuell überschreiben.",
+  name_size: "Leer = Standardgröße. Bei „Zustand unten groß“ ist dies die große Zustandszeile.",
+  state_size: "Leer = Standardgröße der kleinen Textzeile.",
+  button_height: "Leer = Standardhöhe des Designs.",
   speed_step: "0 übernimmt die Stufengröße des Ventilators, ohne Geräteangabe werden 10 % verwendet.",
   glow_strength: "Leer lassen = Wert aus dem Theme (myhs-card-glow). Wirkt nur mit „Farbverlauf, wenn aktiv“. Rote Warnungen behalten ihre Stärke.",
   light_strength: "Leer lassen = Wert aus dem Theme (myhs-card-light). 0 = einfarbige Kachel.",
@@ -3345,12 +3370,24 @@ class KachelEditor extends HTMLElement {
     this._form.hass = this._hass;
     this._form.data = this._data();
   }
-  _base() { return { ...LOOK, ...this.card.defaults, ...styleFor(this._config) }; }
+  _referenceEditor() { return !this.card.formOnly && editorReference(this,this._config); }
+  _base() {
+    const base = this.card.formOnly ? { ...this.card.defaults } : { ...LOOK, ...this.card.defaults, ...styleFor(this._config) };
+    if (this._referenceEditor()) {
+      base.headline = "below";
+      if (this.card === KachelLicht || this.card.prototype instanceof KachelLicht) base.use_toggle = true;
+      if (this.card === KachelKlima || this.card.prototype instanceof KachelKlima) { base.temperature_as_icon = true; base.show_action = true; }
+      for (const k of [...REF_LEGACY_FIELDS,...REF_SIZE_FIELDS]) delete base[k];
+    }
+    return base;
+  }
   _data() {
     const size = this._config.layout === "horizontal" ? { button_height: 36, icon_size: 24 } : this.card.defaults.button_height ? { button_height: this.card.defaults.button_height } : {};
     const tint = this._config.button_style || this._base().button_style;
     size.button_transparency = tint === "native" ? NATIVE_CLEAR : tint === "background" ? this.card.backgroundClear ?? 60 : 80;
     const data = { ...this._config };
+    if (this._referenceEditor()) for (const k of [...REF_LEGACY_FIELDS,...REF_SIZE_FIELDS]) delete size[k];
+    if (!this.card.formOnly) data.design_mode = editorDesign(this._config);
     for (const k of LISTS) {              // halbfertiger Code: Einzelwert statt Liste
       if (k in data && !Array.isArray(data[k])) data[k] = data[k] ? [data[k]] : [];
     }
@@ -3363,10 +3400,15 @@ class KachelEditor extends HTMLElement {
     return { ...base, ...size, ...data, ...this.card.editorData?.(this._config, this._hass) };
   }
   _schema() {
-    const K = this.card, c = this._config;
+    const K = this.card, ref = this._referenceEditor(), c = { ...this._base(), ...this._config };
     if (K.formOnly) return K.schema(c, this._hass);
+    const overview = ref && c.layout === "horizontal" && (c.reference_variant === "overview" || (c.show_state === false && c.tap_action?.action === "navigate" && !String(c.tap_action.navigation_path || "").startsWith("#")));
+    const detail = ref && c.reference_variant === "detail_link";
+    const customSize = (min,max) => ref ? {number:{min,max,step:1,mode:"box",unit_of_measurement:"px"}} : px(min,max);
+    const designFields = schema => schema.filter(f => !ref || (!REF_LEGACY_FIELDS.has(f.name) && (!(overview || detail) || !REF_SIZE_FIELDS.has(f.name))));
     return [
       { name: "entity", required: true, selector: { entity: K.anyEntity ? {} : { domain: K.domains } } },
+      { name: "design_mode", selector: { select: { mode: "dropdown", options: DESIGN_OPTIONS } } },
       { type: "grid", name: "", schema: [{ name: "name", selector: { text: {} } }, { name: "icon", selector: { icon: {} } }] },
       ...(K.fixed ? [] : [{ name: "headline", selector: { select: { mode: "box", options: [
         { value: "name", label: "Name groß" }, { value: "state", label: "Zustand groß" }, { value: "below", label: "Zustand unten groß" }] } } },
@@ -3380,7 +3422,7 @@ class KachelEditor extends HTMLElement {
       { type: "expandable", name: "", flatten: true, title: "Tippen & Pop-up", icon: "mdi:gesture-tap", schema: [
         { name: "tap_action", selector: { ui_action: { default_action: "none" } } },
         { name: "hold_action", selector: { ui_action: { default_action: "none" } } }] },
-      { type: "expandable", name: "", flatten: true, title: "Aussehen", icon: "mdi:palette", schema: [
+      { type: "expandable", name: "", flatten: true, title: "Aussehen", icon: "mdi:palette", schema: designFields([
         { name: "color", selector: { select: { mode: "dropdown", options: [
           { value: "auto", label: "Automatisch (Theme)" },
           ...Object.entries(COLORS).map(([value, [label]]) => ({ value, label }))] } } },
@@ -3389,13 +3431,13 @@ class KachelEditor extends HTMLElement {
         { name: "button_transparency", selector: { number: { min: 0, max: 100, step: 5, mode: "slider", unit_of_measurement: "%" } } },
         { name: "state_content", selector: { ui_state_content: {} }, context: { filter_entity: "entity" } },
         { name: "state_entities", selector: { entity: { multiple: true } } },
-        { type: "grid", name: "", schema: [
+        { type: "grid", name: "", schema: designFields([
           ...[...(c.layout === "horizontal" ? [] : ["compact"]), "show_name", "show_state", "percent_on_change", "show_area", "show_picture", "glow", "haptic"].map((name) => ({ name, selector: { boolean: {} } })),
-          { name: "icon_size", selector: px(20, 60) }, { name: "button_height", selector: px(32, 64) },
-          { name: "name_size", selector: px(12, 24) }, { name: "state_size", selector: px(10, 20) },
+          { name: "icon_size", selector: customSize(20, 60) }, { name: "button_height", selector: customSize(32, 64) },
+          { name: "name_size", selector: customSize(12, 24) }, { name: "state_size", selector: customSize(10, 20) },
           { name: "glow_strength", selector: { number: { min: 0, max: 40, step: 1, mode: "slider", unit_of_measurement: "%" } } },
           { name: "light_strength", selector: { number: { min: 0, max: 10, step: 1, mode: "slider", unit_of_measurement: "%" } } },
-          { name: "border_radius", selector: px(0, 30) }] }] },
+          { name: "border_radius", selector: customSize(0, 30) }]) }] ) },
       ...(stateList(this._hass, c.entity).length ? [{ type: "expandable", name: "", flatten: true, title: "Eigene Zustandstexte", icon: "mdi:form-textbox", schema: [
         { type: "grid", name: "", schema: stateList(this._hass, c.entity).map((x) => ({ name: `st__${x}`, selector: { text: {} } })) }] }] : [])];
   }
@@ -3403,10 +3445,26 @@ class KachelEditor extends HTMLElement {
   _changed(value) {
     const base = this._base(), auto = this.card.editorData?.(value, this._hass) || {};
     const shown = this._data(), out = {};
+    const ref = this._referenceEditor();
+    const mode = value.design_mode;
+    value = { ...value };
+    delete value.design_mode;
+    if (mode === "reference") value.reference_style = true;
+    else if (mode === "legacy") value.reference_style = false;
+    else if (mode === "theme") delete value.reference_style;
+    const visible = new Set();
+    const collect = fields => fields.forEach(f => { if (f.name) visible.add(f.name); if (f.schema) collect(f.schema); });
+    collect(this._schema());
+    // ha-form can omit fields that are hidden; never delete configured hidden options.
+    for (const [k,v] of Object.entries(this._config)) if (k !== "reference_style" && !visible.has(k) && !["state_texts","buttons"].includes(k)) value[k] = v;
     // Farbe gewechselt: Transparenz wieder auf den Standard der neuen Farbe
     if ((value.button_style || base.button_style) !== (this._config.button_style || base.button_style)) value = { ...value, button_transparency: undefined };
+    if (Array.isArray(this._config.buttons) && !Array.isArray(value.buttons)) value.buttons = this._config.buttons;
+    if (!Object.keys(value).some(k=>k.startsWith("st__")) && this._config.state_texts && ![...visible].some(k=>k.startsWith("st__"))) {
+      for (const [k,v] of Object.entries(this._config.state_texts)) value[`st__${k}`] = v;
+    }
     // Eigene Zustandstexte wieder zu state_texts zusammenfassen (Reihenfolge wie bisher)
-    const texts = {};
+    const texts = Object.fromEntries(Object.entries(this._config.state_texts || {}).filter(([k])=>!visible.has(`st__${k}`)));
     for (const k of Object.keys(value)) if (k.startsWith("st__")) { if (value[k]) texts[k.slice(4)] = value[k]; }
     // Auswahl je Button zurück in die Button-Liste schreiben
     if (Array.isArray(value.buttons)) {
@@ -3424,7 +3482,12 @@ class KachelEditor extends HTMLElement {
       const v = value[k];
       if (v === undefined || v === null || v === "" || (Array.isArray(v) && !v.length && k !== "state_content")) continue;
       const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-      if (k in base && same(v, base[k]) && !["button_height", "icon_size", "glow"].includes(k)) continue;
+      if (ref && k !== "reference_style" && same(v, shown[k])) {
+        if (k in this._config) out[k] = this._config[k];
+        continue;
+      }
+      if (!visible.has(k) && k in this._config && k !== "reference_style" && same(v,this._config[k])) { out[k] = v; continue; }
+      if (!ref && k in base && same(v, base[k]) && !["button_height", "icon_size", "glow"].includes(k)) continue;
       if (["button_height", "icon_size", "button_transparency"].includes(k) && !(k in this._config) && same(v, shown[k])) continue;
       if (k in auto && !(k in this._config) && same(v, shown[k])) continue;   // nur automatisch erkannt
       if (k === "color" && v === "auto") continue;
