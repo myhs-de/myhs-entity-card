@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.106.0";
+const VERSION = "1.107.0";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -461,8 +461,8 @@ ha-card:not(.popup) button.toggle .knob{left:6.3px;top:6.1px;width:8.0px;height:
 ha-card:not(.popup) button.toggle.on .knob{background:rgb(var(--k-rgb));box-shadow:0 0 0 1.74px rgba(var(--k-rgb),.4);transform:translateX(calc(var(--k-btn) - 20.6px))}
 ha-card.bright:not(.popup) button.toggle:not(.on) .knob{background:#9e9e9e}
 /* Breite Audio-Kachel (ganze Zeile): wächst im selben Verhältnis wie eine halbe Kachel daneben, damit beide zusammenpassen */
-/* Höhe setzt die Karte selbst genau wie eine normale Kachel daneben */
-ha-card.player.tight:not(.popup){display:flex;flex-direction:column;overflow:hidden}
+/* Breite Audio-Kachel: etwas höher, mit eigenem Abstand zwischen Zeit und Bedienung. */
+ha-card.player.tight:not(.popup){display:flex;flex-direction:column;overflow:hidden;height:auto}
 ha-card.player.tight:not(.popup) .content{flex:none}
 ha-card.player.tight:not(.popup) .seek{margin:0;padding-top:calc(6 * var(--k-s))}
 ha-card.player.tight:not(.popup) .foot{margin-top:auto}   /* übriger Platz zwischen „Live“/Zeit und den Buttons */
@@ -595,7 +595,7 @@ ha-card.lx-reference.lx-reference.lx-reference.lx-reference .state ha-icon{displ
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference.row:not(.popup) .temp{font-size:26px}
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup).photo .content .info :is(.name,.state){color:#fff!important}
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference.photo:not(.popup){min-height:var(--myhs-lx-compact-photo-height,108px);height:100%}
-ha-card.lx-reference.lx-reference.lx-reference.lx-reference.player:not(.popup){min-height:160px;height:auto;flex:1 0 auto}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference.player:not(.popup){min-height:170px;height:auto;flex:1 0 auto}
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference.player:not(.popup) .content{padding:13px 11px 8px;gap:12px}
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference.player:not(.popup) .icon{width:44px;height:44px;margin:0}
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference.player:not(.popup) .sub{font-family:"MYHS Loxone Reference","LOXONE Sans",var(--primary-font-family,sans-serif);font-size:14px;line-height:18px;font-weight:400}
@@ -620,6 +620,8 @@ ha-card.lx-reference.lx-reference.lx-reference.lx-reference.player:not(.popup) .
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference.player:not(.popup) .foot .buttons>.source ha-icon:last-of-type {--mdc-icon-size:16px}
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference.player:not(.popup) .foot:has(.vol:not([hidden])) .buttons { flex:1 1 50%;width:auto; }
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference.player:not(.popup) .foot:has(.vol:not([hidden])) .vol { flex:1 1 50%; }
+/* Wide media cards only: reserve space below Live / elapsed and total time before the footer. The hidden timeline takes no space. */
+ha-card.player:not(.popup) .seek .time{padding-bottom:8px}
 /* Room/category overview list: reference cards have a 63px row, 32px icon, and regular 17px title. */
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference.lx-overview-row.row:not(.popup){
   height:var(--myhs-overview-row-height,63px)!important;min-height:var(--myhs-overview-row-height,63px);
@@ -2286,18 +2288,18 @@ class KachelPlayer extends KachelAudio {
     const box = this.parentElement;
     if (box?.localName === "hui-card") box.style.gridColumn = "1 / -1";
     this._tick();
-    // Auf den Seiten genau so hoch wie eine normale Kachel daneben (142,7 px × Maßstab einer halben Kachel)
+    // Mindesthöhe der breiten Karte: mehr Platz unter der Wiedergabezeit, ohne Inhalte abzuschneiden.
     if (!this._ro && window.ResizeObserver) this._ro = new ResizeObserver(() => this._hoehe());
     if (this._ro && this._card) this._ro.observe(this._card);
   }
   _hoehe() {
     const c = this._card;
     if (!c) return;
-    if (c.classList.contains("popup") || !c.classList.contains("tight") || this._raw?.layout === "horizontal") { c.style.height = ""; return; }
+    if (c.classList.contains("popup") || !c.classList.contains("tight") || this._raw?.layout === "horizontal") { c.style.minHeight = ""; return; }
     const gap = parseFloat(getComputedStyle(c).getPropertyValue("--ha-section-grid-column-gap")) || 8;
     const k = Math.min((c.clientWidth - gap) / 344, 1.15);
-    const h = this._reference ? "160px" : `${(142.7 * k).toFixed(2)}px`;
-    if (c.style.height !== h) c.style.height = h;
+    const h = this._reference ? "170px" : `${(152.7 * k).toFixed(2)}px`;
+    if (c.style.minHeight !== h) c.style.minHeight = h;
   }
   disconnectedCallback() { clearInterval(this._timer); this._timer = undefined; this._ro?.disconnect(); }
   _build() {

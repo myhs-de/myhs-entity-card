@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.107.0
+
+- Breite Media-Player-Kachel ca. 10 px höher; 8 px zusätzlicher Mindestabstand unter Live-/Wiedergabezeit zu den unteren Bedienelementen. Höhe kann bei längeren Inhalten wachsen. Kompakte Audio-Kacheln und Audio-Popups unverändert.
+
 ## 1.106.0
 
 - Neue MYHS Wetter-Karte: aktuelle Wetterbedingungen, lokale Außentemperatur, gefühlte Temperatur, dynamische stündliche/tägliche Vorhersage mit Niederschlag und Tag-/Nacht-Modus sofern unterstützt. Individuell konfigurierbar; HA-WebSocket-Abonnements und sichere Daten-Fallbacks.

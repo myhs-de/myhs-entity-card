@@ -233,6 +233,10 @@ Die Hash-Ziele müssen in der gleichen Ansicht vorhanden sein. Für tatsächlich
 eine vorhandene HA-Entität mit `mode: state` bzw. `mode: attribute` verwenden; die Karte
 ruft selbst keine externen Nachrichtenquellen ab.
 
+### 1.107.0 – Breite Audio-Kachel
+
+Die breite Media-Player-Kachel erhält mehr Höhe und zusätzlichen Abstand zwischen Live-/Zeit-Anzeige und der unteren Bedienzeile. Kompakte Audio-Kacheln und Audio-Popups bleiben unverändert.
+
 ### 1.106.0 – MYHS Wetter
 
 Eigenständige Wetterkarte in den vorhandenen MYHS-Themes, mit getrennten Bereichen
