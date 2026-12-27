@@ -1,5 +1,11 @@
 # Änderungen – MYHS Entity Card
 
+## 1.109.0
+
+- Vereinfachter MYHS Audio Player: startet groß, animiert zum Mini-Player; nur die Medienübersicht scrollt, Steuerung bleibt unten.
+- Radio und Playlists ausschließlich aus Sonos-Favoriten; optionaler Favoritensensor, manuelle Zuordnung, echte Sonos-Eingänge und lokaler Favoritenverlauf. Keine allgemeine HA-Medienbibliothek.
+- Visueller Editor für Sonos-Geräte, Favoriten-Zuordnung, Inputs, Lautstärkeschritte, Verlauf und Animation.
+
 ## 1.108.0
 
 - Breite Audiokachel: Sender bzw. Künstler klein oben, Titel größer darunter; überlange Titel pendeln ohne Sprung, mit Pausen an beiden Enden. Titelanimation bleibt bei Lautstärke- oder Positionsupdates stabil, reagiert auf Größenänderungen und berücksichtigt reduzierte Bewegung.

@@ -164,23 +164,25 @@ buttons:
 Ältere Bezeichnungen wie `custom:kachel-licht` funktionieren weiter. Alle Änderungen stehen im [Änderungsprotokoll](CHANGELOG.md).
 
 
-## MYHS Audio Player (ab 1.100.0)
+## MYHS Audio Player (1.109.0)
 
-Der Player ersetzt eine separate Sonos-Dashboard-Karte, nicht die Home-Assistant-Sonos-Integration. Er lädt die bereitgestellten Medienquellen und Albumcover über die vorhandenen Entitäten.
+Der Player ersetzt eine separate Sonos-Dashboard-Karte, nicht die Home-Assistant-Sonos-Integration. Die Karte startet in der Wiedergabeansicht. Der Pfeil minimiert den Player animiert; nur die Übersicht mit **Zuletzt gespielt, Radio, Playlists und Inputs** scrollt. Mini-Player, Gruppierung und Lautstärke bleiben unten sichtbar.
 
-```yaml
-type: custom:myhs-audio-player-card
-entity: media_player.wohnzimmer
-entities:
-  - media_player.wohnzimmer
-  - media_player.kueche
-discover_sonos: true
-favorites:
-  - Lieblingssender
-start_view: home
-```
+    type: custom:myhs-audio-player-card
+    entity: media_player.wohnzimmer
+    entities:
+      - media_player.kueche
+    discover_sonos: true
+    playlist_sources:
+      - Meine Playlist
+    radio_sources:
+      - Lieblingssender
+    volume_step: 3
+    animate_player: true
 
-`entity` legt den anfänglichen Lautsprecher fest. Ohne `entity` erscheint eine Lautsprecherauswahl. `discover_sonos` ergänzt bekannte Sonos-Geräte aus dem HA-Entitätsregister. `favorites` sortiert vorhandene Medienfavoriten nach Wunsch; es werden keine neuen Sender erzeugt. Suche und Warteschlange setzen entsprechende HA-Dienste voraus; die Bibliothek hängt vom Player ab. Optional können tatsächliche Einstellungsentitäten mit `settings_entities` eingebunden werden.
+Radio und Playlists zeigen ausschließlich gespeicherte Sonos-Favoriten, keine allgemeine HA-Medienbibliothek. Die automatische Zuordnung nutzt Sonos-Metadaten; wenn nur Favoritennamen verfügbar sind, können die Namen im visuellen Editor manuell zugeordnet werden. Optional steht der Sonos-Favoritensensor (normalerweise sensor.sonos_favorites, ggf. in HA aktivieren) zur Verfügung. Inputs kommen aus der Sonos-Quellenliste und können optional gefiltert werden. Der lokale Verlauf enthält nur über diese Karte gestartete Sonos-Favoriten. favorites sortiert vorhandene Favoriten, erzeugt aber keine neuen Medien.
+
+Alle Optionen sind im visuellen Editor einstellbar. Alte start_view-Angaben werden ignoriert: der Player startet immer groß. Ohne feste entity erscheint bei mehreren Geräten die Lautsprecherauswahl. discover_sonos ergänzt bekannte Sonos-Geräte aus dem HA-Entitätsregister. Keine Suche, generische Bibliothek oder zusätzliche Menüansicht.
 
 Bei Navigationszeilen im Referenzdesign: `reference_variant: overview` für einfache Raum-/Gewerke-Links und `reference_variant: detail_link` für zentrale Popup-Detailzeilen mit Navigation.
 

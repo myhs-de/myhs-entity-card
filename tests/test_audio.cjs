@@ -1,0 +1,30 @@
+const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict"),path=require("node:path");
+class E {constructor(tag="host"){this.tagName=tag.toUpperCase();this.children=[];this.dataset={};this.style={};this.className="";this.classList={add:(k)=>this.className+=" "+k};this.attributes={};}
+  append(...x){this.children.push(...x)} prepend(...x){this.children.unshift(...x)} replaceChildren(...x){this.children=x} setAttribute(k,v){this.attributes[k]=v} addEventListener(k,v){this["on"+k]=v} remove(){} focus(){}
+  querySelectorAll(s){const out=[];for(const c of this.children){if(s==="[data-scroll]"&&c.dataset?.scroll)out.push(c);if(c.querySelectorAll)out.push(...c.querySelectorAll(s));}return out}querySelector(s){for(const c of this.children){if(s.startsWith(".")&&String(c.className).split(/\s+/).includes(s.slice(1)))return c;const n=c.querySelector?.(s);if(n)return n;}return null}getElementById(id){if(id==="audio"&&!this.audio){this.audio=new E("div");this.children.push(this.audio)}if(id==="audio")return this.audio;return null;}}
+class H extends E {attachShadow(){this.shadowRoot=new E("shadow");return this.shadowRoot}}
+const def=new Map(),sandbox={HTMLElement:H,document:{createElement:t=>new E(t)},window:{addEventListener(){}},customElements:{get:k=>def.get(k),define:(k,v)=>def.set(k,v)},console:{info(){}},setTimeout,clearTimeout,setInterval,clearInterval};
+vm.createContext(sandbox);vm.runInContext(fs.readFileSync(path.join(__dirname,"../dist/myhs-entity-card.js"),"utf8"),sandbox);
+const C=def.get("myhs-audio-player-card"),card=new C(),calls=[],id="media_player.a",b="media_player.b";
+const attrs={friendly_name:"Audio A",volume_level:.98,supported_features:524288|4|16|32|1|2|2048,source_list:["TV","Line-in"],media_title:"Test",media_duration:100,media_position:20,group_members:[id,b]};
+const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",attributes:{...attrs,friendly_name:"Audio B",volume_level:.02}},"sensor.sonos_favorites":{state:"3",attributes:{items:{"FV:2/3":"Meine Sammlung"}}}},entities:{[id]:{platform:"sonos"},[b]:{platform:"sonos"}},callService:async(...a)=>calls.push(a),callWS:async x=>{calls.push(x);if(x.media_content_id==="favorites")return {children:[{title:"Radio A",can_play:true,media_class:"channel",media_content_id:"FV:2/1",media_content_type:"favorite_item_id"},{title:"Mix B",can_play:true,media_class:"playlist",media_content_id:"FV:2/2",media_content_type:"favorite_item_id"}]};if(!x.media_content_id)return {children:[{title:"Sonos Favorites",can_expand:true,media_content_id:"favorites",media_content_type:"favorites"},{title:"Media Library",can_expand:true,media_content_id:"library",media_content_type:"music"},{title:"Radio Browser",can_expand:true,media_content_id:"radio",media_content_type:"music"}]};throw Error("Non-Sonos folder requested");}};
+(async()=>{
+ card.setConfig({entity:id,discover_sonos:true,start_view:"home",playlist_sources:["Meine Sammlung"],volume_step:5});card.hass=h;await new Promise(r=>setTimeout(r,0));
+ assert.equal(card._view,"now");assert.equal(card._ids().length,2);
+ assert.equal(card._el.children[0].className,"audio-head");assert.match(card._el.children[1].className,/audio-middle/);assert.equal(card._el.children[2].className,"audio-tail");
+ assert.equal(calls.filter(c=>c.type==="media_player/browse_media").length,2);
+ assert.deepEqual(Array.from(card._sections.radio,i=>i.title),["Radio A"]);
+ assert.deepEqual(Array.from(card._sections.playlist,i=>i.title),["Mix B","Meine Sammlung"]);
+ assert.deepEqual(Array.from(card._sections.inputs,i=>i.title),["TV","Line-in"]);
+ card._go("home");const [head,middle,tail]=card._el.children;assert.equal(head.className,"audio-head");assert.equal(middle.className,"audio-middle");assert.deepEqual(Array.from(middle.children[0].children,e=>e.children[0].textContent),["Zuletzt gespielt","Radio","Playlists","Inputs"]);assert.equal(tail.children[0].children[0].className,"mini");assert.equal(tail.children[0].children[1].className,"volume-line");
+ middle.scrollTop=137;card._render();assert.equal(card._el.children[1].scrollTop,137);card._go("now");assert.equal(card._el.children[1].scrollTop,0);card._go("home");assert.equal(card._group().length,2);
+ await card._step(id,5);assert.equal(calls.at(-1)[2].volume_level,1);await card._step(b,-5);assert.equal(calls.at(-1)[2].volume_level,0);
+ await card._toggle(id);assert.equal(calls.at(-1)[1],"media_pause");await card._toggle(b);assert.equal(calls.at(-1)[1],"media_play");
+ await card._activate(card._sections.radio[0]);assert.equal(calls.at(-1)[1],"play_media");assert.equal(card._recent.length,1);
+ await card._activate(card._sections.inputs[0]);assert.equal(calls.at(-1)[1],"select_source");assert.equal(card._recent.length,1);
+ const length=calls.length;await card._activate({title:"HA media",can_play:true,media_content_id:"random",media_content_type:"music"});assert.equal(calls.length,length);
+ card._groupOpen=true;card._render();assert.equal(card._view,"home");assert.equal(card._el.children.at(-1).className,"inline-panel");
+ assert(C.getConfigForm().schema.some(x=>x.name==="favorites_sensor"));
+ assert(C.getConfigForm().schema.some(x=>x.name==="animate_player"));
+ console.log("PASS: Sonos favorites only, classification, static inputs, initial playback, fixed footer, local history, playback, volume clamping, grouping, editor (mock HA/DOM).");
+})().catch(e=>{console.error(e);process.exit(1)});
