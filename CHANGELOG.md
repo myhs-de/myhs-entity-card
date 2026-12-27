@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.119.0
+
+- Audioplayer: obere Minimieren- und Warteschlangen-Tasten an die MYHS-Popup-Kopfzeile angepasst. Gemeinsame proportionale Tasten- und Iconmaße, zentrierte Symbole sowie automatischer oberer Abstand im Pop-up. Alle Wiedergabefunktionen bleiben unverändert.
+
 ## 1.118.0
 
 - Überschriftenkarte: Aktion „Navigieren“ mit gruppierter Dashboard- und Ansichten-Auswahl statt manueller URL-Eingabe, inklusive Unteransichten, Aktualisieren, Kompatibilität alter Ziele und sichtbarem Navigationspfeil. Aktion „Keine Aktion“ blendet den Pfeil aus.
