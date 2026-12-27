@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.114.0";
+const VERSION = "1.115.0";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -4560,3 +4560,158 @@ define("myhs-weather-card",MyhsWeatherCard);
 if(!window.customCards.some(c=>c.type==="myhs-weather-card"))window.customCards.push({type:"myhs-weather-card",name:"MYHS Wetter",description:"Aktuelles Wetter, eigene Messwerte und stündliche/tägliche HA-Vorhersagen",preview:true});
 
 console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#fff;border-radius:3px 0 0 3px", "background:#333;color:#fff;border-radius:0 3px 3px 0");
+
+/**
+ * MYHS Heading Card v1.0.0
+ * Standalone Home Assistant Lovelace resource, no dependencies.
+ */
+(() => {
+  const TAG = "myhs-heading-card";
+  const EDITOR = "myhs-heading-card-editor";
+  const clamp = (value, fallback, min, max) => {
+    if (value === undefined || value === null || value === "") return fallback;
+    const n = Number(value);
+    return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n))) : fallback;
+  };
+  const path = value => typeof value === "string" && /^\/(?![\/\\])/.test(value) ? value : "";
+  const normal = c => ({
+    ...c,
+    heading: String(c.heading ?? c.name ?? "Überschrift"),
+    variant: c.variant === "muted" ? "muted" : "normal",
+    top_spacing: clamp(c.top_spacing, 4, 0, 48),
+    bottom_spacing: clamp(c.bottom_spacing, 0, 0, 24),
+    icon: typeof c.icon === "string" ? c.icon.trim() : "",
+    navigation_path: path(c.navigation_path ?? c.tap_action?.navigation_path)
+  });
+  const emit = (node, config) => node.dispatchEvent(new CustomEvent("config-changed", {
+    detail: { config }, bubbles: true, composed: true
+  }));
+
+  class MyhsHeadingCard extends HTMLElement {
+    constructor() {
+      super();
+      this.attachShadow({ mode: "open" });
+      this.shadowRoot.innerHTML = `
+        <style>
+          :host {display:block;min-width:0;width:100%;box-sizing:border-box;color:var(--primary-text-color,#202020);font-family:var(--ha-font-family-body,var(--primary-font-family,system-ui,sans-serif))}
+          .wrap {box-sizing:border-box;padding:var(--mh-top,4px) 6px var(--mh-bottom,0px);background:transparent}
+          .heading {margin:0;min-width:0;font:inherit;font-size:var(--myhs-dashboard-section-title-size,16px);font-weight:var(--myhs-dashboard-section-title-weight,600);line-height:var(--myhs-dashboard-section-title-line-height,22px)}
+          .wrap.muted .heading {font-size:var(--myhs-popup-section-title-size,14px);font-weight:var(--myhs-popup-section-title-weight,600);line-height:var(--myhs-popup-section-title-line-height,20px);color:var(--myhs-popup-section-text,var(--secondary-text-color,#6a6a6a))}
+          .label {display:flex;align-items:center;gap:7px;min-width:0;color:inherit;text-decoration:none}
+          .text {min-width:0;overflow-wrap:anywhere}
+          ha-icon {display:inline-flex;align-items:center;justify-content:center;flex:none;width:18px;height:18px;--mdc-icon-size:18px}
+          [hidden] {display:none!important}
+          a.label {border-radius:4px;width:fit-content;max-width:100%;touch-action:manipulation}
+          a.label:focus-visible {outline:2px solid currentColor;outline-offset:3px}
+          a.label:hover .text {text-decoration:underline;text-underline-offset:3px}
+          .chevron {width:8px;height:8px;box-sizing:border-box;flex:none;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg);margin-right:4px;opacity:.8}
+        </style>
+        <div class="wrap"><h2 class="heading"></h2></div>`;
+      this._wrap = this.shadowRoot.querySelector(".wrap");
+      this._heading = this.shadowRoot.querySelector(".heading");
+    }
+    static getStubConfig() { return { heading:"Überschrift", top_spacing:4, bottom_spacing:0 }; }
+    static getConfigElement() { return document.createElement(EDITOR); }
+    getGridOptions() { return { columns:12, rows:"auto", min_columns:2 }; }
+    getCardSize() { return 1; }
+    setConfig(input) {
+      if (!input || typeof input !== "object") throw new Error("MYHS: Konfiguration fehlt");
+      this._c = normal(input);
+      const c = this._c;
+      this.style.setProperty("--mh-top", c.top_spacing + "px");
+      this.style.setProperty("--mh-bottom", c.bottom_spacing + "px");
+      this._wrap.classList.toggle("muted", c.variant === "muted");
+      const label = document.createElement(c.navigation_path && c.heading ? "a" : "span");
+      label.className = "label";
+      if (c.icon) {
+        const icon = document.createElement("ha-icon");
+        icon.setAttribute("icon", c.icon);
+        icon.setAttribute("aria-hidden", "true");
+        label.append(icon);
+      }
+      const text = document.createElement("span");
+      text.className = "text";
+      // Do not insert user text as HTML.
+      text.textContent = c.heading;
+      label.append(text);
+      if (label.tagName === "A") {
+        label.href = c.navigation_path;
+        const arrow = document.createElement("span");
+        arrow.className = "chevron";
+        arrow.setAttribute("aria-hidden", "true");
+        label.append(arrow);
+        label.addEventListener("click", event => {
+          if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          window.history.pushState(null, "", c.navigation_path);
+          window.dispatchEvent(new CustomEvent("location-changed", { detail:{ replace:false } }));
+        });
+      }
+      this._heading.replaceChildren(label);
+      // An intentionally empty heading acts as an accessible spacer.
+      this._heading.hidden = !c.heading && !c.icon;
+    }
+  }
+
+  class MyhsHeadingEditor extends HTMLElement {
+    constructor() {
+      super();
+      this.attachShadow({ mode:"open" });
+      this.shadowRoot.innerHTML = `
+        <style>
+          :host {display:block;color:var(--primary-text-color);font-family:var(--ha-font-family-body,var(--primary-font-family,system-ui,sans-serif))}
+          .fields {display:grid;gap:16px;padding:8px 0}
+          label {display:grid;gap:6px;font-size:14px;font-weight:500;min-width:0}
+          input:not([type=range]),select {font:inherit;color:inherit;background:var(--input-fill-color,var(--secondary-background-color,#eee));border:1px solid var(--divider-color,#aaa);border-radius:8px;box-sizing:border-box;padding:10px;width:100%;min-height:44px}
+          option {color:var(--primary-text-color);background:var(--card-background-color,#fff)}
+          .range-head {display:flex;justify-content:space-between;align-items:center;gap:12px}
+          output {font-variant-numeric:tabular-nums;color:var(--secondary-text-color);white-space:nowrap}
+          input[type=range] {width:100%;margin:0;accent-color:var(--myhs-navigation-accent,var(--primary-color));height:28px;cursor:pointer}
+          .hint {color:var(--secondary-text-color);font-size:12px;font-weight:400;line-height:1.45}
+        </style>
+        <div class="fields">
+          <label>Überschrift<input id="heading" type="text" placeholder="z. B. Favoriten"></label>
+          <label>Darstellung<select id="variant"><option value="normal">Standard</option><option value="muted">Dezent</option></select></label>
+          <label><span class="range-head">Abstand nach oben<output id="top-value" for="top_spacing"></output></span><input id="top_spacing" type="range" min="0" max="48" step="1"><span class="hint">Zusätzlich zum Rasterabstand des Dashboards.</span></label>
+          <label><span class="range-head">Abstand nach unten<output id="bottom-value" for="bottom_spacing"></output></span><input id="bottom_spacing" type="range" min="0" max="24" step="1"></label>
+          <label>Icon (optional)<input id="icon" type="text" placeholder="local:… oder mdi:…"></label>
+          <label>Navigation (optional)<input id="navigation_path" type="text" placeholder="/dashboard-mobil/raeume"></label>
+        </div>`;
+      this._keys = ["heading","variant","top_spacing","bottom_spacing","icon","navigation_path"];
+      for (const key of this._keys) {
+        const input = this.shadowRoot.getElementById(key);
+        input.addEventListener(key.endsWith("_spacing") || key === "heading" ? "input" : "change", () => {
+          if (!this._c) return;
+          const val = key.endsWith("_spacing") ? Number(input.value) : input.value;
+          const next = { ...this._c, [key]:val };
+          this._c = next;
+          this._updateOutputs();
+          emit(this, next);
+        });
+      }
+    }
+    setConfig(config) {
+      this._c = { ...config };
+      const c = normal(config || {});
+      for (const key of this._keys) {
+        const el = this.shadowRoot.getElementById(key);
+        const value = String(c[key]);
+        if (el.value !== value && this.shadowRoot.activeElement !== el) el.value = value;
+      }
+      this._updateOutputs();
+    }
+    _updateOutputs() {
+      for (const [key,out] of [["top_spacing","top-value"],["bottom_spacing","bottom-value"]]) {
+        const el = this.shadowRoot.getElementById(key);
+        this.shadowRoot.getElementById(out).textContent = el.value + " px";
+        el.setAttribute("aria-valuetext", el.value + " Pixel");
+      }
+    }
+  }
+  if (!customElements.get(EDITOR)) customElements.define(EDITOR, MyhsHeadingEditor);
+  if (!customElements.get(TAG)) customElements.define(TAG, MyhsHeadingCard);
+  window.customCards = window.customCards || [];
+  if (!window.customCards.some(card => card.type === TAG)) window.customCards.push({
+    type:TAG, name:"MYHS Überschrift", description:"Transparente Abschnittsüberschrift mit variablen Abständen.", preview:true
+  });
+})();

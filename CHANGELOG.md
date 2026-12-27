@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.115.0
+
+- Neue MYHS Überschrift: transparente Abschnittsüberschrift mit Theme-Typografie und visuellem Editor. Slider für oberen und unteren Abstand, optional dezente Darstellung, Icon und Navigation.
+
 ## 1.114.0
 
 - Abgerundete Rechtecke für Minimieren, Wiedergabeliste, Gruppierung und Lautstärke (auch in der Gruppenansicht); Play/Pause bleibt rund, ohne farbigen Rand. Gemeinsamer Radius, im Theme optional anpassbar.

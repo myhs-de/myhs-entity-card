@@ -2,7 +2,7 @@
 
 # MYHS Entity Card
 
-24 Kartentypen für Home Assistant (einschließlich Favoriten): Licht, Klima, Audio, Beschattung, Kamera und mehr. Alle im gleichen Stil. Die Gerätekarten sind im visuellen Editor auf Deutsch einstellbar; der Audioplayer wird per YAML konfiguriert.
+27 Kartentypen für Home Assistant (einschließlich Favoriten): Licht, Klima, Audio, Beschattung, Kamera und mehr. Alle im gleichen Stil. Die Gerätekarten sind im visuellen Editor auf Deutsch einstellbar; der Audioplayer wird per YAML konfiguriert.
 
 - **Einheitlich:** gleiche Maße, Farben und Buttons für jede Geräteart
 - **Zwei Formen:** Kachel mit Buttons unten oder Zeile mit Buttons rechts
@@ -279,3 +279,17 @@ lassen sich im visuellen Karteneditor konfigurieren. Bei fehlenden Prognosen wir
 ein entsprechender Hinweis statt erfundener Daten angezeigt. Für die HA-API siehe
 [Home Assistant Contributors – Weather forecast card](https://contributors.home-assistant.io/design/dashboards/weather-forecast-card/).
 
+
+
+## MYHS Überschrift (`custom:myhs-heading-card`)
+
+Transparente Abschnittsüberschrift für Kachelgruppen, mit MYHS-Theme-Typografie und visuellem Editor. Der obere Abstand ist per Slider von 0 bis 48 px, der untere von 0 bis 24 px einstellbar. Die Abstände werden zusätzlich zum Rasterabstand des Dashboards angewendet.
+
+```yaml
+type: custom:myhs-heading-card
+heading: Favoriten
+top_spacing: 4
+bottom_spacing: 0
+```
+
+Optional: `variant: muted`, `icon: local:star`, `navigation_path: /dashboard-mobil/raeume`. Keine zusätzliche Ressource erforderlich; die Karte ist Bestandteil der Entity Card.
