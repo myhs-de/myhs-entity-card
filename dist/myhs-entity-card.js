@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.107.0";
+const VERSION = "1.108.0";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -622,6 +622,18 @@ ha-card.lx-reference.lx-reference.lx-reference.lx-reference.player:not(.popup) .
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference.player:not(.popup) .foot:has(.vol:not([hidden])) .vol { flex:1 1 50%; }
 /* Wide media cards only: reserve space below Live / elapsed and total time before the footer. The hidden timeline takes no space. */
 ha-card.player:not(.popup) .seek .time{padding-bottom:8px}
+/* Wide player metadata uses independent rows so regular HA state updates do not restart a long title. */
+ha-card.player:not(.popup).media-meta .info :is(.name,.state){display:none!important}
+ha-card.player .info :is(.media-artist,.media-track)[hidden]{display:none!important}
+ha-card.player:not(.popup) .media-artist{font-size:var(--k-state);font-weight:400;line-height:18px;opacity:.8}
+ha-card.player:not(.popup) .media-track{font-size:var(--k-name);font-weight:600;line-height:24px;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap}
+ha-card.player:not(.popup).lx-reference .info :is(.media-artist,.media-track){font-family:"MYHS Loxone Reference","LOXONE Sans",var(--primary-font-family,sans-serif);font-synthesis:none;color:var(--myhs-lx-on-surface,var(--primary-text-color))}
+ha-card.player:not(.popup) .media-track-text{display:inline-block;width:max-content;white-space:nowrap;vertical-align:top}
+ha-card.player:not(.popup) .media-track.scroll-title .media-track-text{animation:myhs-title-pan var(--title-duration,8s) linear infinite}
+@keyframes myhs-title-pan{0%,14%,100%{transform:translateX(0)}50%,64%{transform:translateX(var(--title-offset,0px))}}
+@media(prefers-reduced-motion:reduce){
+  ha-card.player:not(.popup) .media-track .media-track-text{animation:none!important;transform:none!important;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+}
 /* Room/category overview list: reference cards have a 63px row, 32px icon, and regular 17px title. */
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference.lx-overview-row.row:not(.popup){
   height:var(--myhs-overview-row-height,63px)!important;min-height:var(--myhs-overview-row-height,63px);
@@ -2289,8 +2301,13 @@ class KachelPlayer extends KachelAudio {
     if (box?.localName === "hui-card") box.style.gridColumn = "1 / -1";
     this._tick();
     // Mindesthöhe der breiten Karte: mehr Platz unter der Wiedergabezeit, ohne Inhalte abzuschneiden.
-    if (!this._ro && window.ResizeObserver) this._ro = new ResizeObserver(() => this._hoehe());
-    if (this._ro && this._card) this._ro.observe(this._card);
+    if (!this._ro && window.ResizeObserver) this._ro = new ResizeObserver(() => { this._hoehe(); this._measureMediaTitle(); });
+    if (this._ro && this._card) {
+      this._ro.observe(this._card);
+      if (this._e?.mediaTrack) this._ro.observe(this._e.mediaTrack);
+      if (this._e?.mediaTitle) this._ro.observe(this._e.mediaTitle);
+    }
+    this._measureMediaTitle();
   }
   _hoehe() {
     const c = this._card;
@@ -2327,9 +2344,13 @@ class KachelPlayer extends KachelAudio {
       bar.firstChild.style.transform = `scaleX(${part})`;
       this.call("media_player.media_seek", { seek_position: Math.round(part * dur) }, { entity_id: this._ids()[0] });
     });
-    this._e.state.after(sub);
+    const mediaArtist = document.createElement("div"), mediaTrack = document.createElement("div"), mediaTitle = document.createElement("span");
+    mediaArtist.className = "media-artist"; mediaArtist.hidden = true;
+    mediaTrack.className = "media-track"; mediaTrack.hidden = true;
+    mediaTitle.className = "media-track-text"; mediaTrack.append(mediaTitle);
+    this._e.state.after(mediaArtist, mediaTrack, sub);
     const inp = vol.querySelector("input");
-    Object.assign(this._e, { seek, time, extra, bar, sub, vol, inp, num: vol.querySelector("span") });
+    Object.assign(this._e, { seek, time, extra, bar, sub, vol, inp, mediaArtist, mediaTrack, mediaTitle, num: vol.querySelector("span") });
     inp.addEventListener("input", () => { this._drag = true; this._showVol(+inp.value); });
     inp.addEventListener("change", () => {
       this._hold = Date.now() + 1500;   // Regler springt nicht zurück, bis der neue Wert gemeldet ist
@@ -2359,6 +2380,49 @@ class KachelPlayer extends KachelAudio {
     }
     return [this._name(st), this._c.show_state ? this._hass.formatEntityState(st) : ""];
   }
+  _mediaMetadata(st) {
+    if (!st || this._card.classList.contains("popup") || ["idle", "off", "standby", ...GONE].includes(st.state)) return null;
+    const a = st.attributes || {};
+    const clean = value => typeof value === "string" ? value.trim() : "";
+    const title = clean(a.media_title) || clean(a.media_channel);
+    if (!title) return null;
+    const artist = [a.media_channel, a.media_artist, a.source].map(clean).find(value => value && value !== title) || "";
+    const album = this._c.show_album ? clean(a.media_album_name) : "";
+    return { title, artist: [artist, album && album !== title && album !== artist ? album : ""].filter(Boolean).join(" · ") };
+  }
+  _syncMediaHeader(st) {
+    const e = this._e, meta = this._mediaMetadata(st);
+    this._card.classList.toggle("media-meta", !!meta);
+    e.mediaArtist.hidden = !meta?.artist;
+    e.mediaTrack.hidden = !meta;
+    const artist = meta?.artist || "", title = meta?.title || "";
+    if (e.mediaArtist.textContent !== artist) { e.mediaArtist.textContent = artist; e.mediaArtist.title = artist; }
+    if (e.mediaTitle.textContent !== title) {
+      e.mediaTrack.classList.remove("scroll-title");
+      this._titleDistance = undefined;
+      e.mediaTitle.textContent = title;
+      e.mediaTrack.title = title;
+    }
+    this._measureMediaTitle();
+  }
+  _measureMediaTitle() {
+    const e = this._e;
+    if (!e?.mediaTrack || !e.mediaTitle) return;
+    const track = e.mediaTrack;
+    const distance = track.hidden || !track.clientWidth ? 0 : Math.max(0, e.mediaTitle.scrollWidth - track.clientWidth);
+    const pan = distance > 1;
+    // Do not touch the running animation when only the volume or playback position changed.
+    if (this._titleDistance === distance) return;
+    this._titleDistance = distance;
+    track.classList.toggle("scroll-title", pan);
+    if (pan) {
+      track.style.setProperty("--title-offset", `-${distance}px`);
+      track.style.setProperty("--title-duration", `${Math.max(6, distance / 12 + 3).toFixed(2)}s`);
+    } else {
+      track.style.removeProperty("--title-offset");
+      track.style.removeProperty("--title-duration");
+    }
+  }
   buttons(st) {
     const c = this._c, ids = this._ids(), lead = this.st(ids[0]), a = lead?.attributes || {}, feat = a.supported_features || 0;
     const all = { entity_id: ids.length > 1 ? ids : ids[0] }, one = { entity_id: ids[0] };
@@ -2381,6 +2445,7 @@ class KachelPlayer extends KachelAudio {
     super._update(force);
     if (!this._hass || !this._c || (!force && before === this._last)) return;
     const st = this.st(this._c.entity), e = this._e;
+    this._syncMediaHeader(st);
     const title = st && e.name.textContent !== this._name(st);
     const vol = this.attr(this._ids()[0], "volume_level"), keys = this._c.show_volume && this._c.volume_style !== "slider";
     const room = st && this._c.show_area ? this.area(st)?.name : "", own = title ? this._name(st) : "";

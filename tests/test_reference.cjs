@@ -30,3 +30,28 @@ wideMedia._card.classList.contains=k=>k==="popup";wideMedia._hoehe();assert.equa
 assert(source.includes("ha-card.player:not(.popup) .seek .time{padding-bottom:8px}"));
 assert.equal(typeof mock("audio")._hoehe,"undefined");
 console.log("PASS: wide media height and timeline/footer spacing; compact audio and popup excluded.");
+// Media titles: sender or artist first; animation only for overflow and stable when title stays the same.
+wideMedia._card={classList:{contains:k=>false,toggle(){}}};
+wideMedia._c={show_album:true};
+const song={state:"playing",attributes:{media_title:"Ein langer Titel",media_artist:"Künstler",media_album_name:"Album"}};
+assert.equal(wideMedia._mediaMetadata(song).title,"Ein langer Titel");
+assert.equal(wideMedia._mediaMetadata(song).artist,"Künstler · Album");
+const station={state:"playing",attributes:{media_title:"Aktueller Titel",media_channel:"Radio",media_artist:"DJ"}};
+assert.equal(wideMedia._mediaMetadata(station).artist,"Radio");
+wideMedia._c.show_album=false;
+assert.equal(wideMedia._mediaMetadata(song).artist,"Künstler");
+assert.equal(wideMedia._mediaMetadata({state:"playing",attributes:{media_channel:"Radio"}}).title,"Radio");
+assert.equal(wideMedia._mediaMetadata({state:"idle",attributes:song.attributes}),null);
+wideMedia._card.classList.contains=k=>k==="popup";assert.equal(wideMedia._mediaMetadata(song),null);
+wideMedia._card.classList.contains=k=>false;
+let writes=0,pan=false;const props=new Map();
+const track={hidden:false,clientWidth:140,classList:{toggle:(k,on)=>{pan=on},remove:()=>{pan=false}},style:{setProperty:(k,v)=>{writes++;props.set(k,v)},removeProperty:k=>props.delete(k)}};
+wideMedia._e={mediaArtist:{textContent:""},mediaTrack:track,mediaTitle:{textContent:"",scrollWidth:230}};
+wideMedia._syncMediaHeader(song);
+assert.equal(wideMedia._e.mediaArtist.textContent,"Künstler");assert.equal(wideMedia._e.mediaTitle.textContent,"Ein langer Titel");assert(pan);assert.equal(props.get("--title-offset"),"-90px");
+const count=writes;wideMedia._syncMediaHeader(song);assert.equal(writes,count);
+track.clientWidth=240;wideMedia._measureMediaTitle();assert(!pan);assert(!props.has("--title-offset"));
+track.clientWidth=100;wideMedia._measureMediaTitle();assert(pan);assert.equal(props.get("--title-offset"),"-130px");
+wideMedia._syncMediaHeader(null);assert(!pan);assert(track.hidden);
+assert(source.includes("@keyframes myhs-title-pan"));assert(source.includes("prefers-reduced-motion:reduce"));
+console.log("PASS: wide media hierarchy, station/artist/album fallback, overflow-only title movement, stable updates, resize, idle and popup exclusion.");

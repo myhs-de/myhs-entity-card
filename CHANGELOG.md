@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.108.0
+
+- Breite Audiokachel: Sender bzw. Künstler klein oben, Titel größer darunter; überlange Titel pendeln ohne Sprung, mit Pausen an beiden Enden. Titelanimation bleibt bei Lautstärke- oder Positionsupdates stabil, reagiert auf Größenänderungen und berücksichtigt reduzierte Bewegung.
+
 ## 1.107.0
 
 - Breite Media-Player-Kachel ca. 10 px höher; 8 px zusätzlicher Mindestabstand unter Live-/Wiedergabezeit zu den unteren Bedienelementen. Höhe kann bei längeren Inhalten wachsen. Kompakte Audio-Kacheln und Audio-Popups unverändert.
