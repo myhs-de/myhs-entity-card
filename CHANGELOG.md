@@ -1,5 +1,11 @@
 # Änderungen – MYHS Entity Card
 
+## 1.101.0
+
+- Dashboard-Kacheln: Referenz-Typografie wieder 18/14 px, Popup-Zeilen 17/14 px, ohne weitere unbeabsichtigte Schrumpfung.
+- Neue `custom:myhs-popup-toolbar-card`: native, zentrierte Buttons, unveränderte HA-Aktionen und verschachtelte Bedingungen; dynamische Labels/Farben per HA-Template-Abonnement.
+- Audio Player: fester Kopf- und Fußbereich, eigener vertikaler Inhalts-Scroll; horizontale Cover-Karussells bleiben scrollbar; Scrollposition bei Statusupdates erhalten.
+
 ## 1.100.0
 
 - Breite Audiokachel: Steuerleiste nutzt die gesamte Breite; Volume-, Playback- und Quellenauswahl bleiben getrennt und zentriert.

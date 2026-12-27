@@ -2,7 +2,7 @@
 
 # MYHS Entity Card
 
-23 Kartentypen für Home Assistant (einschließlich Favoriten): Licht, Klima, Audio, Beschattung, Kamera und mehr. Alle im gleichen Stil. Die Gerätekarten sind im visuellen Editor auf Deutsch einstellbar; der Audioplayer wird per YAML konfiguriert.
+24 Kartentypen für Home Assistant (einschließlich Favoriten): Licht, Klima, Audio, Beschattung, Kamera und mehr. Alle im gleichen Stil. Die Gerätekarten sind im visuellen Editor auf Deutsch einstellbar; der Audioplayer wird per YAML konfiguriert.
 
 - **Einheitlich:** gleiche Maße, Farben und Buttons für jede Geräteart
 - **Zwei Formen:** Kachel mit Buttons unten oder Zeile mit Buttons rechts
@@ -173,3 +173,8 @@ start_view: home
 `entity` legt den anfänglichen Lautsprecher fest. Ohne `entity` erscheint eine Lautsprecherauswahl. `discover_sonos` ergänzt bekannte Sonos-Geräte aus dem HA-Entitätsregister. `favorites` sortiert vorhandene Medienfavoriten nach Wunsch; es werden keine neuen Sender erzeugt. Suche und Warteschlange setzen entsprechende HA-Dienste voraus; die Bibliothek hängt vom Player ab. Optional können tatsächliche Einstellungsentitäten mit `settings_entities` eingebunden werden.
 
 Bei Navigationszeilen im Referenzdesign: `reference_variant: overview` für einfache Raum-/Gewerke-Links und `reference_variant: detail_link` für zentrale Popup-Detailzeilen mit Navigation.
+
+
+### MYHS Popup Toolbar (ab 1.101.0)
+
+Die Karte verwendet native Buttons anstelle verschachtelter Mushroom-Chips. Dadurch sitzt jede Grafik mittig in ihrer eigenen Bedienfläche. Bestehende `chips` mit `type: template` oder `type: conditional`, `icon`, `content`, `tap_action` und `hold_action` können übernommen werden. `toolbar_style` nimmt optionale CSS-Regeln auf, auch mit HA-Jinja-Templates; für verbundene Leisten stehen `toolbar_layout: joined`, `single` und `state` zur Verfügung. Beim Audioplayer scrollt nur der Mittelteil – Kopf- und Fußleiste belegen feste Bereiche. In MYHS-Popups dazu Navigation Bar ab 1.55.0 nutzen.
