@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.96.4
+
+- Breite Audio-Kachel: mehr Abstand zwischen „Live“/Zeit und den Buttons; dafür Cover und Textzeilen etwas kompakter, damit auch drei Textzeilen in die Höhe einer normalen Kachel passen
+
 ## 1.96.3
 
 - Breite Audio-Kachel: Cover beginnt genau dort, wo in den Kacheln das Symbol beginnt; Buttons unten exakt so breit wie bei einer halben Kachel mit drei Buttons
