@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.132.0";
+const VERSION = "1.133.0";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -620,14 +620,23 @@ ha-card.lx-reference.lx-reference.lx-reference.lx-reference.player:not(.popup) .
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference.player:not(.popup) .foot .buttons>.source ha-icon:last-of-type {--mdc-icon-size:16px}
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference.player:not(.popup) .foot:has(.vol:not([hidden])) .buttons { flex:1 1 50%;width:auto; }
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference.player:not(.popup) .foot:has(.vol:not([hidden])) .vol { flex:1 1 50%; }
-/* Wide media cards only: reserve space below Live / elapsed and total time before the footer. The hidden timeline takes no space. */
-ha-card.player:not(.popup) .seek .time{padding-bottom:8px}
+/* The wide dashboard player keeps the complete header/timeline geometry in every playback state. */
+ha-card.player:not(.popup) :is(.content,.seek,.foot,.extra){flex:none}
+ha-card.player:not(.popup) .seek .time{padding-bottom:8px;min-height:1.2em;box-sizing:content-box}
+ha-card.player:not(.popup):not(.tight) .seek .bar{height:3px}
+ha-card.player:not(.popup) .seek.inactive .bar i{transform:scaleX(0)!important;animation:none!important}
+ha-card.player:not(.popup) .extra button:disabled{cursor:default}
 /* Wide player metadata uses independent rows so regular HA state updates do not restart a long title. */
 ha-card.player:not(.popup).media-meta .info :is(.name,.state){display:none!important}
 ha-card.player .info :is(.media-artist,.media-track)[hidden]{display:none!important}
 ha-card.player:not(.popup) .media-artist{font-size:var(--k-state);font-weight:400;line-height:18px;opacity:.8}
 ha-card.player:not(.popup) .media-track{font-size:var(--k-name);font-weight:600;line-height:24px;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap}
 ha-card.player:not(.popup).lx-reference .info :is(.media-artist,.media-track){font-family:"MYHS Loxone Reference","LOXONE Sans",var(--primary-font-family,sans-serif);font-synthesis:none;color:var(--myhs-lx-on-surface,var(--primary-text-color))}
+/* Blank artist/title lines still occupy exactly the same height as during playback. */
+ha-card.player:not(.popup).media-meta .info :is(.media-artist,.media-track)[hidden]{display:block!important;visibility:hidden}
+ha-card.player:not(.popup).media-meta .media-artist{height:18px}
+ha-card.player:not(.popup).media-meta .media-track{height:24px}
+ha-card.player:not(.popup).media-meta .sub{min-height:1lh}
 ha-card.player:not(.popup) .media-track-text{display:inline-block;width:max-content;white-space:nowrap;vertical-align:top}
 ha-card.player:not(.popup) .media-track.scroll-title .media-track-text{animation:myhs-title-pan var(--title-duration,8s) linear infinite}
 @keyframes myhs-title-pan{0%,14%,100%{transform:translateX(0)}50%,64%{transform:translateX(var(--title-offset,0px))}}
@@ -2394,10 +2403,13 @@ class KachelPlayer extends KachelAudio {
   }
   _syncMediaHeader(st) {
     const e = this._e, meta = this._mediaMetadata(st);
-    this._card.classList.toggle("media-meta", !!meta);
-    e.mediaArtist.hidden = !meta?.artist;
-    e.mediaTrack.hidden = !meta;
-    const artist = meta?.artist || "", title = meta?.title || "";
+    // Keep the dashboard's three line slots, even if Sonos clears its metadata on stop.
+    // Never present a stale song as currently playing: the middle slot falls back to HA's state.
+    const stableHeader = !!st && !this._card.classList.contains("popup");
+    this._card.classList.toggle("media-meta", stableHeader);
+    const artist = meta?.artist || "", title = meta?.title || (stableHeader && this._c.show_state !== false ? this._hass?.formatEntityState?.(st) || st.state : "");
+    e.mediaArtist.hidden = !artist;
+    e.mediaTrack.hidden = !title;
     if (e.mediaArtist.textContent !== artist) { e.mediaArtist.textContent = artist; e.mediaArtist.title = artist; }
     if (e.mediaTitle.textContent !== title) {
       e.mediaTrack.classList.remove("scroll-title");
@@ -2448,7 +2460,7 @@ class KachelPlayer extends KachelAudio {
     if (!this._hass || !this._c || (!force && before === this._last)) return;
     const st = this.st(this._c.entity), e = this._e;
     this._syncMediaHeader(st);
-    const title = st && e.name.textContent !== this._name(st);
+    const title = st && (this._card.classList.contains("media-meta") || e.name.textContent !== this._name(st));
     const vol = this.attr(this._ids()[0], "volume_level"), keys = this._c.show_volume && this._c.volume_style !== "slider";
     const room = st && this._c.show_area ? this.area(st)?.name : "", own = title ? this._name(st) : "";
     e.sub.textContent = [own, room && !(st && this._name(st).includes(room)) ? room : "", keys && typeof vol === "number" ? `${Math.round(vol * 100)} %` : ""].filter(Boolean).join(" · ");
@@ -2467,16 +2479,24 @@ class KachelPlayer extends KachelAudio {
   _extras(st) {
     const c = this._c, id = this._ids()[0], lead = this.st(id), a = lead?.attributes || {}, feat = a.supported_features || 0;
     const live = ["playing", "paused", "buffering"].includes(lead?.state), list = [];
+    const stable = !this._card.classList.contains("popup");
+    // Capability flags can disappear when a player stops. Reserve known control slots
+    // for this entity; unsupported/inactive controls are non-interactive.
+    if (stable) {
+      if (this._extraEntity !== id) { this._extraEntity = id; this._extraFeatureMask = 0; }
+      this._extraFeatureMask |= feat & (32768 | 262144);
+    }
+    const available = stable ? this._extraFeatureMask : feat;
     if (st && !GONE.includes(st.state)) for (const source of c.favorites || []) {
       list.push({ text: source, label: source, on: live && st.attributes.source === source,
         tap: () => this.call("media_player.select_source", { source }, { entity_id: id }) });
     }
-    if (live && c.show_shuffle && feat & 32768) list.push({ icon: "mdi:shuffle-variant", label: "Zufallswiedergabe", on: !!a.shuffle,
-      tap: () => this.call("media_player.shuffle_set", { shuffle: !a.shuffle }, { entity_id: id }) });
-    if (live && c.show_repeat && feat & 262144) {
+    if ((live || stable) && c.show_shuffle && (available & 32768)) list.push({ icon: "mdi:shuffle-variant", label: "Zufallswiedergabe", on: live && !!a.shuffle,
+      disabled: !live || !(feat & 32768), tap: () => this.call("media_player.shuffle_set", { shuffle: !a.shuffle }, { entity_id: id }) });
+    if ((live || stable) && c.show_repeat && (available & 262144)) {
       const next = { off: "all", all: "one", one: "off" }[a.repeat] || "all";
-      list.push({ icon: a.repeat === "one" ? "mdi:repeat-once" : "mdi:repeat", label: "Wiederholen", on: !!a.repeat && a.repeat !== "off",
-        tap: () => this.call("media_player.repeat_set", { repeat: next }, { entity_id: id }) });
+      list.push({ icon: a.repeat === "one" ? "mdi:repeat-once" : "mdi:repeat", label: "Wiederholen", on: live && !!a.repeat && a.repeat !== "off",
+        disabled: !live || !(feat & 262144), tap: () => this.call("media_player.repeat_set", { repeat: next }, { entity_id: id }) });
     }
     const box = this._e.extra, chips = box.firstChild, key = list.map((x) => x.text || x.label).join("|");
     this._more = list;
@@ -2488,7 +2508,7 @@ class KachelPlayer extends KachelAudio {
         el.type = "button";
         if (x.icon) el.className = "sq"; else inner.textContent = x.text;
         el.append(inner);
-        el.addEventListener("click", (ev) => { ev.stopPropagation(); this.haptic("light"); this._more[i].tap(); });
+        el.addEventListener("click", (ev) => { ev.stopPropagation(); if (this._more[i]?.disabled) return; this.haptic("light"); this._more[i].tap(); });
         return el;
       });
       chips.replaceChildren(...els.filter((_, i) => !list[i].icon));
@@ -2499,6 +2519,8 @@ class KachelPlayer extends KachelAudio {
       const el = box._els[i];
       if (x.icon) el.firstChild.icon = x.icon;
       el.classList.toggle("on", !!x.on);
+      el.classList.toggle("dim", !!x.disabled);
+      el.disabled = !!x.disabled;
       el.title = x.label;
       el.setAttribute("aria-label", x.label);
       el.setAttribute("aria-pressed", String(!!x.on));
@@ -2512,7 +2534,9 @@ class KachelPlayer extends KachelAudio {
     if (!this._e) return;
     const on = !!a && ["playing", "paused", "buffering"].includes(st.state);
     const ok = on && a.media_duration > 0 && a.media_position != null, live = on && !ok;
-    this._e.seek.hidden = !ok && !live;
+    const stable = !this._card.classList.contains("popup");
+    this._e.seek.hidden = !stable && !ok && !live;
+    this._e.seek.classList.toggle("inactive", !on);
     this._e.seek.classList.toggle("live", live);
     this._e.seek.classList.toggle("run", live && st.state !== "paused");
     if (live) {
@@ -2520,7 +2544,15 @@ class KachelPlayer extends KachelAudio {
       this._e.time.firstChild.textContent = "Live";
       this._e.time.lastChild.textContent = "";
     }
-    if (!ok) return;
+    if (!ok) {
+      if (!live) {
+        this._e.seek.classList.remove("can");
+        this._e.time.firstChild.textContent = "";
+        this._e.time.lastChild.textContent = "";
+        this._e.bar.firstChild.style.transform = "scaleX(0)";
+      }
+      return;
+    }
     this._e.seek.classList.toggle("can", !!((this.attr(this._ids()[0], "supported_features") || 0) & 2));
     const clock = (t) => { const x = Math.floor(t), h = Math.floor(x / 3600), m = Math.floor(x / 60) % 60, p = (v) => String(v).padStart(2, "0");
       return h ? `${h}:${p(m)}:${p(x % 60)}` : `${m}:${p(x % 60)}`; };
