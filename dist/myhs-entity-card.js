@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.135.0";
+const VERSION = "1.136.0";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -4141,8 +4141,41 @@ function myhsRadioArtEntry(q,hass){
   entry.pending=myhsRadioArtQueue.then(run,run).finally(()=>{entry.pending=null;});
   myhsRadioArtQueue=entry.pending.catch(()=>{});return entry;
 }
+// Optional Last.fm fallback through a user-configured HA action. The API key
+// is never present in the browser; cache metadata/URLs only, not image bytes.
+const MYHS_LASTFM_ART_CACHE=new Map();
+function myhsLastFmArtMatches(data,q){
+  const track=data?.track,album=track?.album,artist=typeof track?.artist==="string"?track.artist:track?.artist?.name;
+  if(!track||!album||myhsArtNorm(track.name)!==myhsArtNorm(q.title)||myhsArtNorm(artist)!==myhsArtNorm(q.artist))return {urls:[],link:""};
+  const webLink=v=>typeof v==="string"&&/^https?:\/\/(?:www\.)?last\.fm\/[^\s]+$/i.test(v)?v.replace(/^http:/i,"https:"):"";
+  const link=webLink(album.url)||webLink(track.url);
+  if(!link)return {urls:[],link:""};
+  const sizes={mega:5,extralarge:4,large:3,medium:2,small:1};
+  const images=(Array.isArray(album.image)?album.image:[]).filter(i=>typeof i?.["#text"]==="string").map(i=>({size:sizes[i.size]||0,url:i["#text"].trim().replace(/^http:/i,"https:")}));
+  // Avoid known generic Last.fm placeholder art and non-Last.fm image hosts.
+  const urls=[...new Set(images.filter(i=>/^https:\/\/(?:lastfm\.freetls\.fastly\.net|lastfm-img2\.akamaized\.net|(?:[a-z0-9-]+\.)?last\.fm)\/[^\s]+$/i.test(i.url)&&!/(?:2a96cbd8b46e442fc41c2b86b821562f|default[_-]?album|no[_-]?image)/i.test(i.url)).sort((a,b)=>b.size-a.size).map(i=>i.url))].slice(0,2);
+  return {urls,link:urls.length?link:""};
+}
+function myhsLastFmArtEntry(q,hass){
+  if(!q?.key||!hass?.services?.rest_command?.myhs_cover_lastfm||typeof hass?.callWS!=="function")return null;
+  const key=q.key;let entry=MYHS_LASTFM_ART_CACHE.get(key);
+  if(entry&&(entry.pending||entry.expires>Date.now()))return entry;
+  entry={urls:[],link:"",expires:0,pending:null};MYHS_LASTFM_ART_CACHE.set(key,entry);
+  for(const [k,v] of MYHS_LASTFM_ART_CACHE){if(MYHS_LASTFM_ART_CACHE.size<=100)break;if(!v.pending)MYHS_LASTFM_ART_CACHE.delete(k);}
+  const run=async()=>{
+    const wait=Math.max(0,myhsRadioArtNext-Date.now());if(wait)await new Promise(r=>setTimeout(r,wait));
+    myhsRadioArtNext=Date.now()+1200;
+    try{
+      const result=await hass.callWS({type:"call_service",domain:"rest_command",service:"myhs_cover_lastfm",service_data:{artist:q.artist,title:q.title},return_response:true});
+      const reply=result?.response;
+      if(Number(reply?.status)===200)Object.assign(entry,myhsLastFmArtMatches(typeof reply.content==="string"?JSON.parse(reply.content):reply.content,q));
+    }catch{}finally{entry.expires=Date.now()+(entry.urls.length?86400000:900000);}
+  };
+  entry.pending=myhsRadioArtQueue.then(run,run).finally(()=>{entry.pending=null;});
+  myhsRadioArtQueue=entry.pending.catch(()=>{});return entry;
+}
 class MyhsAudioPlayer extends HTMLElement {
-  static editorDefaults={include_sonos_playlists:true,animate_player:true,discover_sonos:false,volume_step:3,recent_limit:12,show_source_bar:true,cover_volume_gesture:true,radio_cover_lookup:false};
+  static editorDefaults={include_sonos_playlists:true,animate_player:true,discover_sonos:false,volume_step:3,recent_limit:12,show_source_bar:true,cover_volume_gesture:true,radio_cover_lookup:false,lastfm_cover_lookup:false};
   constructor(){
     super();this.attachShadow({mode:"open"});
     this._view="now";this._queue=[];this._queueOpen=false;this._queueEdit=false;this._queueBusy=false;this._queueDrag=null;this._recent=[];this._favs=[];this._sections={radio:[],playlist:[],inputs:[]};this._token=0;this._historyByPlayer=new Map();
@@ -4152,7 +4185,7 @@ class MyhsAudioPlayer extends HTMLElement {
       ha-icon{--mdc-icon-size:24px;width:24px;height:24px;flex:none;display:inline-flex;align-items:center;justify-content:center}
       .shell{position:relative;display:flex;flex-direction:column;height:var(--myhs-audio-available-height,calc(100dvh - 135px));min-height:0;width:100%;min-width:0;overflow:hidden;container-type:size;container-name:myhs-audio-shell}.audio-head{display:flex;align-items:center;gap:10px;flex:0 0 auto;padding:0 0 10px;min-width:0}.audio-middle{display:flex;flex-direction:column;gap:16px;flex:1 1 0;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}.audio-middle::-webkit-scrollbar{display:none}.audio-tail{flex:0 0 auto;min-width:0;padding-top:12px;background:transparent;border:0;box-shadow:none;position:relative;z-index:2}.audio-middle>*{flex-shrink:0}:host([popup-screen]){height:var(--myhs-audio-available-height,100%);min-height:0;--myhs-audio-available-height:100%}
       .round{width:44px;height:44px;min-height:44px;border-radius:50%;padding:0;flex:none}.heading-text{font-size:21px;line-height:1.25;font-weight:650;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.choice{width:100%;background:var(--au-panel);border:0;border-radius:12px;padding:10px;min-width:0}
-      .scroll{display:flex;flex-direction:column;gap:24px;padding-bottom:12px}.section-title{font-size:18px;font-weight:var(--myhs-font-weight-strong,600);margin:0 0 10px}.carousel{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(116px,36vw,154px);gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;padding-bottom:4px}.carousel::-webkit-scrollbar{display:none}.media{scroll-snap-align:start;min-width:0;display:flex;flex-direction:column;gap:7px}.cover{position:relative;width:100%;aspect-ratio:1;background:var(--au-panel);display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:12px}.cover>ha-icon{--mdc-icon-size:42px;width:42px;height:42px;color:var(--au-muted)}.cover img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.cover .play-cover{position:absolute;right:7px;bottom:7px;background:#111c;color:white;z-index:1}.media-name{font-size:16px;font-weight:var(--myhs-font-weight-strong,600);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.media-type,.muted{color:var(--au-muted);font-size:13px;line-height:1.35}.hint{color:var(--au-muted);font-size:13px;line-height:1.45;padding:6px 0}.error{font-size:13px;color:var(--error-color,#e35e68);padding:4px 0}
+      .scroll{display:flex;flex-direction:column;gap:24px;padding-bottom:12px}.section-title{font-size:18px;font-weight:var(--myhs-font-weight-strong,600);margin:0 0 10px}.carousel{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(116px,36vw,154px);gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;padding-bottom:4px}.carousel::-webkit-scrollbar{display:none}.media{scroll-snap-align:start;min-width:0;display:flex;flex-direction:column;gap:7px}.cover{position:relative;width:100%;aspect-ratio:1;background:var(--au-panel);display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:12px}.cover>ha-icon{--mdc-icon-size:42px;width:42px;height:42px;color:var(--au-muted)}.cover img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.cover-credit{position:absolute;z-index:1;right:4px;bottom:4px;padding:2px 5px;border-radius:4px;background:rgba(0,0,0,.75);color:white;font-size:10px;line-height:1.2;text-decoration:none}.cover-credit[hidden]{display:none}.mini .cover-credit{right:1px;bottom:1px;font-size:8px;padding:1px 2px}.cover .play-cover{position:absolute;right:7px;bottom:7px;background:#111c;color:white;z-index:1}.media-name{font-size:16px;font-weight:var(--myhs-font-weight-strong,600);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.media-type,.muted{color:var(--au-muted);font-size:13px;line-height:1.35}.hint{color:var(--au-muted);font-size:13px;line-height:1.45;padding:6px 0}.error{font-size:13px;color:var(--error-color,#e35e68);padding:4px 0}
       .footer{display:flex;flex-direction:column;gap:10px;background:transparent;border:0;box-shadow:none;padding-bottom:max(6px,env(safe-area-inset-bottom))}:host([popup-screen]) .footer{padding-bottom:6px}.mini{display:flex;align-items:center;gap:10px;background:var(--au-panel);border-radius:14px;padding:9px;min-height:64px;width:100%;text-align:left}.mini .cover{width:46px;flex:none;border-radius:8px}.mini .cover>ha-icon{--mdc-icon-size:26px;width:26px;height:26px}.mini .info{display:flex;flex:1;flex-direction:column;text-align:left;background:none;align-items:flex-start;padding:0;overflow:hidden;gap:3px}.mini .info span,.mini .info b{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mini .info b{font-size:16px;line-height:1.2}
       .volume-line{display:flex;background:transparent;border:0;box-shadow:none;align-items:center;justify-content:space-between;gap:var(--myhs-popup-toolbar-gap,8px);min-width:0}.pill{display:flex;align-items:center;justify-content:space-between;gap:4px;background:var(--ha-card-background,var(--card-background-color,var(--au-panel)));height:var(--myhs-popup-toolbar-height,54px);min-height:var(--myhs-popup-toolbar-height,54px);max-height:var(--myhs-popup-toolbar-height,54px);border-radius:var(--myhs-menu-bar-radius,var(--au-control-radius));padding:0 3px;flex:none}.pill button{background:transparent;min-width:44px;height:100%;padding:0;min-height:0;border-radius:inherit}.pill output{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;min-width:36px;text-align:center;line-height:1}.group-pill{border-radius:var(--myhs-menu-bar-radius,var(--au-control-radius));background:var(--ha-card-background,var(--card-background-color,var(--au-panel)));height:var(--myhs-popup-toolbar-height,54px);min-height:var(--myhs-popup-toolbar-height,54px);max-height:var(--myhs-popup-toolbar-height,54px);min-width:var(--myhs-audio-toolbar-width,66px);padding:0 12px;font-weight:600;line-height:1}.group-pill>ha-icon,.pill button>ha-icon{--mdc-icon-size:var(--myhs-popup-toolbar-icon-size,22px);width:var(--mdc-icon-size);height:var(--mdc-icon-size);margin:0;padding:0;display:grid;place-items:center;line-height:1;pointer-events:none}
       .now-body{flex:0 1 auto;justify-content:flex-start;gap:14px;padding:10px 0 0;overflow:hidden;overscroll-behavior:none}
@@ -4215,8 +4248,8 @@ class MyhsAudioPlayer extends HTMLElement {
   static getConfigForm(c={}){const sources=()=>({select:{multiple:true,custom_value:true,options:[]}});return {schema:[
     {name:"entity",selector:{entity:{domain:"media_player"}}},{name:"entities",selector:{entity:{domain:"media_player",multiple:true}}},{name:"discover_sonos",selector:{boolean:{}}},{name:"group_entities",selector:{entity:{domain:"media_player",multiple:true}}},{name:"group_switch",selector:{entity:{domain:["switch","input_boolean"]}}},...(c.group_switch?[{name:"group_switch_invert",selector:{boolean:{}}}]:[]),
     {name:"favorites_sensor",selector:{entity:{domain:"sensor"}}},{name:"radio_sources",selector:sources()},{name:"playlist_sources",selector:sources()},{name:"include_sonos_playlists",selector:{boolean:{}}},{name:"favorites",selector:sources()},
-    {name:"volume_step",selector:{number:{min:1,max:10,step:1,mode:"box",unit_of_measurement:"%"}}},{name:"recent_limit",selector:{number:{min:3,max:24,step:1,mode:"box"}}},{name:"animate_player",selector:{boolean:{}}},{name:"show_source_bar",selector:{boolean:{}}},{name:"cover_volume_gesture",selector:{boolean:{}}},{name:"radio_cover_lookup",selector:{boolean:{}}},{name:"queue_icon",selector:{icon:{}}},{name:"previous_icon",selector:{icon:{}}},{name:"next_icon",selector:{icon:{}}},{name:"shuffle_icon",selector:{icon:{}}},{name:"repeat_icon",selector:{icon:{}}}
-  ],computeLabel:f=>({entity:"Hauptlautsprecher",entities:"Weitere Lautsprecher",discover_sonos:"Sonos automatisch erkennen",group_entities:"Lautsprecher in Gruppierung (optional)",group_switch:"Schalter für Raumlautsprecher verbinden / trennen",group_switch_invert:"Schalterlogik umkehren (Aus = verbunden)",favorites_sensor:"Sonos-Favoritensensor (optional)",radio_sources:"Sonos-Radiofavoriten (exakte Namen, optional)",playlist_sources:"Sonos-Playlistfavoriten (exakte Namen, optional)",include_sonos_playlists:"Sonos-eigene Playlists zusätzlich anzeigen (Standard: an)",favorites:"Priorität der Sonos-Favoriten",volume_step:"Lautstärkeschritte",recent_limit:"Anzahl zuletzt gespielt",animate_player:"Player animiert minimieren",show_source_bar:"Quellenleiste mit Dienstlogo (Standard: an)",cover_volume_gesture:"Lautstärke per Zwei-Finger-Drehgeste über dem Cover (Standard: an)",radio_cover_lookup:"Albumcover online suchen (Radio / fehlende Musikcover; via HA wenn eingerichtet, sonst Browser; Standard: aus)",queue_icon:"Icon Wiedergabeliste",previous_icon:"Icon vorheriger Titel",next_icon:"Icon nächster Titel",shuffle_icon:"Icon Zufallswiedergabe",repeat_icon:"Icon Wiederholung"})[f.name]||f.name};}
+    {name:"volume_step",selector:{number:{min:1,max:10,step:1,mode:"box",unit_of_measurement:"%"}}},{name:"recent_limit",selector:{number:{min:3,max:24,step:1,mode:"box"}}},{name:"animate_player",selector:{boolean:{}}},{name:"show_source_bar",selector:{boolean:{}}},{name:"cover_volume_gesture",selector:{boolean:{}}},{name:"radio_cover_lookup",selector:{boolean:{}}},...(c.radio_cover_lookup?[{name:"lastfm_cover_lookup",selector:{boolean:{}}}]:[]),{name:"queue_icon",selector:{icon:{}}},{name:"previous_icon",selector:{icon:{}}},{name:"next_icon",selector:{icon:{}}},{name:"shuffle_icon",selector:{icon:{}}},{name:"repeat_icon",selector:{icon:{}}}
+  ],computeLabel:f=>({entity:"Hauptlautsprecher",entities:"Weitere Lautsprecher",discover_sonos:"Sonos automatisch erkennen",group_entities:"Lautsprecher in Gruppierung (optional)",group_switch:"Schalter für Raumlautsprecher verbinden / trennen",group_switch_invert:"Schalterlogik umkehren (Aus = verbunden)",favorites_sensor:"Sonos-Favoritensensor (optional)",radio_sources:"Sonos-Radiofavoriten (exakte Namen, optional)",playlist_sources:"Sonos-Playlistfavoriten (exakte Namen, optional)",include_sonos_playlists:"Sonos-eigene Playlists zusätzlich anzeigen (Standard: an)",favorites:"Priorität der Sonos-Favoriten",volume_step:"Lautstärkeschritte",recent_limit:"Anzahl zuletzt gespielt",animate_player:"Player animiert minimieren",show_source_bar:"Quellenleiste mit Dienstlogo (Standard: an)",cover_volume_gesture:"Lautstärke per Zwei-Finger-Drehgeste über dem Cover (Standard: an)",radio_cover_lookup:"Albumcover online suchen (Radio / fehlende Musikcover; via HA wenn eingerichtet, sonst Browser; Standard: aus)",lastfm_cover_lookup:"Last.fm als zusätzliche Coverquelle (HA-REST-Befehl erforderlich; Standard: aus)",queue_icon:"Icon Wiedergabeliste",previous_icon:"Icon vorheriger Titel",next_icon:"Icon nächster Titel",shuffle_icon:"Icon Zufallswiedergabe",repeat_icon:"Icon Wiederholung"})[f.name]||f.name};}
   getGridOptions(){return {columns:12,rows:"auto",min_columns:6};}getCardSize(){return 9;}
   setConfig(c){if(!c.entity&&!c.entities?.length&&!c.discover_sonos)throw Error("MYHS Audio: Lautsprecher auswählen oder Sonos-Erkennung aktivieren");this._cancelCoverVolume();this._c={...c};this._selected=c.entity||null;this._view="now";this._groupOpen=false;this._queueOpen=false;this._queueEdit=false;this._queueBusy=false;this._queueDrag=null;this._queueToken=(this._queueToken||0)+1;this._rootKey=null;this._favs=[];this._recent=[];this._sections={radio:[],playlist:[],inputs:[]};this._token++;this._signature=null;this._render();}
   set hass(h){this._h=h;if(!this._c)return;const ids=this._ids();if(!this._selected||!ids.includes(this._selected))this._selected=ids.find(i=>h.states[i]?.state==="playing")||ids[0];const watch=[...new Set([...ids,...this._groupDisplayIds(),this._coordinator(),this._c.group_switch].filter(Boolean))];const sig=JSON.stringify([this._selected,this._sensorItems(),...watch.map(i=>[i,h.states[i]?.state,h.states[i]?.attributes])]);if(sig!==this._signature){this._signature=sig;if(this._rootKey===this._selected)this._sections=this._buildSections();const a=this.shadowRoot.activeElement;if(a?.tagName==="INPUT")this._updateOutputs();else this._render();}if(this._selected&&this._rootKey!==this._selected)this._loadRoot();}
@@ -4312,15 +4345,18 @@ class MyhsAudioPlayer extends HTMLElement {
   _make(tag,cls="",value){const e=document.createElement(tag);if(cls)e.className=cls;if(value!==undefined)e.textContent=String(value);return e;}
   _icon(icon){const n=this._make("ha-icon"),overrides={"mdi:playlist-play":this._c?.queue_icon,"mdi:skip-previous":this._c?.previous_icon,"mdi:skip-next":this._c?.next_icon,"mdi:shuffle":this._c?.shuffle_icon,"mdi:repeat":this._c?.repeat_icon},local={"mdi:playlist-play":"local:playlist-3","mdi:speaker-multiple":"local:speakers","mdi:check-circle-outline":"local:check-circle-2","mdi:plus-circle-outline":"local:add-1"},hasLocal=!!(window.customIcons?.local||window.customIconsets?.local);n.setAttribute("icon",overrides[icon]||((hasLocal&&local[icon])||preferredMyhsIcon(icon)));return n;}
   _button(icon,label,fn,cls="",disabled=false){const b=this._make("button",cls);b.type="button";b.setAttribute("aria-label",label);b.title=label;b.disabled=disabled;if(icon)b.append(this._icon(icon));b.addEventListener("click",e=>{e.stopPropagation();if(!b.disabled)fn?.();});return b;}
-  _art(url,icon="mdi:music-note",fallback=[],eager=false){
+  _art(url,icon="mdi:music-note",fallback=[],eager=false,options={}){
     const d=this._make("div","cover");d.append(this._icon(icon));
     const failed=this._artFailures||(this._artFailures=new Map()),now=Date.now();
     const urls=[...new Set([url,...fallback].filter(myhsArtUrl))].filter(v=>(failed.get(v)||0)<=now);
     if(urls.length){
       const img=this._make("img");img.alt="";img.loading=eager?"eager":"lazy";img.referrerPolicy="no-referrer";let n=0;
-      const show=()=>{const v=urls[n];img.src=v.startsWith("/")&&this._h?.hassUrl?this._h.hassUrl(v):v;};
-      img.addEventListener("error",()=>{failed.set(urls[n],Date.now()+60000);while(failed.size>100)failed.delete(failed.keys().next().value);if(++n<urls.length)show();else img.remove();});
-      d.append(img);show();
+      const credit=options.links&&urls.some(v=>options.links[v])?this._make("a","cover-credit","Last.fm"):null;
+      if(credit){credit.hidden=true;credit.target="_blank";credit.rel="noopener noreferrer";credit.setAttribute("aria-label","Coverquelle: Last.fm");credit.addEventListener("click",e=>e.stopPropagation());}
+      const show=()=>{const v=urls[n];if(credit){credit.hidden=true;credit.href=options.links[v]||"";}img.src=v.startsWith("/")&&this._h?.hassUrl?this._h.hassUrl(v):v;};
+      img.addEventListener("load",()=>{if(credit)credit.hidden=!options.links[urls[n]];});
+      img.addEventListener("error",()=>{const v=urls[n];if(!v)return;failed.set(v,Date.now()+(options.catalogUrls?.includes(v)?900000:60000));while(failed.size>100)failed.delete(failed.keys().next().value);if(++n<urls.length)show();else{img.remove();if(credit)credit.hidden=true;}options.onError?.(v);});
+      d.append(img);if(credit)d.append(credit);show();
     }
     return d;
   }
@@ -4340,22 +4376,35 @@ class MyhsAudioPlayer extends HTMLElement {
       if(!names.includes(normStation(fav.title)))continue;
       station.push(...[fav.thumbnail,fav.artwork,fav.image_url,fav.album_art_uri].filter(myhsArtUrl));
     }
-    // A real track-specific image from Sonos wins. If Sonos only exposes its
-    // generic entity picture (often the station logo), the optional lookup can improve it.
-    let online=[];
-    if(this._c?.radio_cover_lookup===true&&radio.key&&!native.length&&(radio.radio||!ordinary.length)&&["playing","paused","buffering"].includes(this._state(this._coordinator())?.state||this._state()?.state)){
-      const entry=myhsRadioArtEntry(radio,this._h);online=entry?.urls||[];
-      if(entry?.pending&&this._radioArtPending!==entry.pending){
-        this._radioArtPending=entry.pending;
-        const key=radio.key;
+    // A real track-specific image from Sonos wins. When it cannot be loaded,
+    // continue through MusicBrainz and (only if exhausted) optional Last.fm.
+    const available=v=>(this._artFailures?.get(v)||0)<=Date.now();
+    const links={};let online=[],lastfm=[];
+    if(this._c?.radio_cover_lookup===true&&radio.key&&!native.some(available)&&(radio.radio||!ordinary.some(available))&&["playing","paused","buffering"].includes(this._state(this._coordinator())?.state||this._state()?.state)){
+      const watch=(entry,field,isLastFm=false)=>{
+        if(!entry?.pending||this[field]===entry.pending)return;
+        this[field]=entry.pending;const key=radio.key;
         entry.pending.then(()=>{
-          if(this._c?.radio_cover_lookup===true&&myhsRadioTrack(this._currentMediaAttrs())?.key===key&&this.isConnected&&!this._queueOpen&&!this._groupOpen)this._render();
+          if(this._c?.radio_cover_lookup===true&&(!isLastFm||this._c?.lastfm_cover_lookup===true)&&myhsRadioTrack(this._currentMediaAttrs())?.key===key&&this.isConnected&&!this._queueOpen&&!this._groupOpen)this._render();
         });
+      };
+      const entry=myhsRadioArtEntry(radio,this._h);online=entry?.urls||[];watch(entry,"_radioArtPending");
+      if(!entry?.pending&&!online.some(available)&&this._c?.lastfm_cover_lookup===true){
+        const extra=myhsLastFmArtEntry(radio,this._h);lastfm=extra?.urls||[];watch(extra,"_lastFmArtPending",true);
+        if(extra?.link)for(const url of lastfm)links[url]=extra.link;
       }
     }
-    return {radio:radio.radio,urls:[...native,...online,...ordinary,...(radio.radio?station:[])]};
+    return {radio:radio.radio,urls:[...native,...online,...lastfm,...ordinary,...(radio.radio?station:[])],links,catalogUrls:[...online,...lastfm]};
   }
-  _currentArt(){const {radio,urls}=this._radioArtCandidates(this._currentMediaAttrs());return this._art(urls[0],radio?"mdi:radio-tower":"mdi:music-note",urls.slice(1),true);}
+  _currentArt(){
+    const attrs=this._currentMediaAttrs(),key=myhsRadioTrack(attrs)?.key,{radio,urls,links,catalogUrls}=this._radioArtCandidates(attrs);
+    return this._art(urls[0],radio?"mdi:radio-tower":"mdi:music-note",urls.slice(1),true,{links,catalogUrls,onError:()=>{
+      if(!key||this._c?.radio_cover_lookup!==true||myhsRadioTrack(this._currentMediaAttrs())?.key!==key||this._queueOpen||this._groupOpen)return;
+      const next=this._radioArtCandidates(this._currentMediaAttrs());
+      // A cached fallback can become eligible immediately when the last prior image fails.
+      if(this.isConnected&&next.urls.some(v=>!urls.includes(v)&&(this._artFailures?.get(v)||0)<=Date.now()))this._render();
+    }});
+  }
   _browseCall(item={}){return this._h.callWS({type:"media_player/browse_media",entity_id:this._selected,...(item.media_content_id!==undefined?{media_content_id:item.media_content_id,media_content_type:item.media_content_type}: {})});}
   _duration(){const a=this._attrs(),d=Number(a.media_duration);return Number.isFinite(d)&&d>0&&!/^(radio|channel|station|live|broadcast)$/i.test(String(a.media_content_type||""))?d:0;}
   _position(){const a=this._attrs(),p=Math.max(0,Number(a.media_position)||0),dt=this._playing()&&a.media_position_updated_at?Math.max(0,(Date.now()-Date.parse(a.media_position_updated_at))/1000):0;return Math.min(this._duration()||Infinity,p+(Number.isFinite(dt)?dt:0));}
