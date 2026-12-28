@@ -166,7 +166,7 @@ buttons:
 
 ## MYHS Audio Player (1.114.0)
 
-Ab 1.119.0 verwenden die Tasten zum Minimieren und zur Wiedergabeliste die skalierte Geometrie des MYHS-Popup-Headers (40 × 48 bzw. 48 × 48 bei 430 px Bildschirmbreite). Im Pop-up wird der obere Abstand automatisch angepasst.
+Ab 1.120.0 passen Minimieren und Wiedergabeliste zur MYHS-Licht-/Klima-Bedienleiste: 66 × 54 px, 12 px Radius, zentrierte 22-px-Icons und 10 px zusätzlicher oberer Abstand im Pop-up.
 
 Der Player ersetzt eine separate Sonos-Dashboard-Karte, nicht die Home-Assistant-Sonos-Integration. Die Karte startet in der Wiedergabeansicht. Der Pfeil minimiert den Player animiert; nur die Übersicht mit **Zuletzt gespielt, Radio, Playlists und Inputs** scrollt. Mini-Player, Gruppierung und Lautstärke bleiben unten sichtbar.
 

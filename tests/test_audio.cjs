@@ -42,17 +42,13 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  assert(C.getConfigForm().schema.some(x=>x.name==="favorites_sensor"));
  assert(C.getConfigForm().schema.some(x=>x.name==="animate_player"));
  assert(C.getConfigForm().schema.some(x=>x.name==="shuffle_icon"));
- // The player header shares the MYHS popup header scale and screen position.
- assert.equal(card._headerTopOffset(430,0,18),44);
- assert.equal(card._headerTopOffset(430,0,120),0);
- assert.equal(card._headerTopOffset(375,0,18),62*375/430-18);
- assert.equal(card._headerTopOffset(430,40,58),4);
- assert.equal(card._headerTopOffset(430,80,98),0);
- assert.match(card.shadowRoot.innerHTML,/\.now-head\{--au-header-unit:calc\(min\(100vw,430px\) \/ 430\)/);
- assert.match(card.shadowRoot.innerHTML,/\.now-head \.round\{[^}]*width:calc\(48 \* var\(--au-header-unit\)\);height:calc\(48 \* var\(--au-header-unit\)\)/);
- assert.match(card.shadowRoot.innerHTML,/\.now-head \.round:first-child\{width:calc\(40 \* var\(--au-header-unit\)\);margin-left:calc\(-6 \* var\(--au-header-unit\)\)/);
- assert.match(card.shadowRoot.innerHTML,/\.now-head \.round>ha-icon\{[^}]*place-items:center/);
- const src=card.shadowRoot.innerHTML;assert.match(src,/\.now-head \.round\{[^}]*border-radius:var\(--au-control-radius\)/);assert.match(src,/\.pill\{[^}]*border-radius:var\(--au-control-radius\)/);assert.match(src,/\.group-pill\{border-radius:var\(--au-control-radius\)/);assert.match(src,/\.transport \.big\{[^}]*border-radius:50%/);assert.match(src,/\.round\{[^}]*border-radius:50%/);assert.match(src,/\.transport \.active\{color:var\(--au-timeline\)\}/);assert.match(src,/--au-timeline:var\(--myhs-audio-progress-color,#00cde7\)/);assert.match(src,/\.transport \.round\{background:transparent!important;border:0/);assert.match(src,/\.transport \.big\{[^}]*border:0/);assert.match(src,/animation:myhs-player-live 3.2s ease-in-out infinite alternate/);assert.match(src,/\.audio-tail\{[^}]*background:transparent/);assert.match(src,/\.queue-panel,\.group-panel\{[^}]*background:transparent/);
+ // Same control-row geometry as the existing MYHS light toolbar, not the title header.
+ assert.match(card.shadowRoot.innerHTML,/:host\(\[popup-screen\]\) \.now-head\{padding-top:var\(--myhs-audio-toolbar-top-gap,10px\)/);
+ assert.match(card.shadowRoot.innerHTML,/\.now-head \.round\{[^}]*width:var\(--myhs-audio-toolbar-width,66px\);height:var\(--myhs-popup-toolbar-height,54px\);min-height:var\(--myhs-popup-toolbar-height,54px\)/);
+ assert.match(card.shadowRoot.innerHTML,/\.now-head \.round\{[^}]*padding:0;margin:0;flex:0 0 auto;display:grid;place-items:center/);
+ assert.match(card.shadowRoot.innerHTML,/\.now-head \.round>ha-icon\{[^}]*--mdc-icon-size:var\(--myhs-popup-toolbar-icon-size,22px\)/);
+ assert.doesNotMatch(card.shadowRoot.innerHTML,/\.now-head \.round:first-child/);
+ const src=card.shadowRoot.innerHTML;assert.match(src,/\.now-head \.round\{[^}]*border-radius:var\(--myhs-menu-bar-radius,12px\)/);assert.match(src,/\.pill\{[^}]*border-radius:var\(--au-control-radius\)/);assert.match(src,/\.group-pill\{border-radius:var\(--au-control-radius\)/);assert.match(src,/\.transport \.big\{[^}]*border-radius:50%/);assert.match(src,/\.round\{[^}]*border-radius:50%/);assert.match(src,/\.transport \.active\{color:var\(--au-timeline\)\}/);assert.match(src,/--au-timeline:var\(--myhs-audio-progress-color,#00cde7\)/);assert.match(src,/\.transport \.round\{background:transparent!important;border:0/);assert.match(src,/\.transport \.big\{[^}]*border:0/);assert.match(src,/animation:myhs-player-live 3.2s ease-in-out infinite alternate/);assert.match(src,/\.audio-tail\{[^}]*background:transparent/);assert.match(src,/\.queue-panel,\.group-panel\{[^}]*background:transparent/);
  sandbox.window.customIcons={local:{}};
  assert.equal(card._icon("mdi:playlist-play").attributes.icon,"local:playlist-3");card._c.queue_icon="local:playlist-4";assert.equal(card._icon("mdi:playlist-play").attributes.icon,"local:playlist-4");delete card._c.queue_icon;
  assert.equal(card._icon("mdi:speaker-multiple").attributes.icon,"local:speakers");

@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.120.0
+
+- Audio: Minimieren und Wiedergabeliste an die rechteckige Licht-/Klima-Bedienleiste unterhalb des Titels angepasst (66 × 54 px). Beide Tasten gleich breit, bündig zum Kartenrand, zentriert, 10 px zusätzlicher Abstand oben im Audio-Pop-up. Entfernt die abgeschnittene linke Taste aus 1.119.0.
+
 ## 1.119.0
 
 - Audioplayer: obere Minimieren- und Warteschlangen-Tasten an die MYHS-Popup-Kopfzeile angepasst. Gemeinsame proportionale Tasten- und Iconmaße, zentrierte Symbole sowie automatischer oberer Abstand im Pop-up. Alle Wiedergabefunktionen bleiben unverändert.
