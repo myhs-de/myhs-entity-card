@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.122.0
+
+- Überschriftenkarte: antippbare Überschriften bleiben auch beim Antippen, Hover und Fokus ohne Unterstreichung; Navigationspfeil und sichtbarer Tastaturfokus bleiben erhalten.
+
 ## 1.121.0
 
 - Überschriftenkarte: relative Pop-up-Links und externe HTTP(S)-URLs inklusive Editor, damit bestehende native Überschriften vollständig migrierbar sind. Externe Links öffnen in einem neuen Tab.

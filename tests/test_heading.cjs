@@ -23,6 +23,9 @@ c.setConfig({heading:'Custom first',placement:'first',top_spacing:9});assert.equ
 c.setConfig({heading:'Clamp',bottom_spacing:-30});assert.equal(c.style.values['--mh-bottom-adjust'],'-6px');
 c.setConfig({heading:'Positive',bottom_spacing:10});assert.equal(c.style.values['--mh-bottom'],'10px');assert.equal(c.style.values['--mh-bottom-adjust'],'0px');
 c.setConfig({heading:'<b>Alle</b>',navigation_path:'//example.com'});assert.equal(c._heading.children[0].tagName,'SPAN');assert.equal(c._heading.children[0].children[0].textContent,'<b>Alle</b>');
+assert.match(c.shadowRoot.innerHTML,/a\.label:is\(:link,:visited,:hover,:active,:focus\),a\.label \.text \{text-decoration:none;\}/);
+assert.doesNotMatch(c.shadowRoot.innerHTML,/a\.label:hover \.text \{text-decoration:underline/);
+assert.match(c.shadowRoot.innerHTML,/a\.label:focus-visible \{outline:2px solid currentColor/);
 c.setConfig({heading:'Alle',navigation_path:'/dashboard/rooms',icon:'local:star'});assert.equal(c._heading.children[0].tagName,'A');assert.equal(c._heading.children[0].href,'/dashboard/rooms');assert.equal(c._heading.children[0].children.at(-1).className,'chevron');
 c.setConfig({heading:'Alle',navigation_path:'/dashboard/rooms',tap_action:{action:'none'}});assert.equal(c._heading.children[0].tagName,'SPAN');
 c.setConfig({heading:'Alle',tap_action:{action:'navigate',navigation_path:'/dashboard/rooms'}});assert.equal(c._heading.children[0].tagName,'A');
