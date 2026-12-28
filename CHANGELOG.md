@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.125.0
+
+- Audio: Gruppierungs- und Lautstärkebedienelemente unten auf die gemeinsame Toolbar-Geometrie (54 px Höhe, 22 px Icons, Kartenhintergrund und Radius) vereinheitlicht. Die Lautstärkepille bleibt zusammenhängend; die große Play-/Pause-Taste bleibt rund.
+
 ## 1.124.0
 
 - Audio: Quellenleiste zwischen Minimieren und Warteschlange in MYHS-Toolbar-Größe, mit breitem Dienstlogo und direkter App-Verknüpfung für Spotify / Apple Music. Radio.de als Standard; Radioplayer, iHeartRadio und SiriusXM nach Dienstkennung, aktuellem Sender oder Länderflagge; AirPlay, TV und Line-in separat. Optional im visuellen Editor deaktivierbar.
