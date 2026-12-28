@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.131.0";
+const VERSION = "1.132.0";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -4477,10 +4477,18 @@ const MYHS_LIGHT_COLOUR_CSS = `
   }
   .light-colour-panel[data-roomy]:not([data-single-mode]) .colour-modes{grid-row:1;grid-column:1;gap:var(--colour-gap)}
   .light-colour-panel[data-roomy]:not([data-single-mode]) .colour-mode{
-    flex-direction:column;gap:8px;padding:12px 8px;background:var(--colour-surface);border-radius:var(--colour-radius);min-height:0;
+    position:relative;box-sizing:border-box;overflow:hidden;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:0;background:var(--colour-surface);border-radius:var(--colour-radius);min-height:0;
   }
   .light-colour-panel[data-roomy]:not([data-single-mode]) .colour-mode[aria-pressed="true"]{background:color-mix(in srgb,var(--colour-accent) 17%,var(--myhs-popup-selected-neutral,rgba(255,255,255,.16)))}
-  .light-colour-panel[data-roomy]:not([data-single-mode]) .colour-mode ha-icon{display:block;width:var(--myhs-colour-scene-icon,32px);height:var(--myhs-colour-scene-icon,32px);--mdc-icon-size:var(--myhs-colour-scene-icon,32px);flex:none}
+  /* Use the actual scene's icon and text centre positions, independently of native button line boxes. */
+  .light-colour-panel[data-roomy]:not([data-single-mode]) .colour-mode ha-icon{
+    position:absolute;display:flex;align-items:center;justify-content:center;left:50%;top:calc(50% + var(--myhs-colour-scene-icon-offset,-14.5px));transform:translate(-50%,-50%);
+    margin:0;width:var(--myhs-colour-scene-icon-box-width,var(--myhs-colour-scene-icon,32px));height:var(--myhs-colour-scene-icon-box-height,36px);--mdc-icon-size:var(--myhs-colour-scene-icon,32px);flex:none;
+  }
+  .light-colour-panel[data-roomy]:not([data-single-mode]) .colour-mode-label{
+    position:absolute;left:50%;top:calc(50% + var(--myhs-colour-scene-label-offset,22px));transform:translate(-50%,-50%);margin:0;padding:0;max-width:calc(100% - 16px);
+    font-size:var(--myhs-colour-scene-font-size,var(--myhs-popup-scene-font-size,16px));font-weight:var(--myhs-colour-scene-font-weight,600);line-height:var(--myhs-colour-scene-line-height,21px);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
   .light-colour-panel[data-roomy]:not([data-single-mode]) .colour-palette{
     display:grid;grid-row:2;grid-column:1;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px;
     min-height:0;min-width:0;padding:12px;background:var(--colour-surface);border-radius:var(--colour-radius);box-sizing:border-box;overflow:hidden;
@@ -4617,10 +4625,31 @@ class MyhsPopupToolbar extends HTMLElement {
       const panel=this._colourPanel;
       if(cs.borderRadius)panel.style.setProperty("--myhs-colour-scene-radius",cs.borderRadius);
       if(!tile.classList?.contains("on")&&cs.backgroundColor&&cs.backgroundColor!=="transparent"&&cs.backgroundColor!=="rgba(0, 0, 0, 0)")panel.style.setProperty("--myhs-colour-scene-surface",cs.backgroundColor);
-      const label=this._findColourNodes(tile,n=>n.localName==="span"&&n.parentNode?.classList?.contains("in"))[0];
-      if(label){const ls=getComputedStyle(label);if(ls.fontSize)panel.style.setProperty("--myhs-colour-scene-font-size",ls.fontSize);}
-      const icon=this._findColourNodes(tile,n=>n.localName==="ha-icon")[0],is=icon?getComputedStyle(icon):null;
-      if(is?.getPropertyValue("--mdc-icon-size").trim())panel.style.setProperty("--myhs-colour-scene-icon",is.getPropertyValue("--mdc-icon-size").trim());
+      // Prefer a scene with a one-line label: both colour-mode names fit on one line.
+      // Measure the centres relative to the tile centre, so a change of viewport or
+      // explicit scene height does not introduce an offset from button defaults.
+      const candidates=[tile,...cards.filter(n=>n!==tile)].map(card=>{
+        const content=this._findColourNodes(card,n=>n.classList?.contains("in"))[0];
+        const label=content?this._findColourNodes(content,n=>n.localName==="span")[0]:null;
+        const icon=content?this._findColourNodes(content,n=>n.localName==="ha-icon")[0]:null;
+        const tr=card.getBoundingClientRect(),lr=label?.getBoundingClientRect?.(),ir=icon?.getBoundingClientRect?.();
+        const ls=label?getComputedStyle(label):null,is=icon?getComputedStyle(icon):null;
+        return {tr,lr,ir,ls,is};
+      }).filter(c=>c.lr?.height>0&&c.ir?.height>0);
+      const aligned=candidates.find(c=>c.lr.height<=(parseFloat(c.ls?.lineHeight)||21)*1.3);
+      if(aligned){
+        const {tr,lr,ir,ls,is}=aligned,centre=tr.top+tr.height/2;
+        for(const [key,value] of Object.entries({
+          "--myhs-colour-scene-icon-offset":(ir.top+ir.height/2-centre)+"px",
+          "--myhs-colour-scene-label-offset":(lr.top+lr.height/2-centre)+"px",
+          "--myhs-colour-scene-icon-box-width":ir.width+"px",
+          "--myhs-colour-scene-icon-box-height":ir.height+"px",
+          "--myhs-colour-scene-font-size":ls?.fontSize,
+          "--myhs-colour-scene-font-weight":ls?.fontWeight,
+          "--myhs-colour-scene-line-height":ls?.lineHeight,
+          "--myhs-colour-scene-icon":is?.getPropertyValue("--mdc-icon-size").trim()
+        }))if(value)panel.style.setProperty(key,value);
+      }
     }
     return result;
   }
@@ -4677,7 +4706,7 @@ class MyhsPopupToolbar extends HTMLElement {
     this._colourResize?.disconnect();this._colourResize=null;
     if(this._colourOverlay){this._colourPanelHome.append(this._colourPanel);this._colourOverlay.host.remove();this._colourOverlay=null;}
     if(this._colourPanel){for(const key of ["data-reserved","data-compact","data-roomy","data-single-mode"])this._colourPanel.removeAttribute(key);
-      for(const key of ["--myhs-colour-tile-top","--myhs-colour-scene-height","--myhs-colour-grid-gap","--myhs-colour-scene-radius","--myhs-colour-scene-surface","--myhs-colour-scene-font-size","--myhs-colour-scene-icon"])this._colourPanel.style.removeProperty(key);}
+      for(const key of ["--myhs-colour-tile-top","--myhs-colour-scene-height","--myhs-colour-grid-gap","--myhs-colour-scene-radius","--myhs-colour-scene-surface","--myhs-colour-scene-font-size","--myhs-colour-scene-icon","--myhs-colour-scene-icon-offset","--myhs-colour-scene-label-offset","--myhs-colour-scene-icon-box-width","--myhs-colour-scene-icon-box-height","--myhs-colour-scene-font-weight","--myhs-colour-scene-line-height"])this._colourPanel.style.removeProperty(key);}
     for(const {props,child,aria,inert} of this._colourHidden||[]){for(const [key,{value,priority}] of Object.entries(props)){if(value)child.style.setProperty(key,value,priority);else child.style.removeProperty(key);}child.inert=!!inert;if(aria==null)child.removeAttribute("aria-hidden");else child.setAttribute("aria-hidden",aria);}
     this._colourHidden=[];
   }
