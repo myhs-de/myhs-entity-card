@@ -211,7 +211,12 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  assert(!C.getConfigForm({show_search:false}).schema.some(x=>x.name==="spotifyplus_entity"));
  // Radio search remains restricted to Sonos favorites and works without SpotifyPlus.
  card._openSearch();assert.equal(card._searchTab,"radio");assert(card._searchPanel);const searchInput=card._searchInput;
- card._searchChange("RADIO");assert.equal(card._searchResultsEl.children.filter(x=>x.className==="search-result").length,1);
+ assert.equal(card._searchClear.hidden,true);
+ searchInput.value="RADIO";searchInput.oninput();assert.equal(card._searchResultsEl.children.filter(x=>x.className==="search-result").length,1);
+ assert.equal(card._searchClear.hidden,false);card._searchClear.onclick({stopPropagation(){}});assert.equal(searchInput.value,"");assert.equal(card._searchQuery,"");assert.equal(card._searchClear.hidden,true);
+ assert.match(card.shadowRoot.innerHTML,/\.search-field input\[type=search\]\{[^}]*-webkit-appearance:none[^}]*border:0!important[^}]*outline:none!important[^}]*box-shadow:none!important/);
+ assert.match(card.shadowRoot.innerHTML,/\.search-field:focus-within\{[^}]*outline:0;box-shadow:none/);
+ assert.match(card.shadowRoot.innerHTML,/\.search-tabs button\[aria-pressed=true\],\.search-kinds button\[aria-pressed=true\]\{[^}]*box-shadow:none/);
  card._render();assert.equal(card._searchInput,searchInput);
  card._closeSearch();assert.equal(card._searchOpen,false);
  await card._step(id,5);assert.equal(calls.at(-1)[2].volume_level,1);await card._step(b,-5);assert.equal(calls.at(-1)[2].volume_level,0);

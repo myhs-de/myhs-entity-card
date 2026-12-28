@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.147.0
+
+- Audio-Suche: nativen Suchfeldrand, Fokusrahmen und Filter-Unterstrich entfernt. Theme-gerechte Fokusflächen und ein dezenter Löschen-Button statt nativer Suchfeld-Dekoration; Aufbau, Filter, Suchdienste und direkte Sonos-Wiedergabe bleiben unverändert.
+
 ## 1.146.0
 
 - Audio Player: frei sortierbare Quellenbereiche (Zuletzt gespielt, Radio, Playlists), Inputs bleiben zuletzt. Fester Suchbutton in der Quellenansicht, Radio-Favoritensuche und optional SpotifyPlus-Katalogsuche (Titel, Alben, öffentliche und eigene Playlists).
