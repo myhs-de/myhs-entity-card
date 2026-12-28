@@ -17,7 +17,47 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
 (async()=>{
  card.setConfig({entity:id,discover_sonos:true,start_view:"home",playlist_sources:["Meine Sammlung"],volume_step:5});card.hass=h;await new Promise(r=>setTimeout(r,0));
  assert.equal(card._view,"now");assert.equal(card._ids().length,2);
- assert.equal(card._el.children[0].className,"audio-head now-head");assert.equal(card._el.children[0].children.length,2);assert.equal(card._el.children[0].children[1].attributes["aria-label"],"Wiedergabeliste");assert.match(card._el.children[1].className,/audio-middle/);assert.equal(card._el.children[2].className,"audio-tail");
+ assert.equal(card._el.children[0].className,"audio-head now-head");assert.equal(card._el.children[0].children.length,3);assert.equal(card._el.children[0].children[1].className,"source-bar");assert.equal(card._el.children[0].children[2].attributes["aria-label"],"Wiedergabeliste");assert.match(card._el.children[1].className,/audio-middle/);assert.equal(card._el.children[2].className,"audio-tail");
+ // Source classification does not inspect unrelated source_list entries.
+ const initialState=h.states[id];
+ const sourceCases=[
+   [{media_content_id:"x-rincon-mp3radio:http://example.test/stream",media_channel:"Ö3",media_content_type:"music"},"radio_de"],
+   [{media_content_id:"x-sonosapi-stream:x?sid=269",media_channel:"Fresh"},"radio_de"],
+   [{media_content_id:"x-sonosapi-stream:x?sid=232"},"radioplayer"],
+   [{media_content_id:"x-sonosapi-stream:x?sid=6"},"iheart"],
+   [{media_content_id:"x-sonosapi-stream:x?sid=37"},"siriusxm"],
+   [{media_content_id:"x-sonosapi-stream:x?sid=204",media_channel:"Radio"},"apple_music"],
+   [{media_content_id:"x-sonos-http:x?sid=9",media_content_type:"music"},"spotify"],
+   [{media_content_id:"x-sonos-vli:RINCON_0,spotify:track:abc"},"spotify"],
+   [{media_content_id:"x-sonos-vli:RINCON_0,airplay:",media_content_type:"music"},"airplay"],
+   [{source:"AirPlay",media_content_id:"x-rincon-stream:RINCON_0"},"airplay"],
+   [{source:"TV",media_content_id:"x-sonos-htastream:x"},"tv"],
+   [{media_content_id:"x-rincon-stream:RINCON_0"},"line_in"],
+   [{media_channel:"🇮🇹 Radio Roma",media_content_type:"music"},"radioplayer"],
+   [{media_channel:"W🇺🇸 SiriusXM Hits 1",media_content_type:"music"},"siriusxm"],
+   [{media_channel:"W🇺🇸 100.3 WNIC",media_content_type:"music"},"iheart"],
+   [{media_channel:"100.3 WNIC",source_list:["W🇺🇸 100.3 WNIC","🇮🇹 Radio"]},"iheart"],
+   [{media_channel:"🇩🇪 Radio Beispiel",media_content_id:"x-sonosapi-hls:x"},"radio_de"],
+   [{media_channel:"Radio Italia Trend",media_content_id:"x-rincon-mp3radio:x"},"radioplayer"],
+   [{media_content_id:"x-rincon-mp3radio:x",media_channel:"Apple Music Hits"},"apple_music"],
+   [{media_title:"Ein Song",media_content_type:"music",source_list:["W🇺🇸 100.3 WNIC","Radio Italia","Apple Music Hits"]},"sonos"]
+ ];
+ for(const [a,expected] of sourceCases){
+   h.states[id]={state:"playing",attributes:{...a,group_members:[id,b]}};
+   assert.equal(card._sourceBrand(),expected,JSON.stringify(a));
+   const bar=card._sourceBar();assert.equal(bar.dataset.source,expected);
+   if(expected==="spotify"||expected==="apple_music"){assert.equal(bar.tagName,"A");assert.equal(bar.attributes.href,expected==="spotify"?"spotify://":"music://");}
+   else assert.equal(bar.tagName,"DIV");
+ }
+ h.states[id]={state:"playing",attributes:{group_members:[b,id]}};
+ const bState=h.states[b];h.states[b]={state:"playing",attributes:{media_content_id:"x-sonos-vli:RINCON_0,airplay:"}};
+ assert.equal(card._sourceBrand(),"airplay");h.states[b]=bState;
+ h.states[id]={state:"idle",attributes:{media_channel:"🇮🇹 Radio Roma"}};assert.equal(card._sourceBrand(),"unknown");
+ h.states[id]=initialState;
+ card._c.show_source_bar=false;assert.equal(card._head().children.length,2);delete card._c.show_source_bar;
+ assert(C.getConfigForm().schema.some(x=>x.name==="show_source_bar"));
+ assert.match(card.shadowRoot.innerHTML,/\.now-head \.source-bar\{height:var\(--myhs-popup-toolbar-height,54px\)/);
+ assert.match(card.shadowRoot.innerHTML,/\.source-bar \.source-logo\{[^}]*max-width:140px;height:28px;object-fit:contain/);
  const timed=card._timeline(),range=timed.children[0];assert.equal(range.type,"range");assert.equal(range.style["--au-progress"],"20%");assert.equal(timed.children[1].children[0].textContent,"00:20");
  range.value=60;range.oninput();assert.equal(range.style["--au-progress"],"60%");assert.equal(timed.children[1].children[0].textContent,"01:00");range.onchange();assert.equal(calls.at(-1)[1],"media_seek");assert.equal(calls.at(-1)[2].seek_position,60);
  const orig=h.states[id];h.states[id]={state:"playing",attributes:{...attrs,media_content_type:"radio",media_channel:"Radio A",media_duration:150}};

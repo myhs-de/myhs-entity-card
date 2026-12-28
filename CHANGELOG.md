@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.124.0
+
+- Audio: Quellenleiste zwischen Minimieren und Warteschlange in MYHS-Toolbar-Größe, mit breitem Dienstlogo und direkter App-Verknüpfung für Spotify / Apple Music. Radio.de als Standard; Radioplayer, iHeartRadio und SiriusXM nach Dienstkennung, aktuellem Sender oder Länderflagge; AirPlay, TV und Line-in separat. Optional im visuellen Editor deaktivierbar.
+
 ## 1.123.0
 
 - Visuelle Editoren: designspezifische Felder, Stimmungs- und Lüftungsoptionen, Zentral-Bedientasten und Bedingungen, Favoriten-Gruppe und erweiterte Zuordnungen. Popup-Toolbar mit eigenem Editor, Audio und Wetter mit bedingten Feldern; bestehende versteckte YAML-Werte bleiben erhalten.
