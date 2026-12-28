@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.127.0
+
+- Audioplayer: DAB+ für europäische bzw. gewöhnliche Radiosender, SiriusXM für US-Radio inklusive iHeartRadio. Spotify, Apple Music, AirPlay, TV und Line-in bleiben eigene Quellen. Zentrierte, kompakte Logos (max. 112 × 24 px); quadratisches Cover bündig zur gesamten oberen Bedienleiste.
+
 ## 1.126.0
 
 - Audio: echte Sonos-Warteschlange bearbeiten: Titel löschen, kommende Titel per Ziehgriff oder Pfeilen verschieben; aktuelle Wiedergabe geschützt. Vor und nach Änderungen wird der Serverzustand abgeglichen; beim Verschieben wird jede Kopie bestätigt, bevor das Original entfernt wird. Die Karte löscht nie die gesamte Warteschlange.
