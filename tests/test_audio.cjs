@@ -184,9 +184,38 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  delete h.states[id].attributes.entity_picture;card._currentArt();
  await vm.runInContext('myhsRadioArtEntry(q,backendHass).pending',sandbox);
  art=card._currentArt();assert.equal(art.children[1].src,urls[0]);assert.equal(serverQueries,2);assert.equal(queries,1);
+ // Last.fm must not run while a native or MusicBrainz cover is still usable.
+ assert(C.getConfigForm({radio_cover_lookup:true}).schema.some(x=>x.name==="lastfm_cover_lookup"));
+ assert(!C.getConfigForm({radio_cover_lookup:false}).schema.some(x=>x.name==="lastfm_cover_lookup"));
+ assert.equal(C.editorDefaults.lastfm_cover_lookup,false);
+ const coverUrl="https://lastfm.freetls.fastly.net/i/u/300x300/abcdef1234567890.jpg",lastfmLink="https://www.last.fm/music/Test+Artist/Test+Album";
+ const lastfm={track:{name:"Test Song",artist:{name:"Test Artist"},url:"https://www.last.fm/music/Test+Artist/_/Test+Song",album:{title:"Test Album",url:lastfmLink,image:[{size:"small","#text":"https://lastfm.freetls.fastly.net/i/u/34s/2a96cbd8b46e442fc41c2b86b821562f.png"},{size:"extralarge","#text":coverUrl},{size:"mega","#text":"https://evil.test/image.jpg"}]}}};
+ sandbox.lastfm=lastfm;
+ const lastmatch=vm.runInContext("myhsLastFmArtMatches(lastfm,q)",sandbox);
+ assert.deepEqual(Array.from(lastmatch.urls),[coverUrl]);assert.equal(lastmatch.link,lastfmLink);
+ const mismatch=vm.runInContext('myhsLastFmArtMatches({...lastfm,track:{...lastfm.track,artist:{name:"Wrong artist"}}},q)',sandbox);assert.equal(mismatch.urls.length,0);
+ const placeholder=vm.runInContext('myhsLastFmArtMatches({...lastfm,track:{...lastfm.track,album:{...lastfm.track.album,image:[{size:"mega","#text":"https://lastfm.freetls.fastly.net/i/u/300x300/2a96cbd8b46e442fc41c2b86b821562f.png"}]}}},q)',sandbox);assert.equal(placeholder.urls.length,0);
+ let lastQueries=0;h.services.rest_command.myhs_cover_lastfm={};
+ const prevWS=h.callWS;h.callWS=async request=>{if(request.service==="myhs_cover_lastfm"){lastQueries++;assert.equal(request.return_response,true);assert.equal(request.service_data.artist,"Test Artist");assert.equal(request.service_data.title,"Test Song");assert(!Object.keys(request.service_data).some(k=>/key|token|secret/i.test(k)));return {response:{status:200,content:lastfm}};}return prevWS(request);};
+ card._artFailures.clear();card._c.lastfm_cover_lookup=true;h.states[id].attributes=testRadio;
+ art=card._currentArt();assert.equal(art.children[1].src,urls[0]);assert.equal(lastQueries,0);
+ art.children[1].onerror();assert.equal(art.children[1].src,urls[1]);assert.equal(lastQueries,0);
+ art.children[1].onerror();assert.equal(art.children[1].src,testRadio.entity_picture);
+ let lfEntry=vm.runInContext('myhsLastFmArtEntry(q,backendHass)',sandbox);await lfEntry.pending;
+ art=card._currentArt();assert.equal(art.children[1].src,coverUrl);assert.equal(lastQueries,1);const credit=art.children[2];assert.equal(credit.textContent,"Last.fm");assert.equal(credit.href,lastfmLink);assert.equal(credit.hidden,true);art.children[1].onload();assert.equal(credit.hidden,false);card._currentArt();assert.equal(lastQueries,1);
+ art.children[1].onerror();assert.equal(art.children[1].src,testRadio.entity_picture);assert.equal(credit.hidden,true);
+ // The fallback is opt-in even when the action is installed and the prior entry is cached.
+ card._c.lastfm_cover_lookup=false;card._artFailures.delete(coverUrl);art=card._currentArt();assert.equal(art.children[1].src,testRadio.entity_picture);
+ // A MusicBrainz no-hit response immediately starts Last.fm without waiting for image errors.
+ card._c.lastfm_cover_lookup=true;card._artFailures.clear();sandbox.q2=vm.runInContext('myhsRadioTrack({media_channel:"Radio A",media_artist:"Test Artist",media_title:"Another Song"})',sandbox);
+ h.callWS=async request=>{if(request.service==="myhs_cover_search")return {response:{status:200,content:{recordings:[]}}};if(request.service==="myhs_cover_lastfm"){lastQueries++;assert.equal(request.service_data.title,"Another Song");return {response:{status:200,content:{track:{...lastfm.track,name:"Another Song"}}}};}return prevWS(request);};
+ h.states[id].attributes={...testRadio,media_title:"Another Song"};card._currentArt();await vm.runInContext('myhsRadioArtEntry(q2,backendHass).pending',sandbox);card._currentArt();await vm.runInContext('myhsLastFmArtEntry(q2,backendHass).pending',sandbox);
+ art=card._currentArt();assert.equal(art.children[1].src,coverUrl);assert.equal(lastQueries,2);
+ h.states[id].attributes={...testRadio,media_album_art_uri:"https://example.test/actual.jpg"};art=card._currentArt();assert.equal(art.children[1].src,"https://example.test/actual.jpg");assert.equal(lastQueries,2);
+ card._c.lastfm_cover_lookup=false;
  h.callWS=originalWS;delete h.services.rest_command;card._c.radio_cover_lookup=false;
  h.states[id]=radioOriginal;card._artFailures.clear();card._render();
- console.log("PASS: current radio song cover, exact artist/title matching, opt-in and cached requests, station logo fallback after image errors.");
+ console.log("PASS: current radio song cover, exact artist/title matching, opt-in and cached requests, Last.fm only after MusicBrainz no-hit or image errors, attribution and placeholder rejection, native/station fallback.");
  card._go("home");const [middle,tail]=card._el.children;assert.equal(card._el.children.length,2);assert.equal(card.shadowRoot.querySelector(".audio-head"),null);assert.equal(middle.className,"audio-middle");assert.deepEqual(Array.from(middle.children[0].children,e=>e.children[0].textContent),["Zuletzt gespielt","Radio","Playlists","Inputs"]);assert.equal(tail.children[0].children[0].className,"mini");assert.equal(tail.children[0].children[1].className,"volume-line");
  middle.scrollTop=137;card._render();assert.equal(card._el.children[0].scrollTop,137);card._go("now");assert.equal(card._el.children[1].scrollTop,0);card._go("home");assert.equal(card._group().length,2);
  await card._step(id,5);assert.equal(calls.at(-1)[2].volume_level,1);await card._step(b,-5);assert.equal(calls.at(-1)[2].volume_level,0);
