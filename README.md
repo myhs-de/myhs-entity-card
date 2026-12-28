@@ -285,6 +285,8 @@ ein entsprechender Hinweis statt erfundener Daten angezeigt. Für die HA-API sie
 
 ## MYHS Überschrift (`custom:myhs-heading-card`)
 
+Ab 1.121.0 unterstützt die Überschriftenkarte auch relative Pop-up-Ziele (`#hash`) sowie externe HTTP(S)-URLs mit der Aktion `url`.
+
 Transparente Abschnittsüberschrift für Kachelgruppen, mit MYHS-Theme-Typografie und visuellem Editor. Der obere Abstand ist per Slider von 0 bis 48 px, der untere von -6 bis 24 px einstellbar. Die Abstände werden zusätzlich zum Rasterabstand des Dashboards angewendet. Negative untere Werte verkleinern den Rasterabstand. Standard zwischen Kachelgruppen: 0 px oben, -6 px unten und 5 px linker Einzug. Im visuellen Editor lässt sich unter Position „Erster Abschnitt unter der Topbar“ auswählen (14 px oberer Abstand). Beide Slider bleiben unabhängig verstellbar.
 
 ```yaml

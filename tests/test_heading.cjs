@@ -26,6 +26,9 @@ c.setConfig({heading:'<b>Alle</b>',navigation_path:'//example.com'});assert.equa
 c.setConfig({heading:'Alle',navigation_path:'/dashboard/rooms',icon:'local:star'});assert.equal(c._heading.children[0].tagName,'A');assert.equal(c._heading.children[0].href,'/dashboard/rooms');assert.equal(c._heading.children[0].children.at(-1).className,'chevron');
 c.setConfig({heading:'Alle',navigation_path:'/dashboard/rooms',tap_action:{action:'none'}});assert.equal(c._heading.children[0].tagName,'SPAN');
 c.setConfig({heading:'Alle',tap_action:{action:'navigate',navigation_path:'/dashboard/rooms'}});assert.equal(c._heading.children[0].tagName,'A');
+c.setConfig({heading:'Regen',tap_action:{action:'navigate',navigation_path:'#regen'}});assert.equal(c._heading.children[0].href,'#regen');
+c.setConfig({heading:'Parken',tap_action:{action:'url',url_path:'https://example.com/maps'}});assert.equal(c._heading.children[0].href,'https://example.com/maps');assert.equal(c._heading.children[0].target,'_blank');assert.equal(c._heading.children[0].rel,'noopener noreferrer');
+c.setConfig({heading:'Unsafe',tap_action:{action:'url',url_path:'javascript:alert(1)'}});assert.equal(c._heading.children[0].tagName,'SPAN');
 c.setConfig({heading:'',top_spacing:12});assert.equal(c._heading.hidden,true);
 const editor=C.getConfigElement();editor.setConfig({type:'custom:myhs-heading-card',heading:'Alle',top_spacing:4});let saved;editor.addEventListener('config-changed',e=>saved=e.detail.config);
 const slider=editor.shadowRoot.getElementById('top_spacing');slider.value='27';slider.dispatchEvent({type:'input'});
@@ -66,5 +69,8 @@ assert.equal(window.customCards.filter(c=>c.type==='myhs-heading-card').length,1
  action.value="none";action.dispatchEvent({type:"change"});assert.equal(changes.at(-1).tap_action.action,"none");
  c.setConfig(changes.at(-1));assert.equal(c._heading.children[0].tagName,"SPAN");
  action.value="navigate";action.dispatchEvent({type:"change"});assert.equal(changes.at(-1).tap_action.navigation_path,"/mobil/bad");
+ e.setConfig({heading:"Popup",tap_action:{action:"navigate",navigation_path:"#regen"}});assert.equal(select.value,"#regen");assert(select.children.some(x=>x.value==="#regen"));
+ e.setConfig({heading:"Parken",tap_action:{action:"url",url_path:"https://example.com"}});assert.equal(action.value,"url");assert.equal(e.shadowRoot.getElementById("url-fields").hidden,false);
+ const url=e.shadowRoot.getElementById("url_path");assert.equal(url.value,"https://example.com");url.value="https://example.com/maps";url.dispatchEvent({type:"change"});assert.equal(changes.at(-1).tap_action.url_path,"https://example.com/maps");
  console.log("PASS: dashboard/hidden dashboard/view listing, access filter, fallback, retained legacy route, action and arrow, no duplicate requests");
 })().catch(err=>{console.error(err);process.exitCode=1;});

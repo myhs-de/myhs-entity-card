@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.121.0
+
+- Überschriftenkarte: relative Pop-up-Links und externe HTTP(S)-URLs inklusive Editor, damit bestehende native Überschriften vollständig migrierbar sind. Externe Links öffnen in einem neuen Tab.
+
 ## 1.120.0
 
 - Audio: Minimieren und Wiedergabeliste an die rechteckige Licht-/Klima-Bedienleiste unterhalb des Titels angepasst (66 × 54 px). Beide Tasten gleich breit, bündig zum Kartenrand, zentriert, 10 px zusätzlicher Abstand oben im Audio-Pop-up. Entfernt die abgeschnittene linke Taste aus 1.119.0.
