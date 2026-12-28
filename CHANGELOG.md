@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.136.0
+
+- Audio Player: optionale zweite Coversuche via `rest_command.myhs_cover_lastfm`, wenn MusicBrainz keinen Treffer liefert oder alle Katalogbilder nicht laden. Vorhandenes Titelcover bleibt bevorzugt, Senderbild bleibt Rückfall. Exakte Künstler-/Titelprüfung, Platzhalterfilter, Quellenlink am Last.fm-Bild und begrenzter URL-Cache. Der API-Key verbleibt in Home Assistant; Last.fm ist im visuellen Editor separat aktivierbar.
+
 ## 1.135.0
 
 - Audio Player: auf hohen Displays sitzen Fortschritt und Transport direkt nach Titel/Künstler; mehr Freiraum wandert zur fest unteren Lautstärke-/Gruppenleiste. Cover passt sich auf kleineren Displays weiterhin der Höhe an.
