@@ -1,5 +1,11 @@
 # Änderungen – MYHS Entity Card
 
+## 1.141.0
+
+- Stabilitätskorrektur für blockierende Darstellung bei Theme-Auswahl in der MYHS-Ansicht und in den HA-Profileinstellungen: entfernt den Style-MutationObserver und das erneute Beschreiben nativer Inline-Stile. Gerätelokale Theme-Variablen liegen in dedizierten CSS-Regeln auf den strukturellen HA-/Lovelace-Ebenen; UIX- und card-mod-Konfigurationsstrings werden nicht als zusätzliche CSS-Werte gespiegelt.
+- Synchronisation bei Ansichtswechsel auf einen Frame und zwei begrenzte Nachprüfungen beschränkt, identische Theme-Daten werden nicht erneut angewendet. Keine Durchsuchung einzelner Karten-Shadow-DOMs.
+- Bisherige Übergangszeit von 150 + 150 ms bleibt bestehen; Abdeckung ist nicht interaktiv und wird auch bei ausbleibendem Animationsevent spätestens nach 425 ms aufgeräumt. Serverintegration bleibt unverändert.
+
 ## 1.140.0
 
 - Wallpaper-Seitenwechsel mit der bisherigen 150-ms-Verzögerung und 150-ms-Einblendung: eine zum Hintergrund passende, ausblendende Abdeckung ersetzt die Deckkraftanimation des gesamten Views, damit der Glas-/Backdrop-Filter bereits beim ersten sichtbaren Frame aktiv bleibt. Themewechsel verwenden dieselbe Übergangszeit; reduzierte Bewegung wird berücksichtigt.
