@@ -6,6 +6,7 @@ const db={};
 function createDevice(storage={},adopted=false){
  const defs=new Map(), listeners={}, mediaListeners=[], props={}, timers=new Map(), frames=new Map();
  let counter=0,nativeWrites=0,ruleWrites=0,styleWrites=0,events=0,scans=0,frontendWrites=0;
+ const animations=[];const location={origin:"http://example.test",pathname:"/dashboard/home"};
  class Element{
    constructor(tag){this.tagName=tag;this.nodeType=1;this.children=[];this.handlers={};this.parentNode=null;
      const values=new Map();
@@ -17,6 +18,9 @@ function createDevice(storage={},adopted=false){
        let content="";Object.defineProperty(this,"textContent",{get:()=>content,set(v){styleWrites++;content=String(v);}});
      }
    }
+   matches(selector){return String(this.className||"").split(/\s+/).some(c=>selector.split(",").includes("."+c));}
+   animate(frames,options){animations.push({element:this,frames,options});}
+   getBoundingClientRect(){return {width:180,height:124,top:40,bottom:164};}
    append(...args){for(const node of args){if(node.parentNode)node.remove();node.parentNode=this;this.children.push(node);}}
    remove(){if(this.parentNode){this.parentNode.children=this.parentNode.children.filter(x=>x!==this);this.parentNode=null;}this.removed=true;}
    querySelectorAll(){scans++;return this.children.flatMap(n=>[n,...(n.querySelectorAll?.()||[])]);}
@@ -32,11 +36,11 @@ function createDevice(storage={},adopted=false){
    requestAnimationFrame:fn=>{const id=++counter;frames.set(id,fn);return id;}};
  class ForbiddenObserver{constructor(){throw Error("Appearance must not create a MutationObserver")}}
  class MockSheet{replaceSync(css){this.css=css;styleWrites++;}}
- const box={window:w,HTMLElement:Element,CSSStyleSheet:adopted?MockSheet:undefined,MutationObserver:ForbiddenObserver,document:doc,localStorage:{getItem:k=>storage[k]||null,setItem:(k,v)=>storage[k]=v},location:{origin:"http://example.test"},customElements:{get:k=>defs.get(k),define:(k,v)=>defs.set(k,v)},URL,CustomEvent:class{constructor(type,opts){this.type=type;Object.assign(this,opts);}},console};
+ const box={window:w,HTMLElement:Element,CSSStyleSheet:adopted?MockSheet:undefined,MutationObserver:ForbiddenObserver,document:doc,localStorage:{getItem:k=>storage[k]||null,setItem:(k,v)=>storage[k]=v},location,customElements:{get:k=>defs.get(k),define:(k,v)=>defs.set(k,v)},URL,CustomEvent:class{constructor(type,opts){this.type=type;Object.assign(this,opts);}},console};
  vm.createContext(box);vm.runInContext(instrumented,box);
  ha._updateHass=function(patch){assert.deepEqual(Object.keys(patch),["themes"]);frontendWrites++;this.hass={...this.hass,...patch};w.testAPI.runtime.sync(this.hass);};
- return {api:w.testAPI,defs,props,storage,ha,main,drawer,resolver,panel,view,container,layout,makeElement:tag=>new Element(tag),motion,timers,frames,stats:()=>({nativeWrites,ruleWrites,styleWrites,events,scans,frontendWrites}),
-   flushFrames(){const current=[...frames];frames.clear();for(const [,fn] of current)fn();},finishTimers(){const current=[...timers];for(const [id,t] of current){if(timers.delete(id))t.fn();}},navigate(){listeners["location-changed"]?.();},
+ return {api:w.testAPI,defs,props,storage,ha,main,drawer,resolver,panel,view,container,layout,animations,makeElement:tag=>new Element(tag),motion,timers,frames,stats:()=>({nativeWrites,ruleWrites,styleWrites,events,scans,frontendWrites}),
+   flushFrames(){const current=[...frames];frames.clear();for(const [,fn] of current)fn();},finishTimers(){const current=[...timers];for(const [id,t] of current){if(timers.delete(id))t.fn();}},navigate(path){if(path)location.pathname=path;listeners["location-changed"]?.();},
    rotate(wide){orientation.matches=wide;orientationListeners.forEach(fn=>fn());},os(dark){media.matches=dark;mediaListeners.forEach(fn=>fn());}};
 }
 const themes={"MYHS LOXONE System":{modes:{light:{"primary-background-color":"#ffffff","myhs-navigation-accent":"#2244cc"},dark:{"primary-background-color":"#101010","myhs-navigation-accent":"#88ff77"}}},"MYHS LOXONE Light":{"primary-background-color":"#ffffff"},"MYHS LOXONE Dark":{"primary-background-color":"#101010"},"MYHS LOXONE Wallpaper":{modes:{light:{"primary-background-color":"#ffffff"},dark:{"primary-background-color":"#101010"}}}};
@@ -69,22 +73,40 @@ assert.match(a.props["--lovelace-background"],/portrait\.jpg/);
 const layer=node=>r.shadowLayers.get(node);
 assert.match(layer(a.ha).css,/--primary-background-color:#101010 !important/);
 assert.match(layer(a.view).css,/position:fixed!important/);
-assert.match(layer(a.layout).css,/:host\{animation:none!important;\}/);
+assert.match(layer(a.layout).css,/animation:none!important;opacity:1!important;transition:none!important/);
 assert.match(layer(a.container).css,/--primary-background-color:#101010 !important/);
 assert.equal(a.view.style.getPropertyValue("position"),"absolute");
 assert.equal(a.layout.style.getPropertyValue("animation"),"existing-fade");
-const veil=layer(a.layout).veil;
-assert(veil);assert.match(veil.element.style.cssText,/pointer-events:none/);assert.match(veil.element.style.cssText,/150ms ease-out 150ms both/);assert.equal(a.timers.get(veil.timer).delay,425);
-const sameVeil=layer(a.layout).veil;r.syncLayers();assert.equal(layer(a.layout).veil,sameVeil);
+assert.equal(layer(a.layout).veil,undefined);
+assert(!layer(a.layout).css.includes("myhs-appearance-veil"));
+assert.equal(a.animations.length,0);
+r.syncLayers();assert.equal(a.animations.length,0);
 // Native HA keeps complete ownership of its inline styles. The MYHS shadow
 // rule is independent and requires no attribute rewrite on theme change.
 a.container.style.setProperty("--primary-background-color","#badbad");const afterNative=a.stats().nativeWrites;
 r.syncLayers();assert.equal(a.container.style.getPropertyValue("--primary-background-color"),"#badbad");assert.equal(a.stats().nativeWrites,afterNative);
 assert.match(layer(a.container).css,/--primary-background-color:#101010 !important/);
 const next=a.makeElement("HUI-MASONRY-VIEW");next.attachShadow();a.container.shadowRoot.append(next);
-for(let i=0;i<100;i++)a.navigate();assert.equal(a.frames.size,1);
-a.flushFrames();assert.match(layer(next).css,/:host\{animation:none!important;\}/);assert(layer(next).veil);
-a.finishTimers();a.flushFrames();assert.equal(layer(next).veil,null);
+const cardIn=(parent,cls)=>{
+ const host=a.makeElement("MYHS-ENTITY-CARD"),card=a.makeElement("HA-CARD"),content=a.makeElement("DIV");content.className=cls;card.append(content);host.attachShadow().append(card);parent.append(host);return {host,card,content};
+};
+const newCard=cardIn(next.shadowRoot,"content"),newControl=cardIn(next.shadowRoot,"in");
+const fixedNav=a.makeElement("MYHS-NAVIGATION-BAR");next.shadowRoot.append(fixedNav);
+const excluded=cardIn(fixedNav.attachShadow(),"content");
+for(let i=0;i<100;i++)a.navigate("/dashboard/rooms");assert.equal(a.frames.size,1);
+a.flushFrames();assert.match(layer(next).css,/animation:none!important;opacity:1!important;transition:none!important/);assert.equal(layer(next).veil,undefined);
+assert.equal(a.animations.length,2);
+assert(a.animations.some(x=>x.element===newCard.content));assert(a.animations.some(x=>x.element===newControl.content));
+assert(a.animations.every(x=>x.element!==newCard.card&&x.element!==newControl.card&&x.element!==excluded.content));
+for(const animation of a.animations){
+ assert.equal(animation.options.duration,150);assert.equal(animation.options.fill,"none");assert.equal(animation.options.delay,undefined);
+ assert.equal(JSON.stringify(animation.frames),JSON.stringify([{translate:"0 2px"},{translate:"0 0px"}]));
+}
+a.finishTimers();a.flushFrames();assert.equal(a.animations.length,2);
+a.navigate();a.flushFrames();assert.equal(a.animations.length,2); // same path, no new animation
+a.motion.matches=true;const reducedCard=cardIn(next.shadowRoot,"content");a.navigate("/dashboard/reduced");a.flushFrames();
+assert.equal(a.animations.length,2);a.motion.matches=false;
+assert.equal(next.shadowRoot.children.some(n=>n["data-myhs-view-transition"]!==undefined),false);
 assert.match(layer(a.view).css,/background-attachment:scroll!important/);
 a.rotate(true);assert.match(a.props["--lovelace-background"],/landscape\.jpg/);assert.match(layer(a.view).css,/landscape\.jpg/);
 const saved=createDevice(db);saved.rotate(true);saved.api.runtime.sync(hass("a"));assert.match(saved.props["--lovelace-background"],/landscape\.jpg/);
@@ -104,12 +126,12 @@ r.sync(fullHass());assert.equal(a.props["--test-variable-549"],"#abcdef");assert
 const beforeStress=a.stats();
 for(let i=0;i<1000;i++){const h=hass("a");h.themes={themes:JSON.parse(JSON.stringify(fullThemes)),theme:i%2?"MYHS LOXONE Light":"MYHS LOXONE Dark",darkMode:!!(i%2)};h.selectedTheme={theme:h.themes.theme};r.sync(h);}
 const afterStress=a.stats();assert.equal(afterStress.nativeWrites,beforeStress.nativeWrites);assert.equal(afterStress.ruleWrites,beforeStress.ruleWrites);assert.equal(afterStress.styleWrites,beforeStress.styleWrites);assert.equal(afterStress.events,beforeStress.events);assert.equal(afterStress.frontendWrites,beforeStress.frontendWrites);
-// Repeated explicit changes remain bounded, and every veil has a hard cleanup deadline.
+// Repeated explicit changes remain bounded with no overlay or visual blocking.
 const beforeSwitch=a.stats().nativeWrites;
 for(let i=0;i<30;i++)r.save({mode:i%2?"light":"dark"});
 assert.equal(a.stats().nativeWrites,beforeSwitch);assert(a.timers.size<=4);
-a.finishTimers();assert.equal(layer(a.layout).veil,null);
-a.motion.matches=true;r.save({mode:"wallpaper",wallpaper:"abstract:aurora"});assert.equal(layer(a.layout).veil,null);
+a.finishTimers();assert.equal(layer(a.layout).veil,undefined);
+a.motion.matches=true;r.save({mode:"wallpaper",wallpaper:"abstract:aurora"});assert.equal(layer(a.layout).veil,undefined);
 r.reset();
 // Adopted stylesheet path (modern Safari/Chromium) is updated in place,
  // not just after a fresh view mounts.
@@ -127,4 +149,4 @@ assert.equal(a.api.parsePrefs('{"mode":"bad","headerColor":"url(evil)"}').mode,"
 assert.equal(a.api.parsePrefs('{"mode":"bad","headerColor":"url(evil)"}').headerColor,"");
 assert.equal(a.api.ink("#000000"),"#ffffff");assert.equal(a.api.ink("#ffffff"),"#000000");
 const Card=a.defs.get("myhs-appearance-card"),card=new Card("custom");card.setConfig({title:"Darstellung"});assert(card.shadowRoot.children.length);const editor=Card.getConfigElement();editor.setConfig({title:"Darstellung"});assert(editor.shadowRoot.children.length);
-console.log("PASS: system default/OS switch, device and user isolation, independent custom/theme/automatic wallpaper colors, wallpaper theme, neutral header, reset, invalid prefs, color extraction and visual editor registration, server variant resolution, rotation/reload, wallpaper system/light/dark, fixed layer and restoration, atomic live CSS, immediate local frontend theme context and unchanged native selectedTheme, nested HA shell, no observer, 1000 cloned HA updates/native profile changes, bounded navigation scheduling and veil cleanup, original transition timing, reduced motion and restoration.");
+console.log("PASS: system default/OS switch, device and user isolation, independent custom/theme/automatic wallpaper colors, wallpaper theme, neutral header, reset, invalid prefs, color extraction and visual editor registration, server variant resolution, rotation/reload, wallpaper system/light/dark, fixed layer and restoration, atomic live CSS, immediate local frontend theme context and unchanged native selectedTheme, nested HA shell, no observer, 1000 cloned HA updates/native profile changes, bounded navigation scheduling, no veils, steady glass/view opacity, 150ms foreground-only movement without delay, fixed nav and reduced-motion protection, restoration.");

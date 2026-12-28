@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.142.0";
+const VERSION = "1.143.0";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -5849,6 +5849,7 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
       // Never observe/repair native style attributes: HA, UIX and other cards
       // also own those attributes. An observer feedback loop can starve the UI.
       this.shadowLayers=new Map();this.navigationTimers=[];this.layerFrame=null;this.layerVars="";this.publishedThemeKey=null;
+      this.routePath=(typeof location!=="undefined"?location.pathname:"")||"";this.motionUntil=0;this.motionSeen=new WeakSet();
       window.addEventListener("location-changed",()=>this.navigationSettled());
       window.addEventListener("popstate",()=>this.navigationSettled());
       this.media?.addEventListener?.("change",()=>{this.dark=!!this.media.matches;this.apply();this.notify();});
@@ -5996,33 +5997,63 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
       this.layerFrame=window.requestAnimationFrame(()=>{this.layerFrame=null;this.syncLayers();});
     }
     navigationSettled(){
+      // Only a real page change can animate newly mounted content. Hash-only
+      // changes (popups), theme syncs and repeated location events never do.
+      const path=(typeof location!=="undefined"?location.pathname:"")||"";
+      if(path!==this.routePath){this.routePath=path;this.motionUntil=Date.now()+450;}
       // One coalesced frame and two bounded follow-ups for lazy HA views.
       // No DOM MutationObserver and no self-triggered native style updates.
       for(const timer of this.navigationTimers)window.clearTimeout?.(timer);
       this.navigationTimers=[];this.queueLayers();
       if(window.setTimeout)for(const ms of [80,250])this.navigationTimers.push(window.setTimeout(()=>this.queueLayers(),ms));
     }
-    clearVeil(rec){
-      const veil=rec.veil;if(!veil)return;
-      rec.veil=null;if(veil.timer!=null)window.clearTimeout?.(veil.timer);veil.element.remove();
-    }
-    showVeil(node,rec){
-      this.clearVeil(rec);
-      if(this.reducedMotion?.matches||!node.shadowRoot||node.hidden||!window.setTimeout)return;
-      // Preserve the previous timing. An overlay animates ABOVE the glass;
-      // it never catches clicks and is removed even if animationend never fires.
-      const cover=el("div");cover.setAttribute("aria-hidden","true");cover.setAttribute("data-myhs-view-transition","");
-      cover.style.cssText="position:fixed;inset:0;z-index:2147483000;pointer-events:none;overflow:hidden;background:var(--lovelace-background,var(--primary-background-color));background-attachment:scroll;opacity:1;animation:myhs-appearance-veil 150ms ease-out 150ms both;";
-      const done=()=>{if(rec.veil?.element===cover)this.clearVeil(rec);};
-      cover.addEventListener("animationend",done,{once:true});cover.addEventListener("animationcancel",done,{once:true});
-      rec.veil={element:cover,timer:window.setTimeout(done,425)};
-      node.shadowRoot.append(cover);
+    scanViewContents(node,animate){
+      // Glass is never animated. Only existing foreground elements inside a
+      // newly mounted card may move by 2px. Do not animate card hosts,
+      // background surfaces, view ancestors, heading/navbar chrome or dialogs.
+      // Bound the walk and only run it while a new view is being mounted.
+      const stack=[...(node.shadowRoot?.children||[]),...(node.children||[])].reverse();
+      const seen=new Set(), targets=[];
+      let visited=0,surfaces=0;
+      const skip=/^(STYLE|SCRIPT|LINK|SVG|HA-ICON|HA-STATE-ICON|HA-RIPPLE|HA-ICON-BUTTON|BUTTON|INPUT|SELECT|TEXTAREA|IMG|VIDEO|AUDIO|CANVAS|HUI-VIEW-BACKGROUND|HA-DIALOG|MYHS-NAVIGATION-BAR|MYHS-NAVIGATION-BAR-CARD|MYHS-AUDIO-PLAYER-CARD|BUBBLE-CARD)$/;
+      while(stack.length&&visited<1600&&surfaces<48){
+        const n=stack.pop();if(!n||seen.has(n))continue;seen.add(n);visited++;
+        const tag=n.tagName||"";
+        if(n.hidden||skip.test(tag)||n.classList?.contains("popup")||n.classList?.contains("lx-popup"))continue;
+        if(tag==="HA-CARD"){
+          surfaces++;
+          if(this.motionSeen.has(n))continue;
+          this.motionSeen.add(n);
+          if(!animate||this.reducedMotion?.matches)continue;
+          const rect=n.getBoundingClientRect?.();
+          if(rect&&(rect.width<1||rect.height<1||rect.bottom<=0||(window.innerHeight&&rect.top>=window.innerHeight)))continue;
+          // Entity cards (.content/.buttons/.corner), control tiles (.in),
+          // and similarly structured cards. Never translate a full surface or
+          // an arbitrary container; unsupported cards simply stay static.
+          for(const child of n.children||[]){
+            if(child.hidden||typeof child.animate!=="function")continue;
+            if(child.matches?.(".content,.buttons,.corner,.in,.forecast-title,.hint")&&!child.matches?.(".popup,.fixed,.sticky"))targets.push(child);
+          }
+          continue;
+        }
+        // Shadow roots only on structural/card hosts encountered here,
+        // never within icons, media or an already identified surface.
+        if(n.children)stack.push(...Array.from(n.children).reverse());
+        if(n.shadowRoot?.children)stack.push(...Array.from(n.shadowRoot.children).reverse());
+      }
+      if(window.CSS?.supports&&!window.CSS.supports("translate","0 2px"))return;
+      for(const target of targets){try{
+        target.animate([{translate:"0 2px"},{translate:"0 0px"}],{duration:150,easing:"ease-out",fill:"none"});
+      }catch{/* No motion is safer than hiding a card. */}}
     }
     syncLayers(){
       if(!document.querySelectorAll||this.syncingLayers)return;
       this.syncingLayers=true;this.lastLayerSync=Date.now();
       try{
         const wallpaper=this.prefs.mode==="wallpaper"&&!!this.theme;
+        const wallpaperEntered=wallpaper&&!this.lastWallpaperLayerMode;
+        if(wallpaperEntered){this.motionSeen=new WeakSet();this.motionUntil=0;}
+        this.lastWallpaperLayerMode=wallpaper;
         const layout=/^HUI-(SECTIONS|MASONRY|PANEL|SIDEBAR)-VIEW$/;
         const selector="home-assistant,home-assistant-main,ha-drawer,ha-sidebar,ha-panel-router,partial-panel-resolver,ha-panel-lovelace,ha-panel-profile,hui-root,hui-view-container,hui-view,hui-view-background,hui-sections-view,hui-masonry-view,hui-panel-view,hui-sidebar-view";
         const hostPattern=/^(HOME-ASSISTANT|HOME-ASSISTANT-MAIN|HA-DRAWER|HA-SIDEBAR|HA-PANEL-ROUTER|PARTIAL-PANEL-RESOLVER|HA-PANEL-LOVELACE|HA-PANEL-PROFILE|HUI-ROOT|HUI-VIEW|HUI-VIEW-CONTAINER|HUI-[A-Z-]+-VIEW|HUI-VIEW-BACKGROUND)$/;
@@ -6031,8 +6062,10 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
         const active=new Set(), roots=[{root:document,host:null}],seen=new Set();
         const vars=this.layerVars;
         const fixed=wallpaper&&!!this.fixedBackground;
-        const fixedRule="position:fixed!important;inset:0!important;width:auto!important;height:auto!important;background-image:var(--myhs-background-image)!important;background-color:var(--primary-background-color)!important;background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important;background-attachment:scroll!important;pointer-events:none!important;";
-        const motionRule="@keyframes myhs-appearance-veil{from{opacity:1}to{opacity:0}}";
+        const fixedRule="position:fixed!important;inset:0!important;width:auto!important;height:auto!important;background-image:var(--myhs-background-image)!important;background-color:var(--primary-background-color)!important;background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important;background-attachment:scroll!important;pointer-events:none!important;display:block!important;opacity:1!important;animation:none!important;transition:none!important;";
+        const steadyRule="animation:none!important;opacity:1!important;transition:none!important;";
+        const steadyHost=":host(:not(#myhs-appearance-scope-disabled)){"+steadyRule+"}";
+        const motionOpen=wallpaper&&Date.now()<this.motionUntil;
         if(this.theme){
           // Only walk structural HA hosts. Do not descend into entity cards,
           // their icons, or other application shadow trees.
@@ -6049,9 +6082,11 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
               }
               const view=layout.test(host.tagName),background=host.tagName==="HUI-VIEW-BACKGROUND";
               let css=":host(:not(#myhs-appearance-scope-disabled)),"+children+"{"+vars+"}";
-              if(wallpaper)css+=viewChildren+"{animation:none!important;}"+(view?":host{animation:none!important;}":"");
+              // UIX's ancestor opacity animation creates a new backdrop root
+              // until the last frame. Keep the actual view fully opaque from
+              // its first paint; do not overlay or duplicate the wallpaper.
+              if(wallpaper)css+=viewChildren+",hui-view,hui-view-container{"+steadyRule+"}"+((view||host.tagName==="HUI-VIEW"||host.tagName==="HUI-VIEW-CONTAINER")?steadyHost:"");
               if(fixed)css+="hui-view-background{"+fixedRule+"}"+(background?":host{"+fixedRule+"}img{visibility:hidden!important;}:host::before,:host::after{content:none!important;}":"");
-              if(view)css+=motionRule;
               if(rec.adopted){
                 try{
                   if(rec.css!==css)rec.adopted.replaceSync(css);
@@ -6064,7 +6099,9 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
                 if(rec.css!==css){rec.style.textContent=css;rec.css=css;}
                 if(!attached)root.append(rec.style);
               }
-              if(view&&(this.transitionPending||(wallpaper&&fresh)))this.showVeil(host,rec);
+              if(view&&wallpaper&&(fresh||wallpaperEntered||motionOpen))this.scanViewContents(host,motionOpen);
+              // There is deliberately no fullscreen cover, opacity fade, or
+              // delayed reveal. Existing cards remain fully visible.
               // The layout and background contain cards/images, not additional
               // structural dashboard wrappers: deliberately stop here.
               if(view||background)continue;
@@ -6074,8 +6111,7 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
             }
           }
         }
-        for(const [host,rec] of this.shadowLayers)if(!active.has(host)){this.clearVeil(rec);rec.style.remove();if(rec.adopted&&host.shadowRoot?.adoptedStyleSheets){try{host.shadowRoot.adoptedStyleSheets=host.shadowRoot.adoptedStyleSheets.filter(s=>s!==rec.adopted);}catch{}}this.shadowLayers.delete(host);}
-        this.transitionPending=false;
+        for(const [host,rec] of this.shadowLayers)if(!active.has(host)){rec.style.remove();if(rec.adopted&&host.shadowRoot?.adoptedStyleSheets){try{host.shadowRoot.adoptedStyleSheets=host.shadowRoot.adoptedStyleSheets.filter(s=>s!==rec.adopted);}catch{}}this.shadowLayers.delete(host);}
       }finally{this.syncingLayers=false;}
     }
     publishTheme(t){
@@ -6119,9 +6155,6 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
       if(this.last===signature){if(Date.now()-(this.lastLayerSync||0)>1200)this.queueLayers();return false;}
       if(!this.sheet){this.sheet=el("style");this.sheet.id="myhs-device-appearance";document.head.append(this.sheet);}
       this.last=signature;this.appliedThemes=this.themes;
-      const transitionKey=t?JSON.stringify([this.user,this.prefs.mode,t.isDark,this.prefs.mode==="wallpaper"?this.prefs.wallpaper:null]):null;
-      this.transitionPending=!!(this.transitionKey&&transitionKey&&this.transitionKey!==transitionKey);
-      this.transitionKey=transitionKey;
       this.liveVars=new Map();this.fixedBackground="";this.fixedImage="";
       if(!t){this.writeThemeCSS();this.snowOverlay?.remove();this.snowOverlay=null;this.syncLayers();this.publishTheme(null);window.dispatchEvent(new CustomEvent("myhs-appearance-changed"));return true;}
       const put=(key,value)=>{if(value!==null&&value!==undefined&&/^[a-zA-Z0-9_-]+$/.test(key)&&!key.startsWith("card-mod"))this.liveVars.set("--"+key,String(value));};

@@ -1,5 +1,10 @@
 # Änderungen – MYHS Entity Card
 
+## 1.143.0
+
+- Wallpaper-Seitenwechsel: Vollbild-Abdeckung und verzögertes Ausblenden entfernt, native Deckkraftanimation auf View-Containern im Wallpaper-Modus deaktiviert. Karten und Glass-Oberflächen bleiben durchgehend sichtbar; fester Wallpaper-Hintergrund bleibt ohne eigene Animation.
+- Neu geladene unterstützte Karten erhalten nur eine dezente 2-px-Bewegung des Inhalts über 150 ms, keine Deckkraftänderung oder Wartezeit. Keine Animation für Navbar, Pop-ups, Wiederholungsereignisse oder bei reduzierter Bewegung. Die Suche nach neuen Karten ist auf den kurzen Navigationszeitraum begrenzt; keine Style-Observer. Native Hell-/Dunkel-Ansichtsanimationen und Serverintegration unverändert.
+
 ## 1.142.0
 
 - MYHS Darstellung: sofortiger Wechsel von System/Hell/Dunkel/Wallpaper und Wallpaper-Farbschema. Zusätzlich zur atomaren CSS-Aktualisierung wird bei einer neuen effektiven Themeauswahl einmalig der lokale HA-Rendering-Kontext benachrichtigt. Native Profilauswahl und serverseitige Themes bleiben unverändert; keine Style-Observer, kein Reload und keine wiederholten HA-Updates.
