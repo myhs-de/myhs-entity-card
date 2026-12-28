@@ -247,6 +247,10 @@ Die Hash-Ziele müssen in der gleichen Ansicht vorhanden sein. Für tatsächlich
 eine vorhandene HA-Entität mit `mode: state` bzw. `mode: attribute` verwenden; die Karte
 ruft selbst keine externen Nachrichtenquellen ab.
 
+### 1.133.0 – Stabile breite Audiokachel
+
+Cover, Titel, Gerätename und Balken behalten auch beim Wechsel zwischen Wiedergabe, Pause und Stopp ihre Position. Die drei Textzeilen sind fest reserviert. Fehlt der Titel, wird bei aktivierter Zustandsanzeige der aktuelle Zustand angezeigt; die untere Zeile bleibt dem Gerät und der Lautstärke vorbehalten. Der Balken bleibt im Stillstand neutral sichtbar. Bereits erkannte Shuffle-/Repeat-Tasten bleiben an ihrem Platz, sind aber ohne Wiedergabe deaktiviert. Kompakte Audiokacheln und Audio-Popups bleiben unverändert.
+
 ### 1.108.0 – Medieninformationen
 
 In der breiten Audiokachel steht der Sender bzw. Künstler klein über dem größeren Titel. Nur überlange Titel bewegen sich sanft hin und zurück, mit kurzen Pausen an beiden Enden. Bei reduzierten Bewegungen werden Titel statisch gekürzt. Kompakte Audiokacheln und Audio-Popups bleiben unverändert.
