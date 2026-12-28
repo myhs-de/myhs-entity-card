@@ -2,7 +2,7 @@
 
 # MYHS Entity Card
 
-27 Kartentypen für Home Assistant (einschließlich Favoriten): Licht, Klima, Audio, Beschattung, Kamera und mehr. Alle im gleichen Stil. Die Gerätekarten sind im visuellen Editor auf Deutsch einstellbar; der Audioplayer wird per YAML konfiguriert.
+28 Kartentypen für Home Assistant (einschließlich Favoriten): Licht, Klima, Audio, Beschattung, Kamera und mehr. Alle im gleichen Stil. Die Gerätekarten sind im visuellen Editor auf Deutsch einstellbar; der Audioplayer wird per YAML konfiguriert.
 
 - **Einheitlich:** gleiche Maße, Farben und Buttons für jede Geräteart
 - **Zwei Formen:** Kachel mit Buttons unten oder Zeile mit Buttons rechts
@@ -346,3 +346,40 @@ Ab 1.128.0 sind in der Gruppierungsansicht alle Einzel- und Gruppensteuerungen q
 ### Marken der Audio-Quellen
 
 Die Logos kennzeichnen die Dienste; die Karte ist nicht mit ihnen verbunden. Quellen: [Spotify](https://github.com/gilbarbara/logos/blob/main/logos/spotify.svg), [Apple Music](https://github.com/DasFletchi/Orchard/blob/1e220214de96b93894789c9ad61587f5b41c89a0/qml/assets/apple-music-logo.svg), [DAB+](https://upload.wikimedia.org/wikipedia/de/f/fb/DAB%2B_Logo_2017.svg), [SiriusXM](https://d1io3yog0oux5.cloudfront.net/_aa1210075de06aa45024641fbffdd3ec/siriusxm/db/2301/21011/hover_image.png), [Audible](https://commons.wikimedia.org/wiki/File:Audible_logo.svg).
+
+
+## MYHS Darstellung (ab 1.138.0)
+
+```yaml
+type: custom:myhs-appearance-card
+title: Darstellung
+show_title: true
+grid_options:
+  columns: 12
+  rows: auto
+```
+
+Die Karte kann im visuellen Dashboard-Editor hinzugefügt werden. In einer eigenen Unteransicht kann die vorhandene MYHS-Kopfleiste bereits den Titel anzeigen (`show_title: false`). Verlinke die Unteransicht aus deinem Menü oder einer MYHS-Überschrift mit einer Navigationsaktion. Es wird kein zusätzlicher Helfer benötigt.
+
+Installiere die vier vorhandenen MYHS-Themes (`MYHS LOXONE Light`, `MYHS LOXONE System`, `MYHS LOXONE Dark`, `MYHS LOXONE Wallpaper`) und lade sie in Home Assistant. Wähle als Basistheme **MYHS LOXONE System** aus, damit neue Geräte bereits vor dem ersten Öffnen der Karte automatisch dem Betriebssystem folgen. Alternativ aktiviert der erste Besuch der Darstellungsansicht die Systemdarstellung. Keine fest vorgegebenen Fremdthemes auf einzelnen Ansichten/Karten verwenden: diese können die lokalen CSS-Variablen überlagern. Die Karte ändert nicht die native HA-Profilauswahl oder den serverseitigen Standard (`frontend.set_theme`).
+
+- **System** ist die Standardauswahl, Hell/Dunkel folgt sofort der Geräte-Einstellung. Hintergrundbilder können unabhängig davon gewählt werden.
+- **Suchbutton / Navbar:** je Element Automatisch (passende Wallpaper-Farbe, sonst Theme), Theme-Farbe oder Individuell. Materialien, empfohlene Farben, frei wählbare Farbe per Farbton/Sättigung/Helligkeit und HEX. Bei einfarbigen Hintergründen und abstrakten Vorlagen ist die automatische Farbe direkt verfügbar; bei Fotos wird eine kleine lokale Bildprobe ausgewertet. Fehlender Zugriff (z. B. CORS bei fremden Bildern) fällt auf die Theme-Farbe zurück. Für geräteübergreifend konsistente manuell gesetzte UI-Kontraste ist **MYHS Navigation Bar 1.64.0** erforderlich; die gerätelokale Auswahl hat Vorrang vor den Akzentfarben der jeweiligen Karten.
+- **Hintergründe:** vorhandener Theme-Hintergrund, originale CSS-Abstraktvorlagen, eigene Fotos, frei wählbare Farben und separat konfigurierbare Galerie. Natur/Städte enthalten absichtlich keine fremden oder proprietären Bilder. Im visuellen Editor eigene Bild-URLs hinzufügen, z. B.:
+
+```yaml
+type: custom:myhs-appearance-card
+show_title: false
+gallery:
+  - name: Urlaub am Meer
+    category: nature
+    url: /local/wallpapers/mein-urlaub.jpg
+  - name: Stadt bei Nacht
+    category: cities
+    url: /local/wallpapers/meine-stadt.jpg
+```
+
+- **Eigene Bilder:** Datei-/Fotoauswahl oder Kamera, abhängig von Betriebssystem/WebView und Kamera-Freigabe. Die Datei wird lokal auf maximal 1800 px Kantenlänge verkleinert und in IndexedDB abgelegt; kein Bild-Upload an einen externen Dienst. Fotos können einzeln entfernt werden.
+- **Gerätelokal:** Einstellungen in localStorage pro HA-Benutzer und Browser-Origin, Fotos in IndexedDB. Auch bei gleichem HA-Konto sind unterschiedliche Browser/App-WebViews getrennt. Das Löschen von Website-/App-Daten, eine Neuinstallation, unterschiedliche Server-URLs oder Speicherbereinigung können die Einstellungen bzw. Fotos zurücksetzen. Der Reset stellt System und automatische Akzentfarben wieder her, lässt die eigenen Fotos in der Galerie.
+- **Geltungsbereich:** Die Anwendung der registrierten Theme-Variablen erfolgt in der aktuellen HA-WebView und bleibt über Ansichtswechsel erhalten. Nicht alle HA-internen Zustände oder zusätzlich erzwungenen Kartenthemes folgen dieser CSS-Schicht. Der Akzentflächen-Header gilt für Hauptansichten mit Menü; bei Wallpaper bleibt er neutral. Der Schneeeffekt berücksichtigt die Betriebssystemeinstellung für reduzierte Bewegungen.
+

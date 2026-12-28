@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.137.0";
+const VERSION = "1.138.0";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -5716,4 +5716,375 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
   if (!window.customCards.some(card => card.type === TAG)) window.customCards.push({
     type:TAG, name:"MYHS Überschrift", description:"Transparente Abschnittsüberschrift mit variablen Abständen.", preview:true
   });
+})();
+
+/* MYHS Appearance — independent client preferences; no backend theme writes. */
+(() => {
+  const TAG = "myhs-appearance-card", EDITOR = TAG + "-editor";
+  const MODES = {system:["System","mdi:theme-light-dark"],light:["Hell","mdi:white-balance-sunny"],dark:["Dunkel","mdi:weather-night"],wallpaper:["Hintergrundbild","mdi:image-outline"]};
+  const THEMES = {system:"MYHS LOXONE System",light:"MYHS LOXONE Light",dark:"MYHS LOXONE Dark",wallpaper:"MYHS LOXONE Wallpaper"};
+  const DEFAULT = {enabled:false,mode:"system",header:"neutral",headerColor:"",navbarColor:"",headerSource:"auto",navbarSource:"auto",simple:false,snow:false,wallpaper:"theme"};
+  const CATEGORIES = {own:"Eigene Bilder",abstract:"Abstrakt",nature:"Natur",cities:"Städte",color:"Farbe"};
+  // Original CSS backgrounds, no assets or external requests.
+  const PRESETS = [
+    {id:"abstract:aurora",name:"Aurora",category:"abstract",accent:"#8ac9d3",background:"radial-gradient(ellipse at 18% 18%, #247d82 0%, transparent 58%), radial-gradient(ellipse at 88% 62%, #534291 0%, transparent 62%), linear-gradient(155deg,#102c45,#151923 85%)"},
+    {id:"abstract:ember",name:"Glut",category:"abstract",accent:"#eda299",background:"radial-gradient(ellipse at 74% 23%,#a65a51 0%,transparent 55%),radial-gradient(ellipse at 18% 68%,#49376c,transparent 58%),linear-gradient(145deg,#2c202b,#10151e)"},
+    {id:"abstract:ocean",name:"Tiefsee",category:"abstract",accent:"#75c7e9",background:"radial-gradient(ellipse at 45% 5%,#2d7f9c,transparent 68%),linear-gradient(170deg,#103e56,#0b192c 80%)"},
+    {id:"abstract:mist",name:"Nebel",category:"abstract",accent:"#b0c6a9",background:"radial-gradient(ellipse at 15% 13%,#a8b8b2,transparent 58%),linear-gradient(125deg,#394952,#57685d 48%,#151f25)"},
+  ];
+  const COLOR_GROUPS = [
+    ["Materialfarben",["#1C1C1C","#E3E3E3","#F7F4ED","#DCB35C"]],
+    ["Empfohlen",["#AC394A","#FBE3E4","#CCDBDB","#3F4668","#495C4A","#ABAA94","#E49F84","#7C431C"]],
+    ["MYHS / Home Assistant",["#8DFF70","#03A9F4"]]
+  ];
+  const own = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
+  const color = x => typeof x==="string" && /^#[0-9a-f]{6}$/i.test(x) ? x : "";
+  const safeId = x => typeof x==="string" && x.length<300 ? x : "theme";
+  const cleanPrefs = p => ({enabled:p?.enabled===true,mode:own(MODES,p?.mode)?p.mode:"system",header:p?.header==="accent"?"accent":"neutral",headerColor:color(p?.headerColor),navbarColor:color(p?.navbarColor),headerSource:["auto","theme","custom"].includes(p?.headerSource)?p.headerSource:color(p?.headerColor)?"custom":"auto",navbarSource:["auto","theme","custom"].includes(p?.navbarSource)?p.navbarSource:color(p?.navbarColor)?"custom":"auto",simple:p?.simple===true,snow:p?.snow===true,wallpaper:safeId(p?.wallpaper)});
+  const parsePrefs = raw => {try{return cleanPrefs(JSON.parse(raw));}catch{return {...DEFAULT};}};
+  const themeName = (themes,mode) => {
+    const wanted=THEMES[mode], aliases={system:["MYHS System"],light:["MYHS Light"],dark:["MYHS Dark"],wallpaper:["MYHS Wallpaper"]};
+    return [wanted,...aliases[mode]].find(k=>own(themes,k));
+  };
+  const makeTheme = (themes, mode, dark) => {
+    const effective=mode==="system"?(dark?"dark":"light"):mode;
+    const name=themeName(themes,mode)||themeName(themes,effective);
+    const theme=name && themes[name];
+    if(!theme) return null;
+    const isDark=mode==="dark" || (mode!=="light" && dark);
+    // Standalone light/dark themes and combined modes are supported.
+    const values={...theme,...(theme.modes?.[isDark?"dark":"light"]||{})};
+    delete values.modes;
+    return {name,values,isDark};
+  };
+  const ink = rgb => {
+    const s=color(rgb); if(!s)return "#000000";
+    const l=[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+    return .2126*l[0]+.7152*l[1]+.0722*l[2]>.179?"#000000":"#ffffff";
+  };
+  const safeUrl = v => {
+    if(typeof v!=="string"||!v.trim())return "";
+    try{const u=new URL(v,location.origin);return ((u.protocol==="https:"||u.protocol==="http:")&&!u.username&&!u.password)?u.href:"";}catch{return "";}
+  };
+  const bgUrl = url => 'url("'+url.replace(/["\\\n\r]/g, c=>"\\"+c.charCodeAt(0).toString(16)+" ")+'")';
+  const gallery = a => (Array.isArray(a)?a:[]).slice(0,100).flatMap((x,i)=>{
+    const url=safeUrl(x?.url), category=["abstract","nature","cities"].includes(x?.category)?x.category:"nature";
+    return url?[{id:"gallery:"+encodeURIComponent(url),url,category,name:String(x.name||"Bild "+(i+1)).slice(0,100)}]:[];
+  });
+  const el = (tag, cls, label) => {const e=document.createElement(tag);if(cls)e.className=cls;if(label!==undefined)e.textContent=label;return e;};
+  const btn = (label, action, cls="button") => {const b=el("button",cls,label);b.type="button";b.addEventListener("click",action);return b;};
+  const icon = name => {const i=el("ha-icon");i.setAttribute("icon",name);i.setAttribute("aria-hidden","true");return i;};
+  const section = (name, body) => {const s=el("section","panel");s.append(el("h3","section-title",name),body);return s;};
+  const DB = "myhs-appearance-v1";
+  let dbPromise;
+  const openDB=()=>dbPromise ||= new Promise((resolve,reject)=>{
+    if(!window.indexedDB){reject(Error("Bildspeicher ist nicht verfügbar."));return;}
+    const r=window.indexedDB.open(DB,1);
+    r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains("photos"))r.result.createObjectStore("photos",{keyPath:"key"});};
+    r.onsuccess=()=>{r.result.onversionchange=()=>{r.result.close();dbPromise=null;};resolve(r.result);};r.onerror=()=>reject(r.error);
+  }).catch(e=>{dbPromise=null;throw e;});
+  const photoOp=async (mode,action)=>{
+    const db=await openDB();
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction("photos",mode), request=action(tx.objectStore("photos"));
+      tx.oncomplete=()=>resolve(request.result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error("Speichern abgebrochen."));
+    });
+  };
+  async function resizePhoto(file){
+    if(!file || !/^image\/(jpeg|png|webp|heic|heif|avif|gif|bmp)$/i.test(file.type) || file.size>30*1024*1024)throw Error("Bitte ein Bild bis 30 MB auswählen.");
+    const url=URL.createObjectURL(file);
+    try{
+      const img=new Image(); img.src=url; await img.decode();
+      if(!img.naturalWidth||!img.naturalHeight)throw Error("Bild konnte nicht geöffnet werden.");
+      const scale=Math.min(1,1800/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement("canvas");
+      c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(Error("Bild konnte nicht gespeichert werden.")),"image/webp",.87));
+    }finally{URL.revokeObjectURL(url);}
+  }
+  // Find a saturated, representative hue in a small local thumbnail. Ignore dark
+  // shadows, transparent pixels and highlights. No upload or external color service.
+  function accentFromPixels(data) {
+    const bins=Array.from({length:24},()=>({w:0,a:0,b:0,s:0}));
+    for(let i=0;i<data.length;i+=4){
+      if(data[i+3]<180)continue;
+      const [r,g,b]=[data[i],data[i+1],data[i+2]].map(x=>x/255),hi=Math.max(r,g,b),lo=Math.min(r,g,b),d=hi-lo,l=(hi+lo)/2;
+      if(d<.045||l<.12||l>.94)continue;
+      const sat=d/(1-Math.abs(2*l-1)),h=((hi===r?(g-b)/d:hi===g?(b-r)/d+2:(r-g)/d+4)*60+360)%360;
+      const w=(.2+sat*sat)*Math.sqrt(d)*(.35+Math.sin(Math.PI*l)),a=h*Math.PI/180,bin=bins[Math.floor(h/15)];
+      bin.w+=w;bin.a+=Math.cos(a)*w;bin.b+=Math.sin(a)*w;bin.s+=sat*w;
+    }
+    const best=bins.reduce((a,b)=>a.w>=b.w?a:b);
+    if(!best.w)return "";
+    const h=(Math.atan2(best.b,best.a)*180/Math.PI+360)%360,s=Math.min(.82,Math.max(.35,best.s/best.w)),l=.66;
+    const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2;
+    const rgb=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];
+    return "#"+rgb.map(v=>Math.round((v+m)*255).toString(16).padStart(2,"0")).join("");
+  }
+  async function imageAccent(url){
+    const img=new Image();
+    if(!url.startsWith("blob:"))img.crossOrigin="anonymous";
+    img.src=url;await img.decode();
+    const c=document.createElement("canvas");c.width=48;c.height=48;
+    const ctx=c.getContext("2d",{willReadFrequently:true});ctx.drawImage(img,0,0,48,48);
+    return accentFromPixels(ctx.getImageData(0,0,48,48).data);
+  }
+  class AppearanceRuntime {
+    constructor(){
+      this.prefs={...DEFAULT};this.photos=[];this.urls=new Map();this.listeners=new Set();this.media=window.matchMedia?.("(prefers-color-scheme: dark)");this.dark=!!this.media?.matches;
+      this.media?.addEventListener?.("change",()=>{this.dark=!!this.media.matches;this.apply();this.notify();});
+      if(!this.media?.addEventListener)this.media?.addListener?.(()=>{this.dark=!!this.media.matches;this.apply();this.notify();});
+      window.addEventListener("storage",e=>{if(e.key===this.key){this.prefs=parsePrefs(e.newValue);this.last=null;this.apply();this.notify();this.loadPhotos();}});
+    }
+    get key(){return this.user?"myhs.appearance.v1."+this.user:"";}
+    get active(){return this.prefs.enabled||this.auto;}
+    notify(){for(const fn of this.listeners)fn();}
+    sync(hass){
+      if(!hass?.user?.id||!hass?.themes?.themes)return;
+      const user=String(hass.user.id), changed=this.user!==user;
+      if(changed){
+        this.user=user;this.auto=false;this.clearUrls();try{this.prefs=parsePrefs(localStorage.getItem(this.key));}catch{this.prefs={...DEFAULT};this.error="Lokale Speicherung ist deaktiviert.";}
+        this.last=null;this.accentKey=null;this.wallAccent="";this.loadPhotos();
+      }
+      const themes=hass.themes.themes;
+      const changedThemes=this.themes!==themes;
+      this.themes=themes;
+      const selectedRaw=hass.selectedTheme?.theme||hass.themes.theme;
+      const selected=selectedRaw && selectedRaw!=="default"?selectedRaw:hass.themes.default_theme;
+      const auto=/^MYHS (?:LOXONE )?(?:Light|Dark|System|Wallpaper)$/i.test(String(selected||""));
+      const changedAuto=this.auto!==auto;this.auto=auto;
+      if(changed||changedThemes||changedAuto){this.apply();this.notify();}
+    }
+    save(patch){
+      this.prefs=cleanPrefs({...this.prefs,...patch,enabled:true});
+      try{if(!this.key)throw Error();localStorage.setItem(this.key,JSON.stringify(this.prefs));this.error="";}catch{this.error="Einstellungen konnten nicht dauerhaft gespeichert werden.";}
+      this.apply();this.notify();
+    }
+    reset(){
+      this.prefs={...DEFAULT,enabled:true};
+      try{localStorage.setItem(this.key,JSON.stringify(this.prefs));this.error="";}catch{this.error="Einstellungen konnten nicht dauerhaft gespeichert werden.";}
+      this.apply();this.notify();
+    }
+    clearUrls(){for(const u of this.urls.values())URL.revokeObjectURL(u);this.urls.clear();this.photos=[];}
+    async loadPhotos(){
+      const user=this.user;if(!user)return;
+      try{
+        const photos=(await photoOp("readonly",s=>s.getAll())).filter(p=>p.user===user);
+        if(this.user!==user)return;
+        this.clearUrls();this.photos=photos;
+        for(const p of photos)this.urls.set(p.id,URL.createObjectURL(p.blob));
+        this.last=null;this.apply();this.notify();
+      }catch{if(this.user===user){this.photoError="Eigene Bilder sind auf diesem Gerät nicht verfügbar.";this.notify();}}
+    }
+    async upload(file){
+      const user=this.user;if(!user)throw Error("Home Assistant ist noch nicht bereit.");
+      const blob=await resizePhoto(file), id="photo:"+ (window.crypto?.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2));
+      await photoOp("readwrite",s=>s.put({key:user+"|"+id,id,user,name:file.name.slice(0,100),blob}));
+      if(this.user!==user)return;
+      await this.loadPhotos();this.save({mode:"wallpaper",wallpaper:id});
+    }
+    async remove(id){
+      const user=this.user;await photoOp("readwrite",s=>s.delete(user+"|"+id));if(this.user!==user)return;
+      if(this.prefs.wallpaper===id)this.save({wallpaper:"theme"});
+      await this.loadPhotos();
+    }
+    background(){
+      const p=this.prefs.wallpaper;
+      if(p==="theme")return "";
+      if(p.startsWith("solid:")&&color(p.slice(6)))return "linear-gradient("+p.slice(6)+","+p.slice(6)+")";
+      const preset=PRESETS.find(x=>x.id===p);if(preset)return preset.background;
+      if(p.startsWith("photo:")){const u=this.urls.get(p);return u?bgUrl(u):"";}
+      if(p.startsWith("gallery:")){try{const u=safeUrl(decodeURIComponent(p.slice(8)));return u?bgUrl(u):"";}catch{return "";}}
+      return "";
+    }
+    accent(kind){
+      const p=this.prefs,source=p[kind+"Source"];
+      const custom=source==="custom"?p[kind+"Color"]:"";
+      return custom||(source==="auto"&&p.mode==="wallpaper"?this.wallAccent:"")||"";
+    }
+    updateWallpaperAccent(t){
+      const p=this.prefs, preset=PRESETS.find(x=>x.id===p.wallpaper);
+      if(p.mode!=="wallpaper"||[p.headerSource,p.navbarSource].every(v=>v!=="auto")){
+        this.accentKey=null;this.wallAccent="";return;
+      }
+      if(preset){this.accentKey=preset.id;this.wallAccent=preset.accent;return;}
+      if(p.wallpaper.startsWith("solid:")&&color(p.wallpaper.slice(6))){const c=p.wallpaper.slice(6);this.accentKey=p.wallpaper;this.wallAccent=accentFromPixels(new Uint8ClampedArray([parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16),255]))||c;return;}
+      let url="";
+      if(p.wallpaper.startsWith("photo:"))url=this.urls.get(p.wallpaper)||"";
+      else if(p.wallpaper.startsWith("gallery:")){try{url=safeUrl(decodeURIComponent(p.wallpaper.slice(8)));}catch{}}
+      else {
+        const match=/url\(\s*["']?([^"')]+)["']?\s*\)/i.exec(String(t.values["myhs-background-image"]||""));
+        if(match)url=safeUrl(match[1]);
+      }
+      const key=this.user+"|"+url;
+      if(this.accentKey===key)return;
+      this.accentKey=key;this.wallAccent="";
+      if(!url||typeof Image!=="function")return;
+      imageAccent(url).then(c=>{if(this.accentKey===key){this.wallAccent=c;this.last=null;this.apply();this.notify();}}).catch(()=>{/* Cross-origin images without CORS safely fall back to theme. */});
+    }
+    apply(){
+      if(!this.themes||!this.user)return;
+      const t=this.active?makeTheme(this.themes,this.prefs.mode,this.dark):null;
+      this.theme=t;this.missing=this.active&&!t;if(t)this.updateWallpaperAccent(t);
+      const bg=this.background(), signature=JSON.stringify([this.user,this.active,this.prefs,this.dark,t?.name,bg,this.wallAccent]);
+      if(this.last===signature && this.appliedThemes===this.themes)return;
+      this.last=signature;this.appliedThemes=this.themes;
+      if(!this.sheet){this.sheet=el("style");this.sheet.id="myhs-device-appearance";document.head.append(this.sheet);}
+      this.sheet.textContent="";
+      this.snowOverlay?.remove();this.snowOverlay=null;
+      if(!t){window.dispatchEvent(new CustomEvent("myhs-appearance-changed"));return;}
+      this.sheet.textContent=":root, home-assistant { }";
+      const r=this.sheet.sheet?.cssRules[0]?.style;if(!r)return;
+      const put=(key,value)=>{if(value!==null&&value!==undefined&&/^[a-zA-Z0-9_-]+$/.test(key)&&!key.startsWith("card-mod"))r.setProperty("--"+key,String(value),"important");};
+      for(const [key,value] of Object.entries(t.values))if(typeof value==="string"||typeof value==="number")put(key,value);
+      r.setProperty("color-scheme",t.isDark?"dark":"light","important");
+      if(this.prefs.mode==="wallpaper"&&bg){put("myhs-background-image",bg);put("lovelace-background",bg+" center / cover no-repeat fixed var(--primary-background-color)");}
+      const hc=this.accent("header"),nc=this.accent("navbar");
+      put("myhs-appearance-header-accent",hc||"var(--myhs-header-accent,var(--myhs-navigation-accent,#8DFF70))");
+      put("myhs-appearance-navbar-accent",nc||"var(--myhs-navbar-accent,var(--myhs-navigation-accent,#8DFF70))");
+      if(hc){put("myhs-header-accent",hc);put("myhs-header-accent-foreground",ink(hc));}
+      if(nc){put("myhs-navbar-accent",nc);put("myhs-navbar-accent-foreground",ink(nc));}
+      if(this.prefs.header==="accent"&&this.prefs.mode!=="wallpaper"){
+        const c=hc||color(t.values["myhs-header-accent"])||color(t.values["myhs-navigation-accent"])||"#8dff70";
+        put("myhs-appearance-header-bg",c);put("myhs-appearance-header-ink",ink(c));put("myhs-appearance-header-search-bg","transparent");
+      }
+      if(this.prefs.simple){put("myhs-card-glow","0");put("myhs-card-light","0");put("myhs-card-glass",t.isDark?"#202327":"#ffffff");put("myhs-card-flat","var(--myhs-card-glass)");put("ha-card-background","var(--myhs-card-glass)");put("ha-card-box-shadow","none");put("ha-card-backdrop-filter","none");}
+      if(this.prefs.snow&&document.body){
+        this.sheet.sheet.insertRule("@keyframes myhs-snow-fall { to { transform:translateY(120px) } }");
+        this.sheet.sheet.insertRule("@media(prefers-reduced-motion: reduce){#myhs-device-snow{display:none!important}}");
+        const snow=el("div");snow.id="myhs-device-snow";snow.setAttribute("aria-hidden","true");snow.style.cssText="position:fixed;inset:-120px 0 0;pointer-events:none;z-index:5;opacity:.38;background-image:radial-gradient(circle,#fff 1px,transparent 2px),radial-gradient(circle,#fff 1.5px,transparent 2.5px);background-size:70px 120px,113px 120px;background-position:10px 0,45px 60px;animation:myhs-snow-fall 10s linear infinite";document.body.append(snow);this.snowOverlay=snow;
+      }
+      window.dispatchEvent(new CustomEvent("myhs-appearance-changed",{detail:{mode:this.prefs.mode,dark:t.isDark}}));
+    }
+  }
+  const runtime=new AppearanceRuntime();
+  // Loaded as a dashboard resource, so preferences survive navigation even without the card mounted.
+  if(typeof document!=="undefined" && window.document===document && document.querySelector && window.setInterval){
+    const tick=()=>{const h=document.querySelector("home-assistant")?.hass;if(h)runtime.sync(h);};
+    window.setInterval(tick,1200);window.addEventListener("pageshow",tick);tick();
+  }
+  const CSS_TEXT=`
+    :host{display:block;color:var(--primary-text-color);font-family:var(--primary-font-family,system-ui,sans-serif);--ap-accent:var(--myhs-navigation-accent,var(--primary-color,#388bda));--ap-surface:var(--ha-card-background,var(--card-background-color,#222));--ap-field:var(--myhs-card-button,color-mix(in srgb,currentColor 7%,transparent));--ap-radius:var(--ha-card-border-radius,14px)}
+    *{box-sizing:border-box} .wrap{display:grid;gap:14px}.intro{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 2px}.intro h2{margin:0;font-size:23px;font-weight:650}.intro .device{font-size:12px;color:var(--secondary-text-color);text-align:right}
+    .panel{border-radius:var(--ap-radius);background:var(--ap-surface);padding:16px;display:grid;gap:12px;min-width:0}.section-title{font-size:17px;font-weight:650;margin:0 0 2px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.button,.mode,.tab,.swatch,.photo{font:inherit;color:inherit;cursor:pointer;border:0;background:var(--ap-field);border-radius:10px;padding:10px;text-align:left;min-width:0;touch-action:manipulation}.button{min-height:44px;text-align:center}.button:focus-visible, .mode:focus-visible,.tab:focus-visible,.photo:focus-visible,.swatch:focus-visible{outline:2px solid var(--ap-accent);outline-offset:3px}.mode{display:flex;gap:9px;align-items:center;min-height:66px;position:relative;font-size:14px;font-weight:600}.mode ha-icon{--mdc-icon-size:24px;flex:none}.mode.selected,.tab.selected,.button.selected,.photo.selected,.swatch.selected{box-shadow:inset 0 0 0 2px var(--ap-accent);background:color-mix(in srgb,var(--ap-accent) 10%,var(--ap-field))}.mode .check{margin-left:auto;color:var(--ap-accent);--mdc-icon-size:17px}.mode span{overflow-wrap:anywhere}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}.muted{color:var(--secondary-text-color);font-size:13px;margin:0}.switch-row{padding:10px 0;border-bottom:1px solid var(--divider-color)}.switch-row:last-child{border-bottom:0}.switch-row label{flex:1}.switch-row input{width:20px;height:20px;accent-color:var(--ap-accent)}.tabs{display:flex;gap:6px;flex-wrap:wrap}.tab{font-size:13px;padding:9px 11px}.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}.photo-wrap{display:grid;gap:4px;min-width:0}.photo{display:grid;gap:6px;padding:5px;text-align:center;min-width:0}.thumb{display:grid;place-items:center;aspect-ratio:3/4;border-radius:7px;background:var(--ap-field);background-size:cover;background-position:center;overflow:hidden}.thumb img{width:100%;height:100%;object-fit:cover}.photo span{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.delete{font-size:12px;min-height:30px;padding:5px}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions .button{flex:1}.status{font-size:13px;color:var(--secondary-text-color);overflow-wrap:anywhere}.error{color:var(--error-color,#dc775c)}.colors{display:grid;gap:10px}.color-select{display:flex;gap:10px;align-items:center}.color-select select{max-width:132px;color:inherit;background:var(--ap-surface);border:1px solid var(--divider-color);border-radius:8px;padding:7px;font:inherit;font-size:12px}.color-select input:disabled{opacity:.55}.color-select input{width:38px;height:34px;padding:0;border:0;background:none;cursor:pointer}.small{min-height:32px;font-size:12px;padding:6px}.label{font-weight:550;font-size:15px}.visually-hidden{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}.reset{background:transparent;color:var(--secondary-text-color)}.picker{display:grid;gap:12px;padding:12px;border:1px solid var(--divider-color);border-radius:12px}.swatch-groups,.swatch-group{display:grid;gap:8px}.swatch-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(75px,1fr));gap:6px}.swatch{display:grid;align-items:center;justify-items:center;gap:5px;text-align:center;padding:7px 3px;font-size:11px}.swatch i{width:30px;height:30px;border:1px solid color-mix(in srgb,currentColor 35%,transparent);border-radius:50%;display:block}.sv-field{position:relative;aspect-ratio:1.55;border-radius:12px;touch-action:none;cursor:crosshair;overflow:hidden}.sv-marker{position:absolute;width:18px;height:18px;border:2px solid #fff;box-shadow:0 0 0 1px #0008;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none}.hue{appearance:none;-webkit-appearance:none;width:100%;height:14px;border-radius:8px;background:linear-gradient(to right,red,#ff0,#0f0,#0ff,#00f,#f0f,red);margin:7px 0}.hue::-webkit-slider-thumb{appearance:none;width:23px;height:23px;border:3px solid white;box-shadow:0 0 0 1px #555;border-radius:50%;background:transparent}.hue::-moz-range-thumb{width:18px;height:18px;border:3px solid white;border-radius:50%;background:transparent}.pick-ranges{display:grid;gap:5px}.pick-ranges label{display:grid;grid-template-columns:88px 1fr;align-items:center;gap:8px;font-size:12px}.pick-ranges input{accent-color:var(--ap-accent);width:100%;min-width:0}.color-preview{width:42px;height:32px;border-radius:6px;border:1px solid var(--divider-color)}.pick-value input{font:inherit;color:inherit;background:var(--ap-field);border:1px solid var(--divider-color);border-radius:6px;padding:7px;min-width:0;max-width:120px}.picker h4{margin:0}.pick-value{justify-content:flex-start}@media(max-width:340px){.panel{padding:12px}.grid{grid-template-columns:1fr}}
+  `;
+  function hsv(hex){
+    const c=color(hex)||"#8dff70",[r,g,b]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255),v=Math.max(r,g,b),d=v-Math.min(r,g,b);
+    let h=d===0?0:v===r?(g-b)/d:v===g?(b-r)/d+2:(r-g)/d+4;
+    return [(h*60+360)%360,v?d/v:0,v];
+  }
+  function fromHSV(h,s,v){
+    const c=v*s,x=c*(1-Math.abs(h/60%2-1)),m=v-c,rgb=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];
+    return "#"+rgb.map(a=>Math.round((a+m)*255).toString(16).padStart(2,"0")).join("");
+  }
+  function palette(initial,onPick){
+    const wrap=el("div","picker"),current=color(initial)||"#8dff70";let [h,s,v]=hsv(current);
+    const swatches=el("div","swatch-groups");
+    for(const [name,colors] of COLOR_GROUPS){
+      const group=el("div","swatch-group"),grid=el("div","swatch-grid");group.append(el("p","muted",name));
+      for(const value of colors){const c=value.toLowerCase(),b=btn("",()=>onPick(c),"swatch"+(current.toLowerCase()===c?" selected":""));b.setAttribute("aria-label",value);b.setAttribute("aria-pressed",String(current.toLowerCase()===c));const chip=el("i");chip.style.background=c;b.append(chip,el("span","",value.toUpperCase()));grid.append(b);}
+      group.append(grid);swatches.append(group);
+    }
+    const field=el("div","sv-field"), marker=el("i","sv-marker"), hue=el("input"), hex=el("input"),preview=el("div","color-preview");
+    field.setAttribute("role","img");field.setAttribute("aria-label","Sättigung und Helligkeit; alternativ die Regler verwenden.");field.append(marker);
+    hue.type="range";hue.min="0";hue.max="359";hue.step="1";hue.value=String(Math.round(h));hue.className="hue";hue.setAttribute("aria-label","Farbton");
+    hex.type="text";hex.value=current.toUpperCase();hex.maxLength=7;hex.setAttribute("aria-label","HEX-Farbwert");hex.spellcheck=false;
+    const sl=el("input"),vl=el("input");for(const [e,label] of [[sl,"Sättigung"],[vl,"Helligkeit"]]){e.type="range";e.min="0";e.max="100";e.step="1";e.setAttribute("aria-label",label);}
+    const update=()=>{const col=fromHSV(h,s,v);field.style.background="linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl("+h+" 100% 50%))";marker.style.left=(s*100)+"%";marker.style.top=((1-v)*100)+"%";preview.style.background=col;hex.value=col.toUpperCase();sl.value=String(Math.round(s*100));vl.value=String(Math.round(v*100));};
+    const choose=e=>{const r=field.getBoundingClientRect();s=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));v=Math.max(0,Math.min(1,1-(e.clientY-r.top)/r.height));update();};
+    let pointer=null;field.addEventListener("pointerdown",e=>{pointer=e.pointerId;field.setPointerCapture?.(pointer);choose(e);});field.addEventListener("pointermove",e=>{if(pointer===e.pointerId)choose(e);});field.addEventListener("pointerup",e=>{if(pointer===e.pointerId){choose(e);pointer=null;onPick(fromHSV(h,s,v));}});field.addEventListener("pointercancel",()=>{pointer=null;});
+    for(const [input,fn] of [[hue,()=>{h=Number(hue.value);}], [sl,()=>{s=Number(sl.value)/100;}],[vl,()=>{v=Number(vl.value)/100;}]]){input.addEventListener("input",()=>{fn();update();});input.addEventListener("change",()=>{fn();onPick(fromHSV(h,s,v));});}
+    hex.addEventListener("change",()=>{const val=hex.value.startsWith("#")?hex.value:"#"+hex.value;if(color(val))onPick(val.toLowerCase());else hex.value=fromHSV(h,s,v).toUpperCase();});
+    const ranges=el("div","pick-ranges");for(const [input,name] of [[sl,"Sättigung"],[vl,"Helligkeit"]]){const l=el("label","",name);l.append(input);ranges.append(l);}
+    const valueRow=el("div","row pick-value");valueRow.append(preview,hex);wrap.append(swatches,el("h4","section-title","Freie Farbauswahl"),field,hue,ranges,valueRow);update();return wrap;
+  }
+  class AppearanceCard extends HTMLElement {
+    static getStubConfig(){return {title:"Darstellung",show_title:true,gallery:[]};}
+    static getConfigElement(){return document.createElement(EDITOR);}
+    setConfig(c){this._c={...AppearanceCard.getStubConfig(),...c};this.render();}
+    set hass(h){this._h=h;runtime.sync(h);this.activate();}
+    getCardSize(){return 6;}
+    getGridOptions(){return {columns:12,rows:"auto",min_columns:6,min_rows:3};}
+    connectedCallback(){this._change=()=>this.render();runtime.listeners.add(this._change);runtime.sync(this._h);this.activate();this.render();}
+    activate(){if(this.isConnected&&this._c&&runtime.user&&!runtime.active&&runtime.themes&&makeTheme(runtime.themes,"system",runtime.dark))runtime.save({mode:"system"});}
+    disconnectedCallback(){runtime.listeners.delete(this._change);}
+    render(){
+      if(!this._c)return;
+      const root=this.shadowRoot||this.attachShadow({mode:"open"}), p=runtime.prefs, sr=el("style");sr.textContent=CSS_TEXT;
+      const wrap=el("div","wrap");
+      if(this._c.show_title!==false){const title=el("div","intro");title.append(el("h2","",this._c.title||"Darstellung"),el("span","device","Dieses Gerät"));wrap.append(title);}
+      const modes=el("div","grid");
+      for(const [v,[label,ic]] of Object.entries(MODES)){
+        const b=btn("",()=>runtime.save({mode:v}),"mode"+(p.mode===v?" selected":""));b.setAttribute("aria-pressed",String(p.mode===v));b.append(icon(ic),el("span","",label));if(p.mode===v){const check=icon("mdi:check");check.className="check";b.append(check);}modes.append(b);
+      }
+      const modePanel=section("Farbschema",modes);
+      if(!runtime.active)modePanel.append(el("p","muted","System ist vorausgewählt. Wähle eine Option, um MYHS auf diesem Gerät zu aktivieren."));
+      wrap.append(modePanel);
+      if(p.mode==="wallpaper"){
+        const body=el("div","wrap"),tabs=el("div","tabs"),g=el("div","gallery");this.category ||= "own";
+        for(const [k,name] of Object.entries(CATEGORIES)){const b=btn(name,()=>{this.category=k;this.render();},"tab"+(this.category===k?" selected":""));b.setAttribute("aria-pressed",String(k===this.category));tabs.append(b);}
+        body.append(tabs);
+        const items=[...PRESETS,...gallery(this._c.gallery),...runtime.photos.map(x=>({...x,category:"own",url:runtime.urls.get(x.id)}))];
+        if(this.category==="own"){
+          const choose=el("input","visually-hidden");choose.type="file";choose.accept="image/*";
+          const camera=el("input","visually-hidden");camera.type="file";camera.accept="image/*";camera.setAttribute("capture","environment");
+          const add=async e=>{const f=e.target.files?.[0];if(!f)return;this._status="Bild wird gespeichert …";this.render();try{await runtime.upload(f);this._status="Bild gespeichert.";}catch(err){this._status="Bild konnte nicht gespeichert werden: "+err.message;}this.render();};
+          choose.addEventListener("change",add);camera.addEventListener("change",add);
+          const actions=el("div","actions");actions.append(btn("Bild auswählen",()=>choose.click()),btn("Kamera",()=>camera.click()));body.append(actions,choose,camera);
+          const b=btn("Theme-Hintergrund",()=>runtime.save({wallpaper:"theme"}),"button"+(p.wallpaper==="theme"?" selected":""));body.append(b);
+        }
+        for(const x of items.filter(x=>x.category===this.category)){
+          const item=el("div","photo-wrap");const b=btn("",()=>runtime.save({wallpaper:x.id,mode:"wallpaper"}),"photo"+(x.id===p.wallpaper?" selected":""));b.setAttribute("aria-pressed",String(x.id===p.wallpaper));const thumb=el("div","thumb");
+          if(x.background)thumb.style.background=x.background;else if(x.url){const img=el("img");img.loading="lazy";img.alt=x.name;img.src=x.url;thumb.append(img);}
+          b.append(thumb,el("span","",x.name));item.append(b);
+          if(x.category==="own")item.append(btn("Entfernen",async()=>{try{await runtime.remove(x.id);}catch(e){this._status=e.message;this.render();}},"button delete"));
+          g.append(item);
+        }
+        if(this.category==="color"){const initial=p.wallpaper.startsWith("solid:")?p.wallpaper.slice(6):"#495c4a";body.append(palette(initial,c=>runtime.save({wallpaper:"solid:"+c,mode:"wallpaper"})));}else body.append(g);if(!g.children.length && this.category!=="own" && this.category!=="color")body.append(el("p","muted","Für diese Kategorie können Bilder im visuellen Karteneditor hinterlegt werden."));
+        if(runtime.photoError)body.append(el("p","status error",runtime.photoError));if(this._status)body.append(el("p","status",this._status));
+        wrap.append(section("Hintergrundbild",body));
+      }
+      const headers=el("div","grid");for(const [v,n] of [["neutral","Neutral"],["accent","Akzentfläche"]]){
+        const b=btn(n,()=>runtime.save({header:v}),"button"+(p.header===v?" selected":""));b.disabled=p.mode==="wallpaper";b.setAttribute("aria-pressed",String(p.header===v));headers.append(b);
+      }
+      const header=section("Kopfleiste",headers);if(p.mode==="wallpaper")header.append(el("p","muted","Bei Hintergrundbildern bleibt die Kopfleiste neutral."));wrap.append(header);
+      const colors=el("div","colors");
+      for(const [key,label] of [["headerColor","Suchbutton"],["navbarColor","Navbar"]]){
+        const r=el("div","row"), left=el("span","label",label),right=el("div","color-select"),input=el("input");input.type="color";const kind=key==="headerColor"?"header":"navbar",sourceKey=kind+"Source";input.value=runtime.accent(kind)||color(runtime.theme?.values?.[key==="headerColor"?"myhs-header-accent":"myhs-navbar-accent"])||color(runtime.theme?.values?.["myhs-navigation-accent"])||"#8dff70";input.setAttribute("aria-label",label+"-Farbe");
+        input.addEventListener("change",()=>runtime.save({[key]:input.value,[sourceKey]:"custom"}));
+        const source=el("select");source.setAttribute("aria-label",label+" Farbmodus");for(const [v,n] of [["auto","Automatisch"],["theme","Theme-Farbe"],["custom","Individuell"]]){const opt=el("option","",n);opt.value=v;source.append(opt);}source.value=p[sourceKey];source.addEventListener("change",()=>runtime.save({[sourceKey]:source.value,[key]:source.value==="custom"?(p[key]||input.value):p[key]}));input.disabled=p[sourceKey]!=="custom";right.append(source,input);r.append(left,right);colors.append(r);if(p[sourceKey]==="custom"){const toggle=btn(this.colorTarget===kind?"Farbauswahl schließen":"Vorlagen & Farbauswahl",()=>{this.colorTarget=this.colorTarget===kind?null:kind;this.render();},"button small");colors.append(toggle);if(this.colorTarget===kind)colors.append(palette(input.value,c=>runtime.save({[key]:c,[sourceKey]:"custom"})));}
+      }
+      const palette=section("Akzentfarben",colors);palette.append(el("p","muted","Automatisch verwendet die Farbe des Hintergrundbildes, wenn verfügbar; sonst die Theme-Farbe."));wrap.append(palette);
+      const switches=el("div");for(const [key,label] of [["simple","Schlichte Darstellung"],["snow","Schneeeffekt"]]){
+        const row=el("div","row switch-row"),id="ap-"+key,l=el("label","",label),c=el("input");l.htmlFor=id;c.id=id;c.type="checkbox";c.checked=p[key];c.addEventListener("change",()=>runtime.save({[key]:c.checked}));row.append(l,c);switches.append(row);
+      }
+      wrap.append(section("Weitere Optionen",switches));
+      if(runtime.missing)wrap.append(el("p","status error","MYHS-Theme fehlt. Installiere MYHS Light, System, Dark und Wallpaper und lade die Themes neu."));
+      if(runtime.error)wrap.append(el("p","status error",runtime.error));
+      wrap.append(btn("Darstellung auf System zurücksetzen",()=>runtime.reset(),"button reset"),el("p","muted","Einstellungen und eigene Bilder werden nur in dieser App beziehungsweise diesem Browser gespeichert."));
+      root.replaceChildren(sr,wrap);
+    }
+  }
+  class AppearanceEditor extends HTMLElement {
+    setConfig(c){this._c={...AppearanceCard.getStubConfig(),...c};this.render();}
+    set hass(h){this._h=h;}
+    update(patch,draw=false){this._c={...this._c,...patch};this.dispatchEvent(new CustomEvent("config-changed",{detail:{config:this._c},bubbles:true,composed:true}));if(draw)this.render();}
+    render(){
+      if(!this._c)return;
+      const root=this.shadowRoot||this.attachShadow({mode:"open"}),s=el("style");s.textContent=":host{display:block;color:var(--primary-text-color)}.fields{display:grid;gap:12px}.field{display:grid;gap:5px}.fields input,.fields select,.fields button{box-sizing:border-box;font:inherit;color:inherit;background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:8px;padding:9px;width:100%}.fields input[type=checkbox]{width:auto}.image{border:1px solid var(--divider-color);border-radius:10px;padding:10px;display:grid;gap:7px}";
+      const fields=el("div","fields"),title=el("input");title.value=this._c.title||"Darstellung";title.addEventListener("change",()=>this.update({title:title.value}));const l=el("label","field","Titel");l.append(title);fields.append(l);
+      const check=el("input");check.type="checkbox";check.checked=this._c.show_title!==false;check.addEventListener("change",()=>this.update({show_title:check.checked}));const cl=el("label","","Titel auf der Karte anzeigen ");cl.append(check);fields.append(cl,el("strong","","Hintergrundgalerie"));
+      const rows=Array.isArray(this._c.gallery)?this._c.gallery:[];
+      rows.forEach((g,i)=>{const box=el("div","image");
+        for(const [k,label] of [["name","Bildname"],["url","Bild-URL oder /local/…"]]){const field=el("label","field",label),input=el("input");input.value=g[k]||"";input.addEventListener("change",()=>{const current=this._c.gallery||[];this.update({gallery:current.map((x,j)=>j===i?{...x,[k]:input.value}:x)});});field.append(input);box.append(field);}
+        const category=el("select");for(const k of ["abstract","nature","cities"]){const o=el("option","",CATEGORIES[k]);o.value=k;category.append(o);}category.value=g.category||"nature";category.addEventListener("change",()=>{const current=this._c.gallery||[];this.update({gallery:current.map((x,j)=>j===i?{...x,category:category.value}:x)});});box.append(category,btn("Bild entfernen",()=>this.update({gallery:this._c.gallery.filter((_,j)=>j!==i)},true)));fields.append(box);
+      });
+      fields.append(btn("Galeriebild hinzufügen",()=>this.update({gallery:[...(this._c.gallery||[]),{name:"",url:"",category:"nature"}]},true)),el("p","","Eigene Fotos werden direkt in der Darstellungsansicht hinzugefügt. Galerie-URLs sind Teil der Dashboard-Konfiguration."));
+      root.replaceChildren(s,fields);
+    }
+  }
+  if(!customElements.get(EDITOR))customElements.define(EDITOR,AppearanceEditor);
+  if(!customElements.get(TAG))customElements.define(TAG,AppearanceCard);
+  window.customCards=window.customCards||[];
+  if(!window.customCards.some(c=>c.type===TAG))window.customCards.push({type:TAG,name:"MYHS Darstellung",description:"Gerätelokale Themes, Hintergrundbilder und Akzentfarben.",preview:false});
 })();

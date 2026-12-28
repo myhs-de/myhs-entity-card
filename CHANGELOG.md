@@ -1,5 +1,11 @@
 # Änderungen – MYHS Entity Card
 
+## 1.138.0
+
+- Neue MYHS-Darstellungskarte mit visuellem Editor, Systemstandard, gerätelokalem Hell/Dunkel/Wallpaper, Auswahl eigener Fotos, Bildgalerie und Material-/Farbvorlagen.
+- Unabhängige Theme-, Wallpaper-Automatik- oder individuelle Akzentfarbe für Suchbutton und Navbar; lokales Foto-Sampling mit Theme-Fallback. Freier HSV-/HEX-Farbwähler, einfarbige Hintergründe, neutraler/Akzent-Header, schlichte Darstellung und optionaler Schneeeffekt.
+- Speicherung pro HA-Benutzer und Browser/WebView, ohne Frontend-Service zum globalen Themewechsel. Für vollständige Header-/Navbar-Anbindung MYHS Navigation Bar 1.64.0.
+
 ## 1.137.0
 
 - Audio Player: kostenpflichtige optionale Last.fm-Suche vollständig entfernt (REST-Aufruf, Editor-Option, Quellenlink und neue Einrichtungsanleitung). Die kostenlose Sonos-/HA- und MusicBrainz-Coversuche, Fehler-Fallback und das Spielerlayout bleiben erhalten.

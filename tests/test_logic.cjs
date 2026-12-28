@@ -6,7 +6,7 @@ const file=path.resolve(__dirname,'../dist/myhs-entity-card.js');
 const definitions=new Map();
 const sandbox={HTMLElement:class {},window:{addEventListener(){}},customElements:{get:key=>definitions.get(key),define:(key,value)=>{assert(!definitions.has(key),key);definitions.set(key,value)}},console:{info(){}},setTimeout,clearTimeout};
 vm.createContext(sandbox);vm.runInContext(fs.readFileSync(file,'utf8'),sandbox,{filename:file});
-const expected=['light','climate','audio','media-player','tv','cover','lock','switch','toggle','sensor','history','logbook','person','air-quality','timer','calendar','camera','alarm','scene','central','favorites','ventilation','audio-player','popup-toolbar','info-pills','weather','heading'];
+const expected=['light','climate','audio','media-player','tv','cover','lock','switch','toggle','sensor','history','logbook','person','air-quality','timer','calendar','camera','alarm','scene','central','favorites','ventilation','audio-player','popup-toolbar','info-pills','weather','heading','appearance'];
 for(const name of expected)assert(definitions.has(`myhs-${name}-card`),name);
 assert.equal(sandbox.window.customCards.filter(c=>c.type.startsWith('myhs-')).length,expected.length);
 const C=definitions.get('myhs-ventilation-card');
