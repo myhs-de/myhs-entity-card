@@ -1,5 +1,12 @@
 # Änderungen – MYHS Entity Card
 
+## 1.149.0
+
+- Apple-Music-Suche nach Titeln, Künstlern und Alben über öffentliche Katalog-Metadaten, ohne Developer Account oder Music Assistant. Optionaler HA-REST-Dienst bei blockiertem Browserzugriff.
+- Apple-Music-Playlist-Links lokal speichern und entfernen; Abspielen und Hinzufügen ausschließlich per nativen Sonos-Sharelinks.
+- Vier kompakte Suchquellen, vorhandene Spotify-, Radio- und Bibliotheksfilter bleiben erhalten.
+- Optionale Lossless- und Dolby-Atmos-Kennzeichen bei nachweislich gemeldetem aktuellen Musikformat; keine aus dem Katalog oder der Quelle geratenen Qualitätsangaben.
+
 ## 1.148.0
 
 - Audio-Suche: drei Quellen-Filter Radio, Spotify und Bibliothek. Bibliothek durchsucht ausschließlich gespeicherte Sonos-Inhalte und die native Sonos-Musikbibliothek (Titel, Alben, Playlists), mit Browse-Fallback bei älteren Integrationen.

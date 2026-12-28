@@ -3,7 +3,7 @@ class E {constructor(tag="host"){this.tagName=tag.toUpperCase();this.children=[]
   append(...x){this.children.push(...x)} prepend(...x){this.children.unshift(...x)} replaceChildren(...x){this.children=x} setAttribute(k,v){this.attributes[k]=v} addEventListener(k,v){this["on"+k]=v} remove(){} focus(){}
   querySelectorAll(s){const out=[];for(const c of this.children){if(s==="[data-scroll]"&&c.dataset?.scroll)out.push(c);if(c.querySelectorAll)out.push(...c.querySelectorAll(s));}return out}querySelector(s){for(const c of this.children){if(s.startsWith(".")&&String(c.className).split(/\s+/).includes(s.slice(1)))return c;const n=c.querySelector?.(s);if(n)return n;}return null}getElementById(id){if(id==="audio"&&!this.audio){this.audio=new E("div");this.children.push(this.audio)}if(id==="audio")return this.audio;return null;}}
 class H extends E {attachShadow(){this.shadowRoot=new E("shadow");return this.shadowRoot}}
-const def=new Map(),sandbox={HTMLElement:H,document:{createElement:t=>new E(t)},window:{addEventListener(){}},customElements:{get:k=>def.get(k),define:(k,v)=>def.set(k,v)},console:{info(){}},setTimeout,clearTimeout,setInterval,clearInterval};
+const storage=new Map(),def=new Map(),sandbox={HTMLElement:H,document:{createElement:t=>new E(t)},window:{addEventListener(){}},customElements:{get:k=>def.get(k),define:(k,v)=>def.set(k,v)},console:{info(){}},URL,URLSearchParams,AbortController,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},setTimeout,clearTimeout,setInterval,clearInterval};
 vm.createContext(sandbox);vm.runInContext(fs.readFileSync(path.join(__dirname,"../dist/myhs-entity-card.js"),"utf8"),sandbox);
 const C=def.get("myhs-audio-player-card"),card=new C(),calls=[],id="media_player.a",b="media_player.b";
 const attrs={friendly_name:"Audio A",volume_level:.98,supported_features:524288|4|16|32|1|2|2048,source_list:["TV","Line-in","Radio A","Antenne"],media_title:"Test",media_duration:100,media_position:20,group_members:[id,b]};
@@ -271,7 +271,7 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
    if(request.type==="media_player/browse_media"&&request.media_content_id==="SQ:1")return {children:[{title:"Track",media_content_type:"track",media_class:"track",media_content_id:"x-file-cifs://library/music.mp3",can_play:true}]};
    return spotifyWS(request);
  };
- card._openSearch();assert.deepEqual(Array.from(card._searchTabButtons.keys()),["radio","spotify","library"]);
+ card._openSearch();assert.deepEqual(Array.from(card._searchTabButtons.keys()),["radio","spotify","apple","library"]);
  card._searchChange("Test","library","album",true);await new Promise(r=>setTimeout(r,0));
  assert.equal(libraryQueries.at(-1).entity_id,id);assert.equal(libraryQueries.at(-1).search_query,"Test");assert.equal(card._searchItems.length,1);assert.equal(card._searchItems[0].title,"Test Album");assert(card._searchKindButtons.get("own").hidden);
  assert(await card._searchAdd(card._searchItems[0]));assert.equal(calls.at(-1)[2].enqueue,"add");assert.equal(calls.at(-1)[2].media_content_id,"A:ALBUM/Test");
@@ -281,6 +281,47 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  card._closeSearch();h.callWS=spotifyWS;
  card._recent=card._recent.filter(i=>!i._spotify);h.callWS=wsOriginal;delete h.services.spotifyplus;delete h.states[spotifyAccount];delete h.entities[spotifyAccount];
  console.log("PASS: fixed search header, section order, radio filtering, SpotifyPlus track/album/public/saved playlist search, paging, stale responses, Sonos-only native playback, invalid URL rejection.");
+ }
+ {
+ // Apple catalog and saved links: the HTTP request is metadata-only.
+ const wait=ms=>new Promise(r=>setTimeout(r,ms)),fetches=[];
+ sandbox.fetch=async (url,opts)=>{
+   const u=new URL(url);fetches.push([u,opts]);assert.equal(u.origin,"https://itunes.apple.com");assert.equal(u.pathname,"/search");
+   return {ok:true,json:async()=>({results:[{kind:"song",trackName:"Apple Track",collectionName:"Album Name",artistName:"Artist",trackId:123,collectionId:456,artworkUrl100:"https://is1-ssl.mzstatic.com/image/test.png",previewUrl:"https://example.test/preview.mp3"},{kind:"song",trackName:"Invalid",collectionId:"bad",trackId:123}]})};
+ };
+ card._openSearch();card._searchChange("Artist","apple","track",true);await wait(0);
+ assert.equal(card._searchItems.length,1);assert.equal(fetches.length,1);assert.equal(fetches[0][0].searchParams.get("term"),"Artist");assert.equal(fetches[0][0].searchParams.get("country"),"DE");assert.equal(fetches[0][0].searchParams.get("entity"),"song");assert.equal(fetches[0][1].credentials,"omit");
+ assert.equal(card._searchKindButtons.get("own").hidden,true);
+ const song=card._searchItems[0];assert.equal(song.media_content_id,"https://music.apple.com/de/album/Album-Name/456?i=123");assert(!JSON.stringify(song).includes("preview"));
+ assert(await card._searchAdd(song));assert.equal(calls.at(-1)[2].enqueue,"add");assert.equal(calls.at(-1)[2].media_content_id,song.media_content_id);
+ await card._searchPlay(song);assert.equal(calls.at(-1)[2].enqueue,"play");assert.equal(card._recent[0]._apple,true);
+ assert.equal(card._validApple({_apple:true,media_content_type:"track",media_content_id:"https://evil.test/de/album/test/123?i=456"}),false);
+ assert.equal(card._validApple({_apple:true,media_content_type:"track",media_content_id:"https://music.apple.com/de/album/test/123"}),false);
+ card._openSearch();const link="https://music.apple.com/de/playlist/meine-musik/pl.u-abc123?ls=1";
+ card._searchChange(link,"apple","track",true);assert.equal(card._searchKind,"playlist");
+ assert(card._saveApplePlaylist(link));assert.equal(card._searchItems.length,1);assert.equal(card._searchItems[0].media_content_id,"https://music.apple.com/de/playlist/meine-musik/pl.u-abc123");
+ assert(storage.size>0);assert.equal(card._saveApplePlaylist("https://evil.test/de/playlist/test/pl.u-abc"),false);
+ const list=card._searchItems[0];assert(await card._searchAdd(list));assert.equal(calls.at(-1)[2].media_content_type,"playlist");assert.equal(calls.at(-1)[2].enqueue,"add");
+ card._closeSearch();card._openSearch();card._searchChange("","apple","playlist",true);assert.equal(card._searchItems.length,1);
+ card._removeApplePlaylist(card._searchItems[0]);assert.equal(card._searchItems.length,0);assert.equal(card._applePlaylists().length,0);
+ const oldWS=h.callWS;h.services.rest_command={myhs_apple_music_search:{}};h.callWS=async request=>{
+   if(request.service!=="myhs_apple_music_search")return oldWS(request);
+   assert.equal(request.service_data.entity,"album");assert.equal(request.service_data.country,"AT");
+   return {response:{status:200,content:{results:[{wrapperType:"collection",collectionName:"Test Album",collectionId:987,artistName:"Artist"}]}}};
+ };
+ card._c.apple_music_country="AT";card._searchChange("Artist","apple","album",true);await wait(3200);
+ assert.equal(card._searchItems.length,1);assert.equal(card._searchItems[0].media_content_id,"https://music.apple.com/at/album/Test-Album/987");assert.equal(fetches.length,1);
+ card._closeSearch();h.callWS=oldWS;delete h.services.rest_command;delete card._c.apple_music_country;
+ const orig=h.states[id];h.states[id]={state:"playing",attributes:{...attrs,media_content_id:"testTrack",audio_format:"Dolby Atmos",audio_codec:"ALAC"}};
+ card.hass=h;assert.deepEqual(Array.from(card._qualityBadges(),x=>x[0]),["Dolby Atmos","Lossless"]);
+ h.states[id]={state:"playing",attributes:{...attrs,media_content_id:"testTrack",audio_quality:"lossy",audio_codec:"AAC"}};card.hass=h;assert.equal(card._qualityBadges().length,0);
+ h.states[id]={state:"playing",attributes:{...attrs,media_content_id:"testTrack"}};card.hass=h;assert.equal(card._qualityBadges().length,0);
+ card._c.audio_quality_sensor="sensor.test_quality";h.states["sensor.test_quality"]={state:"FLAC",attributes:{media_content_id:"oldTrack"}};card.hass=h;assert.equal(card._qualityBadges().length,0);
+ h.states["sensor.test_quality"]={state:"FLAC",attributes:{media_content_id:"testTrack"}};card.hass=h;assert.deepEqual(Array.from(card._qualityBadges(),x=>x[0]),["Lossless"]);
+ card._c.show_audio_quality=false;assert.equal(card._qualityBadges().length,0);delete card._c.show_audio_quality;delete card._c.audio_quality_sensor;delete h.states["sensor.test_quality"];
+ h.states[id]=orig;card.hass=h;card._recent=card._recent.filter(i=>!i._apple);
+ assert(C.getConfigForm().schema.some(x=>x.name==="show_apple_music"));assert(C.getConfigForm().schema.some(x=>x.name==="audio_quality_sensor"));
+ console.log("PASS: Apple metadata, canonical Sonos play and enqueue, saved playlist lifecycle, REST fallback, confirmed format badges.");
  }
  await card._openQueue();assert.equal(card._queue.length,2);assert.equal(card._el.children[0].attributes["aria-label"],"Wiedergabeliste");assert.equal(card._el.children[0].className,"queue-panel");assert.equal(card._el.children[1].className,"audio-tail");assert.equal(card.shadowRoot.querySelector(".now-cover"),null);card._queueOpen=false;card._render();
  const length=calls.length;await card._activate({title:"HA media",can_play:true,media_content_id:"random",media_content_type:"music"});assert.equal(calls.length,length);

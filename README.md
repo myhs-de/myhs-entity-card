@@ -207,6 +207,27 @@ Die Suchansicht unterscheidet Radio-Favoriten und Spotify. Spotify bietet Titel,
 
 **Direkte Sonos-Wiedergabe:** SpotifyPlus wird nur für Suche und Playlist-Metadaten verwendet. Ein gewählter Spotify-Treffer wird per `media_player.play_media` als Spotify-Sharelink an die bestehende native Sonos-Entität gesendet. `enqueue: play` fügt den gewählten Inhalt ein und startet ihn, ohne bewusst die komplette Warteschlange zu löschen. Die Sonos-App muss nicht geöffnet sein; Sonos muss mit einem berechtigten Spotify-Konto eingerichtet sein und den jeweiligen Link unterstützen. Kein Stream über Home Assistant, kein Music-Assistant-Server, kein Spotify-Zugangstoken in der Karte. Private Playlists können nur funktionieren, wenn das in Sonos hinterlegte Konto darauf Zugriff hat. Abgewiesene Links werden als Fehler angezeigt.
 
+### 1.149.0 – Apple Music und Audioformat
+
+Die Suche bietet zusätzlich **Apple Music** (standardmäßig aktiv). Unter Titel und Alben können auch Künstlernamen gesucht werden. Die öffentliche iTunes Search API liefert ausschließlich Katalog-Metadaten und Cover; ein Apple Developer Account oder Music Assistant ist dafür nicht nötig. Das Land ist im visuellen Editor einstellbar (Standard DE). Einige iTunes-Katalogtreffer sind nicht im Streaming-Katalog verfügbar. Für die Wiedergabe muss Apple Music in Sonos bereits eingerichtet sein und der jeweilige Inhalt für das Konto verfügbar sein.
+
+Unter Playlists einen vollständigen Apple-Music-Teilen-Link aus der Apple-Music-App in das Suchfeld einfügen und „Playlist speichern“ antippen. Gespeicherte Links bleiben im jeweiligen Browserprofil des HA-Benutzers erhalten; der Papierkorb entfernt nur den lokalen Link, nicht die Playlist in Apple Music. Ohne Developer-Zugang werden keine persönlichen oder öffentlichen Apple-Music-Playlists automatisch durchsucht. Geteilte Playlists müssen mit dem Sonos-Konto zugänglich sein.
+
+Titel, Alben und Playlist-Links werden ausschließlich als Apple-Music-Sharelinks mit `media_player.play_media` an Sonos übergeben. Abspielen verwendet `enqueue: play`, Hinzufügen `enqueue: add`. Es werden weder Vorschau-Audiodateien noch Musikstreams geladen oder über Home Assistant weitergeleitet. Sonos löst den Link selbst auf.
+
+**Optional, falls die öffentliche Apple-Suche im Browser blockiert wird:** folgenden Eintrag in den bestehenden `rest_command:`-Block der `configuration.yaml` aufnehmen (oder den Block neu anlegen) und HA neu starten. Die Karte erkennt den Dienst automatisch; er ruft nur Metadaten ab.
+
+```yaml
+rest_command:
+  myhs_apple_music_search:
+    url: "https://itunes.apple.com/search?term={{ query | urlencode }}&country={{ country }}&media=music&entity={{ entity }}&limit=25"
+    method: GET
+    headers:
+      Accept: application/json
+```
+
+**Lossless / Dolby Atmos:** Die kleinen Formatkennzeichen unter Titel/Künstler erscheinen nur bei aktivem Medium und eindeutigen Formatangaben des Sonos-Koordinators (z. B. `audio_format`, `audio_quality`, `audio_codec` bzw. deren `media_audio_...`-Varianten). Die Standard-Sonos-Integration liefert diese Angaben für Musikstreaming normalerweise nicht. Optional kann im Editor ein eigener Musikformat-Sensor des Hauptlautsprechers ausgewählt werden. Dieser muss den tatsächlichen aktuellen Formatnamen als Zustand und die zum aktuellen Titel passende `media_content_id` als Attribut liefern; ein HDMI-Audioeingangsformat genügt nicht. Bei fehlenden, unbekannten oder nicht passenden Daten bleiben die Kennzeichen ausgeblendet. Dolby Atmos allein bedeutet nicht Lossless. Mit `show_audio_quality: false` lässt sich die Anzeige deaktivieren.
+
 Bei Navigationszeilen im Referenzdesign: `reference_variant: overview` für einfache Raum-/Gewerke-Links und `reference_variant: detail_link` für zentrale Popup-Detailzeilen mit Navigation.
 
 
