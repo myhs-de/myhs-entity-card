@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.133.0
+
+- Breite Audiokachel: Cover, drei Textzeilen und Fortschrittsanzeige behalten beim Starten, Pausieren und Stoppen ihre Position. Fehlende Metadaten kollabieren nicht mehr; der Gerätename bleibt in seiner unteren Zeile, der Zustand ersetzt bei fehlendem Titel die mittlere Zeile. Im Stillstand ist der Fortschrittsbalken neutral und nicht bedienbar. Bereits bekannte Shuffle-/Repeat-Bedienelemente behalten ihren Platz und werden bei fehlender Unterstützung deaktiviert. Kompakte Audiokacheln und Audio-Popups unverändert.
+
 ## 1.132.0
 
 - Licht-Popup: Weiß und Farben übernehmen die gemessenen vertikalen Icon- und Textpositionen, Symbolmaße und Textformatierung der vorhandenen MYHS-Szenenkacheln. Beide Inhalte sind horizontal mittig; Farbfeld, Kachelhöhen und Automatikposition bleiben unverändert.
