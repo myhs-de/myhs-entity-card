@@ -1,5 +1,10 @@
 # Änderungen – MYHS Entity Card
 
+## 1.135.0
+
+- Audio Player: auf hohen Displays sitzen Fortschritt und Transport direkt nach Titel/Künstler; mehr Freiraum wandert zur fest unteren Lautstärke-/Gruppenleiste. Cover passt sich auf kleineren Displays weiterhin der Höhe an.
+- Optionale Albumcoversuche bevorzugt einen eingerichteten Home-Assistant-REST-Befehl `rest_command.myhs_cover_search` (serverseitige MusicBrainz-Anfrage). Browser-Suche bleibt ohne diesen Befehl verfügbar. Verwertet kombinierte Radio-Titelmetadaten und nutzt Albumangaben als Ranking-Hinweis statt Ausschluss; bis zu sechs Bildkandidaten. Auch Musikwiedergabe ohne eigenes Cover kann gesucht werden.
+
 ## 1.134.0
 
 - MYHS Audio Player: responsive, nicht scrollende Wiedergabeansicht. Cover passt sich quadratisch der tatsächlich verfügbaren Höhe an; Fortschrittsbalken, Play/Pause, Transport und Lautstärke bleiben in der festen unteren Bedienzone. Kompakte Maße bei wenig Platz; Home, Warteschlange und Gruppierungslisten scrollen weiterhin.
