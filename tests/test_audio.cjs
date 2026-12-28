@@ -196,13 +196,65 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  h.callWS=originalWS;delete h.services.rest_command;card._c.radio_cover_lookup=false;
  h.states[id]=radioOriginal;card._artFailures.clear();card._render();
  console.log("PASS: current radio song cover, exact artist/title matching, opt-in and cached requests, native/station fallback; retired provider removed.");
- card._go("home");const [middle,tail]=card._el.children;assert.equal(card._el.children.length,2);assert.equal(card.shadowRoot.querySelector(".audio-head"),null);assert.equal(middle.className,"audio-middle");assert.deepEqual(Array.from(middle.children[0].children,e=>e.children[0].textContent),["Zuletzt gespielt","Radio","Playlists","Inputs"]);assert.equal(tail.children[0].children[0].className,"mini");assert.equal(tail.children[0].children[1].className,"volume-line");
- middle.scrollTop=137;card._render();assert.equal(card._el.children[0].scrollTop,137);card._go("now");assert.equal(card._el.children[1].scrollTop,0);card._go("home");assert.equal(card._group().length,2);
+ card._go("home");const [head,middle,tail]=card._el.children;
+ assert.equal(card._el.children.length,3);assert.equal(head.className,"audio-head home-head");assert.equal(head.children[0].attributes["aria-label"],"Quellen durchsuchen");
+ assert.equal(middle.className,"audio-middle");
+ const sectionOrder=()=>Array.from(card.shadowRoot.querySelector(".scroll").children,e=>e.children[0].textContent);
+ assert.deepEqual(sectionOrder(),["Zuletzt gespielt","Radio","Playlists","Inputs"]);
+ card._c.source_order=["playlist","radio","recent","unknown","playlist"];card._render();assert.deepEqual(sectionOrder(),["Playlists","Radio","Zuletzt gespielt","Inputs"]);
+ card._c.source_order=["radio"];card._render();assert.deepEqual(sectionOrder(),["Radio","Zuletzt gespielt","Playlists","Inputs"]);
+ delete card._c.source_order;card._render();assert.deepEqual(sectionOrder(),["Zuletzt gespielt","Radio","Playlists","Inputs"]);
+ assert.equal(tail.children[0].children[0].className,"mini");assert.equal(tail.children[0].children[1].className,"volume-line");
+ card.shadowRoot.querySelector(".audio-middle").scrollTop=137;card._render();assert.equal(card._el.children[1].scrollTop,137);card._go("now");assert.equal(card._el.children[1].scrollTop,0);card._go("home");assert.equal(card._group().length,2);
+ assert(C.getConfigForm().schema.find(x=>x.name==="source_order").selector.select.reorder);
+ assert(C.getConfigForm().schema.some(x=>x.name==="spotifyplus_entity"));
+ assert(!C.getConfigForm({show_search:false}).schema.some(x=>x.name==="spotifyplus_entity"));
+ // Radio search remains restricted to Sonos favorites and works without SpotifyPlus.
+ card._openSearch();assert.equal(card._searchTab,"radio");assert(card._searchPanel);const searchInput=card._searchInput;
+ card._searchChange("RADIO");assert.equal(card._searchResultsEl.children.filter(x=>x.className==="search-result").length,1);
+ card._render();assert.equal(card._searchInput,searchInput);
+ card._closeSearch();assert.equal(card._searchOpen,false);
  await card._step(id,5);assert.equal(calls.at(-1)[2].volume_level,1);await card._step(b,-5);assert.equal(calls.at(-1)[2].volume_level,0);
  await card._toggle(id);assert.equal(calls.at(-1)[1],"media_pause");await card._toggle(b);assert.equal(calls.at(-1)[1],"media_play");
  await card._activate(card._sections.radio[0]);assert.equal(calls.at(-1)[1],"play_media");assert.equal(card._recent.length,1);
  await card._activate(card._sections.inputs[0]);assert.equal(calls.at(-1)[1],"select_source");assert.equal(card._recent.length,1);
  await card._activate(card._sections.playlist[1]);assert.equal(calls.at(-1)[2].media_content_type,"playlist");assert.equal(calls.at(-1)[2].media_content_id,"Native Playlist");assert.equal(card._recent.length,2);
+ {
+ // SpotifyPlus metadata lookup; playback is an authorized native Sonos media service, no audio URL or Spotify player streaming.
+ const spotifyAccount="media_player.spotifyplus_test",spotifyId="Abcdefghijklmnopqrstuv",otherId="Zbcdefghijklmnopqrstuv";
+ h.states[spotifyAccount]={state:"idle",attributes:{}};h.entities[spotifyAccount]={platform:"spotifyplus"};
+ h.services.spotifyplus={search_tracks:{},search_albums:{},search_playlists:{},get_playlist_favorites:{}};
+ const wsOriginal=h.callWS,queries=[];
+ let pending=null;
+ h.callWS=async request=>{
+   if(request.domain!=="spotifyplus")return wsOriginal(request);
+   queries.push(request);
+   const type=request.service==="search_tracks"?"track":request.service==="search_albums"?"album":"playlist";
+   const item={id:spotifyId,uri:"spotify:"+type+":"+spotifyId,name:"Ergebnis",artists:[{name:"Artist"}],images:[{url:"https://example.test/cover.png"}],album:{images:[{url:"https://example.test/album.png"}]},owner:{display_name:"Test User"}};
+   if(request.service_data.criteria==="old")return new Promise(resolve=>{pending=()=>resolve({response:{result:{items:[{...item,name:"Alt"}],total:1}}});});
+   if(request.service==="get_playlist_favorites"&&request.service_data.filter_criteria==="weit hinten")return {response:{result:{items:request.service_data.offset===50?[{...item,name:"Weit hinten"}]:[],total:70}}};
+   const items=request.service_data.offset===10?[{...item,id:otherId,uri:"spotify:"+type+":"+otherId,name:"Zweiter Treffer"}]:[item,null,{...item,uri:"https://evil.test/audio.mp3"},{...item,is_playable:false}];
+   return {response:{result:{items,total:11}}};
+ };
+ card._openSearch();assert.equal(card._searchTab,"spotify");
+ card._searchQuery="test";assert(await card._spotifySearch());assert.equal(card._searchItems.length,1);
+ assert.equal(queries.at(-1).service,"search_tracks");assert.equal(queries.at(-1).service_data.entity_id,spotifyAccount);assert.equal(queries.at(-1).return_response,true);
+ assert.equal(card._searchItems[0].thumbnail,"https://example.test/album.png");assert.equal(card._searchItems[0].media_content_id,"https://open.spotify.com/track/"+spotifyId);
+ assert.equal(card._searchNext,10);assert(await card._spotifySearch(true));assert.equal(card._searchItems.length,2);assert.equal(card._searchNext,null);
+ card._searchChange("old","spotify","track",true);await Promise.resolve();assert(pending);
+ card._searchChange("new","spotify","album",true);await new Promise(r=>setTimeout(r,0));
+ pending();await new Promise(r=>setTimeout(r,0));assert.equal(card._searchItems[0].media_content_type,"album");assert.notEqual(card._searchItems[0].title,"Alt");
+ assert.equal(queries.at(-1).service,"search_albums");
+ card._searchChange("mix","spotify","playlist",true);await new Promise(r=>setTimeout(r,0));assert.equal(queries.at(-1).service,"search_playlists");
+ card._searchChange("weit hinten","spotify","own",true);await new Promise(r=>setTimeout(r,0));assert.equal(queries.at(-1).service_data.offset,50);assert.equal(card._searchItems[0].title,"Weit hinten");
+ card._searchChange("","spotify","own",true);await new Promise(r=>setTimeout(r,0));assert.equal(queries.at(-1).service,"get_playlist_favorites");assert.equal(card._searchItems[0].media_content_type,"playlist");
+ const countBefore=calls.length;await card._searchPlay(card._searchItems[0]);assert.equal(card._searchOpen,false);assert.equal(calls.length,countBefore+1);
+ assert.equal(calls.at(-1)[0],"media_player");assert.equal(calls.at(-1)[1],"play_media");assert.equal(calls.at(-1)[2].media_content_id,"https://open.spotify.com/playlist/"+spotifyId);assert.equal(calls.at(-1)[2].enqueue,"play");assert.equal(calls.at(-1)[3].entity_id,id);
+ assert.equal(card._recent[0]._spotify,true);assert.equal(card._sections.playlist.some(x=>x._spotify),false);
+ assert.equal(await card._activate({_spotify:true,media_content_id:"https://evil.test/stream",media_content_type:"track",can_play:true}),false);
+ card._recent=card._recent.filter(i=>!i._spotify);h.callWS=wsOriginal;delete h.services.spotifyplus;delete h.states[spotifyAccount];delete h.entities[spotifyAccount];
+ console.log("PASS: fixed search header, section order, radio filtering, SpotifyPlus track/album/public/saved playlist search, paging, stale responses, Sonos-only native playback, invalid URL rejection.");
+ }
  await card._openQueue();assert.equal(card._queue.length,2);assert.equal(card._el.children[0].attributes["aria-label"],"Wiedergabeliste");assert.equal(card._el.children[0].className,"queue-panel");assert.equal(card._el.children[1].className,"audio-tail");assert.equal(card.shadowRoot.querySelector(".now-cover"),null);card._queueOpen=false;card._render();
  const length=calls.length;await card._activate({title:"HA media",can_play:true,media_content_id:"random",media_content_type:"music"});assert.equal(calls.length,length);
  card._groupOpen=true;card._render();assert.equal(card._view,"home");assert.equal(card._el.children.length,1);assert.equal(card._el.children[0].className,"group-panel");assert.equal(card._el.children[0].querySelector(".group-list").children.length,2);assert.equal(card._el.children[0].querySelector(".group-actions").children.length,2);

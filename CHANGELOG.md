@@ -1,5 +1,10 @@
 # Änderungen – MYHS Entity Card
 
+## 1.146.0
+
+- Audio Player: frei sortierbare Quellenbereiche (Zuletzt gespielt, Radio, Playlists), Inputs bleiben zuletzt. Fester Suchbutton in der Quellenansicht, Radio-Favoritensuche und optional SpotifyPlus-Katalogsuche (Titel, Alben, öffentliche und eigene Playlists).
+- Treffer werden über die native Sonos-Entität mit Spotify-Sharelinks abgespielt, ohne Audio-Stream über Home Assistant oder Music Assistant. Paginierung, Cover, lokale zuletzt gespielte Medien und visueller Editor ergänzt.
+
 ## 1.145.0
 
 - Info-Pillen: Standardhöhe 40 statt 44 px, einstellbar ab 36 px; zusätzlicher oberer Abstand über Schieberegler 0–48 px (`top_spacing`). Gespeicherte explizite Höhen bleiben gültig.
