@@ -1,5 +1,11 @@
 # Änderungen – MYHS Entity Card
 
+## 1.148.0
+
+- Audio-Suche: drei Quellen-Filter Radio, Spotify und Bibliothek. Bibliothek durchsucht ausschließlich gespeicherte Sonos-Inhalte und die native Sonos-Musikbibliothek (Titel, Alben, Playlists), mit Browse-Fallback bei älteren Integrationen.
+- Separate Hinzufügen-Aktion für Spotify und geeignete Bibliotheksmedien. Gespeicherte Sonos-Playlists werden nur angehängt, wenn alle Titel sicher auflösbar sind; keine Ersetzung der Warteschlange.
+- Wiedergabeliste leeren mit Bestätigung und anschließendem Abgleich der nativen Sonos-Warteschlange. Spotify-Quellenlogo öffnet nach Möglichkeit den aktuellen Spotify-Inhalt.
+ 
 ## 1.147.0
 
 - Audio-Suche: nativen Suchfeldrand, Fokusrahmen und Filter-Unterstrich entfernt. Theme-gerechte Fokusflächen und ein dezenter Löschen-Button statt nativer Suchfeld-Dekoration; Aufbau, Filter, Suchdienste und direkte Sonos-Wiedergabe bleiben unverändert.

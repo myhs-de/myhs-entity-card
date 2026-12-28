@@ -253,10 +253,32 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  card._searchChange("mix","spotify","playlist",true);await new Promise(r=>setTimeout(r,0));assert.equal(queries.at(-1).service,"search_playlists");
  card._searchChange("weit hinten","spotify","own",true);await new Promise(r=>setTimeout(r,0));assert.equal(queries.at(-1).service_data.offset,50);assert.equal(card._searchItems[0].title,"Weit hinten");
  card._searchChange("","spotify","own",true);await new Promise(r=>setTimeout(r,0));assert.equal(queries.at(-1).service,"get_playlist_favorites");assert.equal(card._searchItems[0].media_content_type,"playlist");
+ const addItem=card._searchItems[0];assert(card._canSearchAdd(addItem));assert(await card._searchAdd(addItem));assert.equal(calls.at(-1)[2].enqueue,"add");assert.equal(calls.at(-1)[3].entity_id,id);assert(card._searchOpen);assert.match(card._searchMessage,/hinzugefügt/);
  const countBefore=calls.length;await card._searchPlay(card._searchItems[0]);assert.equal(card._searchOpen,false);assert.equal(calls.length,countBefore+1);
  assert.equal(calls.at(-1)[0],"media_player");assert.equal(calls.at(-1)[1],"play_media");assert.equal(calls.at(-1)[2].media_content_id,"https://open.spotify.com/playlist/"+spotifyId);assert.equal(calls.at(-1)[2].enqueue,"play");assert.equal(calls.at(-1)[3].entity_id,id);
  assert.equal(card._recent[0]._spotify,true);assert.equal(card._sections.playlist.some(x=>x._spotify),false);
  assert.equal(await card._activate({_spotify:true,media_content_id:"https://evil.test/stream",media_content_type:"track",can_play:true}),false);
+ // Native library search and append use only the selected Sonos player.
+ const libraryQueries=[];
+ const spotifyWS=h.callWS;
+ h.callWS=async request=>{
+   if(request.type==="media_player/search_media"){
+     libraryQueries.push(request);return {result:[
+       {title:"Test Album",media_content_type:"album",media_class:"album",media_content_id:"A:ALBUM/Test",can_play:true},
+       {title:"Unzulässig",media_content_type:"track",media_content_id:"media-source://media_source/local/test.mp3",can_play:true}
+     ]};
+   }
+   if(request.type==="media_player/browse_media"&&request.media_content_id==="SQ:1")return {children:[{title:"Track",media_content_type:"track",media_class:"track",media_content_id:"x-file-cifs://library/music.mp3",can_play:true}]};
+   return spotifyWS(request);
+ };
+ card._openSearch();assert.deepEqual(Array.from(card._searchTabButtons.keys()),["radio","spotify","library"]);
+ card._searchChange("Test","library","album",true);await new Promise(r=>setTimeout(r,0));
+ assert.equal(libraryQueries.at(-1).entity_id,id);assert.equal(libraryQueries.at(-1).search_query,"Test");assert.equal(card._searchItems.length,1);assert.equal(card._searchItems[0].title,"Test Album");assert(card._searchKindButtons.get("own").hidden);
+ assert(await card._searchAdd(card._searchItems[0]));assert.equal(calls.at(-1)[2].enqueue,"add");assert.equal(calls.at(-1)[2].media_content_id,"A:ALBUM/Test");
+ card._searchChange("","library","playlist",true);await new Promise(r=>setTimeout(r,0));
+ const nativeList=card._searchItems.find(i=>i._sonosPlaylist);assert(nativeList);assert(await card._searchAdd(nativeList));assert.equal(calls.at(-1)[2].enqueue,"add");assert.equal(calls.at(-1)[2].media_content_type,"track");assert.equal(calls.at(-1)[2].media_content_id,"x-file-cifs://library/music.mp3");
+ assert.equal(card._canSearchAdd({_sonosFavorite:true,media_content_id:"FV:1",media_content_type:"favorite_item_id"}),false);
+ card._closeSearch();h.callWS=spotifyWS;
  card._recent=card._recent.filter(i=>!i._spotify);h.callWS=wsOriginal;delete h.services.spotifyplus;delete h.states[spotifyAccount];delete h.entities[spotifyAccount];
  console.log("PASS: fixed search header, section order, radio filtering, SpotifyPlus track/album/public/saved playlist search, paging, stale responses, Sonos-only native playback, invalid URL rejection.");
  }
@@ -295,9 +317,10 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  let serverQueue=mockTracks(),mutations=[],badInsert=false;
  const oldWS=h.callWS,oldSvc=h.callService;
  h.states[id]={state:"playing",attributes:{...attrs,queue_position:1,media_content_id:serverQueue[0].media_content_id,media_content_type:"music"}};
- h.services.sonos.remove_from_queue={};h.services.media_player={play_media:{}};
+ h.services.sonos.remove_from_queue={};h.services.media_player={play_media:{},clear_playlist:{}};h.states[id].attributes.supported_features|=8192;
  h.callWS=async x=>x.type==="call_service"&&x.service==="get_queue"?{response:{[id]:serverQueue.map(x=>({...x}))}}:oldWS(x);
  h.callService=async(domain,svc,data,target)=>{
+   if(domain==="media_player"&&svc==="clear_playlist"){mutations.push([svc,target.entity_id]);serverQueue=[];return;}
    if(domain==="sonos"&&svc==="remove_from_queue"){mutations.push([svc,data.queue_position,target.entity_id]);serverQueue.splice(data.queue_position,1);return;}
    if(domain==="media_player"&&svc==="play_media"&&data.enqueue){
      mutations.push([svc,data.enqueue,data.media_content_id,target.entity_id]);
@@ -324,6 +347,12 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  serverQueue=mockTracks();mutations=[];await card._reloadQueue();badInsert=true;
  assert.equal(await card._moveQueueTrack(3,1),false);assert.equal(mutations.filter(x=>x[0]==="remove_from_queue").length,0);assert(serverQueue.some(x=>x.media_title==="Track 3"));assert.match(card._queueError,/Original wurde nicht gelöscht/);badInsert=false;
  serverQueue=mockTracks();await card._reloadQueue();h.states[id].attributes.queue_position=0;assert.equal(card._queueCanMove(3,1),false);assert.equal(card._queueCanRemove(3),true);
+ // Confirmed native clear, cancellation/no confirmation, stale queue protection.
+ mutations=[];assert.equal(await card._clearQueue(),false);assert.equal(mutations.length,0);
+ card._requestQueueClear();assert(card._queueClearConfirm);assert(card._el.children[0].querySelector(".queue-clear-confirm"));
+ serverQueue.splice(2,1);assert.equal(await card._clearQueue(),false);assert.equal(mutations.length,0);
+ await card._reloadQueue();card._requestQueueClear();assert.equal(await card._clearQueue(),true);assert.equal(serverQueue.length,0);assert.deepEqual(mutations,[["clear_playlist",id]]);assert.equal(card._queue.length,0);
+ serverQueue=mockTracks();await card._reloadQueue();
  delete h.services.sonos.remove_from_queue;assert.equal(card._queueCanRemove(3),false);assert.equal(card._queueCanMove(3,1),false);
  console.log("PASS: real queue removal, all 42 reorder directions, current-track protection, stale order rejection, insert verification, no deletion on uncertainty.");
  console.log("PASS: Sonos favorites only, classification, static inputs, initial playback, fixed footer, local history, playback, volume clamping, grouping, editor (mock HA/DOM).");
