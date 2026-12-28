@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.143.0";
+const VERSION = "1.144.0";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -5747,7 +5747,9 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
   };
   const makeTheme = (themes, mode, dark) => {
     const effective=mode==="system"?(dark?"dark":"light"):mode;
-    const name=themeName(themes,mode)||themeName(themes,effective);
+    const systemName=themeName(themes,"system");
+    const dualSystem=systemName&&themes[systemName]?.modes?.light&&themes[systemName]?.modes?.dark;
+    const name=(dualSystem&&["system","light","dark"].includes(mode)?systemName:null)||themeName(themes,mode)||themeName(themes,effective);
     const theme=name && themes[name];
     if(!theme) return null;
     const isDark=mode==="dark" || (mode!=="light" && dark);
@@ -5848,7 +5850,7 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
       this.reducedMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)");
       // Never observe/repair native style attributes: HA, UIX and other cards
       // also own those attributes. An observer feedback loop can starve the UI.
-      this.shadowLayers=new Map();this.navigationTimers=[];this.layerFrame=null;this.layerVars="";this.publishedThemeKey=null;
+      this.shadowLayers=new Map();this.navigationTimers=[];this.layerFrame=null;this.layerVars="";this.publishedThemeKey=null;this.nativeForce=false;this.nativeApplying=false;this.nativeTimer=null;
       this.routePath=(typeof location!=="undefined"?location.pathname:"")||"";this.motionUntil=0;this.motionSeen=new WeakSet();
       window.addEventListener("location-changed",()=>this.navigationSettled());
       window.addEventListener("popstate",()=>this.navigationSettled());
@@ -5863,9 +5865,10 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
       if(!hass?.user?.id||!hass?.themes?.themes)return;
       const user=String(hass.user.id), changed=this.user!==user;
       this.hass=hass;
+      this.bindNativeProfile();
       if(changed){
         this.user=user;this.auto=false;this.serverImages=[];this.serverState="unknown";this.lastList=0;this.clearUrls();try{this.prefs=parsePrefs(localStorage.getItem(this.key));}catch{this.prefs={...DEFAULT};this.error="Lokale Speicherung ist deaktiviert.";}
-        this.last=null;this.accentKey=null;this.wallAccent="";this.publishedThemeKey=null;this.loadPhotos();
+        this.last=null;this.accentKey=null;this.wallAccent="";this.publishedThemeKey=null;this.nativeForce=false;this.loadPhotos();
       }
       const themes=hass.themes.themes;
       const changedThemes=this.themes!==themes;
@@ -5881,12 +5884,16 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
     save(patch){
       const wallpaper=patch.wallpaper;
       if(wallpaper!==undefined&&wallpaper!==this.prefs.wallpaper&&!patch.variants)patch={...patch,variants:{}};
-      this.prefs=cleanPrefs({...this.prefs,...patch,enabled:true});
+      const next=cleanPrefs({...this.prefs,...patch,enabled:true});
+      if(next.mode!==this.prefs.mode||next.wallpaperScheme!==this.prefs.wallpaperScheme||
+        (own(patch,"mode")&&!own(patch,"wallpaper")))this.nativeForce=true;
+      this.prefs=next;
       if(this.prefs.mode==="wallpaper"&&Date.now()-this.lastList>30000)this.refreshGallery();
       try{if(!this.key)throw Error();localStorage.setItem(this.key,JSON.stringify(this.prefs));this.error="";}catch{this.error="Einstellungen konnten nicht dauerhaft gespeichert werden.";}
       this.apply();this.notify();
     }
     reset(){
+      this.nativeForce=true;
       this.prefs={...DEFAULT,enabled:true};
       try{localStorage.setItem(this.key,JSON.stringify(this.prefs));this.error="";}catch{this.error="Einstellungen konnten nicht dauerhaft gespeichert werden.";}
       this.apply();this.notify();
@@ -6114,23 +6121,74 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
         for(const [host,rec] of this.shadowLayers)if(!active.has(host)){rec.style.remove();if(rec.adopted&&host.shadowRoot?.adoptedStyleSheets){try{host.shadowRoot.adoptedStyleSheets=host.shadowRoot.adoptedStyleSheets.filter(s=>s!==rec.adopted);}catch{}}this.shadowLayers.delete(host);}
       }finally{this.syncingLayers=false;}
     }
-    publishTheme(t){
-      // HA/UIX and custom cards also read hass.themes.theme/darkMode, not
-      // merely computed CSS. Change the local in-memory rendering context,
-      // never dispatch settheme (recent HA versions persist it to the server).
-      // Do not touch selectedTheme, native inline styles, or backend services.
-      const key=t&&this.prefs.enabled?JSON.stringify([this.user,t.name,t.isDark]):null;
-      if(this.publishedThemeKey===key)return;
-      this.publishedThemeKey=key;
-      if(!key)return;
+    nativeSelection(t,p=this.prefs){
+      if(!t||!p.enabled)return null;
+      const scheme=p.mode==="wallpaper"?p.wallpaperScheme:p.mode;
+      return {theme:t.name,dark:scheme==="system"?undefined:scheme==="dark"};
+    }
+    nativeKey(selection){return selection?JSON.stringify([this.user,selection.theme,selection.dark??null]):null;}
+    bindNativeProfile(){
       const root=document.querySelector?.("home-assistant");
-      const current=root?.hass?.themes;
-      if(!current||String(root.hass?.user?.id)!==this.user||typeof root._updateHass!=="function")return;
-      if(current.theme===t.name&&current.darkMode===t.isDark)return;
-      // Guard before calling HA: synchronous hass setters may call sync().
-      // Only a new effective local selection triggers this, never HA updates.
-      try{root._updateHass({themes:{...current,theme:t.name,darkMode:t.isDark}});}
-      catch{/* CSS stays authoritative if this HA version lacks the local API. */}
+      if(!root||root===this.nativeRoot)return;
+      if(this.nativeRoot&&this.nativeListener)this.nativeRoot.removeEventListener?.("settheme",this.nativeListener,true);
+      this.nativeRoot=root;
+      // Observe an explicit native profile selection, not arbitrary HA
+      // state updates or remote theme notifications. The native handler
+      // itself owns its implementation; we only remember the local choice.
+      this.nativeListener=event=>{
+        if(this.nativeApplying||(!own(event.detail||{},"dark")&&!own(event.detail||{},"theme")))return;
+        if(this.nativeTimer!==null)window.clearTimeout?.(this.nativeTimer);
+        this.nativeTimer=window.setTimeout?.(()=>{
+          this.nativeTimer=null;
+          if(root!==this.nativeRoot||String(root.hass?.user?.id)!==this.user)return;
+          const selected=root.hass?.selectedTheme;
+          const match=/^MYHS (?:LOXONE )?(Light|Dark|System|Wallpaper)$/i.exec(String(selected?.theme||""));
+          if(!match)return;
+          const name=match[1].toLowerCase(),scheme=selected.dark===undefined||selected.dark===null?"system":selected.dark?"dark":"light";
+          const mode=name==="wallpaper"?"wallpaper":name==="system"?scheme:name;
+          const p=cleanPrefs({...this.prefs,enabled:true,mode,...(mode==="wallpaper"?{wallpaperScheme:scheme}:{})});
+          const dark=p.mode==="wallpaper"?(p.wallpaperScheme==="system"?this.dark:p.wallpaperScheme==="dark"):this.dark;
+          const t=makeTheme(this.themes,p.mode,dark);
+          // Mark the choice as already handled by native HA before applying
+          // CSS. Do not send it back, even for an older standalone theme.
+          this.publishedThemeKey=this.nativeKey(this.nativeSelection(t,p));this.nativeForce=false;
+          if(JSON.stringify(p)===JSON.stringify(this.prefs))return;
+          this.prefs=p;
+          try{localStorage.setItem(this.key,JSON.stringify(p));}catch{}
+          this.apply();this.notify();
+        },0)??null;
+      };
+      root.addEventListener?.("settheme",this.nativeListener,true);
+    }
+    publishTheme(t){
+      const selection=this.nativeSelection(t),key=this.nativeKey(selection);
+      if(this.nativeApplying)return;
+      if(!this.nativeForce&&this.publishedThemeKey===key)return;
+      this.nativeForce=false;this.publishedThemeKey=key;
+      if(!selection)return;
+      const root=document.querySelector?.("home-assistant"),current=root?.hass;
+      if(!current?.themes||String(current.user?.id)!==this.user||typeof root._updateHass!=="function")return;
+      if(current.config?.recovery_mode||current.config?.safe_mode)return;
+      // Use exactly the native local apply routine, without dispatching
+      // settheme: newer HA versions persist that event to the HA user
+      // account. Never call that service or propagate a choice to peers.
+      // The local selectedTheme mirrors the HA profile Auto/Light/Dark UI.
+      const native={...current.selectedTheme,...selection};
+      this.nativeApplying=true;
+      try{
+        if(typeof root._applyTheme==="function"){
+          root._updateHass({selectedTheme:native});
+          root._applyTheme(this.dark);
+          // Same localStorage key as HA's own local storeState. No server
+          // request. MYHS preferences are independently saved per device.
+          try{localStorage.setItem("selectedTheme",JSON.stringify(native));}catch{}
+        }else if(current.themes.theme!==t.name||current.themes.darkMode!==t.isDark){
+          // Older/changed HA builds: retain the safe rendering-context fallback
+          // and CSS. Do not use settheme as an unsafe remote fallback.
+          root._updateHass({themes:{...current.themes,theme:t.name,darkMode:t.isDark}});
+        }
+      }catch{/* CSS stays authoritative if the HA internal API has changed. */}
+      finally{this.nativeApplying=false;}
       this.navigationSettled();
     }
     writeThemeCSS(){
@@ -6152,7 +6210,7 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
       const t=this.active?makeTheme(this.themes,this.prefs.mode,effectiveDark):null;
       this.theme=t;this.missing=this.active&&!t;if(t)this.updateWallpaperAccent(t);
       const bg=this.background(), signature=JSON.stringify([this.user,this.active,this.prefs,effectiveDark,t?.name,t?.values,bg,this.wallAccent]);
-      if(this.last===signature){if(Date.now()-(this.lastLayerSync||0)>1200)this.queueLayers();return false;}
+      if(this.last===signature){if(this.nativeForce)this.publishTheme(t);if(Date.now()-(this.lastLayerSync||0)>1200)this.queueLayers();return false;}
       if(!this.sheet){this.sheet=el("style");this.sheet.id="myhs-device-appearance";document.head.append(this.sheet);}
       this.last=signature;this.appliedThemes=this.themes;
       this.liveVars=new Map();this.fixedBackground="";this.fixedImage="";

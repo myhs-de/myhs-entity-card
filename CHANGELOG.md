@@ -1,5 +1,10 @@
 # Änderungen – MYHS Entity Card
 
+## 1.144.0
+
+- MYHS Darstellung: System/Hell/Dunkel direkt als native HA-Auswahl Automatisch/Hell/Dunkel am zweimodigen System-Theme; Wallpaper-Farbschema analog. Lokale native Theme-Anwendung und Geräte-Browserspeicher statt globalem Theme-Dienst oder serverpersistierendem `settheme`-Event. Kein zusätzlicher Schalter.
+- Direkte Änderungen in den nativen MYHS-Theme-Einstellungen werden in die gerätelokale Darstellungspräferenz gespiegelt. Einmaliger nativer Aufruf je expliziter Auswahl, keine Rückkopplung mit HA-State-Updates. Bei nicht verfügbarer interner HA-Methode bleibt der bisherige lokale CSS-Fallback. Wallpaper-Übergang und Serverintegration unverändert.
+
 ## 1.143.0
 
 - Wallpaper-Seitenwechsel: Vollbild-Abdeckung und verzögertes Ausblenden entfernt, native Deckkraftanimation auf View-Containern im Wallpaper-Modus deaktiviert. Karten und Glass-Oberflächen bleiben durchgehend sichtbar; fester Wallpaper-Hintergrund bleibt ohne eigene Animation.

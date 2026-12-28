@@ -5,7 +5,7 @@ const instrumented=feature.replace(/\}\)\(\);\s*$/,'window.testAPI={runtime,make
 const db={};
 function createDevice(storage={},adopted=false){
  const defs=new Map(), listeners={}, mediaListeners=[], props={}, timers=new Map(), frames=new Map();
- let counter=0,nativeWrites=0,ruleWrites=0,styleWrites=0,events=0,scans=0,frontendWrites=0;
+ let counter=0,nativeWrites=0,ruleWrites=0,styleWrites=0,events=0,scans=0,frontendWrites=0,nativeApplies=0,profileEvents=0;
  const animations=[];const location={origin:"http://example.test",pathname:"/dashboard/home"};
  class Element{
    constructor(tag){this.tagName=tag;this.nodeType=1;this.children=[];this.handlers={};this.parentNode=null;
@@ -38,8 +38,11 @@ function createDevice(storage={},adopted=false){
  class MockSheet{replaceSync(css){this.css=css;styleWrites++;}}
  const box={window:w,HTMLElement:Element,CSSStyleSheet:adopted?MockSheet:undefined,MutationObserver:ForbiddenObserver,document:doc,localStorage:{getItem:k=>storage[k]||null,setItem:(k,v)=>storage[k]=v},location,customElements:{get:k=>defs.get(k),define:(k,v)=>defs.set(k,v)},URL,CustomEvent:class{constructor(type,opts){this.type=type;Object.assign(this,opts);}},console};
  vm.createContext(box);vm.runInContext(instrumented,box);
- ha._updateHass=function(patch){assert.deepEqual(Object.keys(patch),["themes"]);frontendWrites++;this.hass={...this.hass,...patch};w.testAPI.runtime.sync(this.hass);};
- return {api:w.testAPI,defs,props,storage,ha,main,drawer,resolver,panel,view,container,layout,animations,makeElement:tag=>new Element(tag),motion,timers,frames,stats:()=>({nativeWrites,ruleWrites,styleWrites,events,scans,frontendWrites}),
+ ha._updateHass=function(patch){assert(["themes","selectedTheme"].includes(Object.keys(patch)[0]));assert.equal(Object.keys(patch).length,1);frontendWrites++;this.hass={...this.hass,...patch};w.testAPI.runtime.sync(this.hass);};
+ ha._applyTheme=function(osDark){nativeApplies++;const selected=this.hass.selectedTheme||{};this._updateHass({themes:{...this.hass.themes,theme:selected.theme,darkMode:selected.dark===undefined?!!osDark:selected.dark}});};
+ // Test the local profile event separately from remote state updates.
+ const chooseNative=detail=>{profileEvents++;ha.handlers.settheme?.({detail});ha._updateHass({selectedTheme:{...ha.hass.selectedTheme,...detail}});ha._applyTheme(media.matches);};
+ return {api:w.testAPI,defs,props,storage,ha,main,drawer,resolver,panel,view,container,layout,animations,makeElement:tag=>new Element(tag),chooseNative,motion,timers,frames,stats:()=>({nativeWrites,ruleWrites,styleWrites,events,scans,frontendWrites,nativeApplies,profileEvents}),
    flushFrames(){const current=[...frames];frames.clear();for(const [,fn] of current)fn();},finishTimers(){const current=[...timers];for(const [id,t] of current){if(timers.delete(id))t.fn();}},navigate(path){if(path)location.pathname=path;listeners["location-changed"]?.();},
    rotate(wide){orientation.matches=wide;orientationListeners.forEach(fn=>fn());},os(dark){media.matches=dark;mediaListeners.forEach(fn=>fn());}};
 }
@@ -49,13 +52,13 @@ const a=createDevice(db),r=a.api.runtime;
 a.ha.hass=hass("a");r.sync(a.ha.hass);assert.equal(r.prefs.mode,"system");assert.equal(a.props["--primary-background-color"],"#ffffff");
 a.os(true);assert.equal(a.props["--primary-background-color"],"#101010");
 r.save({mode:"light"});assert.equal(a.props["--primary-background-color"],"#ffffff");
-assert.equal(a.ha.hass.themes.theme,"MYHS LOXONE Light");assert.equal(a.ha.hass.themes.darkMode,false);
-assert.equal(a.ha.hass.selectedTheme.theme,"MYHS LOXONE System");
+assert.equal(a.ha.hass.themes.theme,"MYHS LOXONE System");assert.equal(a.ha.hass.themes.darkMode,false);
+assert.equal(a.ha.hass.selectedTheme.theme,"MYHS LOXONE System");assert.equal(a.ha.hass.selectedTheme.dark,false);assert.equal(JSON.parse(db.selectedTheme).dark,false);assert.equal(a.stats().nativeApplies,1);assert.equal(a.stats().profileEvents,0);
 assert.match(r.shadowLayers.get(a.container).css,/--primary-background-color:#ffffff !important/);
 assert.match(r.shadowLayers.get(a.drawer).css,/--primary-background-color:#ffffff !important/);
-assert.equal(a.stats().frontendWrites,1);
+assert.equal(a.stats().frontendWrites,2);
 r.save({headerSource:"custom",headerColor:"#03a9f4",navbarSource:"custom",navbarColor:"#ff5500"});
-assert.equal(a.props["--myhs-appearance-header-accent"],"#03a9f4");assert.equal(a.props["--myhs-appearance-navbar-accent"],"#ff5500");assert.equal(a.stats().frontendWrites,1);
+assert.equal(a.props["--myhs-appearance-header-accent"],"#03a9f4");assert.equal(a.props["--myhs-appearance-navbar-accent"],"#ff5500");assert.equal(a.stats().frontendWrites,2);
 r.save({mode:"wallpaper",wallpaper:"abstract:aurora",headerSource:"auto",navbarSource:"custom"});
 assert.equal(a.props["--myhs-appearance-header-accent"],"#8ac9d3");assert.equal(a.props["--myhs-appearance-navbar-accent"],"#ff5500");assert.match(a.props["--lovelace-background"],/radial-gradient/);
 r.save({wallpaper:"abstract:ember",navbarSource:"theme"});assert.equal(a.props["--myhs-appearance-header-accent"],"#eda299");assert.equal(a.props["--myhs-appearance-navbar-accent"],"var(--myhs-navbar-accent,var(--myhs-navigation-accent,#8DFF70))");
@@ -120,12 +123,12 @@ r.save({mode:"dark"});assert.equal(a.layout.style.getPropertyValue("animation"),
 // Repeated state notifications and native profile changes must not repeatedly rebuild CSS or rewrite DOM attributes.
 const many=Object.fromEntries(Array.from({length:550},(_,i)=>["test-variable-"+i,"#abcdef"]));
 const fullThemes=JSON.parse(JSON.stringify(themes));
-Object.assign(fullThemes["MYHS LOXONE Dark"],many,{"uix-theme":"do not reapply","uix-root-yaml":"fake YAML definition","card-mod-root":"fake override"});
+Object.assign(fullThemes["MYHS LOXONE System"].modes.dark,many,{"uix-theme":"do not reapply","uix-root-yaml":"fake YAML definition","card-mod-root":"fake override"});
 const fullHass=()=>({...hass("a"),themes:{themes:JSON.parse(JSON.stringify(fullThemes)),theme:"MYHS LOXONE Dark"}});
 r.sync(fullHass());assert.equal(a.props["--test-variable-549"],"#abcdef");assert.equal(a.props["--uix-root-yaml"],undefined);assert.equal(a.props["--card-mod-root"],undefined);
 const beforeStress=a.stats();
 for(let i=0;i<1000;i++){const h=hass("a");h.themes={themes:JSON.parse(JSON.stringify(fullThemes)),theme:i%2?"MYHS LOXONE Light":"MYHS LOXONE Dark",darkMode:!!(i%2)};h.selectedTheme={theme:h.themes.theme};r.sync(h);}
-const afterStress=a.stats();assert.equal(afterStress.nativeWrites,beforeStress.nativeWrites);assert.equal(afterStress.ruleWrites,beforeStress.ruleWrites);assert.equal(afterStress.styleWrites,beforeStress.styleWrites);assert.equal(afterStress.events,beforeStress.events);assert.equal(afterStress.frontendWrites,beforeStress.frontendWrites);
+const afterStress=a.stats();assert.equal(afterStress.nativeWrites,beforeStress.nativeWrites);assert.equal(afterStress.ruleWrites,beforeStress.ruleWrites);assert.equal(afterStress.styleWrites,beforeStress.styleWrites);assert.equal(afterStress.events,beforeStress.events);assert.equal(afterStress.frontendWrites,beforeStress.frontendWrites);assert.equal(afterStress.nativeApplies,beforeStress.nativeApplies);assert.equal(afterStress.profileEvents,beforeStress.profileEvents);
 // Repeated explicit changes remain bounded with no overlay or visual blocking.
 const beforeSwitch=a.stats().nativeWrites;
 for(let i=0;i<30;i++)r.save({mode:i%2?"light":"dark"});
@@ -144,9 +147,24 @@ assert.match(adoptedRule.css,/--primary-background-color:#101010 !important/);
 mr.save({mode:"light"});assert.equal(mr.shadowLayers.get(modern.container).adopted,adoptedRule);
 assert.match(adoptedRule.css,/--primary-background-color:#ffffff !important/);
 assert.equal(modern.container.shadowRoot.adoptedStyleSheets.length,1);
+// Full native Auto/Light/Dark loop, no event sent by MYHS and isolated devices.
+const phone=createDevice(), tablet=createDevice();
+for(const d of [phone,tablet]){d.ha.hass=hass("same-account");d.api.runtime.sync(d.ha.hass);}
+const pr=phone.api.runtime,tr=tablet.api.runtime;
+pr.save({mode:"dark"});assert.equal(phone.ha.hass.selectedTheme.theme,"MYHS LOXONE System");assert.equal(phone.ha.hass.selectedTheme.dark,true);assert.equal(phone.ha.hass.themes.darkMode,true);
+assert.equal(tablet.ha.hass.selectedTheme.dark,undefined);assert.equal(tr.prefs.mode,"system");assert.equal(tablet.stats().nativeApplies,0);assert.equal(tablet.storage.selectedTheme,undefined);
+pr.save({mode:"system"});assert.equal(phone.ha.hass.selectedTheme.dark,undefined);assert.equal(Object.hasOwn(JSON.parse(phone.storage.selectedTheme),"dark"),false);
+pr.save({mode:"wallpaper",wallpaper:"abstract:aurora",wallpaperScheme:"dark"});assert.equal(phone.ha.hass.selectedTheme.theme,"MYHS LOXONE Wallpaper");assert.equal(phone.ha.hass.selectedTheme.dark,true);
+pr.save({wallpaperScheme:"light"});assert.equal(phone.ha.hass.selectedTheme.dark,false);
+const beforeNative=phone.stats().nativeApplies;
+phone.chooseNative({dark:undefined});phone.finishTimers();assert.equal(pr.prefs.mode,"wallpaper");assert.equal(pr.prefs.wallpaperScheme,"system");assert.equal(pr.prefs.wallpaper,"abstract:aurora");assert.equal(phone.stats().nativeApplies,beforeNative+1);
+phone.chooseNative({theme:"MYHS LOXONE System",dark:true});phone.finishTimers();assert.equal(pr.prefs.mode,"dark");assert.equal(phone.stats().nativeApplies,beforeNative+2);
+assert.equal(tablet.ha.hass.selectedTheme.dark,undefined);
+const explicit=phone.stats().nativeApplies;pr.save({mode:"dark"});assert.equal(phone.stats().nativeApplies,explicit+1); // explicit press re-applies once even if selected
+const fallback=createDevice();fallback.ha.hass=hass("fallback");fallback.ha._applyTheme=undefined;fallback.api.runtime.sync(fallback.ha.hass);fallback.api.runtime.save({mode:"dark"});assert.equal(fallback.ha.hass.themes.darkMode,true);assert.equal(fallback.stats().nativeApplies,0);assert.equal(fallback.storage.selectedTheme,undefined);
 const pixels=new Uint8ClampedArray(Array.from({length:50},()=>[36,90,200,255]).flat());const c=a.api.accentFromPixels(pixels);assert.match(c,/^#[a-f0-9]{6}$/);assert(parseInt(c.slice(5,7),16)>parseInt(c.slice(1,3),16));assert.equal(a.api.accentFromPixels(new Uint8ClampedArray([216,216,216,255])),"");
 assert.equal(a.api.parsePrefs('{"mode":"bad","headerColor":"url(evil)"}').mode,"system");
 assert.equal(a.api.parsePrefs('{"mode":"bad","headerColor":"url(evil)"}').headerColor,"");
 assert.equal(a.api.ink("#000000"),"#ffffff");assert.equal(a.api.ink("#ffffff"),"#000000");
 const Card=a.defs.get("myhs-appearance-card"),card=new Card("custom");card.setConfig({title:"Darstellung"});assert(card.shadowRoot.children.length);const editor=Card.getConfigElement();editor.setConfig({title:"Darstellung"});assert(editor.shadowRoot.children.length);
-console.log("PASS: system default/OS switch, device and user isolation, independent custom/theme/automatic wallpaper colors, wallpaper theme, neutral header, reset, invalid prefs, color extraction and visual editor registration, server variant resolution, rotation/reload, wallpaper system/light/dark, fixed layer and restoration, atomic live CSS, immediate local frontend theme context and unchanged native selectedTheme, nested HA shell, no observer, 1000 cloned HA updates/native profile changes, bounded navigation scheduling, no veils, steady glass/view opacity, 150ms foreground-only movement without delay, fixed nav and reduced-motion protection, restoration.");
+console.log("PASS: system default/OS switch, device and user isolation, independent custom/theme/automatic wallpaper colors, wallpaper theme, neutral header, reset, invalid prefs, color extraction and visual editor registration, server variant resolution, rotation/reload, wallpaper system/light/dark, fixed layer and restoration, atomic live CSS, native local apply, Auto/Light/Dark profile sync, wallpaper scheme, no server settheme event, two-device isolation and safe fallback, nested HA shell, no observer, 1000 cloned HA updates/native profile changes, bounded navigation scheduling, no veils, steady glass/view opacity, 150ms foreground-only movement without delay, fixed nav and reduced-motion protection, restoration.");
