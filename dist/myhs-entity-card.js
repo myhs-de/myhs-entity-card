@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.144.0";
+const VERSION = "1.145.0";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -635,6 +635,15 @@ ha-card.player:not(.popup).lx-reference .info :is(.media-artist,.media-track){fo
 /* Blank artist/title lines still occupy exactly the same height as during playback. */
 ha-card.player:not(.popup).media-meta .info :is(.media-artist,.media-track)[hidden]{display:block!important;visibility:hidden}
 ha-card.player:not(.popup).media-meta .media-artist{height:18px}
+.player .media-topline{display:none}
+ha-card.player:not(.popup).media-meta .media-topline{display:flex;align-items:center;gap:8px;min-width:0;height:18px}
+.player .media-topline .media-artist{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player .media-room{flex:0 1 auto;min-width:0;max-width:48%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;font-size:var(--k-state);font-weight:400;line-height:18px;opacity:.8}
+.player .media-room[hidden]{display:none!important}
+ha-card.player:not(.popup).lx-reference .media-room{font-family:"MYHS Loxone Reference","LOXONE Sans",var(--primary-font-family,sans-serif);font-synthesis:none;color:var(--myhs-lx-on-surface,var(--primary-text-color))}
+.player .sub{display:flex;min-width:0}
+.player .sub-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.player .sub-volume{flex:none;white-space:pre}
 ha-card.player:not(.popup).media-meta .media-track{height:24px}
 ha-card.player:not(.popup).media-meta .sub{min-height:1lh}
 ha-card.player:not(.popup) .media-track-text{display:inline-block;width:max-content;white-space:nowrap;vertical-align:top}
@@ -2289,7 +2298,7 @@ class KachelAudio extends KachelBase {
 class KachelPlayer extends KachelAudio {
   static fixed = true;                  // immer volle Breite, keine Wahl Kachel/Zeile
   static icons = KachelAudio.icons;
-  static defaults = { ...KachelAudio.defaults, icon: "mdi:music", show_area: true, previous_icon: "mdi:skip-previous", next_icon: "mdi:skip-next",
+  static defaults = { ...KachelAudio.defaults, icon: "mdi:music", show_area: true, show_room: false, previous_icon: "mdi:skip-previous", next_icon: "mdi:skip-next",
     show_shuffle: true, show_repeat: true, show_album: true,
     volume_style: "buttons", show_skip: false, show_source: true, source_icon: "mdi:radio" };
   static schema(c, hass) {
@@ -2299,7 +2308,7 @@ class KachelPlayer extends KachelAudio {
       { type: "grid", name: "", schema: [{ name: "show_shuffle", selector: { boolean: {} } }, { name: "show_repeat", selector: { boolean: {} } }, { name: "show_album", selector: { boolean: {} } }] },
       { name: "volume_style", selector: { select: { mode: "box", options: [
         { value: "buttons", label: "Leiser/Lauter-Buttons" }, { value: "slider", label: "Schieberegler" }] } } },
-      { type: "grid", name: "", schema: [{ name: "show_source", selector: { boolean: {} } }, { name: "show_skip", selector: { boolean: {} } }] },
+      { type: "grid", name: "", schema: [{ name: "show_source", selector: { boolean: {} } }, { name: "show_skip", selector: { boolean: {} } }, { name: "show_room", selector: { boolean: {} } }] },
       ...super.schema({ ...c, layout: undefined, source_when_idle: c.show_source }, hass).filter((x) => !["source_when_idle", "show_title"].includes(x.name)).map((x) => (x.title !== "Button-Symbole" ? x : { ...x, schema: [
       { type: "grid", name: "", schema: ["play_icon", "pause_icon", ...(c.show_volume!==false&&c.volume_style!=="slider"?["down_icon","up_icon"]:[]), ...(c.show_source!==false?["source_icon"]:[]), ...(c.show_skip ? ["previous_icon", "next_icon"] : [])].map((name) => ({ name, selector: { icon: {} } })) }] }))];
   }
@@ -2359,9 +2368,14 @@ class KachelPlayer extends KachelAudio {
     mediaArtist.className = "media-artist"; mediaArtist.hidden = true;
     mediaTrack.className = "media-track"; mediaTrack.hidden = true;
     mediaTitle.className = "media-track-text"; mediaTrack.append(mediaTitle);
-    this._e.state.after(mediaArtist, mediaTrack, sub);
+    const mediaTopline = document.createElement("div"), mediaRoom = document.createElement("div");
+    mediaTopline.className = "media-topline"; mediaRoom.className = "media-room"; mediaRoom.hidden = true;
+    mediaTopline.append(mediaArtist, mediaRoom);
+    const subName = document.createElement("span"), subVolume = document.createElement("span");
+    subName.className = "sub-name"; subVolume.className = "sub-volume"; sub.append(subName, subVolume);
+    this._e.state.after(mediaTopline, mediaTrack, sub);
     const inp = vol.querySelector("input");
-    Object.assign(this._e, { seek, time, extra, bar, sub, vol, inp, mediaArtist, mediaTrack, mediaTitle, num: vol.querySelector("span") });
+    Object.assign(this._e, { seek, time, extra, bar, sub, subName, subVolume, vol, inp, mediaArtist, mediaRoom, mediaTrack, mediaTitle, num: vol.querySelector("span") });
     inp.addEventListener("input", () => { this._drag = true; this._showVol(+inp.value); });
     inp.addEventListener("change", () => {
       this._hold = Date.now() + 1500;   // Regler springt nicht zurück, bis der neue Wert gemeldet ist
@@ -2371,7 +2385,27 @@ class KachelPlayer extends KachelAudio {
     });
   }
   _ids() { return [...new Set([this._c.control_entity || this._c.entity, ...(this._c.extra_entities || [])])]; }
-  watched() { return this._ids(); }
+  // Actual HA speaker membership is independent of the configured joint-control targets.
+  _groupIds(st) {
+    const group = st?.attributes?.group_members;
+    if (!Array.isArray(group)) return [];
+    const ids = [...new Set([st.entity_id, ...group].filter(id => typeof id === "string" && id.startsWith("media_player.")))];
+    return ids.length > 1 ? ids : [];
+  }
+  _roomName(id) {
+    if (!id) return "";
+    const st = this.st(id), area = this.area(st || {entity_id:id})?.name;
+    if (area) return area;
+    const reg = this._hass?.entities?.[id];
+    const label = st?.attributes?.friendly_name || reg?.name || reg?.original_name;
+    if (label) return label.replace(/^sonos(?:[\s:_-]+|$)/i, "").trim() || label;
+    const short = id.replace(/^media_player\./, "").replace(/^sonos_/, "").replace(/_/g, " ");
+    return short.charAt(0).toUpperCase() + short.slice(1);
+  }
+  _groupRoomLabel(st) {
+    return [...new Set(this._groupIds(st).map(id => this._roomName(id)).filter(Boolean))].join(" + ");
+  }
+  watched() { return [...new Set([...this._ids(), ...this._groupIds(this.st(this._c.entity))])]; }
   /* Gruppe: alle um denselben Betrag ändern, das Verhältnis der Lautsprecher bleibt */
   _setVol(v) {
     const ids = this._ids(), delta = v - (this.attr(ids[0], "volume_level") ?? v);
@@ -2409,6 +2443,11 @@ class KachelPlayer extends KachelAudio {
     this._card.classList.toggle("media-meta", stableHeader);
     const artist = meta?.artist || "", title = meta?.title || (stableHeader && this._c.show_state !== false ? this._hass?.formatEntityState?.(st) || st.state : "");
     e.mediaArtist.hidden = !artist;
+    if (e.mediaRoom) {
+      const room = stableHeader && this._c.show_room ? this._roomName(st.entity_id) : "";
+      e.mediaRoom.hidden = !room;
+      if (e.mediaRoom.textContent !== room) { e.mediaRoom.textContent = room; e.mediaRoom.title = room; }
+    }
     e.mediaTrack.hidden = !title;
     if (e.mediaArtist.textContent !== artist) { e.mediaArtist.textContent = artist; e.mediaArtist.title = artist; }
     if (e.mediaTitle.textContent !== title) {
@@ -2463,7 +2502,12 @@ class KachelPlayer extends KachelAudio {
     const title = st && (this._card.classList.contains("media-meta") || e.name.textContent !== this._name(st));
     const vol = this.attr(this._ids()[0], "volume_level"), keys = this._c.show_volume && this._c.volume_style !== "slider";
     const room = st && this._c.show_area ? this.area(st)?.name : "", own = title ? this._name(st) : "";
-    e.sub.textContent = [own, room && !(st && this._name(st).includes(room)) ? room : "", keys && typeof vol === "number" ? `${Math.round(vol * 100)} %` : ""].filter(Boolean).join(" · ");
+    const group = !this._card.classList.contains("popup") ? this._groupRoomLabel(st) : "";
+    const label = group || [own, room && !(st && this._name(st).includes(room)) ? room : ""].filter(Boolean).join(" · ");
+    const percentage = keys && typeof vol === "number" ? `${Math.round(vol * 100)} %` : "";
+    e.subName.textContent = label;
+    e.subVolume.textContent = percentage ? (label ? " · " : "") + percentage : "";
+    e.sub.title = [label, percentage].filter(Boolean).join(" · ");
     this._card.classList.toggle("vb", !!keys);
     e.vol.hidden = keys || !this._c.show_volume || vol === undefined || vol === null;
     if (!e.vol.hidden && !this._drag) {
@@ -3499,7 +3543,7 @@ const LABELS = { reference_variant:"Zeilentyp (leer = automatisch)", mood_names:
   options: "Nur diese Optionen anbieten", select_icon: "Button-Symbol", warn_below: "Warnen unter", warn_above: "Warnen über",
   size: "Größe", hours: "Zeitraum",
   volume_style: "Lautstärke", show_source: "Quellen-Button", show_skip: "Titel zurück/weiter", source_icon: "Symbol Quelle",
-  show_album: "Album anzeigen",
+  show_album: "Album anzeigen", show_room: "Raum oben rechts anzeigen",
   compact: "Kompakte Höhe",
   corner: "Oben rechts anzeigen", corner_text: "Text oben rechts",
   favorites: "Lieblingssender (Schnellwahl)", show_shuffle: "Zufallswiedergabe", show_repeat: "Wiederholen",
@@ -5097,9 +5141,9 @@ class MyhsInfoPills extends HTMLElement {
     super();this.attachShadow({mode:"open"});
     this.shadowRoot.innerHTML=`<style>
       :host{display:block;width:100%;min-width:0;color:var(--primary-text-color);font-family:var(--ha-font-family-body,var(--primary-font-family,system-ui,sans-serif))}
-      .pills{display:flex;align-items:center;gap:var(--pill-gap,8px);padding:3px 1px 5px;min-width:0;max-width:100%;box-sizing:border-box;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-inline:contain}
+      .pills{display:flex;align-items:center;gap:var(--pill-gap,8px);padding:calc(3px + var(--pill-top,0px)) 1px 5px;min-width:0;max-width:100%;box-sizing:border-box;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-inline:contain}
       .pills::-webkit-scrollbar{display:none}.pills.wrap{flex-wrap:wrap;overflow:visible}
-      .pill{appearance:none;-webkit-appearance:none;display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;gap:8px;min-width:0;max-width:min(100%,var(--pill-max,260px));min-height:var(--pill-height,44px);box-sizing:border-box;padding:7px 13px;border:1px solid var(--myhs-pill-border,transparent);border-radius:999px;background:var(--myhs-pill-background,var(--myhs-card-flat,var(--ha-card-background,var(--card-background-color,#242424))));color:inherit;font:inherit;font-size:var(--myhs-pill-font-size,14px);line-height:1.25;text-align:left;white-space:nowrap;cursor:pointer;box-shadow:none;-webkit-tap-highlight-color:transparent}
+      .pill{appearance:none;-webkit-appearance:none;display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;gap:8px;min-width:0;max-width:min(100%,var(--pill-max,260px));min-height:var(--pill-height,40px);box-sizing:border-box;padding:7px 13px;border:1px solid var(--myhs-pill-border,transparent);border-radius:999px;background:var(--myhs-pill-background,var(--myhs-card-flat,var(--ha-card-background,var(--card-background-color,#242424))));color:inherit;font:inherit;font-size:var(--myhs-pill-font-size,14px);line-height:1.25;text-align:left;white-space:nowrap;cursor:pointer;box-shadow:none;-webkit-tap-highlight-color:transparent}
       .pill:focus-visible{outline:2px solid var(--myhs-accent-color,var(--primary-color));outline-offset:1px}.pill:active:not(:disabled){filter:brightness(.93)}.pill:disabled{cursor:default}
       .pill[hidden]{display:none!important}.pill ha-icon,.pill ha-state-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;--mdc-icon-size:20px;color:var(--pill-color);margin:0}
       .pill-name,.pill-value,.pill-condition{min-width:0;text-overflow:ellipsis;overflow:hidden}.pill-name{font-weight:500}.pill-value{font-weight:650;font-variant-numeric:tabular-nums;max-width:14ch}.pill-condition{color:var(--secondary-text-color);font-size:.87em;max-width:12ch}.pill.unavailable .pill-value{color:var(--secondary-text-color)}
@@ -5120,7 +5164,8 @@ class MyhsInfoPills extends HTMLElement {
     this._c={...config,pills:config.pills.map(p=>({...p}))};
     this._root.classList.toggle("wrap",config.layout==="wrap");
     const clamp=(val,d,lo,hi)=>Number.isFinite(Number(val))?Math.max(lo,Math.min(hi,Number(val))):d;
-    this.style.setProperty("--pill-height",clamp(config.height,44,40,72)+"px");
+    this.style.setProperty("--pill-height",clamp(config.height,40,36,72)+"px");
+    this.style.setProperty("--pill-top",clamp(config.top_spacing,0,0,48)+"px");
     this.style.setProperty("--pill-gap",clamp(config.gap,8,2,24)+"px");
     this.style.setProperty("--pill-max",clamp(config.max_width,260,100,500)+"px");
     const scroll=this._root.scrollLeft;
@@ -5177,15 +5222,15 @@ class MyhsInfoPillsEditor extends HTMLElement {
   _move(i,d){const a=[...this._c.pills];if(i+d<0||i+d>=a.length)return;[a[i],a[i+d]]=[a[i+d],a[i]];this._emit({...this._c,pills:a},true);}
   _form(schema,data,fn){
     const f=document.createElement("ha-form");f.hass=this._h;f.schema=schema;f.data=data;
-    const labels={layout:"Anordnung",height:"Höhe (px)",gap:"Abstand (px)",max_width:"Max. Breite (px)",haptic:"Haptik",name:"Bezeichnung",entity:"Entität",value_entity:"Alternative Temperatur-Entität",icon:"Icon (auch local:)",color:"Icon-Farbe",mode:"Anzeige",attribute:"Attributname",value:"Fester Text",unit:"Einheit (optional)",decimals:"Nachkommastellen",show_name:"Bezeichnung anzeigen",show_condition:"Wetterzustand anzeigen",hide_unavailable:"Bei Nichtverfügbarkeit ausblenden",tap_action:"Aktion beim Tippen (z. B. Pop-up / Navigation)"};
+    const labels={layout:"Anordnung",height:"Höhe (px)",top_spacing:"Abstand nach oben",gap:"Abstand (px)",max_width:"Max. Breite (px)",haptic:"Haptik",name:"Bezeichnung",entity:"Entität",value_entity:"Alternative Temperatur-Entität",icon:"Icon (auch local:)",color:"Icon-Farbe",mode:"Anzeige",attribute:"Attributname",value:"Fester Text",unit:"Einheit (optional)",decimals:"Nachkommastellen",show_name:"Bezeichnung anzeigen",show_condition:"Wetterzustand anzeigen",hide_unavailable:"Bei Nichtverfügbarkeit ausblenden",tap_action:"Aktion beim Tippen (z. B. Pop-up / Navigation)"};
     f.computeLabel=x=>labels[x.name]||x.name;f.addEventListener("value-changed",ev=>{ev.stopPropagation();fn(ev.detail.value||{});});this._forms.push(f);return f;
   }
   async _render(){
     if(!this.isConnected||!this._c||!this._h)return;
     const generation=(this._gen||0)+1;this._gen=generation;await loadForm();if(this._gen!==generation||!this.isConnected)return;
     this._forms=[];const select=options=>({select:{mode:"dropdown",options:options.map(([value,label])=>({value,label}))}}),num=(min,max)=>({number:{min,max,step:1,mode:"box"}});
-    const gs=[{name:"layout",selector:select([["scroll","Horizontal scrollen"],["wrap","Umbrechen"]])},{name:"height",selector:num(40,72)},{name:"gap",selector:num(2,24)},{name:"max_width",selector:num(100,500)},{name:"haptic",selector:{boolean:{}}}];
-    const gdata={layout:this._c.layout||"scroll",height:this._c.height??44,gap:this._c.gap??8,max_width:this._c.max_width??260,haptic:this._c.haptic!==false};
+    const gs=[{name:"layout",selector:select([["scroll","Horizontal scrollen"],["wrap","Umbrechen"]])},{name:"height",selector:num(36,72)},{name:"top_spacing",selector:{number:{min:0,max:48,step:1,mode:"slider",unit_of_measurement:"px"}}},{name:"gap",selector:num(2,24)},{name:"max_width",selector:num(100,500)},{name:"haptic",selector:{boolean:{}}}];
+    const gdata={layout:this._c.layout||"scroll",height:this._c.height??40,top_spacing:this._c.top_spacing??0,gap:this._c.gap??8,max_width:this._c.max_width??260,haptic:this._c.haptic!==false};
     const global=this._form(gs,gdata,v=>this._emit({...this._c,...v}));
     const schema=[{name:"name",selector:{text:{}}},{name:"entity",selector:{entity:{}}},{name:"icon",selector:{icon:{}}},{name:"color",selector:select([["default","Textfarbe"],["accent","Theme-Akzent"],...Object.entries(COLORS).map(([v,[l]])=>[v,l])])},{name:"mode",selector:select([["label","Nur Bezeichnung"],["state","Entitätswert"],["weather","Wettertemperatur"],["attribute","Attribut"],["custom","Fester Text"]])},{name:"value_entity",selector:{entity:{}}},{name:"attribute",selector:{text:{}}},{name:"value",selector:{text:{}}},{name:"unit",selector:{text:{}}},{name:"decimals",selector:num(0,3)},{name:"show_name",selector:{boolean:{}}},{name:"show_condition",selector:{boolean:{}}},{name:"hide_unavailable",selector:{boolean:{}}},{name:"tap_action",selector:{ui_action:{default_action:"none"}}}];
     const children=[global];this._c.pills.forEach((p,i)=>{

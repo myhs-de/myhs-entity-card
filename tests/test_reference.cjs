@@ -79,6 +79,23 @@ assert(source.includes('.media-meta .media-track{height:24px}'));
 assert(source.includes('.media-meta .sub{min-height:1lh}'));
 assert(source.includes("@keyframes myhs-title-pan"));assert(source.includes("prefers-reduced-motion:reduce"));
 console.log("PASS: wide media hierarchy, station/artist/album fallback, overflow-only title movement, stable updates, resize, idle and popup exclusion.");
+// Real HA group membership, not the manual joint-control list.
+const kitchen="media_player.sonos_kueche", dining="media_player.sonos_esszimmer", desk="media_player.sonos_schreibtisch";
+const k={entity_id:kitchen,state:"playing",attributes:{friendly_name:"Sonos Küche",group_members:[dining,kitchen,dining]}};
+const d={entity_id:dining,state:"playing",attributes:{friendly_name:"Sonos Esszimmer",group_members:[dining,kitchen]}};
+wideMedia._hass={states:{[kitchen]:k,[dining]:d},entities:{[kitchen]:{area_id:"kitchen"}},areas:{kitchen:{name:"Küche"}},formatEntityState:s=>s.state};
+wideMedia._c={entity:kitchen,extra_entities:[desk],show_room:true,show_album:true};
+assert.equal(wideMedia._groupRoomLabel(k),"Küche + Esszimmer");
+assert(wideMedia.watched().includes(dining));assert(wideMedia.watched().includes(desk));
+assert.equal(wideMedia._groupRoomLabel({...k,attributes:{...k.attributes,group_members:[kitchen]}}),"");
+assert.equal(wideMedia._groupRoomLabel({...k,attributes:{...k.attributes,group_members:[kitchen,desk]}}),"Küche + Schreibtisch");
+wideMedia._e.mediaRoom={textContent:""};
+wideMedia._syncMediaHeader(k);
+assert.equal(wideMedia._e.mediaRoom.textContent,"Küche");assert(!wideMedia._e.mediaRoom.hidden);
+wideMedia._c.show_room=false;wideMedia._syncMediaHeader(k);assert(wideMedia._e.mediaRoom.hidden);
+wideMedia._c.show_room=true;metaClasses.add("popup");wideMedia._syncMediaHeader(k);assert(wideMedia._e.mediaRoom.hidden);metaClasses.delete("popup");
+console.log("PASS: actual Sonos group names, member watches, missing entity fallback and optional room label.");
+
 
 
 // Timeline must always occupy the same vertical slot, including live, stopped, and paused.

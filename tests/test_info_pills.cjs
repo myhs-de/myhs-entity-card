@@ -17,7 +17,9 @@ const weather={entity_id:"weather.test",state:"sunny",attributes:{temperature:12
 const hass={states:{"weather.test":weather,"sensor.outside":sensor,"sensor.news":news},locale:{language:"de-DE"},config:{unit_system:{temperature:"°C"}},formatEntityState:s=>s.state==="sunny"?"Sonnig":s.state};
 const card=new (defs.get("myhs-info-pills-card"))();
 const pills=[{name:"Wetter",entity:"weather.test",mode:"weather",value_entity:"sensor.outside",decimals:0,show_condition:true,tap_action:{action:"navigate",navigation_path:"#weather"}},{name:"News",entity:"sensor.news",mode:"attribute",attribute:"title",icon:"local:bubble-chat",tap_action:{action:"navigate",navigation_path:"#news"}},{entity:"sensor.missing",mode:"state",hide_unavailable:true},{name:"Info",mode:"custom",value:"Hallo",tap_action:{action:"none"}}];
-card.setConfig({pills,layout:"scroll",height:44,haptic:false});card.hass=hass;
+card.setConfig({pills});assert.equal(card.style["--pill-height"],"40px");assert.equal(card.style["--pill-top"],"0px");
+card.setConfig({pills,layout:"scroll",height:44,top_spacing:14,haptic:false});card.hass=hass;
+assert.equal(card.style["--pill-height"],"44px");assert.equal(card.style["--pill-top"],"14px");
 assert.equal(card._entries.length,4);assert.equal(card._entries[0].value.textContent,"13°C");assert.equal(card._entries[0].condition.textContent,"Sonnig");assert.equal(card._entries[0].icon.attributes.icon,"local:sun");assert.equal(card._entries[1].value.textContent,"Neue Nachricht");assert(card._entries[2].b.hidden);assert(card._entries[3].b.disabled);
 card._entries[0].b.onclick({stopPropagation(){}});assert.equal(card.events.at(-1).detail.config.tap_action.navigation_path,"#weather");
 card._entries[1].b.onclick({stopPropagation(){}});assert.equal(card.events.at(-1).detail.config.tap_action.navigation_path,"#news");
@@ -31,7 +33,12 @@ assert.equal(vm.runInContext('myhsPillColor("#ffaa00")',b),"#ffaa00");
 (async()=>{
  const editor=new (defs.get("myhs-info-pills-editor"))();
  editor.setConfig({type:"custom:myhs-info-pills-card",pills:pills.slice(0,2)});editor.hass=hass;await new Promise(r=>setTimeout(r,0));
- assert.equal(editor._forms.length,3);assert(editor._forms[1].schema.some(x=>x.name==="value_entity"));assert(!editor._forms[1].schema.some(x=>x.name==="attribute"));
+ assert.equal(editor._forms.length,3);
+ assert.equal(editor._forms[0].data.height,40);assert.equal(editor._forms[0].data.top_spacing,0);
+ const spacing=editor._forms[0].schema.find(x=>x.name==="top_spacing").selector.number;
+ assert.equal(spacing.mode,"slider");assert.equal(spacing.min,0);assert.equal(spacing.max,48);
+ editor._forms[0]["onvalue-changed"]({stopPropagation(){},detail:{value:{...editor._forms[0].data,top_spacing:19}}});
+ assert.equal(editor.events.at(-1).detail.config.top_spacing,19);assert(editor._forms[1].schema.some(x=>x.name==="value_entity"));assert(!editor._forms[1].schema.some(x=>x.name==="attribute"));
  assert(editor._forms[2].schema.some(x=>x.name==="attribute"));assert(!editor._forms[2].schema.some(x=>x.name==="value_entity"));
  editor._move(0,1);assert.equal(editor.events.at(-1).detail.config.pills[0].name,"News");await new Promise(r=>setTimeout(r,0));
  const before=editor._c.pills.length;editor._root.children.at(-2).onclick();assert.equal(editor._c.pills.length,before+1);

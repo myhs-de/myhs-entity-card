@@ -217,13 +217,14 @@ Die neue Karte ist vollständig im visuellen Editor konfigurierbar: Pille hinzuf
 verschieben, Entität/Attribut, Wettertemperatur (optional separater Temperatursensor), statischer
 Text, Symbol, Farbe, Nachkommastellen und Aktion auswählen. Bei Nichtverfügbarkeit kann eine Pille
 ausgeblendet werden. Die Karte übernimmt die Farben des bestehenden Themes; Layout scrollt horizontal
-oder bricht um. Die Höhe, der Abstand und die maximale Breite sind frei einstellbar. Für Pop-ups die
+oder bricht um. Die Höhe (ab 1.145.0 standardmäßig 40 px; explizit gespeicherte Höhen bleiben bestehen), der Abstand zwischen den Pillen und die maximale Breite sind frei einstellbar. Mit dem Schieberegler „Abstand nach oben“ (`top_spacing`, 0–48 px, Standard 0) lässt sich zusätzlicher Abstand zum vorherigen Inhalt setzen. Für Pop-ups die
 Aktion „Navigieren“ mit dem Hash eines im selben Dashboard-View konfigurierten MYHS-Pop-ups verwenden.
 
 ```yaml
 type: custom:myhs-info-pills-card
 layout: scroll
-height: 44
+height: 40
+top_spacing: 0
 gap: 8
 pills:
   - name: Wetter
@@ -273,6 +274,10 @@ Falls `rest_command:` bereits vorhanden ist, nur `myhs_cover_search:` darunter e
 Bei `custom:myhs-audio-player-card` ist die Wiedergabeansicht fest: Das Cover bleibt quadratisch und wird bei wenig verfügbarer Höhe kleiner; die Transportsteuerung (inklusive Play/Pause), Fortschrittsanzeige und Lautstärkebedienung befinden sich dauerhaft in der unteren Bedienzone. Bei genügend Höhe bleibt das Cover so breit wie die obere Leiste. Home, Warteschlange und Gruppierungslisten bleiben scrollbar. Die Lautstärkeregelung in der Gruppierung verwendet dieselbe gemeinsame Fläche (Minus, Wert, Plus) wie der Hauptplayer.
 
 Für Radio wird ein von Sonos/HA geliefertes Titelcover bevorzugt. Optional kann der visuelle Editor **Radio-Albumcover online suchen** aktivieren (YAML: `radio_cover_lookup: true`, standardmäßig aus). Wenn HA lediglich das Senderlogo liefert, werden Künstler und Titel an [MusicBrainz](https://musicbrainz.org/doc/MusicBrainz_API) gesendet. Nur übereinstimmende Titel/Künstler werden berücksichtigt; die Cover stammen aus dem [Cover Art Archive](https://musicbrainz.org/doc/Cover_Art_Archive/API). Anfragen werden pro Seite gedrosselt und gecacht. Ohne brauchbare Metadaten, bei fehlendem Treffer, blockiertem externem Zugriff oder Bildfehler bleibt das vorhandene Senderbild beziehungsweise das Sonos-Favoritenbild erhalten. Es wird keine Musik über diese Suche geladen. Die Darstellung hängt von den gelieferten Sonos-Metadaten, gefundenen Coverbildern und dem Browserzugriff ab.
+
+### 1.145.0 – Raum und Sonos-Gruppen in der breiten Audiokachel
+
+`show_room: true` (visueller Editor: „Raum oben rechts anzeigen“) blendet den HA-Raum bzw. den gekürzten Lautsprechernamen rechts neben Künstler/Sender ein. Bei tatsächlichen Lautsprechergruppen (`group_members`) stehen unter dem Titel die Raumnamen, z. B. „Küche + Esszimmer · 20 %“. Die Lautstärke bleibt der bisherige Wert des gesteuerten Players. Die manuell konfigurierten gemeinsamen Steuerungsziele ändern die Gruppenanzeige nicht.
 
 ### 1.133.0 – Stabile breite Audiokachel
 

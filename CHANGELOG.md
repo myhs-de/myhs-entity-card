@@ -1,5 +1,10 @@
 # Änderungen – MYHS Entity Card
 
+## 1.145.0
+
+- Info-Pillen: Standardhöhe 40 statt 44 px, einstellbar ab 36 px; zusätzlicher oberer Abstand über Schieberegler 0–48 px (`top_spacing`). Gespeicherte explizite Höhen bleiben gültig.
+- Breite Audiokachel: optional Raum oben rechts; echte Sonos-Gruppen über `group_members` anzeigen, Raumnamen statt vollständiger Sonos-Gerätenamen, Lautstärke bleibt sichtbar.
+
 ## 1.144.0
 
 - MYHS Darstellung: System/Hell/Dunkel direkt als native HA-Auswahl Automatisch/Hell/Dunkel am zweimodigen System-Theme; Wallpaper-Farbschema analog. Lokale native Theme-Anwendung und Geräte-Browserspeicher statt globalem Theme-Dienst oder serverpersistierendem `settheme`-Event. Kein zusätzlicher Schalter.
