@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.122.0";
+const VERSION = "1.123.0";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -1408,7 +1408,8 @@ class KachelLicht extends KachelBase {
       { name: "count_on", selector: { boolean: {} } },
       { name: "mood_entity", selector: { entity: { multiple: true } } },
       { name: "moods", selector: { entity: { domain: ["scene", "script"], multiple: true } } },
-      ...(c.moods?.length ? [{ name: "mood_icon", selector: { icon: {} } }, { name: "show_mood", selector: { boolean: {} } }] : [])];
+      ...((c.moods?.length || c.mood_entity?.length || c.mood_names) ? [{name:"mood_names",selector:{object:{}}},{ name: "mood_icon", selector: { icon: {} } }] : []),
+      ...(c.moods?.length ? [{name:"show_mood",selector:{boolean:{}}}] : [])];
   }
   watched() { return [...[].concat(this._c.mood_entity || []), ...this._members(), ...(this._c.moods || [])]; }
   /* Zuletzt gestartete Stimmung, solange das Licht seitdem nicht aus- und wieder eingeschaltet wurde */
@@ -1456,6 +1457,7 @@ class KachelToggle extends KachelBase {
   static color = "green";
   static defaults = { state_content: ["state"], show_moods: false, mood_icon: "mdi:palette-outline" };
   static schema(c) { return domainOf(c.entity) === "light" ? [{ name: "mood_entity", selector: { entity: { multiple: true } } },
+    {name:"mood_names",selector:{object:{}}},
     ...(c.mood_names || c.mood_entity?.length ? [{ name: "show_moods", selector: { boolean: {} } }] : []), ...(c.show_moods ? [{ name: "mood_icon", selector: { icon: {} } }] : [])] : []; }
   static suits(hass, id) { return super.suits(hass, id) && domainOf(id) !== "light"; }
   watched() { return [].concat(this._c.mood_entity || []); }
@@ -1474,9 +1476,9 @@ class KachelLueftung extends KachelBase {
   static defaults = { headline: "below", icon: "mdi:fan", state_content: ["state"], show_bar: false,
     speed_controls: true, speed_step: 0, minus_icon: "mdi:minus", plus_icon: "mdi:plus",
     tap_action: { action: "more-info" } };
-  static schema() {
+  static schema(c = {}) {
     return [ { name: "speed_controls", selector: { boolean: {} } },
-      { name: "speed_step", selector: { number: { min: 0, max: 100, step: 1, mode: "box", unit_of_measurement: "%" } } } ];
+      ...(c.speed_controls === false ? [] : [{ name: "speed_step", selector: { number: { min: 0, max: 100, step: 1, mode: "box", unit_of_measurement: "%" } } },{name:"minus_icon",selector:{icon:{}}},{name:"plus_icon",selector:{icon:{}}}]) ];
   }
   _speed(st) {
     if (st.state === "off") return 0;
@@ -2246,13 +2248,13 @@ class KachelAudio extends KachelBase {
       { name: "show_volume", selector: { boolean: {} } },
       { name: "show_title", selector: { boolean: {} } },
       ...(c.layout === "horizontal" ? [] : [{ name: "source_when_idle", selector: { boolean: {} } }]),
-      ...(c.layout !== "horizontal" && c.source_when_idle !== false && list.length
+      ...(c.layout !== "horizontal" && c.source_when_idle !== false
         ? [{ name: "sources", selector: { select: { multiple: true, mode: "dropdown", custom_value: true, options: list } } }] : []),
       { type: "expandable", name: "", flatten: true, title: "Gruppe (gemeinsam steuern)", icon: "mdi:speaker-multiple", schema: [
         { name: "control_entity", selector: { entity: { domain: "media_player" } } },
         { name: "extra_entities", selector: { entity: { domain: "media_player", multiple: true } } }] },
       { type: "expandable", name: "", flatten: true, title: "Button-Symbole", icon: "mdi:gesture-tap-button", schema: [
-        { type: "grid", name: "", schema: ["play_icon", "pause_icon", "down_icon", "up_icon"].map((name) => ({ name, selector: { icon: {} } })) }] }];
+        { type: "grid", name: "", schema: ["play_icon", "pause_icon", ...(c.show_volume!==false?["down_icon","up_icon"]:[])].map((name) => ({ name, selector: { icon: {} } })) }] }];
   }
   watched() { return [this._c.control_entity]; }
   glowing(st) { return st.state === "playing"; }
@@ -2290,7 +2292,7 @@ class KachelPlayer extends KachelAudio {
         { value: "buttons", label: "Leiser/Lauter-Buttons" }, { value: "slider", label: "Schieberegler" }] } } },
       { type: "grid", name: "", schema: [{ name: "show_source", selector: { boolean: {} } }, { name: "show_skip", selector: { boolean: {} } }] },
       ...super.schema({ ...c, layout: undefined, source_when_idle: c.show_source }, hass).filter((x) => !["source_when_idle", "show_title"].includes(x.name)).map((x) => (x.title !== "Button-Symbole" ? x : { ...x, schema: [
-      { type: "grid", name: "", schema: ["play_icon", "pause_icon", "down_icon", "up_icon", "source_icon", ...(c.show_skip ? ["previous_icon", "next_icon"] : [])].map((name) => ({ name, selector: { icon: {} } })) }] }))];
+      { type: "grid", name: "", schema: ["play_icon", "pause_icon", ...(c.show_volume!==false&&c.volume_style!=="slider"?["down_icon","up_icon"]:[]), ...(c.show_source!==false?["source_icon"]:[]), ...(c.show_skip ? ["previous_icon", "next_icon"] : [])].map((name) => ({ name, selector: { icon: {} } })) }] }))];
   }
   get wide() { return false; }
   getCardSize() { return 3; }
@@ -2722,6 +2724,23 @@ class KachelZentral extends KachelBase {
         { name: "buttons_when_active", selector: { boolean: {} } }] }] : []),
       { name: "entities", selector: { entity: { multiple: true } } },
       { name: "second_entity", selector: { entity: {} } },
+      ...(c.second_entity?[{name:"second_prefix",selector:{text:{}}}]:[]),
+      {name:"domain",selector:{select:{custom_value:true,options:["light","switch","cover","climate","media_player","binary_sensor","lock","fan","sensor"]}}},
+      {name:"active_states",selector:{select:{multiple:true,custom_value:true,options:[]}}},
+      ...(!c.active_states?.length?[{name:"inactive_states",selector:{select:{multiple:true,custom_value:true,options:[]}}}]:[]),
+      {name:"active_when",selector:{object:{fields:{entity:{label:"Entität",selector:{entity:{}}},state:{label:"Zustand",selector:{select:{multiple:true,custom_value:true,options:[]}}}}}}},
+      {name:"icon_active",selector:{icon:{}}},{name:"active_color_always",selector:{boolean:{}}},
+      {name:"icon_when",selector:{object:{}}},{name:"color_when",selector:{object:{}}},
+      {name:"button_place",selector:{select:{options:[{value:"top",label:"Oben"},{value:"bottom",label:"Unten"}]}}},
+      {name:"buttons",selector:{object:{multiple:true,label_field:"label",description_field:"icon",fields:{
+        label:{label:"Name",selector:{text:{}}},text:{label:"Text ohne Icon",selector:{text:{}}},icon:{label:"Icon",selector:{icon:{}}},
+        icon_active:{label:"Aktives Icon",selector:{icon:{}}},entity:{label:"Eigene Entität",selector:{entity:{}}},
+        tap_action:{label:"Aktion",selector:{ui_action:{}}},tap_action_active:{label:"Aktion wenn aktiv",selector:{ui_action:{}}},hold_action:{label:"Halten",selector:{ui_action:{}}},
+        show:{label:"Sichtbarkeit",selector:{select:{options:[{value:"always",label:"Immer"},{value:"active",label:"Nur aktiv"},{value:"hidden",label:"Ausgeblendet"}]}}},
+        locked_by:{label:"Gesperrt durch Entität",selector:{entity:{}}},only_active:{label:"Nur aktive Geräte",selector:{boolean:{}}},
+        dim_when:{label:"Gedimmt bei",selector:{select:{options:["active","inactive"]}}},narrow:{label:"Schmale Auswahltaste",selector:{boolean:{}}},
+        options:{label:"Auswahlliste (Name / Aktion)",selector:{object:{multiple:true,label_field:"name",fields:{name:{selector:{text:{}}},tap_action:{selector:{ui_action:{}}}}}}}
+      }}}},
       { type: "grid", name: "", schema: ["text_none", "text_one", "text_many", "text_all"].map((name) => ({ name, selector: { text: {} } })) }];
   }
   /* gezählte Entitäten: eigene Liste, sonst ganze Domain, sonst Mitglieder der Gruppe, sonst nur die Entität selbst */
@@ -3426,7 +3445,7 @@ const editorReference = (el,c) => {
   const themes=el._hass?.themes, theme=themes?.themes?.[themes.theme];
   return String(theme?.modes?.[themes.darkMode?"dark":"light"]?.["myhs-loxone-reference"] ?? theme?.["myhs-loxone-reference"] ?? "")==="1";
 };
-const LABELS = {
+const LABELS = { reference_variant:"Zeilentyp (leer = automatisch)", mood_names:"Zuordnung Stimmung → Name", minus_icon:"Icon Minus", plus_icon:"Icon Plus", second_prefix:"Vorsatz zweiter Wert", domain:"Alle Entitäten dieser Domain", active_states:"Aktive Zustände", inactive_states:"Inaktive Zustände", active_when:"Zusätzliche Aktiv-Bedingung", icon_active:"Aktives Icon", active_color_always:"Farbe immer anzeigen", icon_when:"Icon nach Zustand", color_when:"Farbe nach Zustand", button_place:"Tastenposition", buttons:"Bedientasten",
   design_mode: "Kartendesign",
   speed_controls: "Intensität einstellen", speed_step: "Individuelle Stufengröße (0 = automatisch)",
   scenes: "Stimmungen", columns: "Kacheln pro Reihe", height: "Höhe der Kacheln",
@@ -3587,7 +3606,7 @@ class KachelEditor extends HTMLElement {
     const overview = ref && c.layout === "horizontal" && (c.reference_variant === "overview" || (c.show_state === false && c.tap_action?.action === "navigate" && !String(c.tap_action.navigation_path || "").startsWith("#")));
     const detail = ref && c.reference_variant === "detail_link";
     const customSize = (min,max) => ref ? {number:{min,max,step:1,mode:"box",unit_of_measurement:"px"}} : px(min,max);
-    const designFields = schema => schema.filter(f => !ref || (!REF_LEGACY_FIELDS.has(f.name) && (!(overview || detail) || !REF_SIZE_FIELDS.has(f.name))));
+    const designFields = schema => schema.filter(f => (!ref || (!REF_LEGACY_FIELDS.has(f.name) && (!(overview || detail) || !REF_SIZE_FIELDS.has(f.name)))) && (!K.fixed || !["compact","percent_on_change","show_name","state_content","state_entities"].includes(f.name)));
     return [
       { name: "entity", required: true, selector: { entity: K.anyEntity ? {} : { domain: K.domains } } },
       { name: "design_mode", selector: { select: { mode: "dropdown", options: DESIGN_OPTIONS } } },
@@ -3600,6 +3619,7 @@ class KachelEditor extends HTMLElement {
         { name: "corner", selector: { select: { mode: "dropdown", options: [
           { value: "none", label: "Nichts" }, { value: "area", label: "Raum (automatisch)" }, { value: "text", label: "Eigener Text" }] } } },
         ...(c.corner === "text" ? [{ name: "corner_text", selector: { text: {} } }] : [])]),
+      ...(ref && c.layout === "horizontal" && !K.fixed ? [{name:"reference_variant",selector:{select:{options:[{value:"overview",label:"Raum / Kategorie"},{value:"detail_link",label:"Detail-Link"},{value:"central_row",label:"Zentral-Zeile"}]}}}] : []),
       ...K.schema(c, this._hass),
       { type: "expandable", name: "", flatten: true, title: "Tippen & Pop-up", icon: "mdi:gesture-tap", schema: [
         { name: "tap_action", selector: { ui_action: { default_action: "none" } } },
@@ -3620,7 +3640,7 @@ class KachelEditor extends HTMLElement {
           { name: "glow_strength", selector: { number: { min: 0, max: 40, step: 1, mode: "slider", unit_of_measurement: "%" } } },
           { name: "light_strength", selector: { number: { min: 0, max: 10, step: 1, mode: "slider", unit_of_measurement: "%" } } },
           { name: "border_radius", selector: customSize(0, 30) }]) }] ) },
-      ...(stateList(this._hass, c.entity).length ? [{ type: "expandable", name: "", flatten: true, title: "Eigene Zustandstexte", icon: "mdi:form-textbox", schema: [
+      ...(!K.fixed && stateList(this._hass, c.entity).length ? [{ type: "expandable", name: "", flatten: true, title: "Eigene Zustandstexte", icon: "mdi:form-textbox", schema: [
         { type: "grid", name: "", schema: stateList(this._hass, c.entity).map((x) => ({ name: `st__${x}`, selector: { text: {} } })) }] }] : [])];
   }
   /* Nur speichern, was vom Standard abweicht – so bleibt der YAML-Code kurz */
@@ -3641,7 +3661,7 @@ class KachelEditor extends HTMLElement {
     for (const [k,v] of Object.entries(this._config)) if (k !== "reference_style" && !visible.has(k) && !["state_texts","buttons"].includes(k)) value[k] = v;
     // Farbe gewechselt: Transparenz wieder auf den Standard der neuen Farbe
     if ((value.button_style || base.button_style) !== (this._config.button_style || base.button_style)) value = { ...value, button_transparency: undefined };
-    if (Array.isArray(this._config.buttons) && !Array.isArray(value.buttons)) value.buttons = this._config.buttons;
+    if (Array.isArray(this._config.buttons) && !Array.isArray(value.buttons) && !visible.has("buttons")) value.buttons = this._config.buttons;
     if (!Object.keys(value).some(k=>k.startsWith("st__")) && this._config.state_texts && ![...visible].some(k=>k.startsWith("st__"))) {
       for (const [k,v] of Object.entries(this._config.state_texts)) value[`st__${k}`] = v;
     }
@@ -3652,7 +3672,7 @@ class KachelEditor extends HTMLElement {
     if (Array.isArray(value.buttons)) {
       value = { ...value, buttons: value.buttons.map((b, i) => {
         const on = value[`btn__${i}`];
-        if (typeof on !== "boolean" || !b || on === (b.show !== "hidden")) return b;
+        if (typeof on !== "boolean" || !b || on === shown[`btn__${i}`] || on === (b.show !== "hidden")) return b;
         const { show, ...rest } = b;
         return on ? rest : { ...rest, show: "hidden" };
       }) };
@@ -3662,7 +3682,8 @@ class KachelEditor extends HTMLElement {
     const order = [...new Set(["type", ...Object.keys(this._config), ...Object.keys(value)])].filter((k) => k in value);
     for (const k of order) {
       const v = value[k];
-      if (v === undefined || v === null || v === "" || (Array.isArray(v) && !v.length && k !== "state_content")) continue;
+      if (!visible.has(k) && k in this._config && k !== "reference_style" && JSON.stringify(v)===JSON.stringify(this._config[k])) {out[k]=v;continue;}
+      if (v === undefined || v === null || v === "" || (Array.isArray(v) && !v.length && !["state_content","buttons","active_states","inactive_states"].includes(k))) continue;
       const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
       if (ref && k !== "reference_style" && same(v, shown[k])) {
         if (k in this._config) out[k] = this._config[k];
@@ -3808,19 +3829,63 @@ const FAV_TYPES = ["kachel-licht", "kachel-klima", "kachel-rollo", "kachel-schlo
 /* Hauptentität eines Geräts: wichtigste Domäne zuerst */
 const FAV_MAIN = ["light", "climate", "cover", "lock", "alarm_control_panel", "media_player", "camera", "fan", "switch", "humidifier",
   "siren", "vacuum", "person", "device_tracker", "calendar", "input_select", "select", "binary_sensor", "sensor"];
+// Shared editor for cards using HA form schemas: hide irrelevant fields without erasing YAML.
+class MyhsAdaptiveForm extends HTMLElement {
+  setConfig(config) { this._config = config; this._render(); }
+  set hass(h) { this._hass = h; this._render(); }
+  connectedCallback() { this._render(); }
+  async _render() {
+    if (!this.isConnected || !this.card || !this._hass || !this._config) return;
+    if (!this._form) {
+      await loadForm();
+      if (!this._form) {
+        this._form = document.createElement("ha-form");
+        this._form.addEventListener("value-changed", e => {
+          e.stopPropagation();
+          const next = {...this._config};
+          for (const k of this._visible) {
+            if(JSON.stringify(e.detail.value[k])===JSON.stringify(this._shown[k]))continue;
+            if (e.detail.value[k] === undefined || e.detail.value[k] === null || e.detail.value[k] === "") delete next[k];
+            else next[k] = e.detail.value[k];
+          }
+          if (JSON.stringify(next) === JSON.stringify(this._config)) return;
+          this._config = next; this._render();
+          fire(this, "config-changed", {config:next});
+        });
+        this.append(this._form);
+      }
+    }
+    const form = this.card.getConfigForm(this._config), names = [];
+    const collect = fields => fields.forEach(f => {if(f.name) names.push(f.name); else if(f.schema) collect(f.schema);});
+    collect(form.schema); this._visible = names;
+    this._form.computeLabel = form.computeLabel; this._form.computeHelper = form.computeHelper;
+    const sig = JSON.stringify(form.schema);
+    if(sig !== this._sig){this._sig=sig;this._form.schema=form.schema;}
+    this._form.hass=this._hass;
+    const source={...this.card.editorDefaults,...this._config};
+    this._shown=Object.fromEntries(names.filter(k=>k in source).map(k=>[k,source[k]]));this._form.data=this._shown;
+  }
+}
+define("myhs-adaptive-form",MyhsAdaptiveForm);
+const adaptiveEditor = card => {const e=document.createElement("myhs-adaptive-form");e.card=card;return e;};
+
 class KachelFavoriten extends HTMLElement {
+  static editorDefaults={columns:2,sort:"name"};
+  static getConfigElement(){return adaptiveEditor(this);}
   static getStubConfig() { return { label: "", columns: 2 }; }
-  static getConfigForm() {
+  static getConfigForm(c = {}) {
     return {
       schema: [
-        { name: "label", required: true, selector: { label: {} } },
+        {name:"group",selector:{entity:{}}},
+        ...(!c.group ? [{ name: "label", selector: { label: {} } }] : []),
         { type: "grid", name: "", schema: [
           { name: "columns", selector: { number: { min: 1, max: 4, mode: "box" } } },
-          { name: "sort", selector: { select: { mode: "dropdown", options: [{ value: "name", label: "Name" }, { value: "area", label: "Raum, dann Name" }, { value: "type", label: "Gerätetyp, dann Name" }] } } },
+          ...(!c.group ? [{ name: "sort", selector: { select: { mode: "dropdown", options: [{ value: "name", label: "Name" }, { value: "area", label: "Raum, dann Name" }, { value: "type", label: "Gerätetyp, dann Name" }] } } }] : []),
           { name: "headline", selector: { select: { mode: "dropdown", options: [{ value: "name", label: "Name groß" }, { value: "state", label: "Zustand groß" }, { value: "below", label: "Zustand unten groß" }] } } },
           { name: "show_area", selector: { boolean: {} } }] },
+        {type:"expandable",name:"",flatten:true,title:"Erweiterte Geräte-Einstellungen",schema:[{name:"defaults",selector:{object:{}}},{name:"entities_config",selector:{object:{}}}]},
       ],
-      computeLabel: (s) => ({ label: "Label", columns: "Spalten", sort: "Sortierung", headline: "Textaufbau", show_area: "Raum anzeigen" })[s.name] ?? s.name,
+      computeLabel: (s) => ({ group:"Entität mit Gruppenmitgliedern (alternativ zum Label)",defaults:"Standardwerte pro Gerätetyp",entities_config:"Einstellungen pro Entität", label: "Label", columns: "Spalten", sort: "Sortierung", headline: "Textaufbau", show_area: "Raum anzeigen" })[s.name] ?? s.name,
       computeHelper: (s) => (s.name === "label" ? "Alle Geräte und Entitäten mit diesem Label bekommen hier eine MYHS-Kachel. Einstellungen je Gerätetyp gehen im Code unter defaults (z. B. light: { use_toggle: true })." : undefined),
     };
   }
@@ -3969,6 +4034,7 @@ if (!window.customCards.some((c) => c.type === "myhs-favorites-card")) window.cu
   description: "Alle Geräte und Entitäten mit einem Label automatisch als MYHS-Kacheln", preview: false });
 /* MYHS audio: two main surfaces, with inline source browsing and speaker grouping. */
 class MyhsAudioPlayer extends HTMLElement {
+  static editorDefaults={include_sonos_playlists:true,animate_player:true,discover_sonos:false,volume_step:3,recent_limit:12};
   constructor(){
     super();this.attachShadow({mode:"open"});
     this._view="now";this._queue=[];this._queueOpen=false;this._recent=[];this._favs=[];this._sections={radio:[],playlist:[],inputs:[]};this._token=0;this._historyByPlayer=new Map();
@@ -3990,8 +4056,9 @@ class MyhsAudioPlayer extends HTMLElement {
     </style><div id="audio" class="shell"></div>`;this._el=this.shadowRoot.getElementById("audio");
   }
   static getStubConfig(hass){const entity=Object.entries(hass?.entities||{}).find(([id,e])=>id.startsWith("media_player.")&&e.platform==="sonos")?.[0];return entity?{entity,discover_sonos:true}:{discover_sonos:true};}
-  static getConfigForm(){const sources=()=>({select:{multiple:true,custom_value:true,options:[]}});return {schema:[
-    {name:"entity",selector:{entity:{domain:"media_player"}}},{name:"entities",selector:{entity:{domain:"media_player",multiple:true}}},{name:"discover_sonos",selector:{boolean:{}}},{name:"group_entities",selector:{entity:{domain:"media_player",multiple:true}}},{name:"group_switch",selector:{entity:{domain:["switch","input_boolean"]}}},{name:"group_switch_invert",selector:{boolean:{}}},
+  static getConfigElement(){return adaptiveEditor(this);}
+  static getConfigForm(c={}){const sources=()=>({select:{multiple:true,custom_value:true,options:[]}});return {schema:[
+    {name:"entity",selector:{entity:{domain:"media_player"}}},{name:"entities",selector:{entity:{domain:"media_player",multiple:true}}},{name:"discover_sonos",selector:{boolean:{}}},{name:"group_entities",selector:{entity:{domain:"media_player",multiple:true}}},{name:"group_switch",selector:{entity:{domain:["switch","input_boolean"]}}},...(c.group_switch?[{name:"group_switch_invert",selector:{boolean:{}}}]:[]),
     {name:"favorites_sensor",selector:{entity:{domain:"sensor"}}},{name:"radio_sources",selector:sources()},{name:"playlist_sources",selector:sources()},{name:"include_sonos_playlists",selector:{boolean:{}}},{name:"favorites",selector:sources()},
     {name:"volume_step",selector:{number:{min:1,max:10,step:1,mode:"box",unit_of_measurement:"%"}}},{name:"recent_limit",selector:{number:{min:3,max:24,step:1,mode:"box"}}},{name:"animate_player",selector:{boolean:{}}},{name:"queue_icon",selector:{icon:{}}},{name:"previous_icon",selector:{icon:{}}},{name:"next_icon",selector:{icon:{}}},{name:"shuffle_icon",selector:{icon:{}}},{name:"repeat_icon",selector:{icon:{}}}
   ],computeLabel:f=>({entity:"Hauptlautsprecher",entities:"Weitere Lautsprecher",discover_sonos:"Sonos automatisch erkennen",group_entities:"Lautsprecher in Gruppierung (optional)",group_switch:"Schalter für Raumlautsprecher verbinden / trennen",group_switch_invert:"Schalterlogik umkehren (Aus = verbunden)",favorites_sensor:"Sonos-Favoritensensor (optional)",radio_sources:"Sonos-Radiofavoriten (exakte Namen, optional)",playlist_sources:"Sonos-Playlistfavoriten (exakte Namen, optional)",include_sonos_playlists:"Sonos-eigene Playlists zusätzlich anzeigen (Standard: an)",favorites:"Priorität der Sonos-Favoriten",volume_step:"Lautstärkeschritte",recent_limit:"Anzahl zuletzt gespielt",animate_player:"Player animiert minimieren",queue_icon:"Icon Wiedergabeliste",previous_icon:"Icon vorheriger Titel",next_icon:"Icon nächster Titel",shuffle_icon:"Icon Zufallswiedergabe",repeat_icon:"Icon Wiederholung"})[f.name]||f.name};}
@@ -4087,6 +4154,16 @@ if(!window.customCards.some(c=>c.type==="myhs-audio-player-card"))window.customC
 
 /* Native MYHS toolbar: the hit area and icon share the same actual button box. */
 class MyhsPopupToolbar extends HTMLElement {
+  static getStubConfig(){return {chips:[{icon:"mdi:power",tap_action:{action:"none"}}]};}
+  static getConfigElement(){return adaptiveEditor(this);}
+  static getConfigForm(){
+    const chip={entity:{label:"Entität",selector:{entity:{}}},icon:{label:"Symbol",selector:{icon:{}}},content:{label:"Text / Template",selector:{text:{}}},tap_action:{label:"Tippen",selector:{ui_action:{}}},hold_action:{label:"Halten",selector:{ui_action:{}}}};
+    return {schema:[
+      {name:"toolbar_layout",selector:{select:{options:[{value:"equal",label:"Gleich breit / automatisch"},{value:"joined",label:"Zusammengefasst"},{value:"single",label:"Einzelne Leiste"},{value:"state",label:"Mit Zustandsanzeige"},{value:"central",label:"Zentral"}]}}},
+      {name:"chips",selector:{object:{multiple:true,label_field:"icon",description_field:"entity",fields:{...chip,type:{label:"Typ",selector:{select:{options:["template","conditional"]}}},conditions:{label:"Bedingungen (nur bedingte Taste)",selector:{object:{}}},chip:{label:"Innere bedingte Taste",selector:{object:{fields:chip}}}}}}},
+      {name:"toolbar_style",selector:{text:{multiline:true}}}
+    ],computeLabel:f=>({toolbar_layout:"Tastenlayout",chips:"Bedientasten",toolbar_style:"Erweiterte CSS / Template-Stile"})[f.name]||f.name};
+  }
   constructor() {
     super();this.attachShadow({mode:"open"});this._subscriptions=new Map();this._values=new Map();
     this.shadowRoot.innerHTML=`<style>
@@ -4421,6 +4498,7 @@ function myhsWeatherTime(datetime,mode,h){
   }catch{return d.toLocaleString();}
 }
 class MyhsWeatherCard extends HTMLElement {
+  static editorDefaults={show_current:true,show_forecast:true,show_feels_like:true,forecast_type:"hourly",hourly_count:24,daily_count:7};
   constructor(){
     super();this.attachShadow({mode:"open"});
     this.shadowRoot.innerHTML=`<style>
@@ -4451,15 +4529,16 @@ class MyhsWeatherCard extends HTMLElement {
     this._e.details.addEventListener("click",()=>this._dispatch(this._c.forecast_action,this._c.forecast_entity||this._c.entity));
   }
   static getStubConfig(hass){const entity=Object.keys(hass?.states||{}).find(id=>id.startsWith("weather."))||"weather.home";return {entity,forecast_type:"hourly",show_current:true,show_forecast:true};}
-  static getConfigForm(){
+  static getConfigElement(){return adaptiveEditor(this);}
+  static getConfigForm(c={}){
     const entity=domain=>({entity:{...(domain?{domain}: {})}}),number=(min,max)=>({number:{min,max,step:1,mode:"box"}});
     return {schema:[
       {name:"name",selector:{text:{}}},{name:"entity",required:true,selector:entity("weather")},
-      {name:"forecast_entity",selector:entity("weather")},{name:"temperature_entity",selector:entity("sensor")},{name:"feels_like_entity",selector:entity("sensor")},
-      {name:"show_current",selector:{boolean:{}}},{name:"show_forecast",selector:{boolean:{}}},{name:"show_feels_like",selector:{boolean:{}}},
+      ...((c.show_forecast!==false)?[{name:"forecast_entity",selector:entity("weather")}]:[]),...((c.show_current!==false)?[{name:"temperature_entity",selector:entity("sensor")},...(c.show_feels_like!==false?[{name:"feels_like_entity",selector:entity("sensor")}]:[])]:[]),
+      {name:"show_current",selector:{boolean:{}}},{name:"show_forecast",selector:{boolean:{}}},...(c.show_current!==false?[{name:"show_feels_like",selector:{boolean:{}}}]:[]),
       {name:"icon",selector:{icon:{}}},{name:"color",selector:{select:{mode:"dropdown",options:[{value:"",label:"Automatisch"},{value:"accent",label:"Theme-Akzent"},...Object.entries(COLORS).map(([value,[label]])=>({value,label}))]}}},
-      {name:"decimals",selector:number(0,2)},{name:"hourly_count",selector:number(3,48)},{name:"daily_count",selector:number(3,14)},
-      {name:"forecast_type",selector:{select:{mode:"dropdown",options:MYHS_WEATHER_MODES.map(([value,label])=>({value,label}))}}},
+      {name:"decimals",selector:number(0,2)},...(c.show_forecast!==false?[{name:"hourly_count",selector:number(3,48)},{name:"daily_count",selector:number(3,14)},
+      {name:"forecast_type",selector:{select:{mode:"dropdown",options:MYHS_WEATHER_MODES.map(([value,label])=>({value,label}))}}}]:[]),
       {name:"tap_action",selector:{ui_action:{default_action:"more-info"}}},{name:"forecast_action",selector:{ui_action:{default_action:"none"}}}
     ],computeLabel:f=>({name:"Ort / Bezeichnung",entity:"Aktuelles Wetter",forecast_entity:"Andere Vorhersage-Entität",temperature_entity:"Eigener Außentemperatur-Sensor",feels_like_entity:"Sensor gefühlte Temperatur",show_current:"Aktuelles Wetter anzeigen",show_forecast:"Vorhersage anzeigen",show_feels_like:"Gefühlte Temperatur anzeigen",icon:"Eigenes Wetter-Icon (optional)",color:"Icon-Farbe",decimals:"Nachkommastellen",hourly_count:"Anzahl Stunden",daily_count:"Anzahl Tage",forecast_type:"Startansicht",tap_action:"Aktion beim Tippen",forecast_action:"Verlauf öffnen"})[f.name]||f.name};
   }

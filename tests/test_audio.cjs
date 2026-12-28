@@ -64,6 +64,6 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  card._c.group_switch_invert=true;await card._setRoomConnected(true);assert.equal(calls.at(-1)[1],"turn_off");
  h.states[roomSwitch]={state:"unavailable",attributes:{}};card.hass=h;const disabled=card._roomSwitchTiles();assert(disabled.children.every(x=>x.disabled));const count=calls.length;await card._setRoomConnected(true);assert.equal(calls.length,count);
  card._c.group_entities=[];assert.equal(card._groupDisplayIds().length,0);delete card._c.group_entities;assert.equal(card._groupDisplayIds().length,2);
- for(const name of ["group_entities","group_switch","group_switch_invert","queue_icon"])assert(C.getConfigForm().schema.some(x=>x.name===name));
+ for(const name of ["group_entities","group_switch","group_switch_invert","queue_icon"])assert(C.getConfigForm({group_switch:"switch.group"}).schema.some(x=>x.name===name));
  console.log("PASS: Sonos favorites only, classification, static inputs, initial playback, fixed footer, local history, playback, volume clamping, grouping, editor (mock HA/DOM).");
 })().catch(e=>{console.error(e);process.exit(1)});

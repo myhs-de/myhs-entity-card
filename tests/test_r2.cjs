@@ -94,3 +94,14 @@ assert.equal(vm.runInContext('preferredMyhsIcon("mdi:volume-plus")',sb),"local:v
 assert.equal(vm.runInContext('preferredMyhsIcon("mdi:unknown")',sb),"mdi:unknown");
 assert.equal(vm.runInContext('preferredMyhsIcon("mdi:plus",false)',sb),"mdi:plus");
 console.log("PASS: central-list marker, legacy override, nearest nested popup, local icons and fallback.");
+const editorFor=(type,config)=>{const a=new Ed();a.card=defs.get("myhs-"+type+"-card");a._hass={states:{}};a._config=config;a._render=()=>{};a.dispatchEvent=()=>{};return a;};
+const vent=editorFor("ventilation",{entity:"fan.example",speed_controls:false,minus_icon:"local:minus"});
+// The public ventilation alias may be named differently; check the registered class directly.
+assert(!names(vent._schema()).includes("minus_icon"));vent._changed({...vent._data(),speed_controls:true});assert(names(vent._schema()).includes("minus_icon"));assert.equal(vent._config.minus_icon,"local:minus");
+const centralEditor=editorFor("central",{type:"custom:myhs-central-card",entity:"light.group",buttons:[{icon:"local:add-1",show:"always"}],active_states:["on"]});
+assert(names(centralEditor._schema()).includes("buttons"));assert(names(centralEditor._schema()).includes("domain"));
+centralEditor._changed({...centralEditor._data(),buttons:[{icon:"local:add-1",show:"hidden"}]});assert.equal(centralEditor._config.buttons[0].show,"hidden");
+const toolbar=defs.get("myhs-popup-toolbar-card");assert(toolbar.getConfigForm().schema.some(f=>f.name==="chips"));
+const weather=defs.get("myhs-weather-card");assert(!weather.getConfigForm({show_forecast:false}).schema.some(f=>f.name==="daily_count"));
+const audio=defs.get("myhs-audio-player-card");assert(!audio.getConfigForm({}).schema.some(f=>f.name==="group_switch_invert"));assert(audio.getConfigForm({group_switch:"switch.group"}).schema.some(f=>f.name==="group_switch_invert"));
+console.log("PASS: new device-specific options, conditional fields and editable central button list.");
