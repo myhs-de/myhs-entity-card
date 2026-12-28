@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.131.0
+
+- Licht-Popup: Bei mehreren Szenenreihen Auswahlkacheln für Weiß und Farben mit tatsächlicher Szenenkachelhöhe, Symbolen sowie gemeinsamer Kartenfläche und Rundung. Das Farbfeld nutzt den verbleibenden Bereich als breite MYHS-Kachel; bei kurzen Abschnitten kompakte Variante. Ursprüngliche Grid-Items bleiben vollständig unverändert, nur deren Inhalte werden unsichtbar und inert. Gleichbleibende Position der Automatik, auch beim Wechsel der Farbmodi. Ohne Szenenabschnitt vor weiteren Karten bleibt More-info erhalten.
+
 ## 1.130.0
 
 - Licht-Popup: integrierte Farbfläche im MYHS-Szenendesign, mit kompakter Darstellung für kurze Szenenabschnitte. Unsichtbar reservierte Original-Rasterpositionen verhindern, dass Automatik und folgende Karten beim Wechsel zwischen Farbe und Stimmungen ihre Position ändern.
