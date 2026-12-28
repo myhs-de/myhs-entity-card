@@ -1,5 +1,10 @@
 # Änderungen – MYHS Entity Card
 
+## 1.142.0
+
+- MYHS Darstellung: sofortiger Wechsel von System/Hell/Dunkel/Wallpaper und Wallpaper-Farbschema. Zusätzlich zur atomaren CSS-Aktualisierung wird bei einer neuen effektiven Themeauswahl einmalig der lokale HA-Rendering-Kontext benachrichtigt. Native Profilauswahl und serverseitige Themes bleiben unverändert; keine Style-Observer, kein Reload und keine wiederholten HA-Updates.
+- Stabilere Shadow-DOM-Regeln für HA-/Lovelace-Wrapper, einschließlich adoptierter Stylesheets mit Fallback. Wallpaper-Glasbindung und bisherige Übergangszeit bleiben erhalten. Serverkomponente unverändert.
+
 ## 1.141.0
 
 - Stabilitätskorrektur für blockierende Darstellung bei Theme-Auswahl in der MYHS-Ansicht und in den HA-Profileinstellungen: entfernt den Style-MutationObserver und das erneute Beschreiben nativer Inline-Stile. Gerätelokale Theme-Variablen liegen in dedizierten CSS-Regeln auf den strukturellen HA-/Lovelace-Ebenen; UIX- und card-mod-Konfigurationsstrings werden nicht als zusätzliche CSS-Werte gespiegelt.

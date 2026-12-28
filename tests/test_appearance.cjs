@@ -3,13 +3,15 @@ const source=fs.readFileSync(require('node:path').resolve(__dirname,'../dist/myh
 const feature=source.slice(source.indexOf('/* MYHS Appearance — independent client preferences; no backend theme writes. */'));
 const instrumented=feature.replace(/\}\)\(\);\s*$/,'window.testAPI={runtime,makeTheme,accentFromPixels,ink,parsePrefs,serverItems,variantUrl};})();');
 const db={};
-function createDevice(storage={}){
+function createDevice(storage={},adopted=false){
  const defs=new Map(), listeners={}, mediaListeners=[], props={}, timers=new Map(), frames=new Map();
- let counter=0,nativeWrites=0,ruleWrites=0,styleWrites=0,events=0,scans=0;
+ let counter=0,nativeWrites=0,ruleWrites=0,styleWrites=0,events=0,scans=0,frontendWrites=0;
  class Element{
    constructor(tag){this.tagName=tag;this.nodeType=1;this.children=[];this.handlers={};this.parentNode=null;
      const values=new Map();
-     this.style={cssText:"",setProperty:(k,v,p="")=>{nativeWrites++;values.set(k,[String(v),p]);},getPropertyValue:k=>values.get(k)?.[0]||"",getPropertyPriority:k=>values.get(k)?.[1]||"",removeProperty:k=>{nativeWrites++;values.delete(k);}};
+     let cssText="";
+     this.style={get cssText(){return cssText||[...values].map(([k,[v,p]])=>k+":"+v+(p?" !"+p:"")+";").join("")},set cssText(v){cssText=String(v)},setProperty:(k,v,p="")=>{if(tag==="span"){ruleWrites++;props[k]=String(v);}else nativeWrites++;values.set(k,[String(v),p]);},getPropertyValue:k=>values.get(k)?.[0]||"",getPropertyPriority:k=>values.get(k)?.[1]||"",removeProperty:k=>{nativeWrites++;values.delete(k);}};
+     if(tag==="span")for(const key of Object.keys(props))delete props[key];
      if(tag==="style"){const css={setProperty:(k,v)=>{props[k]=v;ruleWrites++;},removeProperty:k=>{delete props[k];ruleWrites++;},get cssText(){return Object.entries(props).map(([k,v])=>k+":"+v+" !important;").join("")}};
        this.sheet={cssRules:[{style:css}],insertRule(){}};
        let content="";Object.defineProperty(this,"textContent",{get:()=>content,set(v){styleWrites++;content=String(v);}});
@@ -19,30 +21,37 @@ function createDevice(storage={}){
    remove(){if(this.parentNode){this.parentNode.children=this.parentNode.children.filter(x=>x!==this);this.parentNode=null;}this.removed=true;}
    querySelectorAll(){scans++;return this.children.flatMap(n=>[n,...(n.querySelectorAll?.()||[])]);}
    replaceChildren(...args){for(const child of [...this.children])child.remove();this.append(...args);}
-   setAttribute(k,v){this[k]=v} addEventListener(k,v){this.handlers[k]=v} attachShadow(){return this.shadowRoot=new Element("shadow")} dispatchEvent(e){this.handlers[e.type]?.(e)}
+   setAttribute(k,v){this[k]=v} addEventListener(k,v){this.handlers[k]=v} attachShadow(){this.shadowRoot=new Element("shadow");if(adopted)this.shadowRoot.adoptedStyleSheets=[];return this.shadowRoot} dispatchEvent(e){this.handlers[e.type]?.(e)}
  }
- const ha=new Element("HOME-ASSISTANT"),view=new Element("HUI-VIEW-BACKGROUND");ha.attachShadow().append(view);view.attachShadow();view.style.setProperty("position","absolute");
- const container=new Element("HUI-VIEW-CONTAINER"),layout=new Element("HUI-SECTIONS-VIEW");ha.shadowRoot.append(container);container.attachShadow().append(layout);layout.attachShadow();layout.style.setProperty("animation","existing-fade");
- const doc={querySelectorAll:()=>[ha],head:new Element("head"),body:new Element("body"),createElement:tag=>defs.has(tag)?new(defs.get(tag))():new Element(tag)};
+ const ha=new Element("HOME-ASSISTANT"),main=new Element("HOME-ASSISTANT-MAIN"),drawer=new Element("HA-DRAWER"),resolver=new Element("PARTIAL-PANEL-RESOLVER"),panel=new Element("HA-PANEL-LOVELACE"),view=new Element("HUI-VIEW-BACKGROUND");ha.attachShadow().append(main);main.attachShadow().append(drawer);drawer.attachShadow().append(resolver);resolver.attachShadow().append(panel);panel.attachShadow().append(view);view.attachShadow();view.style.setProperty("position","absolute");
+ const container=new Element("HUI-VIEW-CONTAINER"),layout=new Element("HUI-SECTIONS-VIEW");panel.shadowRoot.append(container);container.attachShadow().append(layout);layout.attachShadow();layout.style.setProperty("animation","existing-fade");
+ const doc={querySelector:selector=>selector==="home-assistant"?ha:null,querySelectorAll:()=>[ha],head:new Element("head"),body:new Element("body"),createElement:tag=>defs.has(tag)?new(defs.get(tag))():new Element(tag)};
  const media={matches:false,addEventListener:(e,fn)=>mediaListeners.push(fn)},orientationListeners=[],orientation={matches:false,addEventListener:(e,fn)=>orientationListeners.push(fn)},motion={matches:false};
  const w={document:doc,customCards:[],matchMedia:q=>q.includes("orientation")?orientation:q.includes("reduced-motion")?motion:media,addEventListener:(e,fn)=>listeners[e]=fn,dispatchEvent(){events++;},
    setTimeout:(fn,delay)=>{const id=++counter;timers.set(id,{fn,delay});return id;},clearTimeout:id=>timers.delete(id),
    requestAnimationFrame:fn=>{const id=++counter;frames.set(id,fn);return id;}};
  class ForbiddenObserver{constructor(){throw Error("Appearance must not create a MutationObserver")}}
- const box={window:w,HTMLElement:Element,MutationObserver:ForbiddenObserver,document:doc,localStorage:{getItem:k=>storage[k]||null,setItem:(k,v)=>storage[k]=v},location:{origin:"http://example.test"},customElements:{get:k=>defs.get(k),define:(k,v)=>defs.set(k,v)},URL,CustomEvent:class{constructor(type,opts){this.type=type;Object.assign(this,opts);}},console};
+ class MockSheet{replaceSync(css){this.css=css;styleWrites++;}}
+ const box={window:w,HTMLElement:Element,CSSStyleSheet:adopted?MockSheet:undefined,MutationObserver:ForbiddenObserver,document:doc,localStorage:{getItem:k=>storage[k]||null,setItem:(k,v)=>storage[k]=v},location:{origin:"http://example.test"},customElements:{get:k=>defs.get(k),define:(k,v)=>defs.set(k,v)},URL,CustomEvent:class{constructor(type,opts){this.type=type;Object.assign(this,opts);}},console};
  vm.createContext(box);vm.runInContext(instrumented,box);
- return {api:w.testAPI,defs,props,storage,ha,view,container,layout,makeElement:tag=>new Element(tag),motion,timers,frames,stats:()=>({nativeWrites,ruleWrites,styleWrites,events,scans}),
+ ha._updateHass=function(patch){assert.deepEqual(Object.keys(patch),["themes"]);frontendWrites++;this.hass={...this.hass,...patch};w.testAPI.runtime.sync(this.hass);};
+ return {api:w.testAPI,defs,props,storage,ha,main,drawer,resolver,panel,view,container,layout,makeElement:tag=>new Element(tag),motion,timers,frames,stats:()=>({nativeWrites,ruleWrites,styleWrites,events,scans,frontendWrites}),
    flushFrames(){const current=[...frames];frames.clear();for(const [,fn] of current)fn();},finishTimers(){const current=[...timers];for(const [id,t] of current){if(timers.delete(id))t.fn();}},navigate(){listeners["location-changed"]?.();},
    rotate(wide){orientation.matches=wide;orientationListeners.forEach(fn=>fn());},os(dark){media.matches=dark;mediaListeners.forEach(fn=>fn());}};
 }
 const themes={"MYHS LOXONE System":{modes:{light:{"primary-background-color":"#ffffff","myhs-navigation-accent":"#2244cc"},dark:{"primary-background-color":"#101010","myhs-navigation-accent":"#88ff77"}}},"MYHS LOXONE Light":{"primary-background-color":"#ffffff"},"MYHS LOXONE Dark":{"primary-background-color":"#101010"},"MYHS LOXONE Wallpaper":{modes:{light:{"primary-background-color":"#ffffff"},dark:{"primary-background-color":"#101010"}}}};
 const hass=id=>({user:{id},themes:{themes,theme:"MYHS LOXONE System"},selectedTheme:{theme:"MYHS LOXONE System"}});
 const a=createDevice(db),r=a.api.runtime;
-r.sync(hass("a"));assert.equal(r.prefs.mode,"system");assert.equal(a.props["--primary-background-color"],"#ffffff");
+a.ha.hass=hass("a");r.sync(a.ha.hass);assert.equal(r.prefs.mode,"system");assert.equal(a.props["--primary-background-color"],"#ffffff");
 a.os(true);assert.equal(a.props["--primary-background-color"],"#101010");
 r.save({mode:"light"});assert.equal(a.props["--primary-background-color"],"#ffffff");
+assert.equal(a.ha.hass.themes.theme,"MYHS LOXONE Light");assert.equal(a.ha.hass.themes.darkMode,false);
+assert.equal(a.ha.hass.selectedTheme.theme,"MYHS LOXONE System");
+assert.match(r.shadowLayers.get(a.container).css,/--primary-background-color:#ffffff !important/);
+assert.match(r.shadowLayers.get(a.drawer).css,/--primary-background-color:#ffffff !important/);
+assert.equal(a.stats().frontendWrites,1);
 r.save({headerSource:"custom",headerColor:"#03a9f4",navbarSource:"custom",navbarColor:"#ff5500"});
-assert.equal(a.props["--myhs-appearance-header-accent"],"#03a9f4");assert.equal(a.props["--myhs-appearance-navbar-accent"],"#ff5500");
+assert.equal(a.props["--myhs-appearance-header-accent"],"#03a9f4");assert.equal(a.props["--myhs-appearance-navbar-accent"],"#ff5500");assert.equal(a.stats().frontendWrites,1);
 r.save({mode:"wallpaper",wallpaper:"abstract:aurora",headerSource:"auto",navbarSource:"custom"});
 assert.equal(a.props["--myhs-appearance-header-accent"],"#8ac9d3");assert.equal(a.props["--myhs-appearance-navbar-accent"],"#ff5500");assert.match(a.props["--lovelace-background"],/radial-gradient/);
 r.save({wallpaper:"abstract:ember",navbarSource:"theme"});assert.equal(a.props["--myhs-appearance-header-accent"],"#eda299");assert.equal(a.props["--myhs-appearance-navbar-accent"],"var(--myhs-navbar-accent,var(--myhs-navigation-accent,#8DFF70))");
@@ -50,8 +59,8 @@ r.save({header:"accent"});assert.equal(a.props["--myhs-appearance-header-bg"],un
 r.save({mode:"system"});assert.equal(a.props["--myhs-appearance-header-bg"],"#88ff77");
 const again=createDevice(db);again.api.runtime.sync(hass("a"));assert.equal(again.api.runtime.prefs.header,"accent");
 const newDevice=createDevice();newDevice.api.runtime.sync(hass("a"));assert.equal(newDevice.api.runtime.prefs.mode,"system");assert.equal(newDevice.api.runtime.prefs.header,"neutral");
-r.sync(hass("different-user"));assert.equal(r.prefs.mode,"system");assert.equal(r.prefs.header,"neutral");
-r.sync(hass("a"));assert.equal(r.prefs.header,"accent");r.reset();assert.equal(r.prefs.mode,"system");assert.equal(r.prefs.headerSource,"auto");assert.equal(r.prefs.navbarSource,"auto");
+a.ha.hass=hass("different-user");r.sync(a.ha.hass);assert.equal(r.prefs.mode,"system");assert.equal(r.prefs.header,"neutral");
+a.ha.hass=hass("a");r.sync(a.ha.hass);assert.equal(r.prefs.header,"accent");r.reset();assert.equal(r.prefs.mode,"system");assert.equal(r.prefs.headerSource,"auto");assert.equal(r.prefs.navbarSource,"auto");
 const variants={portrait:"/local/wallpapers/city/cities-01%20-%20Los%20Angeles%20-%20portrait.jpg",landscape:"/local/wallpapers/city/cities-01%20-%20Los%20Angeles%20-%20landscape.jpg"};
 const city=a.api.serverItems([{id:"cities/cities-01 - los angeles",name:"Los Angeles",category:"cities",variants}])[0];
 assert(city);assert.equal(a.api.serverItems([{id:"bad",category:"cities",variants:{portrait:"https://another.test/a.jpg"}}]).length,0);
@@ -94,17 +103,28 @@ const fullHass=()=>({...hass("a"),themes:{themes:JSON.parse(JSON.stringify(fullT
 r.sync(fullHass());assert.equal(a.props["--test-variable-549"],"#abcdef");assert.equal(a.props["--uix-root-yaml"],undefined);assert.equal(a.props["--card-mod-root"],undefined);
 const beforeStress=a.stats();
 for(let i=0;i<1000;i++){const h=hass("a");h.themes={themes:JSON.parse(JSON.stringify(fullThemes)),theme:i%2?"MYHS LOXONE Light":"MYHS LOXONE Dark",darkMode:!!(i%2)};h.selectedTheme={theme:h.themes.theme};r.sync(h);}
-const afterStress=a.stats();assert.equal(afterStress.nativeWrites,beforeStress.nativeWrites);assert.equal(afterStress.ruleWrites,beforeStress.ruleWrites);assert.equal(afterStress.styleWrites,beforeStress.styleWrites);assert.equal(afterStress.events,beforeStress.events);
+const afterStress=a.stats();assert.equal(afterStress.nativeWrites,beforeStress.nativeWrites);assert.equal(afterStress.ruleWrites,beforeStress.ruleWrites);assert.equal(afterStress.styleWrites,beforeStress.styleWrites);assert.equal(afterStress.events,beforeStress.events);assert.equal(afterStress.frontendWrites,beforeStress.frontendWrites);
 // Repeated explicit changes remain bounded, and every veil has a hard cleanup deadline.
 const beforeSwitch=a.stats().nativeWrites;
 for(let i=0;i<30;i++)r.save({mode:i%2?"light":"dark"});
-assert.equal(a.stats().nativeWrites,beforeSwitch);assert(a.timers.size<=2);
+assert.equal(a.stats().nativeWrites,beforeSwitch);assert(a.timers.size<=4);
 a.finishTimers();assert.equal(layer(a.layout).veil,null);
 a.motion.matches=true;r.save({mode:"wallpaper",wallpaper:"abstract:aurora"});assert.equal(layer(a.layout).veil,null);
 r.reset();
+// Adopted stylesheet path (modern Safari/Chromium) is updated in place,
+ // not just after a fresh view mounts.
+const modern=createDevice({},true), mr=modern.api.runtime;
+modern.ha.hass=hass("a");mr.sync(modern.ha.hass);
+const adoptedRule=mr.shadowLayers.get(modern.container).adopted;
+assert(modern.container.shadowRoot.adoptedStyleSheets.includes(adoptedRule));
+mr.save({mode:"dark"});assert.equal(modern.ha.hass.themes.darkMode,true);
+assert.match(adoptedRule.css,/--primary-background-color:#101010 !important/);
+mr.save({mode:"light"});assert.equal(mr.shadowLayers.get(modern.container).adopted,adoptedRule);
+assert.match(adoptedRule.css,/--primary-background-color:#ffffff !important/);
+assert.equal(modern.container.shadowRoot.adoptedStyleSheets.length,1);
 const pixels=new Uint8ClampedArray(Array.from({length:50},()=>[36,90,200,255]).flat());const c=a.api.accentFromPixels(pixels);assert.match(c,/^#[a-f0-9]{6}$/);assert(parseInt(c.slice(5,7),16)>parseInt(c.slice(1,3),16));assert.equal(a.api.accentFromPixels(new Uint8ClampedArray([216,216,216,255])),"");
 assert.equal(a.api.parsePrefs('{"mode":"bad","headerColor":"url(evil)"}').mode,"system");
 assert.equal(a.api.parsePrefs('{"mode":"bad","headerColor":"url(evil)"}').headerColor,"");
 assert.equal(a.api.ink("#000000"),"#ffffff");assert.equal(a.api.ink("#ffffff"),"#000000");
 const Card=a.defs.get("myhs-appearance-card"),card=new Card("custom");card.setConfig({title:"Darstellung"});assert(card.shadowRoot.children.length);const editor=Card.getConfigElement();editor.setConfig({title:"Darstellung"});assert(editor.shadowRoot.children.length);
-console.log("PASS: system default/OS switch, device and user isolation, independent custom/theme/automatic wallpaper colors, wallpaper theme, neutral header, reset, invalid prefs, color extraction and visual editor registration, server variant resolution, rotation/reload, wallpaper system/light/dark, fixed layer and restoration, non-mutating shadow CSS, no observer, 1000 cloned HA updates/native profile changes, bounded navigation scheduling and veil cleanup, original transition timing, reduced motion and restoration.");
+console.log("PASS: system default/OS switch, device and user isolation, independent custom/theme/automatic wallpaper colors, wallpaper theme, neutral header, reset, invalid prefs, color extraction and visual editor registration, server variant resolution, rotation/reload, wallpaper system/light/dark, fixed layer and restoration, atomic live CSS, immediate local frontend theme context and unchanged native selectedTheme, nested HA shell, no observer, 1000 cloned HA updates/native profile changes, bounded navigation scheduling and veil cleanup, original transition timing, reduced motion and restoration.");
