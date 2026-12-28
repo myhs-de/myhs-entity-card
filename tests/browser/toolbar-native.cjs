@@ -36,6 +36,19 @@ const source=fs.readFileSync(path.resolve(__dirname,'../../dist/myhs-entity-card
  assert.equal(sizes.left[0],66);assert.equal(sizes.right[0],66);assert(sizes.group[0]>=66);
  for(const k of ['left','source','right','group','search','choice'])assert.equal(sizes[k][1],54,k);
  assert.equal(sizes.left[2],sizes.search[2]);assert.equal(sizes.search[2],sizes.choice[2]);
+ const detailSizes=await page.evaluate(()=>{
+   const a=window.audio; a.style.setProperty('--myhs-audio-available-height','560px');
+   a.setAttribute('popup-screen','');
+   const box=sel=>{const el=a.shadowRoot.querySelector(sel),r=el.getBoundingClientRect();return [r.width,r.height,r.y]};
+   const before=box('.home-search');a._openSearch();
+   const field=box('.search-field');a._closeSearch();
+   a._queueOpen=true;a._render();const queue=box('.queue-panel .audio-head .round');
+   a._queueOpen=false;a._groupOpen=true;a._render();const group=box('.group-panel .audio-head .round'),action=box('.group-actions .round');
+   a._groupOpen=false;a._render();a.removeAttribute('popup-screen');a.style.removeProperty('--myhs-audio-available-height');
+   return {before,field,queue,group,action};
+ });
+ assert.equal(detailSizes.before[2],detailSizes.field[2]);assert.equal(detailSizes.before[1],detailSizes.field[1]);
+ for(const k of ['queue','group','action'])assert.deepEqual(detailSizes[k].slice(0,2),[54,54],k);
  }
  await page.locator('myhs-popup-toolbar-card').first().locator('[data-slot=increase]').click();
  assert.deepEqual(await page.evaluate(()=>window.calls.at(-1).slice(0,3)),['climate','set_temperature',{temperature:22.5}]);

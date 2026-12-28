@@ -54,7 +54,18 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
    h.states[id]={state:"playing",attributes:{...a,group_members:[id,b]}};
    assert.equal(card._sourceBrand(),expected,JSON.stringify(a));
    const bar=card._sourceBar();assert.equal(bar.dataset.source,expected);
-   if(expected==="spotify"||expected==="apple_music"){assert.equal(bar.tagName,"A");assert.equal(bar.attributes.href,expected==="spotify"?"spotify://":"music://");}
+   if(expected==="spotify"||expected==="apple_music"){
+     const scheme=expected==="spotify"?"spotify://":"music://";
+     assert.equal(bar.tagName,"A");assert.equal(bar.attributes.href,scheme);
+     let opened="",stopped=false,prevented=false;
+     sandbox.window.location={assign:url=>{opened=url;}};
+     bar.onclick({button:0,stopPropagation(){stopped=true},preventDefault(){prevented=true}});
+     assert.equal(opened,scheme);assert(stopped&&prevented);
+     sandbox.window.location={assign:()=>{throw Error("unsupported")}};
+     prevented=false;bar.onclick({button:0,stopPropagation(){},preventDefault(){prevented=true}});
+     assert.equal(prevented,false);assert.equal(bar.attributes.href,scheme);
+     delete sandbox.window.location;
+   }
    else assert.equal(bar.tagName,"DIV");
    if(expected==="dab_plus")assert.equal(bar.children[0].src,"https://upload.wikimedia.org/wikipedia/de/f/fb/DAB%2B_Logo_2017.svg");
    if(expected==="audible"){assert.equal(bar.children[1].textContent,"Audible");assert.equal(bar.children[2].src,"https://upload.wikimedia.org/wikipedia/commons/d/d2/Audible_logo.svg");bar.children[2].onload();assert.equal(bar.children[0].hidden,false);assert.equal(bar.children[1].hidden,true);}
@@ -68,7 +79,7 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  card._c.show_source_bar=false;assert.equal(card._head().children.length,2);delete card._c.show_source_bar;
  assert(C.getConfigForm().schema.some(x=>x.name==="show_source_bar"));
  assert(C.getConfigForm().schema.some(x=>x.name==="cover_volume_gesture"));
- assert.match(card.shadowRoot.innerHTML,/\.group-panel \.audio-head \.round,\.group-panel \.group-card \.round,\.group-panel \.group-actions \.round\{[^}]*width:var\(--myhs-native-toolbar-edge\)/);
+ assert.match(card.shadowRoot.innerHTML,/\.group-panel \.audio-head \.round,\.group-panel \.group-card \.round,\.group-panel \.group-actions \.round\{[^}]*width:var\(--myhs-popup-toolbar-height,54px\)/);
  assert.doesNotMatch(card.shadowRoot.innerHTML,/\.group-panel \.pill button\{/);assert.doesNotMatch(card.shadowRoot.innerHTML,/\.group-panel \.pill\{background:transparent/);
  // Synthetic two-finger events: real touch requires on-device testing.
  const touch=(deg=0,shift=0,radius=50)=>[{identifier:1,clientX:150+shift,clientY:150},{identifier:2,clientX:150+shift+Math.cos(deg*Math.PI/180)*radius,clientY:150+Math.sin(deg*Math.PI/180)*radius}];
@@ -95,7 +106,7 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  h.states[id]=initialState;card.hass=h;card._c.cover_volume_gesture=false;card._render();assert.equal(card.shadowRoot.querySelector(".now-cover").ontouchstart,undefined);delete card._c.cover_volume_gesture;card._render();
  console.log("PASS: cover rotation, angle wrap, clamping, HA update continuity, throttled final value, single-touch scrolling, editor option.");
  assert.match(card.shadowRoot.innerHTML,/\.now-head \.source-bar\{height:var\(--myhs-popup-toolbar-height,54px\)/);
- assert.match(card.shadowRoot.innerHTML,/\.source-bar \.source-logo,\.source-bar \.source-mask\{width:min\(100%,112px\);max-width:100%;height:24px;[^}]*margin-inline:auto/);
+ assert.match(card.shadowRoot.innerHTML,/\.source-bar \.source-logo,\.source-bar \.source-mask\{width:min\(100%,104px\);max-width:100%;height:22px;[^}]*margin-inline:auto/);
  assert.match(card.shadowRoot.innerHTML,/\.source-bar \.source-logo\{display:block;object-fit:contain;object-position:50% 50%/);
  assert.match(card.shadowRoot.innerHTML,/\.now-cover\{width:min\(100%,100cqh\);max-width:100%;max-height:100%;[^}]*aspect-ratio:1/);
  assert.match(card.shadowRoot.innerHTML,/\.now-body\{[^}]*overflow:hidden/);
@@ -255,7 +266,11 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  card._searchChange("mix","spotify","playlist",true);await new Promise(r=>setTimeout(r,0));assert.equal(queries.at(-1).service,"search_playlists");
  card._searchChange("weit hinten","spotify","own",true);await new Promise(r=>setTimeout(r,0));assert.equal(queries.at(-1).service_data.offset,50);assert.equal(card._searchItems[0].title,"Weit hinten");
  card._searchChange("","spotify","own",true);await new Promise(r=>setTimeout(r,0));assert.equal(queries.at(-1).service,"get_playlist_favorites");assert.equal(card._searchItems[0].media_content_type,"playlist");
- const addItem=card._searchItems[0];assert(await card._openPlaylist(addItem));assert.equal(card._playlistDetail.items[0].title,"Playlist Track");assert.equal(card._playlistHead.hidden,false);card._closePlaylist();assert.equal(card._playlistHead.hidden,true);assert(card._canSearchAdd(addItem));assert(await card._searchAdd(addItem));assert.equal(calls.at(-1)[2].enqueue,"add");assert.equal(calls.at(-1)[3].entity_id,id);assert(card._searchOpen);assert.match(card._searchMessage,/hinzugefügt/);
+ const addItem=card._searchItems[0],queueButtons=(node)=>[...node.children].flatMap(x=>[...(String(x.attributes?.["aria-label"]||"").includes("zur Warteschlange hinzufügen")?[x]:[]),...queueButtons(x)]);
+ assert.equal(queueButtons(card._searchResultsEl).length,0);
+ assert.equal(card._canSearchAdd(addItem),false);const beforeAdd=calls.length;assert.equal(await card._searchAdd(addItem),false);assert.equal(calls.length,beforeAdd);
+ assert(await card._openPlaylist(addItem));assert.equal(card._playlistDetail.items[0].title,"Playlist Track");assert.equal(card._playlistHead.hidden,false);const track=card._playlistDetail.items[0];assert.equal(queueButtons(card._searchResultsEl).length,1);assert(card._canSearchAdd(track));assert(await card._searchAdd(track));assert.equal(calls.at(-1)[2].enqueue,"add");assert.equal(calls.at(-1)[2].media_content_type,"track");assert.equal(calls.at(-1)[3].entity_id,id);assert(card._searchOpen);assert.match(card._searchMessage,/hinzugefügt/);
+ card._closePlaylist();assert.equal(card._playlistHead.hidden,true);assert.equal(queueButtons(card._searchResultsEl).length,0);
  const countBefore=calls.length;await card._searchPlay(card._searchItems[0]);assert.equal(card._searchOpen,false);assert.equal(calls.length,countBefore+1);
  assert.equal(calls.at(-1)[0],"media_player");assert.equal(calls.at(-1)[1],"play_media");assert.equal(calls.at(-1)[2].media_content_id,"https://open.spotify.com/playlist/"+spotifyId);assert.equal(calls.at(-1)[2].enqueue,"play");assert.equal(calls.at(-1)[3].entity_id,id);
  assert.equal(card._recent[0]._spotify,true);assert.equal(card._sections.playlist.some(x=>x._spotify),false);
@@ -276,9 +291,10 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  card._openSearch();assert.deepEqual(Array.from(card._searchTabButtons.keys()),["radio","spotify","apple","library"]);
  card._searchChange("Test","library","album",true);await new Promise(r=>setTimeout(r,0));
  assert.equal(libraryQueries.at(-1).entity_id,id);assert.equal(libraryQueries.at(-1).search_query,"Test");assert.equal(card._searchItems.length,1);assert.equal(card._searchItems[0].title,"Test Album");assert(card._searchKindButtons.get("own").hidden);
- assert(await card._searchAdd(card._searchItems[0]));assert.equal(calls.at(-1)[2].enqueue,"add");assert.equal(calls.at(-1)[2].media_content_id,"A:ALBUM/Test");
+ assert.equal(card._canSearchAdd(card._searchItems[0]),false);assert.equal(queueButtons(card._searchResultsEl).length,0);const beforeAlbum=calls.length;assert.equal(await card._searchAdd(card._searchItems[0]),false);assert.equal(calls.length,beforeAlbum);
  card._searchChange("","library","playlist",true);await new Promise(r=>setTimeout(r,0));
- const nativeList=card._searchItems.find(i=>i._sonosPlaylist);assert(nativeList);assert(await card._searchAdd(nativeList));assert.equal(calls.at(-1)[2].enqueue,"add");assert.equal(calls.at(-1)[2].media_content_type,"track");assert.equal(calls.at(-1)[2].media_content_id,"x-file-cifs://library/music.mp3");
+ const nativeList=card._searchItems.find(i=>i._sonosPlaylist);assert(nativeList);assert.equal(await card._searchAdd(nativeList),false);assert.equal(queueButtons(card._searchResultsEl).length,0);
+ assert(await card._openPlaylist(nativeList));assert.equal(queueButtons(card._searchResultsEl).length,1);assert(await card._searchAdd(card._playlistDetail.items[0]));assert.equal(calls.at(-1)[2].enqueue,"add");assert.equal(calls.at(-1)[2].media_content_type,"track");assert.equal(calls.at(-1)[2].media_content_id,"x-file-cifs://library/music.mp3");card._closePlaylist();
  assert.equal(card._canSearchAdd({_sonosFavorite:true,media_content_id:"FV:1",media_content_type:"favorite_item_id"}),false);
  card._closeSearch();h.callWS=spotifyWS;
  card._recent=card._recent.filter(i=>!i._spotify);h.callWS=wsOriginal;delete h.services.spotifyplus;delete h.states[spotifyAccount];delete h.entities[spotifyAccount];
@@ -306,7 +322,7 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  card._searchChange(link,"apple","track",true);assert.equal(card._searchKind,"playlist");
  assert(await card._saveApplePlaylist(link));assert.equal(card._searchItems.length,1);assert.equal(card._searchItems[0].title,"Classic Rock");assert.equal(card._searchItems[0].thumbnail,"https://is1-ssl.mzstatic.com/image/classic.jpg");assert.equal(shared[0].title,"Classic Rock");assert(!card._searchResultsEl.children.some(x=>String(x.textContent||"").includes("in das Suchfeld einfügen")));assert.equal(card._searchItems[0].media_content_id,"https://music.apple.com/de/playlist/meine-musik/pl.u-abc123");
  assert(storage.size>0);assert.equal(await card._saveApplePlaylist("https://evil.test/de/playlist/test/pl.u-abc"),false);
- const list=card._searchItems[0];assert(await card._openPlaylist(list));assert.equal(card._playlistDetail.items[0].title,"Playlist Song");card._closePlaylist();assert(await card._searchAdd(list));assert.equal(calls.at(-1)[2].media_content_type,"playlist");assert.equal(calls.at(-1)[2].enqueue,"add");
+ const list=card._searchItems[0];assert.equal(card._canSearchAdd(list),false);const beforePlaylist=calls.length;assert.equal(await card._searchAdd(list),false);assert.equal(calls.length,beforePlaylist);assert(await card._openPlaylist(list));assert.equal(card._playlistDetail.items[0].title,"Playlist Song");assert(await card._searchAdd(card._playlistDetail.items[0]));assert.equal(calls.at(-1)[2].media_content_type,"track");assert.equal(calls.at(-1)[2].enqueue,"add");card._closePlaylist();
  card._closeSearch();card._openSearch();card._searchChange("","apple","playlist",true);assert.equal(card._searchItems.length,1);
  const card2=new C();card2.setConfig({entity:b});card2.hass=h;await card2._syncApplePlaylists();assert.equal(card2._applePlaylists()[0].title,"Classic Rock");await card._removeApplePlaylist(card._searchItems[0]);assert.equal(shared.length,0);assert.equal(card._searchItems.length,0);assert.equal(card._applePlaylists().length,0);
  const oldWS=h.callWS;h.services.rest_command={myhs_apple_music_search:{}};h.callWS=async request=>{
@@ -335,7 +351,7 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  assert(C.getConfigForm().schema.some(x=>x.name==="animate_player"));
  assert(C.getConfigForm().schema.some(x=>x.name==="shuffle_icon"));
  // Same control-row geometry as the existing MYHS light toolbar, not the title header.
- assert.match(card.shadowRoot.innerHTML,/:host\(\[popup-screen\]\) \.audio-head\{padding-top:var\(--myhs-audio-toolbar-top-gap,10px\)/);
+ assert.match(card.shadowRoot.innerHTML,/:host\(\[popup-screen\]\) :is\(\.audio-head,\.search-head,\.playlist-header\)\{padding-top:var\(--myhs-audio-toolbar-top-gap,10px\)/);
  assert.match(card.shadowRoot.innerHTML,/\.now-head \.round\{[^}]*width:var\(--myhs-native-toolbar-edge\);height:var\(--myhs-popup-toolbar-height,54px\);min-height:var\(--myhs-popup-toolbar-height,54px\)/);
  assert.match(card.shadowRoot.innerHTML,/\.now-head \.round\{[^}]*padding:0;margin:0;flex:0 1 var\(--myhs-native-toolbar-edge\);min-width:40px;display:grid;place-items:center/);
  assert.match(card.shadowRoot.innerHTML,/\.now-head \.round>ha-icon\{[^}]*--mdc-icon-size:var\(--myhs-popup-toolbar-icon-size,22px\)/);
@@ -418,4 +434,14 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  assert.match(css,/\.audio-head \.home-search,\.choice,\.search-field,\.search-tabs button,\.search-head \.search-cancel\{\s*height:var\(--myhs-popup-toolbar-height,54px\)/);
  assert.doesNotMatch(css,/\.now-head \.round\{width:48px\}/);
  console.log("PASS: fixed source overview position during cover transition, shared rectangular toolbar width, search/select height.");
+}
+
+// The two detail views use square icon-only controls, and popup search shares the header inset.
+{
+ const css=new C().shadowRoot.innerHTML;
+ assert.match(css,/\.queue-panel \.audio-head \.round,\.group-panel \.audio-head \.round,\.group-panel \.group-card \.round,\.group-panel \.group-actions \.round\{\s*width:var\(--myhs-popup-toolbar-height,54px\);min-width:var\(--myhs-popup-toolbar-height,54px\);max-width:var\(--myhs-popup-toolbar-height,54px\)/);
+ assert.match(css,/\.queue-row \.queue-tool\{[^}]*width:40px;height:40px/);
+ assert.match(css,/:host\(\[popup-screen\]\) :is\(\.audio-head,\.search-head,\.playlist-header\)\{padding-top:var\(--myhs-audio-toolbar-top-gap,10px\)/);
+ assert.match(css,/\.now-head \.round\{[^}]*width:var\(--myhs-native-toolbar-edge\)/);
+ console.log("PASS: square queue/group controls, shared popup-search top inset, smaller centered logos, explicit app URL clicks, track-only enqueue.");
 }

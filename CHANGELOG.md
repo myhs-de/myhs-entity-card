@@ -1,5 +1,12 @@
 # Änderungen – MYHS Entity Card
 
+## 1.153.0
+
+- Audio: quadratische 54 × 54 px Symboltasten innerhalb von Wiedergabeliste und Gruppierung; kompakte quadratische Titel-Bearbeitungstasten. Hauptplayer und breite beschriftete Steuerungen behalten ihre Form.
+- Die geöffnete Suche und ihre Playlist-Titelansicht übernehmen den gleichen oberen Einzug wie die normale Audio-Kopfleiste.
+- Mittig platzierte Quellenlogos leicht verkleinert (maximal 104 × 22 px); auf Apple Music und Spotify wird beim Antippen die native App-URI ausdrücklich aufgerufen, zusätzlich zum normalen Link.
+- Warteschlangen-Plus ausschließlich für einzelne abspielbare Titel aus Spotify, Apple Music oder Sonos-Bibliothek, auch in geöffneten Playlists. Alben und ganze Playlists behalten die Wiedergabeaktion, können aber nicht als Ganzes angehängt werden.
+
 ## 1.152.0
 
 - Native Popup-Toolbar: deutlich rechteckige Außenkacheln (standardmäßig 66 × 54 px); gemeinsames Höhenmaß, Abstand, Radius und Oberflächenfarben für Licht, Klima und Audio. Die alte fast quadratische Theme-Breite überschreibt den Standard nicht mehr.
