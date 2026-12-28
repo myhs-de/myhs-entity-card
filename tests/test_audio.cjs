@@ -105,5 +105,42 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  h.states[roomSwitch]={state:"unavailable",attributes:{}};card.hass=h;const disabled=card._roomSwitchTiles();assert(disabled.children.every(x=>x.disabled));const count=calls.length;await card._setRoomConnected(true);assert.equal(calls.length,count);
  card._c.group_entities=[];assert.equal(card._groupDisplayIds().length,0);delete card._c.group_entities;assert.equal(card._groupDisplayIds().length,2);
  for(const name of ["group_entities","group_switch","group_switch_invert","queue_icon"])assert(C.getConfigForm({group_switch:"switch.group"}).schema.some(x=>x.name===name));
+ // Authoritative Sonos queue simulator: each mutation changes the server-side order.
+ card._groupOpen=false;
+ const mockTracks=()=>Array.from({length:8},(_,n)=>({media_title:"Track "+n,media_content_id:"x-sonos-http:track"+n+".mp3"}));
+ let serverQueue=mockTracks(),mutations=[],badInsert=false;
+ const oldWS=h.callWS,oldSvc=h.callService;
+ h.states[id]={state:"playing",attributes:{...attrs,queue_position:1,media_content_id:serverQueue[0].media_content_id,media_content_type:"music"}};
+ h.services.sonos.remove_from_queue={};h.services.media_player={play_media:{}};
+ h.callWS=async x=>x.type==="call_service"&&x.service==="get_queue"?{response:{[id]:serverQueue.map(x=>({...x}))}}:oldWS(x);
+ h.callService=async(domain,svc,data,target)=>{
+   if(domain==="sonos"&&svc==="remove_from_queue"){mutations.push([svc,data.queue_position,target.entity_id]);serverQueue.splice(data.queue_position,1);return;}
+   if(domain==="media_player"&&svc==="play_media"&&data.enqueue){
+     mutations.push([svc,data.enqueue,data.media_content_id,target.entity_id]);
+     const item=serverQueue.find(x=>x.media_content_id===data.media_content_id);assert(item);
+     serverQueue.splice(data.enqueue==="next"?h.states[id].attributes.queue_position:serverQueue.length,0,badInsert?{media_title:"Wrong",media_content_id:"wrong"}:{...item});return;
+   }
+   return oldSvc(domain,svc,data,target);
+ };
+ await card._openQueue();assert.equal(card._queue.length,8);assert.equal(card._queueCanRemove(0),false);
+ card._queueEdit=true;card._render();assert.equal(card._el.children[0].querySelector(".queue-tools").children.length,3);
+ assert.equal(await card._removeQueueTrack(3),true);assert.equal(serverQueue.length,7);assert.equal(serverQueue.some(x=>x.media_title==="Track 3"),false);assert.equal(mutations[0][0],"remove_from_queue");
+ // Every possible move among 7 upcoming tracks, with exact server-side verification.
+ for(let from=1;from<8;from++)for(let to=1;to<8;to++){
+   if(from===to)continue;
+   serverQueue=mockTracks();mutations=[];await card._reloadQueue();
+   const expected=serverQueue.map(x=>x.media_title);const [m]=expected.splice(from,1);expected.splice(to,0,m);
+   assert.equal(await card._moveQueueTrack(from,to),true,"move "+from+" -> "+to+" "+card._queueError);
+   assert.deepEqual(serverQueue.map(x=>x.media_title),expected);
+   assert.deepEqual(Array.from(card._queue,x=>x.media_title),expected);
+   assert(mutations.some(x=>x[0]==="play_media"));
+ }
+ serverQueue=mockTracks();mutations=[];await card._reloadQueue();serverQueue.splice(2,1);
+ assert.equal(await card._removeQueueTrack(4),false);assert.equal(mutations.length,0);assert.match(card._queueError,/inzwischen geändert/);
+ serverQueue=mockTracks();mutations=[];await card._reloadQueue();badInsert=true;
+ assert.equal(await card._moveQueueTrack(3,1),false);assert.equal(mutations.filter(x=>x[0]==="remove_from_queue").length,0);assert(serverQueue.some(x=>x.media_title==="Track 3"));assert.match(card._queueError,/Original wurde nicht gelöscht/);badInsert=false;
+ serverQueue=mockTracks();await card._reloadQueue();h.states[id].attributes.queue_position=0;assert.equal(card._queueCanMove(3,1),false);assert.equal(card._queueCanRemove(3),true);
+ delete h.services.sonos.remove_from_queue;assert.equal(card._queueCanRemove(3),false);assert.equal(card._queueCanMove(3,1),false);
+ console.log("PASS: real queue removal, all 42 reorder directions, current-track protection, stale order rejection, insert verification, no deletion on uncertainty.");
  console.log("PASS: Sonos favorites only, classification, static inputs, initial playback, fixed footer, local history, playback, volume clamping, grouping, editor (mock HA/DOM).");
 })().catch(e=>{console.error(e);process.exit(1)});

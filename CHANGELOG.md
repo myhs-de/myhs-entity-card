@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.126.0
+
+- Audio: echte Sonos-Warteschlange bearbeiten: Titel löschen, kommende Titel per Ziehgriff oder Pfeilen verschieben; aktuelle Wiedergabe geschützt. Vor und nach Änderungen wird der Serverzustand abgeglichen; beim Verschieben wird jede Kopie bestätigt, bevor das Original entfernt wird. Die Karte löscht nie die gesamte Warteschlange.
+
 ## 1.125.0
 
 - Audio: Gruppierungs- und Lautstärkebedienelemente unten auf die gemeinsame Toolbar-Geometrie (54 px Höhe, 22 px Icons, Kartenhintergrund und Radius) vereinheitlicht. Die Lautstärkepille bleibt zusammenhängend; die große Play-/Pause-Taste bleibt rund.
