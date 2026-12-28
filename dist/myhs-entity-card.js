@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.149.0";
+const VERSION = "1.150.0";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -4200,7 +4200,8 @@ function myhsSpotifyItem(item,kind){
   return {title:item.name,subtitle:artists||item.owner?.display_name||MYHS_SPOTIFY_TYPES[type][1],thumbnail:image||"",media_class:type,media_content_type:type,media_content_id:"https://open.spotify.com/"+type+"/"+id,_spotify:true,can_play:true};
 }
 // Apple public catalog metadata only; Sonos resolves the canonical share links.
-const myhsAppleCache=new Map(),myhsAppleSaved=new Map();
+const myhsAppleCache=new Map(),myhsAppleSaved=new Map(),myhsAppleWrites=new Map(),myhsApplePages=new Map(),myhsLastAudioSources=new Map();
+const MYHS_APPLE_USER_KEY="myhs_apple_playlists_v2";
 let myhsAppleLastRequest=0;
 function myhsAppleLink(value){
   try{
@@ -4214,7 +4215,7 @@ function myhsAppleLink(value){
     if(category==="album"&&(!/^\d+$/.test(id)||(track!==null&&!/^\d+$/.test(track))))return null;
     if(!["album","playlist"].includes(category)||!slug)return null;
     const type=category==="playlist"?"playlist":track?"track":"album";
-    const title=decodeURIComponent(slug).replace(/-/g," ").trim()||"Playlist";
+    const title=(decodeURIComponent(slug).replace(/-/g," ").trim()||"Playlist").replace(/(^|\s)(\p{L})/gu,(_,a,b)=>a+b.toLocaleUpperCase());
     return {type,title,url:"https://music.apple.com/"+country.toLowerCase()+"/"+category+"/"+slug+"/"+id+(type==="track"?"?i="+track:"")};
   }catch{return null;}
 }
@@ -4230,6 +4231,57 @@ function myhsAppleItem(i,kind,country){
   if(!link)return null;
   return {title,subtitle:typeof i.artistName==="string"?i.artistName:"Apple Music",thumbnail,media_class:kind,media_content_type:kind,media_content_id:link.url,_apple:true,can_play:true};
 }
+// Read only public playlist metadata. Never execute remote markup or load its audio previews.
+function myhsAppleArtwork(value){
+  try{const u=new URL(String(value||"").replaceAll("{w}","300").replaceAll("{h}","300").replaceAll("{f}","jpg"));return u.protocol==="https:"&&u.hostname.endsWith(".mzstatic.com")&&!u.username&&!u.password?u.href:"";}catch{return "";}
+}
+function myhsAppleHtmlText(value){
+  return String(value||"").replace(/&(#x[0-9a-f]+|#\d+|amp|quot|apos|lt|gt|nbsp);/gi,(all,x)=>{
+    if(x[0]==="#"){const n=x[1].toLowerCase()==="x"?parseInt(x.slice(2),16):Number(x.slice(1));return n>0&&n<=0x10ffff?String.fromCodePoint(n):all;}
+    return ({amp:"&",quot:'"',apos:"'",lt:"<",gt:">",nbsp:" "})[x.toLowerCase()]||all;
+  });
+}
+function myhsApplePlaylistPage(html,link){
+  if(typeof html!=="string"||html.length>8000000)return {title:link.title,thumbnail:"",tracks:[]};
+  const meta=new Map();
+  for(const tag of html.matchAll(/<meta\b[^>]*>/gi)){
+    const attrs={};for(const m of tag[0].matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g))attrs[m[1].toLowerCase()]=myhsAppleHtmlText(m[2]??m[3]??m[4]);
+    const key=attrs.property||attrs.name;if(key&&attrs.content&&!meta.has(key))meta.set(key,attrs.content);
+  }
+  const cleanTitle=v=>String(v||"").replace(/^[\u200e\u200f]+/,"").replace(/\s*[-–—]\s*Playlist\s*[-–—]\s*Apple\s*Music\s*$/i,"").replace(/\s+(?:on|auf)\s+Apple\s*Music\s*$/i,"").replace(/\s*[-–—]\s*Apple\s*Music\s*$/i,"").trim();
+  let title=cleanTitle(meta.get("og:title")||meta.get("twitter:title")),thumbnail=myhsAppleArtwork(meta.get("og:image")||meta.get("twitter:image"));
+  const tracks=[],seen=new Set(),add=(name,url,artist,art)=>{
+    const target=myhsAppleLink(typeof url==="string"&&url.startsWith("/")?"https://music.apple.com"+url:url);
+    if(target?.type!=="track"||typeof name!=="string"||!name.trim()||seen.has(target.url)||tracks.length>=500)return;
+    seen.add(target.url);tracks.push({title:name.trim(),subtitle:typeof artist==="string"?artist:"Apple Music",thumbnail:myhsAppleArtwork(art),media_class:"track",media_content_type:"track",media_content_id:target.url,_apple:true,can_play:true});
+  };
+  const str=v=>typeof v==="string"?v:typeof v?.text==="string"?v.text:Array.isArray(v)?v.map(str).filter(Boolean).join(" "):typeof v?.name==="string"?v.name:"";
+  const art=v=>typeof v==="string"?v:v?.url||v?.image?.url||v?.artwork?.url||"";
+  for(const script of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)){
+    if(!/application\/ld\+json|serialized-server-data/i.test(script[1]))continue;
+    let data;try{data=JSON.parse(script[2]);}catch{continue;}
+    const walk=(o,depth=0)=>{
+      if(!o||typeof o!=="object"||depth>32||tracks.length>=500)return;
+      if(Array.isArray(o)){for(const v of o)walk(v,depth+1);return;}
+      if(o["@type"]==="MusicPlaylist"){
+        if(typeof o.name==="string"&&o.name.trim())title=o.name.trim();
+        thumbnail=myhsAppleArtwork(art(o.image))||thumbnail;
+        for(const t of Array.isArray(o.track)?o.track:o.track?.itemListElement||[]){const x=t.item||t;add(x.name,x.url||x["@id"],str(x.byArtist),art(x.image));}
+      }
+      // Apple public page trackLockup rows can vary by storefront and page generation.
+      if(o.kind==="trackLockup"||o.type==="trackLockup"||o.itemKind==="trackLockup"||o.trackLockup){
+        const x=o.trackLockup||o.content||o.data||o;
+        let u=x.url||x.shareUrl||x.link?.url||x.clickAction?.url||x.title?.action?.url||x.primaryTitle?.action?.url||x.primaryAction?.url||x.action?.url||x.navigationEndpoint?.url;const tid=String(x.trackId||x.adamId||x.id||""),aid=String(x.albumId||x.collectionId||"");if(!myhsAppleLink(u)&&/^\d+$/.test(tid)&&/^\d+$/.test(aid))u="https://music.apple.com/"+new URL(link.url).pathname.split("/")[1]+"/album/album/"+aid+"?i="+tid;
+        add(str(x.title||x.primaryTitle||x.name),u,str(x.subtitle||x.secondaryTitle||x.artistName),art(x.artwork||x.image));
+      }
+      if(o.type==="songs"&&o.attributes){const a=o.attributes;add(a.name,a.url,a.artistName,art(a.artwork));}
+      for(const v of Object.values(o))if(typeof v==="object")walk(v,depth+1);
+    };
+    walk(data);
+  }
+  if(!title||/^apple\s*music$/i.test(title))title=link.title;
+  return {title,thumbnail,tracks};
+}
 class MyhsAudioPlayer extends HTMLElement {
   static editorDefaults={include_sonos_playlists:true,animate_player:true,discover_sonos:false,volume_step:3,recent_limit:12,show_source_bar:true,cover_volume_gesture:true,radio_cover_lookup:false,show_search:true,show_apple_music:true,apple_music_country:"DE",show_audio_quality:true,source_order:["recent","radio","playlist"]};
   constructor(){
@@ -4242,7 +4294,7 @@ class MyhsAudioPlayer extends HTMLElement {
       .shell{position:relative;display:flex;flex-direction:column;height:var(--myhs-audio-available-height,calc(100dvh - 135px));min-height:0;width:100%;min-width:0;overflow:hidden;container-type:size;container-name:myhs-audio-shell}.audio-head{display:flex;align-items:center;gap:10px;flex:0 0 auto;padding:0 0 10px;min-width:0}.audio-middle{display:flex;flex-direction:column;gap:16px;flex:1 1 0;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}.audio-middle::-webkit-scrollbar{display:none}.audio-tail{flex:0 0 auto;min-width:0;padding-top:12px;background:transparent;border:0;box-shadow:none;position:relative;z-index:2}.audio-middle>*{flex-shrink:0}:host([popup-screen]){height:var(--myhs-audio-available-height,100%);min-height:0;--myhs-audio-available-height:100%}
       .round{width:44px;height:44px;min-height:44px;border-radius:50%;padding:0;flex:none}.heading-text{font-size:21px;line-height:1.25;font-weight:650;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.choice{width:100%;background:var(--au-panel);border:0;border-radius:12px;padding:10px;min-width:0}
       .home-head{padding-bottom:10px;justify-content:flex-start}.home-search{display:flex;justify-content:flex-start;gap:9px;min-height:44px;padding:0 14px;border:0;border-radius:var(--au-control-radius);background:var(--au-panel);flex:0 0 auto;font-size:15px}.home-head .choice{flex:1;min-width:0}
-      .search-panel{display:flex;flex-direction:column;flex:1 1 0;min-height:0;gap:10px;min-width:0}.search-head{display:flex;align-items:center;gap:8px;flex:none;min-width:0}.search-field{display:flex;align-items:center;gap:8px;flex:1;min-width:0;border-radius:var(--au-control-radius);background:var(--au-panel);padding:0 10px;min-height:46px}.search-field input[type=search]{appearance:none;-webkit-appearance:none;display:block;flex:1 1 0;width:0;min-width:0;min-height:44px;margin:0;padding:10px 0;font-size:16px;line-height:1.35;color:inherit;caret-color:var(--primary-text-color);background:transparent!important;border:0!important;border-radius:0;outline:none!important;box-shadow:none!important;-webkit-tap-highlight-color:transparent}.search-field input[type=search]::placeholder{color:var(--au-muted);opacity:1}.search-field input[type=search]::-webkit-search-decoration,.search-field input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}.search-field{border:0;outline:0;box-shadow:none}.search-field:focus-within{background:color-mix(in srgb,var(--primary-text-color) 4%,var(--au-panel));outline:0;box-shadow:none}.search-field:focus-within>ha-icon{color:var(--primary-text-color)}.search-clear{flex:none;width:32px;height:40px;min-height:40px;padding:0;background:transparent;color:var(--au-muted);border-radius:8px}.search-clear>ha-icon{--mdc-icon-size:18px;width:18px;height:18px}.search-clear[hidden]{display:none!important}.search-head button,.search-tabs button,.search-kinds button,.home-search{-webkit-appearance:none;appearance:none;border:0;outline:none;box-shadow:none}.search-head button:focus-visible,.search-tabs button:focus-visible,.search-kinds button:focus-visible,.home-search:focus-visible{outline:none;box-shadow:none;background:color-mix(in srgb,var(--primary-text-color) 14%,var(--au-panel))}.search-cancel{min-height:44px;min-width:44px;background:transparent;padding:0 8px;color:var(--au-accent);font-weight:600}.search-tabs,.search-kinds{display:flex;gap:6px;flex:none;overflow-x:auto;scrollbar-width:none;min-width:0}.search-tabs button{flex:1 1 0;min-width:0;padding:0 4px;background:var(--au-panel);font-weight:600;font-size:clamp(11px,3.2vw,14px);white-space:normal;line-height:1.15}.audio-quality{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:3px}.track .audio-quality-label{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border:1px solid color-mix(in srgb,var(--primary-text-color) 20%,transparent);border-radius:5px;font-size:11px;font-weight:600;line-height:1.2;color:var(--au-muted)}.track .audio-quality-label span{font-size:inherit;color:inherit;line-height:inherit}.audio-quality-label ha-icon{--mdc-icon-size:13px;width:13px;height:13px}.apple-save{flex:none;min-height:44px;background:var(--au-panel);justify-content:flex-start}.search-entry .apple-remove{flex:none;width:36px;padding:0;background:transparent;color:var(--au-muted)}.search-tabs button[aria-pressed=true],.search-kinds button[aria-pressed=true]{color:var(--primary-text-color);background:color-mix(in srgb,var(--au-accent) 24%,var(--au-panel));box-shadow:none}.search-tabs button[aria-pressed=true]:focus-visible,.search-kinds button[aria-pressed=true]:focus-visible{background:color-mix(in srgb,var(--au-accent) 36%,var(--au-panel))}.search-kinds button{white-space:nowrap;min-height:38px;flex:none;padding:0 12px;font-size:13px;border-radius:9px}.search-kinds[hidden],.search-kinds button[hidden]{display:none!important}.search-entry{display:flex;align-items:stretch;gap:6px;flex:none;min-width:0}.search-entry .search-result{flex:1 1 0;min-width:0;width:auto}.search-add{flex:none;width:44px;min-width:44px;padding:0;background:var(--au-panel);color:var(--au-muted)}.search-entry .search-add:focus-visible{outline:2px solid var(--au-timeline);outline-offset:-2px}.search-entry .search-add>ha-icon{--mdc-icon-size:22px;width:22px;height:22px}.search-message{color:var(--au-muted);font-size:13px;padding:5px 2px}.search-results{flex:1 1 0;overflow:auto;min-height:0;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;padding:2px 0 8px}.search-result{display:flex;flex:0 0 auto;min-height:66px;gap:10px;width:100%;padding:8px;background:var(--au-panel);text-align:left;justify-content:flex-start;border-radius:10px}.search-result .cover{width:50px;flex:none;border-radius:7px}.search-result .cover>ha-icon{--mdc-icon-size:24px;width:24px;height:24px}.search-text{flex:1;min-width:0;display:grid;gap:3px}.search-text strong,.search-text span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.search-text strong{font-size:15px}.search-result>ha-icon{margin:0 3px;color:var(--au-accent)}.search-more{flex:none;align-self:center;min-height:44px}.search-status{font-size:14px;color:var(--au-muted);padding:8px 2px}
+      .search-panel{display:flex;flex-direction:column;flex:1 1 0;min-height:0;gap:10px;min-width:0}.search-head{display:flex;align-items:center;gap:8px;flex:none;min-width:0}.search-field{display:flex;align-items:center;gap:8px;flex:1;min-width:0;border-radius:var(--au-control-radius);background:var(--au-panel);padding:0 10px;min-height:46px}.search-field input[type=search]{appearance:none;-webkit-appearance:none;display:block;flex:1 1 0;width:0;min-width:0;min-height:44px;margin:0;padding:10px 0;font-size:16px;line-height:1.35;color:inherit;caret-color:var(--primary-text-color);background:transparent!important;border:0!important;border-radius:0;outline:none!important;box-shadow:none!important;-webkit-tap-highlight-color:transparent}.search-field input[type=search]::placeholder{color:var(--au-muted);opacity:1}.search-field input[type=search]::-webkit-search-decoration,.search-field input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}.search-field{border:0;outline:0;box-shadow:none}.search-field:focus-within{background:color-mix(in srgb,var(--primary-text-color) 4%,var(--au-panel));outline:0;box-shadow:none}.search-field:focus-within>ha-icon{color:var(--primary-text-color)}.search-clear{flex:none;width:32px;height:40px;min-height:40px;padding:0;background:transparent;color:var(--au-muted);border-radius:8px}.search-clear>ha-icon{--mdc-icon-size:18px;width:18px;height:18px}.search-clear[hidden]{display:none!important}.search-head button,.search-tabs button,.search-kinds button,.home-search{-webkit-appearance:none;appearance:none;border:0;outline:none;box-shadow:none}.search-head button:focus-visible,.search-tabs button:focus-visible,.search-kinds button:focus-visible,.home-search:focus-visible{outline:none;box-shadow:none;background:color-mix(in srgb,var(--primary-text-color) 14%,var(--au-panel))}.search-cancel{min-height:44px;min-width:44px;background:transparent;padding:0 8px;color:var(--au-accent);font-weight:600}.search-tabs,.search-kinds{display:flex;gap:6px;flex:none;overflow-x:auto;scrollbar-width:none;min-width:0}.search-tabs button{flex:1 1 0;min-width:0;padding:0 4px;background:var(--au-panel);font-weight:600;font-size:clamp(11px,3.2vw,14px);white-space:normal;line-height:1.15}.audio-quality{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:3px}.track .audio-quality-label{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border:1px solid color-mix(in srgb,var(--primary-text-color) 20%,transparent);border-radius:5px;font-size:11px;font-weight:600;line-height:1.2;color:var(--au-muted)}.track .audio-quality-label span{font-size:inherit;color:inherit;line-height:inherit}.audio-quality-label ha-icon{--mdc-icon-size:13px;width:13px;height:13px}.apple-save{flex:none;min-height:44px;background:var(--au-panel);justify-content:flex-start}.search-entry .apple-remove{flex:none;width:32px;padding:0;background:transparent;color:var(--au-muted)}.search-entry:has(.apple-remove){gap:4px}.search-entry:has(.apple-remove) .search-add{width:36px;min-width:36px}.search-entry .heading-text{align-self:center}.search-tabs button[aria-pressed=true],.search-kinds button[aria-pressed=true]{color:var(--primary-text-color);background:color-mix(in srgb,var(--au-accent) 24%,var(--au-panel));box-shadow:none}.search-tabs button[aria-pressed=true]:focus-visible,.search-kinds button[aria-pressed=true]:focus-visible{background:color-mix(in srgb,var(--au-accent) 36%,var(--au-panel))}.search-kinds button{white-space:nowrap;min-height:38px;flex:none;padding:0 12px;font-size:13px;border-radius:9px}.search-kinds[hidden],.search-kinds button[hidden]{display:none!important}.search-entry{display:flex;align-items:stretch;gap:6px;flex:none;min-width:0}.search-entry .search-result{flex:1 1 0;min-width:0;width:auto}.search-add{flex:none;width:44px;min-width:44px;padding:0;background:var(--au-panel);color:var(--au-muted)}.search-entry .search-add:focus-visible{outline:2px solid var(--au-timeline);outline-offset:-2px}.search-entry .search-add>ha-icon{--mdc-icon-size:22px;width:22px;height:22px}.search-message{color:var(--au-muted);font-size:13px;padding:5px 2px}.search-results{flex:1 1 0;overflow:auto;min-height:0;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;padding:2px 0 8px}.search-result{display:flex;flex:0 0 auto;min-height:66px;gap:10px;width:100%;padding:8px;background:var(--au-panel);text-align:left;justify-content:flex-start;border-radius:10px}.search-result .cover{width:50px;flex:none;border-radius:7px}.search-result .cover>ha-icon{--mdc-icon-size:24px;width:24px;height:24px}.search-text{flex:1;min-width:0;display:grid;gap:3px}.search-text strong,.search-text span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.search-text strong{font-size:15px}.search-result>ha-icon{margin:0 3px;color:var(--au-accent)}.search-more{flex:none;align-self:center;min-height:44px}.search-status{font-size:14px;color:var(--au-muted);padding:8px 2px}
       .scroll{display:flex;flex-direction:column;gap:24px;padding-bottom:12px}.section-title{font-size:18px;font-weight:var(--myhs-font-weight-strong,600);margin:0 0 10px}.carousel{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(116px,36vw,154px);gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;padding-bottom:4px}.carousel::-webkit-scrollbar{display:none}.media{scroll-snap-align:start;min-width:0;display:flex;flex-direction:column;gap:7px}.cover{position:relative;width:100%;aspect-ratio:1;background:var(--au-panel);display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:12px}.cover>ha-icon{--mdc-icon-size:42px;width:42px;height:42px;color:var(--au-muted)}.cover img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.cover .play-cover{position:absolute;right:7px;bottom:7px;background:#111c;color:white;z-index:1}.media-name{font-size:16px;font-weight:var(--myhs-font-weight-strong,600);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.media-type,.muted{color:var(--au-muted);font-size:13px;line-height:1.35}.hint{color:var(--au-muted);font-size:13px;line-height:1.45;padding:6px 0}.error{font-size:13px;color:var(--error-color,#e35e68);padding:4px 0}
       .footer{display:flex;flex-direction:column;gap:10px;background:transparent;border:0;box-shadow:none;padding-bottom:max(6px,env(safe-area-inset-bottom))}:host([popup-screen]) .footer{padding-bottom:6px}.mini{display:flex;align-items:center;gap:10px;background:var(--au-panel);border-radius:14px;padding:9px;min-height:64px;width:100%;text-align:left}.mini .cover{width:46px;flex:none;border-radius:8px}.mini .cover>ha-icon{--mdc-icon-size:26px;width:26px;height:26px}.mini .info{display:flex;flex:1;flex-direction:column;text-align:left;background:none;align-items:flex-start;padding:0;overflow:hidden;gap:3px}.mini .info span,.mini .info b{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mini .info b{font-size:16px;line-height:1.2}
       .volume-line{display:flex;background:transparent;border:0;box-shadow:none;align-items:center;justify-content:space-between;gap:var(--myhs-popup-toolbar-gap,8px);min-width:0}.pill{display:flex;align-items:center;justify-content:space-between;gap:4px;background:var(--ha-card-background,var(--card-background-color,var(--au-panel)));height:var(--myhs-popup-toolbar-height,54px);min-height:var(--myhs-popup-toolbar-height,54px);max-height:var(--myhs-popup-toolbar-height,54px);border-radius:var(--myhs-menu-bar-radius,var(--au-control-radius));padding:0 3px;flex:none}.pill button{background:transparent;min-width:44px;height:100%;padding:0;min-height:0;border-radius:inherit}.pill output{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;min-width:36px;text-align:center;line-height:1}.group-pill{border-radius:var(--myhs-menu-bar-radius,var(--au-control-radius));background:var(--ha-card-background,var(--card-background-color,var(--au-panel)));height:var(--myhs-popup-toolbar-height,54px);min-height:var(--myhs-popup-toolbar-height,54px);max-height:var(--myhs-popup-toolbar-height,54px);min-width:var(--myhs-audio-toolbar-width,66px);padding:0 12px;font-weight:600;line-height:1}.group-pill>ha-icon,.pill button>ha-icon{--mdc-icon-size:var(--myhs-popup-toolbar-icon-size,22px);width:var(--mdc-icon-size);height:var(--mdc-icon-size);margin:0;padding:0;display:grid;place-items:center;line-height:1;pointer-events:none}
@@ -4299,6 +4351,16 @@ class MyhsAudioPlayer extends HTMLElement {
       }
       @media(min-width:650px){.carousel{grid-auto-columns:170px}} @media(max-width:350px){.transport{gap:6px}.pill button{min-width:34px}.pill output{min-width:27px}.group-row{gap:5px}.group-row .round{width:40px;height:40px;min-height:40px}}
       @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.search-panel{gap:12px}.search-head{gap:10px}.search-field{min-height:var(--myhs-popup-toolbar-height,54px);border-radius:var(--myhs-menu-bar-radius,var(--au-control-radius));padding:0 12px}.search-head .search-cancel{min-height:var(--myhs-popup-toolbar-height,54px);padding-inline:6px}.search-tabs{gap:6px}.search-tabs button{min-height:44px;border-radius:var(--myhs-menu-bar-radius,var(--au-control-radius));font-size:clamp(11px,3.3vw,14px)}.search-kinds{padding:4px;gap:4px;background:var(--au-panel);border-radius:var(--au-control-radius)}.search-kinds button{flex:1 1 0;min-width:0;white-space:normal;padding:0 5px;background:transparent;font-size:clamp(11px,3.2vw,13px);line-height:1.15}.search-kinds button[aria-pressed=true]{background:var(--au-btn)}.search-tabs button[aria-pressed=true]{background:color-mix(in srgb,var(--au-timeline) 17%,var(--au-panel));color:var(--primary-text-color)}.search-results{gap:9px;padding:0 0 8px}.search-result{min-height:64px;border-radius:var(--au-control-radius);padding:8px 10px}.search-entry{align-items:center;padding:0 7px 0 0;background:var(--au-panel);border-radius:var(--au-control-radius);gap:5px}.search-entry .search-result{background:transparent;padding-right:2px}.search-entry .search-add{border-radius:var(--au-control-radius);background:var(--au-btn);min-height:40px;height:40px;width:40px;min-width:40px}.search-entry .search-result>ha-icon{color:var(--au-muted);--mdc-icon-size:20px;width:20px;height:20px;margin:0}.search-result .cover{width:48px}.search-text strong{font-size:16px;font-weight:var(--myhs-font-weight-strong,600)}.playlist-header{display:flex;align-items:center;gap:8px;flex:none;min-width:0;padding:0 0 3px}.playlist-header .search-add{height:var(--myhs-popup-toolbar-height,54px);width:var(--myhs-popup-toolbar-height,54px);min-width:var(--myhs-popup-toolbar-height,54px);border-radius:var(--myhs-menu-bar-radius,var(--au-control-radius))}.playlist-header .heading-text{font-size:18px}.playlist-header[hidden],.search-head[hidden],.search-tabs[hidden]{display:none!important}.search-entry .search-add:focus-visible{outline:none;background:color-mix(in srgb,var(--au-timeline) 20%,var(--au-panel))}
+/* Keep iPad geometry stable while title length, format flags and playback state change. */
+:host{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.now-body .track{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(22px,auto);align-items:center;gap:4px 8px}
+.now-body .track>strong{grid-column:1/-1;min-height:2.5em;min-height:2lh;align-self:start}
+.now-body .track>span{min-width:0;line-height:1.35;grid-column:1}
+.now-body .track .audio-quality{grid-column:2;grid-row:2;margin-top:0;flex-wrap:nowrap}
+.now-body .track .audio-quality-label{white-space:nowrap;max-width:100%}
+@container myhs-audio-shell (max-height:410px){.now-body .track>strong{min-height:1.2em;min-height:1lh}.now-body .track{grid-template-rows:auto minmax(18px,auto)}}
+@container myhs-audio-shell (max-height:240px){.now-body .track{grid-template-rows:auto}.now-body .track .audio-quality{display:none}}
     </style><div id="audio" class="shell"></div>`;this._el=this.shadowRoot.getElementById("audio");
   }
   static getStubConfig(hass){const entity=Object.entries(hass?.entities||{}).find(([id,e])=>id.startsWith("media_player.")&&e.platform==="sonos")?.[0];return entity?{entity,discover_sonos:true}:{discover_sonos:true};}
@@ -4311,12 +4373,22 @@ class MyhsAudioPlayer extends HTMLElement {
   ],computeLabel:f=>({entity:"Hauptlautsprecher",entities:"Weitere Lautsprecher",discover_sonos:"Sonos automatisch erkennen",group_entities:"Lautsprecher in Gruppierung (optional)",group_switch:"Schalter für Raumlautsprecher verbinden / trennen",group_switch_invert:"Schalterlogik umkehren (Aus = verbunden)",favorites_sensor:"Sonos-Favoritensensor (optional)",radio_sources:"Sonos-Radiofavoriten (exakte Namen, optional)",playlist_sources:"Sonos-Playlistfavoriten (exakte Namen, optional)",include_sonos_playlists:"Sonos-eigene Playlists zusätzlich anzeigen (Standard: an)",favorites:"Priorität der Sonos-Favoriten",source_order:"Reihenfolge der Quellenbereiche",show_search:"Suchbutton in der Quellenansicht",spotifyplus_entity:"SpotifyPlus-Konto für Katalogsuche (optional)",show_apple_music:"Apple-Music-Suche (Standard: an)",apple_music_country:"Apple-Music-Land (z. B. DE, AT, US)",show_audio_quality:"Lossless / Dolby Atmos anzeigen (wenn gemeldet)",audio_quality_sensor:"Musikformat-Sensor des Hauptlautsprechers (optional)",volume_step:"Lautstärkeschritte",recent_limit:"Anzahl zuletzt gespielt",animate_player:"Player animiert minimieren",show_source_bar:"Quellenleiste mit Dienstlogo (Standard: an)",cover_volume_gesture:"Lautstärke per Zwei-Finger-Drehgeste über dem Cover (Standard: an)",radio_cover_lookup:"Albumcover online suchen (Radio / fehlende Musikcover; via HA wenn eingerichtet, sonst Browser; Standard: aus)",queue_icon:"Icon Wiedergabeliste",previous_icon:"Icon vorheriger Titel",next_icon:"Icon nächster Titel",shuffle_icon:"Icon Zufallswiedergabe",repeat_icon:"Icon Wiederholung"})[f.name]||f.name};}
   getGridOptions(){return {columns:12,rows:"auto",min_columns:6};}getCardSize(){return 9;}
   setConfig(c){if(!c.entity&&!c.entities?.length&&!c.discover_sonos)throw Error("MYHS Audio: Lautsprecher auswählen oder Sonos-Erkennung aktivieren");this._cancelCoverVolume();this._resetSearch();this._c={...c};this._selected=c.entity||null;this._view="now";this._groupOpen=false;this._queueOpen=false;this._queueEdit=false;this._queueBusy=false;this._queueDrag=null;this._queueToken=(this._queueToken||0)+1;this._rootKey=null;this._favs=[];this._recent=[];this._sections={radio:[],playlist:[],inputs:[]};this._token++;this._signature=null;this._render();}
-  set hass(h){this._h=h;if(!this._c)return;const ids=this._ids();if(!this._selected||!ids.includes(this._selected)){const next=ids.find(i=>h.states[i]?.state==="playing")||ids[0];if(next!==this._selected&&this._searchOpen)this._resetSearch();this._selected=next;}const watch=[...new Set([...ids,...this._groupDisplayIds(),this._coordinator(),this._c.group_switch,this._c.audio_quality_sensor].filter(Boolean))];const sig=JSON.stringify([this._selected,this._spotifyAccount(),this._sensorItems(),...watch.map(i=>[i,h.states[i]?.state,h.states[i]?.attributes])]);if(sig!==this._signature){this._signature=sig;if(this._rootKey===this._selected)this._sections=this._buildSections();const a=this.shadowRoot.activeElement;if(a?.tagName==="INPUT"&&!this._searchOpen)this._updateOutputs();else this._render();}if(this._selected&&this._rootKey!==this._selected)this._loadRoot();}
-  connectedCallback(){this._view="now";this._groupOpen=false;this._queueOpen=false;this._render();this._clock=setInterval(()=>this._updateTime(),1000);this._resize=()=>this._measureScreen();this._resizeObserver=typeof ResizeObserver==="function"?new ResizeObserver(this._resize):null;this._resizeObserver?.observe(this);window.addEventListener?.("resize",this._resize);window.visualViewport?.addEventListener("resize",this._resize);window.visualViewport?.addEventListener("scroll",this._resize);requestAnimationFrame(this._resize);this._settleResize=setTimeout(this._resize,400);}
+  set hass(h){this._h=h;if(!this._c)return;const ids=this._ids();if(!this._selected||!ids.includes(this._selected)){const next=ids.find(i=>h.states[i]?.state==="playing")||ids[0];if(next!==this._selected&&this._searchOpen)this._resetSearch();this._selected=next;}const watch=[...new Set([...ids,...this._groupDisplayIds(),this._coordinator(),this._c.group_switch,this._c.audio_quality_sensor].filter(Boolean))];const sig=JSON.stringify([this._selected,this._spotifyAccount(),this._sensorItems(),...watch.map(i=>[i,h.states[i]?.state,h.states[i]?.attributes])]);if(sig!==this._signature){this._signature=sig;this._noteAudioSource();if(this._rootKey===this._selected)this._sections=this._buildSections();const a=this.shadowRoot.activeElement;if(a?.tagName==="INPUT"&&!this._searchOpen)this._updateOutputs();else this._render();}if(this._selected&&this._rootKey!==this._selected)this._loadRoot();}
+  connectedCallback(){
+    this._view="now";this._groupOpen=false;this._queueOpen=false;this._render();this._clock=setInterval(()=>this._updateTime(),1000);
+    this._lastObservedWidth=null;this._resize=()=>this._queueScreenMeasure();this._resizeObserver=typeof ResizeObserver==="function"?new ResizeObserver(entries=>{
+      const width=entries[0]?.contentRect?.width;
+      // Changing our own height must never trigger another measurement.
+      if(Number.isFinite(width)&&(this._lastObservedWidth===null||Math.abs(width-this._lastObservedWidth)>2)){this._lastObservedWidth=width;this._queueScreenMeasure();}
+    }):null;
+    this._resizeObserver?.observe(this);window.addEventListener?.("resize",this._resize);window.visualViewport?.addEventListener("resize",this._resize);
+    requestAnimationFrame(()=>this._measureScreen());this._settleResize=setTimeout(()=>this._measureScreen(),400);
+  }
+  _queueScreenMeasure(){clearTimeout(this._screenMeasureTimer);this._screenMeasureTimer=setTimeout(()=>{if(this.isConnected)this._measureScreen();},120);}
   _measureScreen(){
     if(!this.isConnected||!this.getClientRects().length)return;
     const popup=inPopup(this);this.toggleAttribute("popup-screen",popup);
-    const viewport=window.visualViewport,viewTop=Number(viewport?.offsetTop)||0,viewBottom=viewTop+(viewport?.height||window.innerHeight||0);
+    const viewport=window.visualViewport;if(viewport?.scale&&Math.abs(viewport.scale-1)>.02)return;const viewTop=Number(viewport?.offsetTop)||0,viewBottom=viewTop+(viewport?.height||window.innerHeight||0);
     const top=Math.max(viewTop,this.getBoundingClientRect().top);
     let bottom=viewBottom-(popup?0:Math.max(0,parseFloat(getComputedStyle(this).getPropertyValue("--myhs-audio-bottom"))||0));
     if(popup)for(let n=this;n;n=n.parentNode||n.host)if(n.classList?.contains("bubble-pop-up-container")||n.localName==="myhs-popup-flaeche"){
@@ -4326,9 +4398,9 @@ class MyhsAudioPlayer extends HTMLElement {
       break;
     }
     const size=Math.max(0,Math.floor(bottom-top));
-    if(size>0&&this.style.getPropertyValue("--myhs-audio-available-height")!==size+"px")this.style.setProperty("--myhs-audio-available-height",size+"px");
+    const previous=parseFloat(this.style.getPropertyValue("--myhs-audio-available-height"));if(size>0&&(!Number.isFinite(previous)||Math.abs(previous-size)>2))this.style.setProperty("--myhs-audio-available-height",size+"px");
   }
-  disconnectedCallback(){this._cancelCoverVolume();this._resetSearch();this._queueToken=(this._queueToken||0)+1;this._queueDrag=null;this._queueBusy=false;clearInterval(this._clock);this._clock=null;this._finishTransition();this._resizeObserver?.disconnect();clearTimeout(this._settleResize);window.removeEventListener?.("resize",this._resize);window.visualViewport?.removeEventListener("resize",this._resize);window.visualViewport?.removeEventListener("scroll",this._resize);}
+  disconnectedCallback(){this._cancelCoverVolume();this._resetSearch();this._queueToken=(this._queueToken||0)+1;this._queueDrag=null;this._queueBusy=false;clearInterval(this._clock);this._clock=null;this._finishTransition();this._resizeObserver?.disconnect();clearTimeout(this._settleResize);clearTimeout(this._screenMeasureTimer);window.removeEventListener?.("resize",this._resize);window.visualViewport?.removeEventListener("resize",this._resize);}
   _ids(){const h=this._h;if(!h)return [this._c?.entity,...(this._c?.entities||[])].filter(Boolean);let ids=[this._c.entity,...(this._c.entities||[])];if(this._c.discover_sonos)ids.push(...Object.entries(h.entities||{}).filter(([id,e])=>id.startsWith("media_player.")&&e.platform==="sonos").map(([id])=>id));return [...new Set(ids.filter(i=>typeof i==="string"&&h.states[i]&&this._isSonos(i)))];}
   _state(i=this._selected){return this._h?.states?.[i];}
   _attrs(i=this._selected){return this._state(i)?.attributes||{};}
@@ -4495,7 +4567,7 @@ class MyhsAudioPlayer extends HTMLElement {
   _validSpotify(i){return !!i?._spotify&&["track","album","playlist"].includes(i.media_content_type)&&/^https:\/\/open\.spotify\.com\/(track|album|playlist)\/[A-Za-z0-9]{22}$/.exec(i.media_content_id)?.[1]===i.media_content_type;}
   async _activate(i){const key=this._selected;if(!this._isSonos(key))return false;let ok=false;
     if(this._validSpotify(i)||this._validApple(i))ok=await this._service("media_player","play_media",{media_content_id:i.media_content_id,media_content_type:i.media_content_type,enqueue:"play"},key);
-    else if(i._sonosLibrary&&this._nativeLibraryId(i.media_content_type,i.media_content_id))ok=await this._service("media_player","play_media",{media_content_id:i.media_content_id,media_content_type:i.media_content_type,enqueue:"play"},key);else if(i._sonosInput&&this._sources().some(x=>x.title===i.title))ok=await this._service("media_player","select_source",{source:i.title},key);else if(i._sonosPlaylist&&i.can_play)ok=await this._service("media_player","play_media",{media_content_id:i.title,media_content_type:"playlist"},key);else if(i._sonosFavorite&&i.can_play&&i.media_content_id!==undefined)ok=await this._service("media_player","play_media",{media_content_id:i.media_content_id,media_content_type:i.media_content_type},key);if(ok&&key===this._selected){this._remember(i);this._render();}return ok;}
+    else if(i._sonosLibrary&&this._nativeLibraryId(i.media_content_type,i.media_content_id))ok=await this._service("media_player","play_media",{media_content_id:i.media_content_id,media_content_type:i.media_content_type,enqueue:"play"},key);else if(i._sonosInput&&this._sources().some(x=>x.title===i.title))ok=await this._service("media_player","select_source",{source:i.title},key);else if(i._sonosPlaylist&&i.can_play)ok=await this._service("media_player","play_media",{media_content_id:i.title,media_content_type:"playlist"},key);else if(i._sonosFavorite&&i.can_play&&i.media_content_id!==undefined)ok=await this._service("media_player","play_media",{media_content_id:i.media_content_id,media_content_type:i.media_content_type},key);if(ok&&key===this._selected){const tab=i._spotify?"spotify":i._apple?"apple":i._sonosPlaylist||i._sonosLibrary?"library":i._sonosFavorite?(this._sourceType(i)==="radio"?"radio":"library"):"";if(tab)this._rememberAudioSource(tab,i.media_content_type==="playlist"?"playlist":"track");this._remember(i);this._render();}return ok;}
   _go(view){if(this._searchOpen)this._resetSearch();view=view==="now"?"now":"home";if(view===this._view)return;this._finishTransition();this._groupOpen=false;this._queueOpen=false;this._queueToken=(this._queueToken||0)+1;const old=this.shadowRoot.querySelector(this._view==="now"?".now-cover":".mini .cover");const rect=old?.getBoundingClientRect?.(),clone=old?.cloneNode?.(true);this._view=view;this._render();const dest=this.shadowRoot.querySelector(view==="now"?".now-cover":".mini .cover");this._animateCover(clone,rect,dest);}
   _finishTransition(){if(this._transition){this._transition.cancel?.();this._transition=null;}this._ghost?.remove?.();if(this._transitionTarget)this._transitionTarget.style.visibility="";this._ghost=null;this._transitionTarget=null;this._animating=false;}
   _animateCover(clone,from,dest){if(this._c.animate_player===false||window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||!clone?.animate||!from?.width||!dest?.getBoundingClientRect)return;const to=dest.getBoundingClientRect(),base=this._el.getBoundingClientRect();if(!to.width||!to.height)return;clone.classList.add("transition-cover");Object.assign(clone.style,{left:(from.left-base.left)+"px",top:(from.top-base.top)+"px",width:from.width+"px",height:from.height+"px"});dest.style.visibility="hidden";this._el.append(clone);this._ghost=clone;this._transitionTarget=dest;this._animating=true;const animation=clone.animate([{transform:"translate(0,0) scale(1,1)",borderRadius:"16px"},{transform:`translate(${to.left-from.left}px,${to.top-from.top}px) scale(${to.width/from.width},${to.height/from.height})`,borderRadius:"8px"}],{duration:340,easing:"cubic-bezier(.22,.75,.2,1)",fill:"both"});this._transition=animation;this.shadowRoot.querySelector(".audio-middle")?.animate?.([{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"translateY(0)"}],{duration:260,easing:"ease-out"});const done=()=>{if(this._transition!==animation)return;this._finishTransition();if(this._pendingRender){this._pendingRender=false;this._render();}};if(animation.finished?.then)animation.finished.then(done,done);else animation.onfinish=done;}
@@ -4592,21 +4664,41 @@ class MyhsAudioPlayer extends HTMLElement {
     const accounts=Object.entries(this._h?.entities||{}).filter(([id,e])=>id.startsWith("media_player.")&&e.platform==="spotifyplus"&&this._h.states?.[id]);
     return accounts.length===1?accounts[0][0]:null;
   }
+  _audioSourceKey(){return "myhs-audio-source-v1:"+(this._h?.user?.id||"local")+":"+this._selected;}
+  _rememberAudioSource(tab,kind){
+    if(!this._selected||!["radio","spotify","apple","library"].includes(tab))return;
+    const key=this._audioSourceKey();let old=myhsLastAudioSources.get(key);if(!old)try{old=JSON.parse(globalThis.localStorage?.getItem(key)||"null");}catch{}
+    if(old?.tab===tab&&(!kind||old.kind===kind)){myhsLastAudioSources.set(key,old);return;}
+    const value={tab,kind:kind||(old?.tab===tab&&old.kind)|| (tab==="apple"||tab==="library"?"playlist":"track")};myhsLastAudioSources.set(key,value);
+    try{globalThis.localStorage?.setItem(key,JSON.stringify(value));}catch{}
+  }
+  _noteAudioSource(){
+    if(!this._selected||!this._h)return;
+    const a=this._attrs(this._coordinator()),brand=this._sourceBrand();
+    const tab=brand==="spotify"?"spotify":brand==="apple_music"?"apple":["dab_plus","siriusxm"].includes(brand)?"radio":brand==="sonos"&&/^(?:x-file-cifs:|file:|smb:|A:|S:|SQ:)/i.test(String(a.media_content_id||""))?"library":"";
+    if(tab)this._rememberAudioSource(tab);
+  }
+  _lastAudioSource(){
+    const key=this._audioSourceKey();let prev=myhsLastAudioSources.get(key);if(!prev)try{prev=JSON.parse(globalThis.localStorage?.getItem(key)||"null");}catch{}
+    this._noteAudioSource();prev=myhsLastAudioSources.get(key)||prev;
+    const tab=prev?.tab;if(["radio","spotify","apple","library"].includes(tab)&&!(tab==="apple"&&this._c.show_apple_music===false))return {tab,kind:["track","album","playlist","own"].includes(prev.kind)?prev.kind:"track"};
+    return {tab:this._spotifyAccount()?"spotify":"radio",kind:"track"};
+  }
   _resetSearch(){
     clearTimeout(this._searchDebounce);this._appleAbort?.abort();this._searchToken=(this._searchToken||0)+1;
-    this._searchOpen=false;this._searchPanel=null;this._searchInput=null;this._searchClear=null;this._searchPending=false;this._searchResultsEl=null;this._searchBusy=false;this._searchPlaying=false;this._searchItems=[];this._searchNext=null;this._searchError="";this._searchMessage="";this._searchQuery="";
+    this._playlistDetail=null;this._searchOpen=false;this._searchPanel=null;this._searchInput=null;this._searchClear=null;this._searchPending=false;this._searchResultsEl=null;this._searchBusy=false;this._searchPlaying=false;this._searchItems=[];this._searchNext=null;this._searchError="";this._searchMessage="";this._searchQuery="";
   }
   _openSearch(){
     if(this._c.show_search===false)return;
     const middle=this.shadowRoot.querySelector(".audio-middle");this._homeBeforeSearch=middle?.scrollTop||0;this._homeCarousels=new Map([...this.shadowRoot.querySelectorAll("[data-scroll]")].map(x=>[x.dataset.scroll,x.scrollLeft]));
-    this._resetSearch();this._searchOpen=true;this._searchTab=this._spotifyAccount()?"spotify":"radio";this._searchKind="track";this._searchQuery="";this._error="";
-    this._render();this._searchInput?.focus?.();
+    this._resetSearch();this._searchOpen=true;const last=this._lastAudioSource();this._searchTab=last.tab;this._searchKind=last.kind;this._searchQuery="";this._error="";
+    this._render();if(last.tab==="library"||last.kind==="playlist"&&last.tab==="apple"||last.tab==="spotify"&&last.kind==="own")this._searchChange("",last.tab,last.kind,true);this._searchInput?.focus?.();
   }
   _closeSearch(){
     this._resetSearch();this._render();const middle=this.shadowRoot.querySelector(".audio-middle");if(middle)middle.scrollTop=this._homeBeforeSearch||0;for(const x of this.shadowRoot.querySelectorAll("[data-scroll]"))x.scrollLeft=this._homeCarousels?.get(x.dataset.scroll)||0;
   }
   _searchChange(query,tab=this._searchTab,kind=this._searchKind,immediate=false){
-    clearTimeout(this._searchDebounce);this._appleAbort?.abort();this._searchToken++;this._searchQuery=String(query||"").slice(0,tab==="apple"?1000:200);this._searchTab=tab;this._searchKind=tab==="apple"&&kind==="own"?"track":kind;if(tab==="apple"&&myhsAppleLink(this._searchQuery)?.type==="playlist")this._searchKind="playlist";kind=this._searchKind;
+    this._playlistDetail=null;clearTimeout(this._searchDebounce);this._appleAbort?.abort();this._searchToken++;this._searchQuery=String(query||"").slice(0,tab==="apple"?1000:200);this._searchTab=tab;this._searchKind=tab==="apple"&&kind==="own"?"track":kind;if(tab==="apple"&&myhsAppleLink(this._searchQuery)?.type==="playlist")this._searchKind="playlist";kind=this._searchKind;
     this._searchItems=[];this._searchNext=null;this._searchBusy=false;this._searchPending=tab==="library"||tab==="spotify"&&!!(this._searchQuery.trim()||kind==="own")||tab==="apple"&&!!(this._searchQuery.trim()||kind==="playlist");this._searchError="";this._searchMessage="";this._searchResultKey=null;
     this._refreshSearch();
     if(tab==="spotify"&&(this._searchQuery.trim()||kind==="own")){
@@ -4615,34 +4707,109 @@ class MyhsAudioPlayer extends HTMLElement {
   }
   _appleCountry(){const c=String(this._c.apple_music_country||"DE").trim().toUpperCase();return /^[A-Z]{2}$/.test(c)?c:"DE";}
   _appleStorageKey(){return "myhs-apple-playlists-v1:"+(this._h?.user?.id||"local");}
+  _normalizeApplePlaylists(list){
+    return (Array.isArray(list)?list:[]).filter(i=>this._validApple(i)&&i.media_content_type==="playlist"&&typeof i.title==="string").slice(0,200).map(i=>({...i,title:i.thumbnail||i._appleMetadata?i.title:myhsAppleLink(i.media_content_id).title,thumbnail:myhsAppleArtwork(i.thumbnail),_appleSaved:true,can_play:true}));
+  }
   _applePlaylists(){
     const key=this._appleStorageKey();let list=myhsAppleSaved.get(key);
     if(!list){try{list=JSON.parse(globalThis.localStorage?.getItem(key)||"[]");}catch{list=[];}}
-    return (Array.isArray(list)?list:[]).filter(i=>this._validApple(i)&&i.media_content_type==="playlist"&&typeof i.title==="string").slice(0,200).map(i=>({...i,_appleSaved:true,can_play:true}));
+    return this._normalizeApplePlaylists(list);
   }
-  _writeApplePlaylists(list){
+  _cacheApplePlaylists(list){
     const key=this._appleStorageKey();myhsAppleSaved.set(key,list);
-    try{if(!globalThis.localStorage)return false;globalThis.localStorage.setItem(key,JSON.stringify(list));return true;}catch{return false;}
+    try{globalThis.localStorage?.setItem(key,JSON.stringify(list));}catch{}
   }
-  _saveApplePlaylist(value){
-    const link=myhsAppleLink(value);if(link?.type!=="playlist")return false;
-    const list=this._applePlaylists(),item={title:link.title,subtitle:"Apple Music · Playlist",media_class:"playlist",media_content_type:"playlist",media_content_id:link.url,_apple:true,_appleSaved:true,can_play:true};
-    const stored=this._writeApplePlaylists([item,...list.filter(i=>i.media_content_id!==link.url)].slice(0,200));
-    if(this._searchInput)this._searchInput.value="";
-    this._searchChange("","apple","playlist",true);
-    this._searchMessage=stored?"Playlist gespeichert.":"Playlist nur für diese Sitzung gespeichert.";this._refreshSearch();return true;
+  async _syncApplePlaylists(mutate=null){
+    const key=this._appleStorageKey(),h=this._h;
+    const run=async()=>{
+      if(key!==this._appleStorageKey())return false;
+      let list=this._applePlaylists(),remote=false,mutated=false;
+      try{
+        const result=await h.callWS({type:"frontend/get_user_data",key:MYHS_APPLE_USER_KEY});
+        if(key!==this._appleStorageKey())return false;
+        if(!result||!("value" in result))throw Error("Speicher nicht verfügbar");
+        if(Array.isArray(result.value))list=this._normalizeApplePlaylists(result.value);
+        else if(result.value!==null)throw Error("Unerwartetes Speicherformat");
+        if(mutate||result.value===null&&list.length){
+          list=this._normalizeApplePlaylists(mutate?mutate(list):list);mutated=!!mutate;
+          await h.callWS({type:"frontend/set_user_data",key:MYHS_APPLE_USER_KEY,value:list});
+        }
+        remote=true;
+      }catch{if(mutate&&!mutated)list=this._normalizeApplePlaylists(mutate(list));}
+      if(key===this._appleStorageKey())this._cacheApplePlaylists(list);
+      return remote;
+    };
+    const pending=(myhsAppleWrites.get(key)||Promise.resolve()).catch(()=>{}).then(run);
+    myhsAppleWrites.set(key,pending);try{return await pending;}finally{if(myhsAppleWrites.get(key)===pending)myhsAppleWrites.delete(key);}
   }
-  _removeApplePlaylist(item){
-    this._writeApplePlaylists(this._applePlaylists().filter(i=>i.media_content_id!==item.media_content_id));this._searchChange(this._searchQuery,"apple","playlist",true);
+  async _fetchApplePlaylistPage(link){
+    const cached=myhsApplePages.get(link.url);
+    if(cached&&Date.now()-cached.time<300000)return cached.data;
+    const path=new URL(link.url).pathname,parts=path.split("/").filter(Boolean);
+    let timer,controller;
+    try{
+      const load=async()=>{
+        if(this._h?.services?.rest_command?.myhs_apple_playlist_metadata){
+          const res=await this._h.callWS({type:"call_service",domain:"rest_command",service:"myhs_apple_playlist_metadata",service_data:{country:parts[0],slug:parts[2],playlist_id:parts[3]},return_response:true});
+          const r=res?.response;if(Number(r?.status)!==200||typeof r.content!=="string")throw Error("Apple-Playlist nicht verfügbar");return r.content;
+        }
+        controller=typeof AbortController==="function"?new AbortController():null;
+        const r=await fetch(link.url,{credentials:"omit",referrerPolicy:"no-referrer",headers:{Accept:"text/html"},signal:controller?.signal});
+        if(!r.ok)throw Error("Apple-Playlist nicht verfügbar");return r.text();
+      };
+      const html=await Promise.race([load(),new Promise((_,reject)=>{timer=setTimeout(()=>{controller?.abort();reject(Error("Apple-Playlist: Zeitüberschreitung"));},8000);})]);
+      const data=myhsApplePlaylistPage(html,link);
+      if(myhsApplePages.size>=30)myhsApplePages.delete(myhsApplePages.keys().next().value);
+      myhsApplePages.set(link.url,{time:Date.now(),data});return data;
+    }finally{clearTimeout(timer);}
+  }
+  _showApplePlaylists(){
+    const query=this._searchQuery.trim(),link=myhsAppleLink(query);
+    this._searchItems=this._applePlaylists().filter(i=>!query||i.media_content_id===link?.url||i.title.toLocaleLowerCase().includes(query.toLocaleLowerCase()));
+  }
+  async _saveApplePlaylist(value){
+    const link=myhsAppleLink(value);if(link?.type!=="playlist"||this._appleImporting)return false;
+    const key=this._appleStorageKey(),panel=this._searchPanel;
+    this._appleImporting=true;this._refreshSearch();
+    try{
+      let metadata;try{metadata=await this._fetchApplePlaylistPage(link);}catch{}
+      if(key!==this._appleStorageKey())return false;
+      const item={title:metadata?.title||link.title,thumbnail:metadata?.thumbnail||"",_appleMetadata:!!metadata,subtitle:"Apple Music · Playlist",media_class:"playlist",media_content_type:"playlist",media_content_id:link.url,_apple:true,_appleSaved:true,can_play:true};
+      const shared=await this._syncApplePlaylists(list=>[item,...list.filter(i=>i.media_content_id!==link.url)].slice(0,200));
+      if(this._searchOpen&&panel===this._searchPanel&&this._searchTab==="apple"){
+        if(this._searchInput)this._searchInput.value="";
+        this._searchQuery="";this._searchKind="playlist";this._showApplePlaylists();
+        this._searchMessage=(shared?"Playlist für alle Player gespeichert.":"Playlist lokal gespeichert; HA-Speicher nicht erreichbar.")+(!metadata?.thumbnail?" Cover nicht öffentlich erreichbar; siehe README.":"");
+      }
+      return true;
+    }finally{this._appleImporting=false;this._refreshSearch();}
+  }
+  async _removeApplePlaylist(item){
+    const panel=this._searchPanel;await this._syncApplePlaylists(list=>list.filter(i=>i.media_content_id!==item.media_content_id));
+    if(panel===this._searchPanel&&this._searchTab==="apple"){this._showApplePlaylists();this._refreshSearch();}
+  }
+  async _upgradeApplePlaylist(item){
+    const link=myhsAppleLink(item.media_content_id);if(link?.type!=="playlist")return;
+    let metadata;try{metadata=await this._fetchApplePlaylistPage(link);}catch{return;}
+    if(!metadata.thumbnail&&metadata.title===item.title)return;
+    const panel=this._searchPanel;
+    await this._syncApplePlaylists(list=>list.map(i=>i.media_content_id===item.media_content_id?{...i,title:metadata.title||i.title,thumbnail:metadata.thumbnail||i.thumbnail,_appleMetadata:true}:i));
+    if(panel===this._searchPanel&&this._searchTab==="apple"){this._showApplePlaylists();this._refreshSearch();}
   }
   async _appleSearch(){
     if(!this._searchOpen||this._searchTab!=="apple"||this._searchBusy||this._c.show_apple_music===false)return false;
     const kind=this._searchKind,query=this._searchQuery.trim(),country=this._appleCountry();
     this._searchPending=false;
     if(kind==="playlist"){
-      const link=myhsAppleLink(query);
-      this._searchItems=this._applePlaylists().filter(i=>!query||i.media_content_id===link?.url||i.title.toLocaleLowerCase().includes(query.toLocaleLowerCase()));
-      this._refreshSearch();return true;
+      const token=this._searchToken,panel=this._searchPanel;
+      this._showApplePlaylists();this._refreshSearch();
+      await this._syncApplePlaylists();
+      if(token!==this._searchToken||panel!==this._searchPanel||this._searchKind!=="playlist")return false;
+      this._showApplePlaylists();this._refreshSearch();
+      // Refresh existing imports gradually, without requiring the user to paste every link again.
+      const missing=this._searchItems.filter(i=>!i.thumbnail||!i._appleMetadata).slice(0,2);
+      for(const item of missing){if(token!==this._searchToken||panel!==this._searchPanel)break;await this._upgradeApplePlaylist(item);}
+      return true;
     }
     if(!query||!["track","album"].includes(kind))return false;
     const token=++this._searchToken,player=this._selected,key=JSON.stringify([country,kind,query.toLocaleLowerCase()]);
@@ -4797,6 +4964,38 @@ class MyhsAudioPlayer extends HTMLElement {
     this._searchPlaying=false;if(token!==this._searchToken||player!==this._selected){this._refreshSearch();return;}
     if(ok)this._closeSearch();else {this._searchError=this._error||"Wiedergabe konnte nicht gestartet werden.";this._refreshSearch();}
   }
+  _canOpenPlaylist(i){return i?.media_content_type==="playlist"&&(this._validApple(i)||this._validSpotify(i)||!!i._sonosPlaylist);}
+  async _openPlaylist(i,more=false){
+    if(!this._searchOpen||!this._canOpenPlaylist(i))return false;
+    const detail=more?this._playlistDetail:{item:i,items:[],next:0,error:"",busy:false};
+    if(!detail||detail.busy||more&&detail.next===null)return false;
+    this._playlistDetail=detail;detail.busy=true;detail.error="";this._searchResultKey=null;this._refreshSearch();
+    const current=()=>this._searchOpen&&this._playlistDetail===detail;
+    try{
+      let items=[],next=null;
+      if(this._validSpotify(i)){
+        const account=this._spotifyAccount();
+        if(!account||!this._h?.services?.spotifyplus?.get_playlist_items)throw Error("SpotifyPlus unterstützt diese Titelliste nicht.");
+        const offset=detail.next||0,limit=50;
+        const reply=await this._h.callWS({type:"call_service",domain:"spotifyplus",service:"get_playlist_items",service_data:{entity_id:account,playlist_id:i.media_content_id.split("/").pop(),limit,offset},return_response:true});
+        const r=reply?.response?.result||reply?.result;
+        if(!Array.isArray(r?.items))throw Error("Spotify hat keine Titelliste geliefert.");
+        items=r.items.map(t=>myhsSpotifyItem(t?.track||t?.item||t,"track")).filter(Boolean);
+        if(r.next||Number(r.total)>offset+r.items.length)next=r.items.length?offset+r.items.length:null;
+      }else if(this._validApple(i)){
+        const metadata=await this._fetchApplePlaylistPage(myhsAppleLink(i.media_content_id));
+        items=metadata.tracks;
+        if(!items.length)throw Error("Apple stellt die Titel dieser Playlist nicht öffentlich bereit.");
+      }else{
+        const result=await this._browseCall(i);items=(result?.children||[]).map(t=>this._libraryItem(t)).filter(t=>t?.media_content_type==="track");
+      }
+      if(!current())return false;
+      detail.items=more?[...detail.items,...items]:items;detail.next=next;
+      return true;
+    }catch(e){if(current())detail.error=e.message||"Titelliste nicht verfügbar.";return false;}
+    finally{if(current()){detail.busy=false;this._searchResultKey=null;this._refreshSearch();}}
+  }
+  _closePlaylist(){this._playlistDetail=null;this._searchResultKey=null;this._refreshSearch();}
   _renderSearch(){
     // The input is created once. Playback updates and search results never replace it.
     if(!this._searchPanel){
@@ -4810,7 +5009,7 @@ class MyhsAudioPlayer extends HTMLElement {
       this._searchTabButtons=new Map();this._searchKindButtons=new Map();
       for(const [key,label] of [["radio","Radio"],["spotify","Spotify"],...(this._c.show_apple_music!==false?[["apple","Apple Music"]]:[]),["library","Bibliothek"]]){const b=this._button(null,label,()=>this._searchChange(input.value,key,key==="library"?(!input.value.trim()?"playlist":["track","album","playlist"].includes(this._searchKind)?this._searchKind:"playlist"):MYHS_SPOTIFY_TYPES[this._searchKind]?this._searchKind:"track",true));b.textContent=label;tabs.append(b);this._searchTabButtons.set(key,b);}
       for(const [key,[,label]] of Object.entries(MYHS_SPOTIFY_TYPES)){const b=this._button(null,label,()=>this._searchChange(input.value,this._searchTab,key,true));b.textContent=label;kinds.append(b);this._searchKindButtons.set(key,b);}
-      p.append(h,tabs,kinds,results);this._searchPanel=p;this._searchInput=input;this._searchKinds=kinds;this._searchResultsEl=results;this._searchResultKey=null;this._el.replaceChildren(p);
+      const playlistHead=this._make("div","playlist-header");playlistHead.hidden=true;p.append(h,tabs,kinds,playlistHead,results);this._searchHead=h;this._searchTabs=tabs;this._playlistHead=playlistHead;this._searchPanel=p;this._searchInput=input;this._searchKinds=kinds;this._searchResultsEl=results;this._searchResultKey=null;this._el.replaceChildren(p);
     }
     this._refreshSearch();
   }
@@ -4821,27 +5020,34 @@ class MyhsAudioPlayer extends HTMLElement {
     for(const [key,b] of this._searchKindButtons)b.setAttribute("aria-pressed",String(key===this._searchKind));
     this._searchKinds.hidden=this._searchTab==="radio";this._searchKindButtons.get("own").hidden=["library","apple"].includes(this._searchTab);this._searchKinds.setAttribute("aria-label",this._searchTab==="library"?"Bibliothek-Medientyp":this._searchTab==="apple"?"Apple Music-Medientyp":"Spotify-Medientyp");
     const q=this._searchQuery.trim().toLocaleLowerCase(),spotify=this._searchTab==="spotify",library=this._searchTab==="library",apple=this._searchTab==="apple",account=this._spotifyAccount();
-    const items=spotify||library||apple?this._searchItems:(this._sections.radio||[]).filter(i=>String(i.title||"").toLocaleLowerCase().includes(q));
-    const key=JSON.stringify([this._searchTab,this._searchKind,q,items.map(i=>[i.media_content_id,i.title,i.subtitle,i.thumbnail]),this._searchBusy,this._searchPending,this._searchPlaying,this._searchError,this._searchMessage,this._searchNext,account,this._ready()]);
+    const detail=this._playlistDetail;this._searchHead.hidden=!!detail;this._searchTabs.hidden=!!detail;this._searchKinds.hidden=!!detail||this._searchTab==="radio";this._playlistHead.hidden=!detail;const items=detail?detail.items:spotify||library||apple?this._searchItems:(this._sections.radio||[]).filter(i=>String(i.title||"").toLocaleLowerCase().includes(q));
+    const key=JSON.stringify([this._searchTab,this._searchKind,q,items.map(i=>[i.media_content_id,i.title,i.subtitle,i.thumbnail]),this._searchBusy,this._searchPending,this._searchPlaying,this._searchError,this._searchMessage,this._searchNext,account,this._ready(),this._appleImporting,detail?.item?.media_content_id,detail?.busy,detail?.error,detail?.next]);
     if(key===this._searchResultKey)return;this._searchResultKey=key;
     const out=this._searchResultsEl,children=[];
-    if(spotify&&!account)children.push(this._make("div","search-status","Für Spotify bitte SpotifyPlus in Home Assistant verbinden und das Konto im Karteneditor auswählen."));
+    if(detail){
+      const head=this._playlistHead;
+      head.replaceChildren(this._button("mdi:chevron-left","Zurück zur Suche",()=>this._closePlaylist(),"search-add"),this._make("strong","heading-text",detail.item.title),this._button("mdi:play","Ganze Playlist abspielen",()=>this._searchPlay(detail.item),"search-add",this._searchPlaying||!this._ready()));
+      if(detail.item._appleSaved)head.append(this._button("mdi:delete-outline","Gespeicherten Playlist-Link entfernen",async()=>{await this._removeApplePlaylist(detail.item);this._closePlaylist();},"search-add"));
+      if(detail.error)children.push(this._make("div","error",detail.error));
+    }else if(spotify&&!account)children.push(this._make("div","search-status","Für Spotify bitte SpotifyPlus in Home Assistant verbinden und das Konto im Karteneditor auswählen."));
     else if(spotify&&!q&&this._searchKind!=="own")children.push(this._make("div","search-status","Suche im Spotify-Katalog nach Titeln, Alben oder Playlists."));
-    if(apple&&this._searchKind==="playlist"){
+    if(!detail&&apple&&this._searchKind==="playlist"){
       const link=myhsAppleLink(this._searchQuery);
       if(link?.type==="playlist"&&!this._applePlaylists().some(i=>i.media_content_id===link.url)){
-        const save=this._button("mdi:plus","Apple-Music-Playlist speichern",()=>this._saveApplePlaylist(this._searchQuery),"apple-save");save.append(this._make("span","","Playlist speichern: "+link.title));children.push(save);
-      }else if(!q||!items.length)children.push(this._make("div","search-status","Apple-Music-Playlist-Link in das Suchfeld einfügen, um ihn zu speichern."));
-    }else if(apple&&!q)children.push(this._make("div","search-status","Suche nach Titel, Künstler oder Album."));
+        const save=this._button("mdi:plus","Apple-Music-Playlist importieren",()=>this._saveApplePlaylist(this._searchQuery),"apple-save",this._appleImporting);save.append(this._make("span","",this._appleImporting?"Wird importiert …":"Playlist importieren: "+link.title));children.push(save);
+      }else if(!this._applePlaylists().length)children.push(this._make("div","search-status","Apple-Music-Playlist-Link in das Suchfeld einfügen, um ihn zu importieren."));
+    }else if(!detail&&apple&&!q)children.push(this._make("div","search-status","Suche nach Titel, Künstler oder Album."));
     if(this._searchError)children.push(this._make("div","error",this._searchError));if(this._searchMessage)children.push(this._make("div","search-message",this._searchMessage));
     for(const i of items){
-      const row=this._button(null,(i.title||"Medium")+" abspielen",()=>this._searchPlay(i),"search-result",this._searchPlaying||!this._ready()||!i.can_play);
+      const browse=!detail&&this._canOpenPlaylist(i);const row=this._button(null,(i.title||"Medium")+(browse?" öffnen":" abspielen"),()=>browse?this._openPlaylist(i):this._searchPlay(i),"search-result",this._searchPlaying||!this._ready()||!i.can_play);
       const text=this._make("div","search-text");text.append(this._make("strong","",i.title),this._make("span","muted",i.subtitle||(spotify?"Spotify":apple?"Apple Music":library?(i._sonosPlaylist?"Playlist":i.media_class==="album"?"Album":i.media_class==="track"?"Titel":"Favorit"):"Radiosender")));
-      row.append(this._art(i.thumbnail||i.artwork||i.image_url,spotify||library||apple?"mdi:music-note":"mdi:radio"),text,this._icon("mdi:play"));if(this._canSearchAdd(i)){const entry=this._make("div","search-entry");entry.append(row,this._button("mdi:playlist-plus",(i.title||"Medium")+" zur Warteschlange hinzufügen",()=>this._searchAdd(i),"search-add",this._searchPlaying||!this._ready()));if(i._appleSaved)entry.append(this._button("mdi:delete-outline","Gespeicherten Playlist-Link entfernen",()=>this._removeApplePlaylist(i),"apple-remove"));children.push(entry);}else children.push(row);
+      row.append(this._art(i.thumbnail||i.artwork||i.image_url,spotify||library||apple?"mdi:music-note":"mdi:radio"),text,this._icon(browse?"mdi:chevron-right":"mdi:play"));if(browse||this._canSearchAdd(i)){const entry=this._make("div","search-entry");entry.append(row);if(browse)entry.append(this._button("mdi:play",(i.title||"Playlist")+" abspielen",()=>this._searchPlay(i),"search-add",this._searchPlaying||!this._ready()));if(this._canSearchAdd(i))entry.append(this._button("mdi:playlist-plus",(i.title||"Medium")+" zur Warteschlange hinzufügen",()=>this._searchAdd(i),"search-add",this._searchPlaying||!this._ready()));children.push(entry);}else children.push(row);
     }
-    if(this._searchBusy||this._searchPending)children.push(this._make("div","search-status","Wird geladen …"));
+    if(detail){if(detail.busy)children.push(this._make("div","search-status","Wird geladen …"));else if(!detail.error&&!items.length)children.push(this._make("div","search-status","Keine verfügbaren Titel."));
+      if(detail.next!==null&&!detail.busy&&!detail.error){const b=this._button(null,"Weitere Titel laden",()=>this._openPlaylist(detail.item,true),"search-more");b.textContent="Weitere Titel";children.push(b);}
+    }else if(this._searchBusy||this._searchPending)children.push(this._make("div","search-status","Wird geladen …"));
     else if(!items.length&&!this._searchError&&(apple?!!q&&this._searchKind!=="playlist":library||!spotify||account&&(q||this._searchKind==="own")))children.push(this._make("div","search-status",spotify||library||apple?"Keine Ergebnisse.":"Keine passenden Radio-Favoriten."));
-    if(spotify&&this._searchNext!==null&&!this._searchBusy){const b=this._button(null,"Weitere Ergebnisse laden",()=>this._spotifySearch(true),"search-more");b.textContent="Weitere Ergebnisse";children.push(b);}
+    if(!detail&&spotify&&this._searchNext!==null&&!this._searchBusy){const b=this._button(null,"Weitere Ergebnisse laden",()=>this._spotifySearch(true),"search-more");b.textContent="Weitere Ergebnisse";children.push(b);}
     const scroll=out.scrollTop;out.replaceChildren(...children);out.scrollTop=scroll||0;
   }
   _qualityBadges(){

@@ -1,5 +1,13 @@
 # Änderungen – MYHS Entity Card
 
+## 1.150.0
+
+- Apple-Playlist-Importe zentral im HA-Benutzerspeicher für alle Player und Geräte desselben Kontos; lokaler Fallback und Migration bestehender Links beim Öffnen.
+- Playlist-Titel und Cover aus öffentlichen Apple-Metadaten; vorhandene Links werden schrittweise nachgeladen. Import-Hinweis nur bei leerer Liste.
+- Playlist-Titelansicht für SpotifyPlus, öffentlich verfügbare Apple-Musikdaten und native Sonos-Playlists, mit Einzelwiedergabe und Warteschlange.
+- Suche merkt sich je Sonos-Zone die zuletzt erkannte Wiedergabequelle. Theme-gerechte Suchflächen/Filter und kompakte Medienzeilen.
+- Stabile Playerhöhe: keine erneute Größenmessung durch die eigene Höhenänderung, keine Reaktion auf Pinch-Zoom oder minimale Abweichungen; feste Titelgeometrie.
+
 ## 1.149.0
 
 - Apple-Music-Suche nach Titeln, Künstlern und Alben über öffentliche Katalog-Metadaten, ohne Developer Account oder Music Assistant. Optionaler HA-REST-Dienst bei blockiertem Browserzugriff.

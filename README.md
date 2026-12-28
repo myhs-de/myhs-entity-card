@@ -207,11 +207,32 @@ Die Suchansicht unterscheidet Radio-Favoriten und Spotify. Spotify bietet Titel,
 
 **Direkte Sonos-Wiedergabe:** SpotifyPlus wird nur für Suche und Playlist-Metadaten verwendet. Ein gewählter Spotify-Treffer wird per `media_player.play_media` als Spotify-Sharelink an die bestehende native Sonos-Entität gesendet. `enqueue: play` fügt den gewählten Inhalt ein und startet ihn, ohne bewusst die komplette Warteschlange zu löschen. Die Sonos-App muss nicht geöffnet sein; Sonos muss mit einem berechtigten Spotify-Konto eingerichtet sein und den jeweiligen Link unterstützen. Kein Stream über Home Assistant, kein Music-Assistant-Server, kein Spotify-Zugangstoken in der Karte. Private Playlists können nur funktionieren, wenn das in Sonos hinterlegte Konto darauf Zugriff hat. Abgewiesene Links werden als Fehler angezeigt.
 
+### 1.150.0 – Gemeinsame Playlists, Titellisten und Suche
+
+Importierte Apple-Music-Playback-Links liegen im HA-Benutzerspeicher (über die native Frontend-WebSocket-API). Alle MYHS-Audioplayer mit demselben HA-Konto sehen dieselbe Liste, auch auf unterschiedlichen Endgeräten. Vorhandene lokale Links werden beim ersten Öffnen übernommen, sofern noch keine zentrale Liste existiert. Wenn HA die Speicherung nicht unterstützt, bleibt ein lokaler Fallback. Andere HA-Benutzer haben eigene Listen. Bei getrennten Browser-Geräten wird die zentrale Liste beim Öffnen des Playlist-Filters abgeglichen.
+
+Die Karte zeigt den Importhinweis nur bei leerer Liste. Weitere Playlists können jederzeit durch Einfügen eines Apple-Music-Teilen-Links importiert werden. Beim Antippen einer Playlist öffnet sich die Titelliste; separate Play-/Plus-Tasten spielen die gesamte Playlist oder einzelne Titel über Sonos ab bzw. hängen sie an. Im Playlist-Kopf kann ein importierter Apple-Link gelöscht werden.
+
+**Apple-Cover, Originalnamen und Titel:** Die Karte liest die öffentlich zugängliche Apple-Music-Playlist-Seite aus, ohne Audio/Preview zu laden. Wenn Browser-CORS den Abruf blockiert, zusätzlich zum bisherigen Apple-Suchdienst den folgenden einmaligen REST-Befehl unter `rest_command:` in der HA-Konfiguration einrichten. Die Karte erkennt ihn automatisch. Der Host ist fest auf Apple Music beschränkt. HA anschließend neu starten.
+
+```yaml
+rest_command:
+  myhs_apple_playlist_metadata:
+    url: "https://music.apple.com/{{ country | urlencode }}/playlist/{{ slug }}/{{ playlist_id | urlencode }}"
+    method: GET
+    headers:
+      Accept: text/html
+```
+
+Der Titel und das Cover werden aus den verfügbaren öffentlichen Metadaten gelesen. Bereits importierte Links ohne Metadaten werden beim Aufrufen nach und nach aktualisiert. Ist die Seite privat, nicht erreichbar oder enthält sie keine verwertbaren Daten, bleibt ein lesbarer Name aus dem URL-Slug und das Standard-Icon. Die Titelansicht zeigt nur öffentlich bereitgestellte Titel mit einer eindeutigen Apple-Music-Trackadresse; sie kann unvollständig sein. Einige Spotify-Playlists sind durch SpotifyPlus/API-Zugriffsregeln ebenfalls nicht einsehbar. In solchen Fällen bleibt die direkte Sonos-Playlist-Wiedergabe möglich, sofern der Dienst den Sharelink akzeptiert.
+
+Die Suchansicht startet je Zone mit der zuletzt erkannten Wiedergabequelle (Radio, Spotify, Apple Music oder native Bibliothek). Wenn kein erkennbares Signal vorliegt, bleibt die zuletzt gespeicherte Quelle erhalten. Die Größenmessung des Players reagiert auf tatsächliche Änderungen der Bildschirm- bzw. Kartenbreite, nicht auf eigene Höhenänderungen.
+
 ### 1.149.0 – Apple Music und Audioformat
 
 Die Suche bietet zusätzlich **Apple Music** (standardmäßig aktiv). Unter Titel und Alben können auch Künstlernamen gesucht werden. Die öffentliche iTunes Search API liefert ausschließlich Katalog-Metadaten und Cover; ein Apple Developer Account oder Music Assistant ist dafür nicht nötig. Das Land ist im visuellen Editor einstellbar (Standard DE). Einige iTunes-Katalogtreffer sind nicht im Streaming-Katalog verfügbar. Für die Wiedergabe muss Apple Music in Sonos bereits eingerichtet sein und der jeweilige Inhalt für das Konto verfügbar sein.
 
-Unter Playlists einen vollständigen Apple-Music-Teilen-Link aus der Apple-Music-App in das Suchfeld einfügen und „Playlist speichern“ antippen. Gespeicherte Links bleiben im jeweiligen Browserprofil des HA-Benutzers erhalten; der Papierkorb entfernt nur den lokalen Link, nicht die Playlist in Apple Music. Ohne Developer-Zugang werden keine persönlichen oder öffentlichen Apple-Music-Playlists automatisch durchsucht. Geteilte Playlists müssen mit dem Sonos-Konto zugänglich sein.
+Unter Playlists einen vollständigen Apple-Music-Teilen-Link aus der Apple-Music-App in das Suchfeld einfügen und „Playlist speichern“ antippen. Ab 1.150.0 werden gespeicherte Links zentral im HA-Benutzerspeicher abgelegt (lokaler Fallback); der Papierkorb entfernt nur den lokalen Link, nicht die Playlist in Apple Music. Ohne Developer-Zugang werden keine persönlichen oder öffentlichen Apple-Music-Playlists automatisch durchsucht. Geteilte Playlists müssen mit dem Sonos-Konto zugänglich sein.
 
 Titel, Alben und Playlist-Links werden ausschließlich als Apple-Music-Sharelinks mit `media_player.play_media` an Sonos übergeben. Abspielen verwendet `enqueue: play`, Hinzufügen `enqueue: add`. Es werden weder Vorschau-Audiodateien noch Musikstreams geladen oder über Home Assistant weitergeleitet. Sonos löst den Link selbst auf.
 

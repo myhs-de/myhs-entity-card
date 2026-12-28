@@ -123,6 +123,7 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  const popup=new E("div");popup.localName="myhs-popup-flaeche";popup.classList.contains=k=>false;popup.getBoundingClientRect=()=>({bottom:800});
  measured.parentNode=popup;measured._measureScreen();assert.equal(measured.style["--myhs-audio-available-height"],"500px");
  popup.getBoundingClientRect=()=>({bottom:490});measured._measureScreen();assert.equal(measured.style["--myhs-audio-available-height"],"378px");
+ popup.getBoundingClientRect=()=>({bottom:491});measured._measureScreen();assert.equal(measured.style["--myhs-audio-available-height"],"378px");sandbox.window.visualViewport={height:300,offsetTop:0,scale:2};measured._measureScreen();assert.equal(measured.style["--myhs-audio-available-height"],"378px");
  delete sandbox.window.visualViewport;
  console.log("PASS: fixed transport/timeline/volume footer, flexible cover, no wrapping, viewport/popup bounds.");
  const timed=card._timeline(),range=timed.children[0];assert.equal(range.type,"range");assert.equal(range.style["--au-progress"],"20%");assert.equal(timed.children[1].children[0].textContent,"00:20");
@@ -228,12 +229,13 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  // SpotifyPlus metadata lookup; playback is an authorized native Sonos media service, no audio URL or Spotify player streaming.
  const spotifyAccount="media_player.spotifyplus_test",spotifyId="Abcdefghijklmnopqrstuv",otherId="Zbcdefghijklmnopqrstuv";
  h.states[spotifyAccount]={state:"idle",attributes:{}};h.entities[spotifyAccount]={platform:"spotifyplus"};
- h.services.spotifyplus={search_tracks:{},search_albums:{},search_playlists:{},get_playlist_favorites:{}};
+ h.services.spotifyplus={search_tracks:{},search_albums:{},search_playlists:{},get_playlist_favorites:{},get_playlist_items:{}};
  const wsOriginal=h.callWS,queries=[];
  let pending=null;
  h.callWS=async request=>{
    if(request.domain!=="spotifyplus")return wsOriginal(request);
    queries.push(request);
+   if(request.service==="get_playlist_items")return {response:{result:{items:[{track:{id:spotifyId,uri:"spotify:track:"+spotifyId,name:"Playlist Track",artists:[{name:"Artist"}]}}],total:1}}};
    const type=request.service==="search_tracks"?"track":request.service==="search_albums"?"album":"playlist";
    const item={id:spotifyId,uri:"spotify:"+type+":"+spotifyId,name:"Ergebnis",artists:[{name:"Artist"}],images:[{url:"https://example.test/cover.png"}],album:{images:[{url:"https://example.test/album.png"}]},owner:{display_name:"Test User"}};
    if(request.service_data.criteria==="old")return new Promise(resolve=>{pending=()=>resolve({response:{result:{items:[{...item,name:"Alt"}],total:1}}});});
@@ -241,7 +243,7 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
    const items=request.service_data.offset===10?[{...item,id:otherId,uri:"spotify:"+type+":"+otherId,name:"Zweiter Treffer"}]:[item,null,{...item,uri:"https://evil.test/audio.mp3"},{...item,is_playable:false}];
    return {response:{result:{items,total:11}}};
  };
- card._openSearch();assert.equal(card._searchTab,"spotify");
+ const beforeSpotifyState=h.states[id];h.states[id]={state:"playing",attributes:{...attrs,app_name:"Spotify",media_content_id:"spotify:track:"+spotifyId}};card.hass=h;card._openSearch();assert.equal(card._searchTab,"spotify");h.states[id]={state:"idle",attributes:{...attrs}};card.hass=h;assert.equal(card._lastAudioSource().tab,"spotify");h.states[id]=beforeSpotifyState;
  card._searchQuery="test";assert(await card._spotifySearch());assert.equal(card._searchItems.length,1);
  assert.equal(queries.at(-1).service,"search_tracks");assert.equal(queries.at(-1).service_data.entity_id,spotifyAccount);assert.equal(queries.at(-1).return_response,true);
  assert.equal(card._searchItems[0].thumbnail,"https://example.test/album.png");assert.equal(card._searchItems[0].media_content_id,"https://open.spotify.com/track/"+spotifyId);
@@ -253,7 +255,7 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  card._searchChange("mix","spotify","playlist",true);await new Promise(r=>setTimeout(r,0));assert.equal(queries.at(-1).service,"search_playlists");
  card._searchChange("weit hinten","spotify","own",true);await new Promise(r=>setTimeout(r,0));assert.equal(queries.at(-1).service_data.offset,50);assert.equal(card._searchItems[0].title,"Weit hinten");
  card._searchChange("","spotify","own",true);await new Promise(r=>setTimeout(r,0));assert.equal(queries.at(-1).service,"get_playlist_favorites");assert.equal(card._searchItems[0].media_content_type,"playlist");
- const addItem=card._searchItems[0];assert(card._canSearchAdd(addItem));assert(await card._searchAdd(addItem));assert.equal(calls.at(-1)[2].enqueue,"add");assert.equal(calls.at(-1)[3].entity_id,id);assert(card._searchOpen);assert.match(card._searchMessage,/hinzugefügt/);
+ const addItem=card._searchItems[0];assert(await card._openPlaylist(addItem));assert.equal(card._playlistDetail.items[0].title,"Playlist Track");assert.equal(card._playlistHead.hidden,false);card._closePlaylist();assert.equal(card._playlistHead.hidden,true);assert(card._canSearchAdd(addItem));assert(await card._searchAdd(addItem));assert.equal(calls.at(-1)[2].enqueue,"add");assert.equal(calls.at(-1)[3].entity_id,id);assert(card._searchOpen);assert.match(card._searchMessage,/hinzugefügt/);
  const countBefore=calls.length;await card._searchPlay(card._searchItems[0]);assert.equal(card._searchOpen,false);assert.equal(calls.length,countBefore+1);
  assert.equal(calls.at(-1)[0],"media_player");assert.equal(calls.at(-1)[1],"play_media");assert.equal(calls.at(-1)[2].media_content_id,"https://open.spotify.com/playlist/"+spotifyId);assert.equal(calls.at(-1)[2].enqueue,"play");assert.equal(calls.at(-1)[3].entity_id,id);
  assert.equal(card._recent[0]._spotify,true);assert.equal(card._sections.playlist.some(x=>x._spotify),false);
@@ -285,8 +287,11 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  {
  // Apple catalog and saved links: the HTTP request is metadata-only.
  const wait=ms=>new Promise(r=>setTimeout(r,ms)),fetches=[];
+ const originalWS=h.callWS;let shared=null;
+ const publicHtml='<meta property="og:title" content="Classic Rock - Playlist - Apple Music"><meta property="og:image" content="https://is1-ssl.mzstatic.com/image/classic.jpg"><script type="application/ld+json">'+JSON.stringify({"@type":"MusicPlaylist",name:"Classic Rock",track:[{name:"Playlist Song",url:"https://music.apple.com/de/album/album/456?i=123",byArtist:{name:"Artist"}}]})+'</script>';
+ h.callWS=async request=>{if(request.type==="frontend/get_user_data")return {value:shared};if(request.type==="frontend/set_user_data"){shared=JSON.parse(JSON.stringify(request.value));return;}return originalWS(request);};
  sandbox.fetch=async (url,opts)=>{
-   const u=new URL(url);fetches.push([u,opts]);assert.equal(u.origin,"https://itunes.apple.com");assert.equal(u.pathname,"/search");
+   const u=new URL(url);if(u.origin==="https://music.apple.com")return {ok:true,text:async()=>publicHtml};fetches.push([u,opts]);assert.equal(u.origin,"https://itunes.apple.com");assert.equal(u.pathname,"/search");
    return {ok:true,json:async()=>({results:[{kind:"song",trackName:"Apple Track",collectionName:"Album Name",artistName:"Artist",trackId:123,collectionId:456,artworkUrl100:"https://is1-ssl.mzstatic.com/image/test.png",previewUrl:"https://example.test/preview.mp3"},{kind:"song",trackName:"Invalid",collectionId:"bad",trackId:123}]})};
  };
  card._openSearch();card._searchChange("Artist","apple","track",true);await wait(0);
@@ -299,11 +304,11 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  assert.equal(card._validApple({_apple:true,media_content_type:"track",media_content_id:"https://music.apple.com/de/album/test/123"}),false);
  card._openSearch();const link="https://music.apple.com/de/playlist/meine-musik/pl.u-abc123?ls=1";
  card._searchChange(link,"apple","track",true);assert.equal(card._searchKind,"playlist");
- assert(card._saveApplePlaylist(link));assert.equal(card._searchItems.length,1);assert.equal(card._searchItems[0].media_content_id,"https://music.apple.com/de/playlist/meine-musik/pl.u-abc123");
- assert(storage.size>0);assert.equal(card._saveApplePlaylist("https://evil.test/de/playlist/test/pl.u-abc"),false);
- const list=card._searchItems[0];assert(await card._searchAdd(list));assert.equal(calls.at(-1)[2].media_content_type,"playlist");assert.equal(calls.at(-1)[2].enqueue,"add");
+ assert(await card._saveApplePlaylist(link));assert.equal(card._searchItems.length,1);assert.equal(card._searchItems[0].title,"Classic Rock");assert.equal(card._searchItems[0].thumbnail,"https://is1-ssl.mzstatic.com/image/classic.jpg");assert.equal(shared[0].title,"Classic Rock");assert(!card._searchResultsEl.children.some(x=>String(x.textContent||"").includes("in das Suchfeld einfügen")));assert.equal(card._searchItems[0].media_content_id,"https://music.apple.com/de/playlist/meine-musik/pl.u-abc123");
+ assert(storage.size>0);assert.equal(await card._saveApplePlaylist("https://evil.test/de/playlist/test/pl.u-abc"),false);
+ const list=card._searchItems[0];assert(await card._openPlaylist(list));assert.equal(card._playlistDetail.items[0].title,"Playlist Song");card._closePlaylist();assert(await card._searchAdd(list));assert.equal(calls.at(-1)[2].media_content_type,"playlist");assert.equal(calls.at(-1)[2].enqueue,"add");
  card._closeSearch();card._openSearch();card._searchChange("","apple","playlist",true);assert.equal(card._searchItems.length,1);
- card._removeApplePlaylist(card._searchItems[0]);assert.equal(card._searchItems.length,0);assert.equal(card._applePlaylists().length,0);
+ const card2=new C();card2.setConfig({entity:b});card2.hass=h;await card2._syncApplePlaylists();assert.equal(card2._applePlaylists()[0].title,"Classic Rock");await card._removeApplePlaylist(card._searchItems[0]);assert.equal(shared.length,0);assert.equal(card._searchItems.length,0);assert.equal(card._applePlaylists().length,0);
  const oldWS=h.callWS;h.services.rest_command={myhs_apple_music_search:{}};h.callWS=async request=>{
    if(request.service!=="myhs_apple_music_search")return oldWS(request);
    assert.equal(request.service_data.entity,"album");assert.equal(request.service_data.country,"AT");
@@ -311,7 +316,7 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  };
  card._c.apple_music_country="AT";card._searchChange("Artist","apple","album",true);await wait(3200);
  assert.equal(card._searchItems.length,1);assert.equal(card._searchItems[0].media_content_id,"https://music.apple.com/at/album/Test-Album/987");assert.equal(fetches.length,1);
- card._closeSearch();h.callWS=oldWS;delete h.services.rest_command;delete card._c.apple_music_country;
+ card._closeSearch();h.callWS=originalWS;delete h.services.rest_command;delete card._c.apple_music_country;
  const orig=h.states[id];h.states[id]={state:"playing",attributes:{...attrs,media_content_id:"testTrack",audio_format:"Dolby Atmos",audio_codec:"ALAC"}};
  card.hass=h;assert.deepEqual(Array.from(card._qualityBadges(),x=>x[0]),["Dolby Atmos","Lossless"]);
  h.states[id]={state:"playing",attributes:{...attrs,media_content_id:"testTrack",audio_quality:"lossy",audio_codec:"AAC"}};card.hass=h;assert.equal(card._qualityBadges().length,0);
