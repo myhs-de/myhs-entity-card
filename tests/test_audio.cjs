@@ -17,7 +17,7 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
 (async()=>{
  card.setConfig({entity:id,discover_sonos:true,start_view:"home",playlist_sources:["Meine Sammlung"],volume_step:5});card.hass=h;await new Promise(r=>setTimeout(r,0));
  assert.equal(card._view,"now");assert.equal(card._ids().length,2);
- assert.equal(card._el.children[0].className,"audio-head now-head");assert.equal(card._el.children[0].children.length,3);assert.equal(card._el.children[0].children[1].className,"source-bar");assert.equal(card._el.children[0].children[2].attributes["aria-label"],"Wiedergabeliste");assert.match(card._el.children[1].className,/audio-middle/);assert.equal(card._el.children[2].className,"audio-tail");
+ assert.equal(card._el.children[0].className,"audio-head now-head");assert.equal(card._el.children[0].children.length,3);assert.equal(card._el.children[0].children[1].className,"source-bar");assert.equal(card._el.children[0].children[2].attributes["aria-label"],"Wiedergabeliste");assert.match(card._el.children[1].className,/audio-middle/);assert.match(card._el.children[2].className,/audio-tail now-tail/);
  // Source classification does not inspect unrelated source_list entries.
  const initialState=h.states[id];
  const sourceCases=[
@@ -68,7 +68,8 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  card._c.show_source_bar=false;assert.equal(card._head().children.length,2);delete card._c.show_source_bar;
  assert(C.getConfigForm().schema.some(x=>x.name==="show_source_bar"));
  assert(C.getConfigForm().schema.some(x=>x.name==="cover_volume_gesture"));
- assert.match(card.shadowRoot.innerHTML,/\.group-panel \.audio-head \.round,\.group-panel \.group-card \.round,\.group-panel \.group-actions \.round,\.group-panel \.pill button\{[^}]*width:var\(--myhs-popup-toolbar-height,54px\)/);
+ assert.match(card.shadowRoot.innerHTML,/\.group-panel \.audio-head \.round,\.group-panel \.group-card \.round,\.group-panel \.group-actions \.round\{[^}]*width:var\(--myhs-popup-toolbar-height,54px\)/);
+ assert.doesNotMatch(card.shadowRoot.innerHTML,/\.group-panel \.pill button\{/);assert.doesNotMatch(card.shadowRoot.innerHTML,/\.group-panel \.pill\{background:transparent/);
  // Synthetic two-finger events: real touch requires on-device testing.
  const touch=(deg=0,shift=0,radius=50)=>[{identifier:1,clientX:150+shift,clientY:150},{identifier:2,clientX:150+shift+Math.cos(deg*Math.PI/180)*radius,clientY:150+Math.sin(deg*Math.PI/180)*radius}];
  const evt=touches=>({touches,targetTouches:touches,cancelable:true,preventDefault(){this.prevented=true;}});
@@ -96,9 +97,31 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  assert.match(card.shadowRoot.innerHTML,/\.now-head \.source-bar\{height:var\(--myhs-popup-toolbar-height,54px\)/);
  assert.match(card.shadowRoot.innerHTML,/\.source-bar \.source-logo,\.source-bar \.source-mask\{width:min\(100%,112px\);max-width:100%;height:24px;[^}]*margin-inline:auto/);
  assert.match(card.shadowRoot.innerHTML,/\.source-bar \.source-logo\{display:block;object-fit:contain;object-position:50% 50%/);
- assert.match(card.shadowRoot.innerHTML,/\.now-cover\{width:100%;max-width:100%;margin:4px auto 0;[^}]*aspect-ratio:1/);
- assert.match(card.shadowRoot.innerHTML,/\.now-body\{[^}]*padding:10px 0 16px/);
+ assert.match(card.shadowRoot.innerHTML,/\.now-cover\{width:min\(100%,100cqh\);max-width:100%;max-height:100%;[^}]*aspect-ratio:1/);
+ assert.match(card.shadowRoot.innerHTML,/\.now-body\{[^}]*overflow:hidden/);
  assert.doesNotMatch(card.shadowRoot.innerHTML,/\.now-cover\{width:300px/);
+ // Responsive layout structure: playback buttons and timeline are outside the middle,
+ // the cover is in a flexible size-contained slot and the main transport can't wrap.
+ const nowMiddle=card._el.children[1],nowTail=card._el.children[2];
+ assert.equal(nowMiddle.querySelector(".transport"),null);
+ assert.equal(nowMiddle.querySelector(".progress"),null);
+ assert(nowMiddle.querySelector(".now-art-slot").querySelector(".now-cover"));
+ assert(nowTail.querySelector(".progress"));const transport=nowTail.querySelector(".transport");
+ assert(transport.children.some(e=>e.dataset.slot==="play"&&e.className==="big"));
+ assert(nowTail.querySelector(".volume-line"));
+ assert.match(card.shadowRoot.innerHTML,/\.now-art-slot\{[^}]*flex:1 1 0!important;min-height:0;[^}]*container-type:size/);
+ assert.match(card.shadowRoot.innerHTML,/\.transport\{display:grid;[^}]*flex-wrap:nowrap/);
+ assert.match(card.shadowRoot.innerHTML,/@container myhs-audio-shell \(max-height:410px\)/);
+ // Measurement uses actual available viewport, even with a popup taller than it.
+ const measured=new C();measured.isConnected=true;measured.getClientRects=()=>[{}];measured.getBoundingClientRect=()=>({top:100});
+ measured.classList.contains=()=>false;measured.style.getPropertyValue=k=>measured.style[k]||"";measured.toggleAttribute=(k,v)=>measured.attributes[k]=v;
+ sandbox.getComputedStyle=el=>({paddingBottom:"12px",getPropertyValue:()=>el===measured?"76px":""});
+ sandbox.window.visualViewport={height:600,offsetTop:0};measured._measureScreen();assert.equal(measured.style["--myhs-audio-available-height"],"424px");
+ const popup=new E("div");popup.localName="myhs-popup-flaeche";popup.classList.contains=k=>false;popup.getBoundingClientRect=()=>({bottom:800});
+ measured.parentNode=popup;measured._measureScreen();assert.equal(measured.style["--myhs-audio-available-height"],"500px");
+ popup.getBoundingClientRect=()=>({bottom:490});measured._measureScreen();assert.equal(measured.style["--myhs-audio-available-height"],"378px");
+ delete sandbox.window.visualViewport;
+ console.log("PASS: fixed transport/timeline/volume footer, flexible cover, no wrapping, viewport/popup bounds.");
  const timed=card._timeline(),range=timed.children[0];assert.equal(range.type,"range");assert.equal(range.style["--au-progress"],"20%");assert.equal(timed.children[1].children[0].textContent,"00:20");
  range.value=60;range.oninput();assert.equal(range.style["--au-progress"],"60%");assert.equal(timed.children[1].children[0].textContent,"01:00");range.onchange();assert.equal(calls.at(-1)[1],"media_seek");assert.equal(calls.at(-1)[2].seek_position,60);
  const orig=h.states[id];h.states[id]={state:"playing",attributes:{...attrs,media_content_type:"radio",media_channel:"Radio A",media_duration:150}};
@@ -110,6 +133,38 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  assert.deepEqual(Array.from(card._sections.radio,i=>i.title),["Radio A"]);assert.match(card._sections.radio[0].thumbnail,/FV%3A2%2F1/);assert.equal(card._tile(card._sections.radio[0],"radio").children[0].children[1].src,card._sections.radio[0].thumbnail);
  assert.deepEqual(Array.from(card._sections.playlist,i=>i.title),["Mix B","Native Playlist","Meine Sammlung"]);
  assert.deepEqual(Array.from(card._sections.inputs,i=>i.title),["TV"]);
+ // Radio artwork: use actual track art first, then current HA image and exact station favorite.
+ const radioOriginal=h.states[id],testRadio={media_content_id:"x-rincon-mp3radio:http://example.test/stream",media_channel:"Radio A",media_artist:"Test Artist",media_title:"Test Song",entity_picture:"https://example.test/station.jpg"};
+ h.states[id]={state:"playing",attributes:testRadio};
+ assert(C.getConfigForm().schema.some(x=>x.name==="radio_cover_lookup"));
+ assert.equal(C.editorDefaults.radio_cover_lookup,false);
+ let art=card._currentArt();assert.equal(art.children[1].src,"https://example.test/station.jpg");
+ // A failed HA picture rolls over to the independently supplied favorite thumbnail.
+ art.children[1].onerror();assert.equal(art.children[1].src,card._sections.radio[0].thumbnail);
+ h.states[id].attributes={...testRadio,media_album_art_uri:"https://example.test/album.jpg"};
+ art=card._currentArt();assert.equal(art.children[1].src,"https://example.test/album.jpg");
+ const query=vm.runInContext('myhsRadioTrack({media_channel:"Radio A",media_title:"Test Artist - Test Song"})',sandbox);
+ assert.equal(query.artist,"Test Artist");assert.equal(query.title,"Test Song");
+ assert.equal(vm.runInContext('myhsRadioTrack({media_channel:"Radio A",media_title:"Radio A",media_artist:"Radio A"}).key',sandbox),undefined);
+ const group="11111111-2222-3333-4444-555555555555",release="aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee";
+ const wrong="99999999-2222-3333-4444-555555555555";
+ const mb={recordings:[{title:"Test Song","artist-credit":[{name:"Wrong Artist"}],releases:[{id:wrong}]},{title:"Different Song","artist-credit":[{name:"Test Artist"}],releases:[{id:wrong}]},{title:"Test Song","artist-credit":[{name:"Test Artist"},{name:"Second Artist"}],releases:[{id:release,status:"Official","release-group":{id:group,title:"Test Song","primary-type":"Single"}}]}]};
+ sandbox.mb=mb;sandbox.q=query;
+ const urls=vm.runInContext("myhsRadioArtMatches(mb,q)",sandbox);assert.equal(urls.length,2);assert.equal(urls[0],"https://coverartarchive.org/release-group/"+group+"/front-500");
+ let queries=0;
+ sandbox.fetch=async (url,opts)=>{queries++;assert(url.startsWith("https://musicbrainz.org/ws/2/recording/"));assert(decodeURIComponent(url).includes('recording:"Test Song" AND artist:"Test Artist"'));assert.equal(opts.credentials,"omit");assert.equal(opts.referrerPolicy,"no-referrer");return {ok:true,json:async()=>mb};};
+ h.states[id].attributes=testRadio;
+ card._currentArt();assert.equal(queries,0);
+ card._c.radio_cover_lookup=true;
+ // First render stays on local artwork while public catalog lookup is pending.
+ card._artFailures.clear();art=card._currentArt();assert.equal(art.children[1].src,testRadio.entity_picture);
+ const entry=vm.runInContext("myhsRadioArtEntry(q)",sandbox);await entry.pending;
+ art=card._currentArt();assert.equal(art.children[1].src,urls[0]);assert.equal(queries,1);
+ art.children[1].onerror();assert.equal(art.children[1].src,urls[1]);art.children[1].onerror();assert.equal(art.children[1].src,testRadio.entity_picture);
+ card._currentArt();assert.equal(queries,1);
+ card._c.radio_cover_lookup=false;art=card._currentArt();assert.equal(art.children[1].src,testRadio.entity_picture);
+ h.states[id]=radioOriginal;card._artFailures.clear();card._render();
+ console.log("PASS: current radio song cover, exact artist/title matching, opt-in and cached requests, station logo fallback after image errors.");
  card._go("home");const [middle,tail]=card._el.children;assert.equal(card._el.children.length,2);assert.equal(card.shadowRoot.querySelector(".audio-head"),null);assert.equal(middle.className,"audio-middle");assert.deepEqual(Array.from(middle.children[0].children,e=>e.children[0].textContent),["Zuletzt gespielt","Radio","Playlists","Inputs"]);assert.equal(tail.children[0].children[0].className,"mini");assert.equal(tail.children[0].children[1].className,"volume-line");
  middle.scrollTop=137;card._render();assert.equal(card._el.children[0].scrollTop,137);card._go("now");assert.equal(card._el.children[1].scrollTop,0);card._go("home");assert.equal(card._group().length,2);
  await card._step(id,5);assert.equal(calls.at(-1)[2].volume_level,1);await card._step(b,-5);assert.equal(calls.at(-1)[2].volume_level,0);
