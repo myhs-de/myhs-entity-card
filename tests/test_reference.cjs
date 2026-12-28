@@ -1,7 +1,7 @@
 const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm"),assert=require("node:assert/strict");
 const dir=path.resolve(__dirname,".."),source=fs.readFileSync(path.join(dir,"dist/myhs-entity-card.js"),"utf8"),defs=new Map();
 let cssTheme="1",classes=new Set(),styles=new Map();
-const sandbox={HTMLElement:class{},window:{addEventListener(){}},customElements:{get:k=>defs.get(k),define:(k,v)=>defs.set(k,v)},console:{info(){}},setTimeout,clearTimeout,getComputedStyle:()=>({getPropertyValue:()=>cssTheme})};
+const sandbox={HTMLElement:class{},window:{addEventListener(){}},customElements:{get:k=>defs.get(k),define:(k,v)=>defs.set(k,v)},console:{info(){}},setTimeout,clearTimeout,setInterval,clearInterval,getComputedStyle:()=>({getPropertyValue:()=>cssTheme})};
 vm.createContext(sandbox);vm.runInContext(source,sandbox);
 const iconFiles=vm.runInContext("LX_ICON_FILES",sandbox);
 assert(Object.keys(iconFiles).length>=50);
@@ -27,11 +27,12 @@ assert.equal(wideMedia._card.style.minHeight,"170px");assert.equal(wideMedia._ca
 wideMedia._reference=false; sandbox.getComputedStyle=()=>({getPropertyValue:()=>"8px"});wideMedia._hoehe();
 assert.equal(wideMedia._card.style.minHeight,"152.70px");
 wideMedia._card.classList.contains=k=>k==="popup";wideMedia._hoehe();assert.equal(wideMedia._card.style.minHeight,"");
-assert(source.includes("ha-card.player:not(.popup) .seek .time{padding-bottom:8px}"));
+assert(source.includes("ha-card.player:not(.popup) .seek .time{padding-bottom:8px;min-height:1.2em;box-sizing:content-box}"));
 assert.equal(typeof mock("audio")._hoehe,"undefined");
 console.log("PASS: wide media height and timeline/footer spacing; compact audio and popup excluded.");
 // Media titles: sender or artist first; animation only for overflow and stable when title stays the same.
-wideMedia._card={classList:{contains:k=>false,toggle(){}}};
+const metaClasses=new Set();
+wideMedia._card={classList:{contains:k=>metaClasses.has(k),toggle:(k,on)=>on?metaClasses.add(k):metaClasses.delete(k)}};
 wideMedia._c={show_album:true};
 const song={state:"playing",attributes:{media_title:"Ein langer Titel",media_artist:"Künstler",media_album_name:"Album"}};
 assert.equal(wideMedia._mediaMetadata(song).title,"Ein langer Titel");
@@ -42,8 +43,8 @@ wideMedia._c.show_album=false;
 assert.equal(wideMedia._mediaMetadata(song).artist,"Künstler");
 assert.equal(wideMedia._mediaMetadata({state:"playing",attributes:{media_channel:"Radio"}}).title,"Radio");
 assert.equal(wideMedia._mediaMetadata({state:"idle",attributes:song.attributes}),null);
-wideMedia._card.classList.contains=k=>k==="popup";assert.equal(wideMedia._mediaMetadata(song),null);
-wideMedia._card.classList.contains=k=>false;
+metaClasses.add("popup");assert.equal(wideMedia._mediaMetadata(song),null);
+metaClasses.delete("popup");
 let writes=0,pan=false;const props=new Map();
 const track={hidden:false,clientWidth:140,classList:{toggle:(k,on)=>{pan=on},remove:()=>{pan=false}},style:{setProperty:(k,v)=>{writes++;props.set(k,v)},removeProperty:k=>props.delete(k)}};
 wideMedia._e={mediaArtist:{textContent:""},mediaTrack:track,mediaTitle:{textContent:"",scrollWidth:230}};
@@ -52,6 +53,59 @@ assert.equal(wideMedia._e.mediaArtist.textContent,"Künstler");assert.equal(wide
 const count=writes;wideMedia._syncMediaHeader(song);assert.equal(writes,count);
 track.clientWidth=240;wideMedia._measureMediaTitle();assert(!pan);assert(!props.has("--title-offset"));
 track.clientWidth=100;wideMedia._measureMediaTitle();assert(pan);assert.equal(props.get("--title-offset"),"-130px");
-wideMedia._syncMediaHeader(null);assert(!pan);assert(track.hidden);
+// Both the smaller artist slot and the main title slot retain their height after stopping.
+wideMedia._hass={formatEntityState:s=>({idle:"Leerlauf",paused:"Pausiert",off:"Aus"}[s.state]||s.state)};
+wideMedia._c.show_state=true;
+wideMedia._e.mediaTitle.scrollWidth=65;
+for(const state of ["idle","off","standby","paused"]){
+  wideMedia._syncMediaHeader({state,attributes:{}});
+  assert(metaClasses.has("media-meta"),state);
+  assert(wideMedia._e.mediaArtist.hidden,state);
+  assert(!track.hidden,state);
+  assert.equal(wideMedia._e.mediaTitle.textContent,wideMedia._hass.formatEntityState({state}));
+  assert(!pan);
+}
+wideMedia._e.mediaTitle.scrollWidth=230;
+wideMedia._syncMediaHeader(song);
+assert(metaClasses.has("media-meta"));assert(!wideMedia._e.mediaArtist.hidden);assert(pan);
+wideMedia._c.show_state=false;
+wideMedia._syncMediaHeader({state:"idle",attributes:{}});
+assert(metaClasses.has("media-meta"));assert(track.hidden);assert(!pan);
+metaClasses.add("popup");wideMedia._syncMediaHeader(song);assert(!metaClasses.has("media-meta"));assert(track.hidden);
+metaClasses.delete("popup");wideMedia._syncMediaHeader(null);assert(!pan);assert(track.hidden);
+assert(source.includes('.media-meta .info :is(.media-artist,.media-track)[hidden]{display:block!important;visibility:hidden}'));
+assert(source.includes('.media-meta .media-artist{height:18px}'));
+assert(source.includes('.media-meta .media-track{height:24px}'));
+assert(source.includes('.media-meta .sub{min-height:1lh}'));
 assert(source.includes("@keyframes myhs-title-pan"));assert(source.includes("prefers-reduced-motion:reduce"));
 console.log("PASS: wide media hierarchy, station/artist/album fallback, overflow-only title movement, stable updates, resize, idle and popup exclusion.");
+
+
+// Timeline must always occupy the same vertical slot, including live, stopped, and paused.
+const seekClasses=new Set(),time={firstChild:{textContent:""},lastChild:{textContent:""}},bar={firstChild:{style:{}}};
+const seek={hidden:false,classList:{toggle:(k,on)=>on?seekClasses.add(k):seekClasses.delete(k),remove:k=>seekClasses.delete(k)}};
+wideMedia._e={seek,time,bar};wideMedia._c={entity:"media_player.test"};
+let state={state:"playing",attributes:{media_title:"Radio"}};
+wideMedia.st=()=>state;wideMedia.attr=()=>2;
+wideMedia._tick();assert(!seek.hidden);assert(seekClasses.has("live"));assert(seekClasses.has("run"));assert.equal(time.firstChild.textContent,"Live");
+state={state:"idle",attributes:{}};
+wideMedia._tick();assert(!seek.hidden);assert(seekClasses.has("inactive"));assert(!seekClasses.has("live"));assert(!seekClasses.has("run"));assert(!seekClasses.has("can"));assert.equal(bar.firstChild.style.transform,"scaleX(0)");assert.equal(time.firstChild.textContent,"");
+state={state:"paused",attributes:{media_duration:240,media_position:60}};
+wideMedia._tick();assert(!seek.hidden);assert(seekClasses.has("can"));assert(!seekClasses.has("inactive"));assert.equal(time.firstChild.textContent,"1:00");assert.equal(time.lastChild.textContent,"4:00");assert.equal(bar.firstChild.style.transform,"scaleX(0.2500)");
+state={state:"off",attributes:{}};
+wideMedia._tick();assert(!seek.hidden);assert(!seekClasses.has("can"));assert.equal(time.lastChild.textContent,"");assert.equal(bar.firstChild.style.transform,"scaleX(0)");
+metaClasses.add("popup");wideMedia._tick();assert(seek.hidden);metaClasses.delete("popup");
+console.log("PASS: fixed wide audio metadata and timeline slots during stop, pause, live and resume; inactive progress reset; popup unchanged.");
+
+// Optional transport chips must not disappear merely because playback stopped.
+function element(){return {classList:{toggle(){}},children:[],style:{},setAttribute(){},addEventListener(){},append(x){this.children.push(x);this.firstChild=this.children[0]},replaceChildren(...xs){this.children=xs;this.firstChild=xs[0]}}}
+sandbox.document={createElement:()=>element()};
+const extra=element();extra.append(element());wideMedia._e.extra=extra;wideMedia._c.show_shuffle=true;wideMedia._c.show_repeat=true;
+state={state:"playing",attributes:{supported_features:32768|262144,shuffle:true,repeat:"all"}};
+wideMedia._extras(state);assert(!extra.hidden);assert.equal(extra._els.length,2);assert(extra._els.every(e=>!e.disabled));
+state={state:"idle",attributes:{supported_features:0}};
+wideMedia._extras(state);assert(!extra.hidden);assert.equal(extra._els.length,2);assert(extra._els.every(e=>e.disabled));
+state={state:"playing",attributes:{supported_features:32768|262144}};
+wideMedia._extras(state);assert(!extra.hidden);assert(extra._els.every(e=>!e.disabled));
+metaClasses.add("popup");state={state:"idle",attributes:{}};wideMedia._extras(state);assert(extra.hidden);metaClasses.delete("popup");
+console.log("PASS: known optional audio controls retain their slots while stopped and are disabled until available.");
