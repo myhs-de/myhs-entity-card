@@ -247,6 +247,31 @@ Die Hash-Ziele müssen in der gleichen Ansicht vorhanden sein. Für tatsächlich
 eine vorhandene HA-Entität mit `mode: state` bzw. `mode: attribute` verwenden; die Karte
 ruft selbst keine externen Nachrichtenquellen ab.
 
+### 1.136.0 – Last.fm als zusätzliche Coverquelle
+
+Die Reihenfolge der optionalen Coversuche lautet: vorhandenes Titelcover von Sonos/HA, MusicBrainz / Cover Art Archive, bei fehlendem Treffer oder nicht ladbaren Katalogbildern optional Last.fm, schließlich das Senderlogo bzw. generische Symbol. Nicht passende Titel/Künstler und bekannte Platzhalterbilder werden verworfen. Die Karte behält die Cover-URLs je Browser-Sitzung bis zu 24 Stunden im begrenzten Arbeitsspeicher; Bilder werden nicht separat heruntergeladen oder dauerhaft gespeichert. Last.fm-Cover erhalten einen Quellenlink direkt am Bild (auch im Mini-Player).
+
+Für die zusätzliche Last.fm-Suche wird ein eigener [Last.fm-API-Key](https://www.last.fm/api/account/create) benötigt. Nutzungsbedingungen und Bildrechte beachten; die Funktion ist standardmäßig deaktiviert. Der Schlüssel bleibt ausschließlich in Home Assistant. Ergänze unter dem bestehenden `rest_command:` in `configuration.yaml`:
+
+```yaml
+rest_command:
+  myhs_cover_lastfm:
+    url: !secret myhs_lastfm_cover_url
+    method: get
+    headers:
+      Accept: application/json
+      User-Agent: "MYHS-Audio-Player/1.136.0 (https://github.com/myhs-de/myhs-entity-card)"
+    timeout: 10
+```
+
+In `secrets.yaml`:
+
+```yaml
+myhs_lastfm_cover_url: "https://ws.audioscrobbler.com/2.0/?method=track.getInfo&api_key=DEIN_API_KEY&artist={{ artist | urlencode }}&track={{ title | urlencode }}&autocorrect=0&format=json"
+```
+
+`DEIN_API_KEY` durch den eigenen API-Key ersetzen (nicht das Shared Secret). Bestehenden MusicBrainz-Befehl unverändert behalten. Home Assistant prüfen und neu laden bzw. neu starten. Dann im visuellen Editor **Albumcover online suchen** (`radio_cover_lookup: true`) und **Last.fm als zusätzliche Coverquelle** (`lastfm_cover_lookup: true`) einschalten. Ohne Last.fm-Befehl bzw. bei deaktivierter Option funktionieren Sonos-/HA-Bilder und MusicBrainz wie bisher. An Last.fm werden ausschließlich Künstler und Titel zur Metadatensuche gesendet, keine Musik abgespielt oder Scrobbles ausgelöst. Es werden nur die offiziell gelieferten Album-Bildlinks verwendet; tatsächliche Verfügbarkeit kann je Titel variieren.
+
 ### 1.135.0 – Albumcover über Home Assistant
 
 Der Player nutzt vorhandene Sonos-/HA-Bilder. Wenn **Albumcover online suchen** (`radio_cover_lookup: true`) aktiviert ist, sucht er bei Radio und Musiktiteln ohne eigenes Bild anhand von Künstler und Titel. Die Suche läuft bevorzugt über HA, wenn folgender REST-Befehl unter `configuration.yaml` eingerichtet wurde:
