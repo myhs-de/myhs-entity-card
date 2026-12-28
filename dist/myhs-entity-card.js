@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.129.0";
+const VERSION = "1.130.0";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -4429,6 +4429,39 @@ define("myhs-audio-player-card",MyhsAudioPlayer);
 if(!window.customCards.some(c=>c.type==="myhs-audio-player-card"))window.customCards.push({type:"myhs-audio-player-card",name:"MYHS Audio Player",description:"Wiedergabe, zuletzt gespielt, Radio, Playlist, Inputs und Gruppierung",preview:false});
 
 /* Native MYHS toolbar: the hit area and icon share the same actual button box. */
+const MYHS_LIGHT_COLOUR_CSS = `
+  :host{font-family:"MYHS Loxone Reference",var(--primary-font-family,system-ui,sans-serif);color:var(--primary-text-color);display:block;min-width:0}
+  .colour-section-heading{position:absolute;top:0;left:5px;right:5px;font-size:var(--myhs-popup-section-title-size,14px);font-weight:var(--myhs-popup-section-title-weight,600);line-height:var(--myhs-popup-section-title-line-height,20px);color:var(--myhs-popup-section-text,var(--secondary-text-color));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .light-colour-panel{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);gap:10px;margin:12px 0 0;padding:14px;background:var(--myhs-lx-popup-card-surface,var(--myhs-menu-card,var(--ha-card-background,var(--card-background-color,#202020))));border:0;box-shadow:none;border-radius:var(--myhs-popup-scene-radius,20px);box-sizing:border-box;min-width:0;color:var(--myhs-lx-on-surface,var(--primary-text-color))}
+  .light-colour-panel[data-reserved]{position:absolute;left:0;right:0;bottom:0;top:var(--myhs-colour-tile-top,0px);margin:0;min-height:0;overflow:hidden}
+  .light-colour-panel[hidden],.light-colour-panel [hidden]{display:none!important}
+  .colour-meta{grid-row:1;display:flex;align-items:center;gap:10px;font-size:var(--myhs-popup-scene-font-size,16px);font-weight:600;min-height:26px;min-width:0;line-height:1.2}
+  .colour-swatch{flex:0 0 26px;width:26px;height:26px;border-radius:50%;border:2px solid color-mix(in srgb,var(--primary-text-color) 25%,transparent);box-sizing:border-box}
+  .colour-value{margin-left:auto;color:var(--secondary-text-color);font-variant-numeric:tabular-nums;font-size:14px;font-weight:600;white-space:nowrap}
+  .colour-modes{grid-row:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
+  .colour-mode{appearance:none;min-height:42px;padding:0 8px;background:var(--myhs-popup-button-fill,color-mix(in srgb,var(--primary-text-color) 7%,transparent));border:0;border-radius:var(--myhs-menu-bar-radius,12px);color:inherit;font:inherit;font-size:var(--myhs-popup-scene-font-size,16px);font-weight:600;cursor:pointer;min-width:0;white-space:nowrap}
+  .colour-mode[aria-pressed="true"]{background:color-mix(in srgb,var(--custom_yellow,#ffe342) 22%,var(--myhs-popup-selected-neutral,rgba(255,255,255,.16)));box-shadow:none}
+  .colour-plane,.white-plane{grid-row:3;grid-column:1;position:relative;border-radius:var(--myhs-menu-bar-radius,12px);overflow:hidden;min-width:0}
+  .colour-plane{min-height:110px;height:clamp(128px,38vw,204px);background:linear-gradient(to bottom,#fff,transparent),linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);touch-action:none;cursor:crosshair;outline:none}
+  .colour-plane:focus-visible,.colour-mode:focus-visible{outline:2px solid var(--primary-color);outline-offset:-2px}
+  .colour-handle{position:absolute;left:clamp(11px,var(--hue,50%),calc(100% - 11px));top:clamp(11px,var(--sat,100%),calc(100% - 11px));width:22px;height:22px;border:2px solid white;box-sizing:border-box;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 1px #0005,0 1px 5px #0004;pointer-events:none}
+  .white-plane{min-height:80px;height:clamp(85px,24vw,128px);background:linear-gradient(to right,#ff9e43,#fff1d2 48%,#c2e0ff);display:flex;align-items:center;padding:0 12px}
+  .white-plane input{width:100%;accent-color:white;cursor:pointer;margin:0}
+  .light-colour-panel[data-reserved] .colour-plane,.light-colour-panel[data-reserved] .white-plane{min-height:0;height:auto;align-self:stretch}
+  .light-colour-panel[data-single-mode]{grid-template-rows:auto minmax(0,1fr)}.light-colour-panel[data-single-mode] .colour-plane,.light-colour-panel[data-single-mode] .white-plane{grid-row:2}
+  .light-colour-panel[data-compact]{padding:10px;gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:minmax(32px,auto) minmax(0,1fr)}
+  .light-colour-panel[data-compact] .colour-meta{grid-column:1;gap:6px;min-height:32px}
+  .light-colour-panel[data-compact] .colour-meta .colour-label{display:none}
+  .light-colour-panel[data-compact] .colour-swatch{width:22px;height:22px;flex-basis:22px}
+  .light-colour-panel[data-compact] .colour-value{margin-left:0;font-size:13px}
+  .light-colour-panel[data-compact] .colour-modes{grid-column:2;grid-row:1;gap:4px}
+  .light-colour-panel[data-compact] .colour-mode{font-size:13px;min-height:32px;padding:0 5px}
+  .light-colour-panel[data-compact] .colour-plane,.light-colour-panel[data-compact] .white-plane{grid-row:2;grid-column:1 / -1}
+  .light-colour-panel[data-compact][data-single-mode] .colour-meta{grid-column:1 / -1}
+  .light-colour-panel[data-compact][data-single-mode] .colour-label{display:inline}
+  .colour-error{font-size:13px;color:var(--error-color,#e35b64)}
+  .light-colour-panel[data-reserved] .colour-error{position:absolute;bottom:12px;left:16px;right:16px;background:var(--ha-card-background,var(--card-background-color,#202020));padding:6px;border-radius:8px}
+`;
 class MyhsPopupToolbar extends HTMLElement {
   static editorDefaults={light_color_picker:true};
   static getStubConfig(){return {chips:[{icon:"mdi:power",tap_action:{action:"none"}}]};}
@@ -4474,20 +4507,9 @@ class MyhsPopupToolbar extends HTMLElement {
       .chip-container>button[data-myhs-colour-button]:after{content:"";position:absolute;inset:auto;top:50%;left:50%;transform:translate(-50%,-50%);width:var(--myhs-popup-toolbar-color-size,24px);height:var(--myhs-popup-toolbar-color-size,24px);border-radius:50%;background:radial-gradient(circle,#fff 0%,transparent 65%),conic-gradient(#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);pointer-events:none}
       .chip-container>button[data-myhs-colour-button][aria-expanded="true"]:after{content:none!important;display:none!important}
       .chip-container>button[data-myhs-colour-button]>ha-icon:not(.myhs-scene-symbol),.chip-container>button[data-myhs-colour-button]>.myhs-scene-symbol[hidden]{display:none!important}
-      .light-colour-panel{display:flex;flex-direction:column;gap:12px;margin:12px 0 0;padding:14px;background:var(--myhs-card-flat,var(--ha-card-background,var(--card-background-color,#202020)));border:0;border-radius:var(--myhs-menu-bar-radius,12px);box-sizing:border-box;min-width:0}
-      .light-colour-panel[hidden],.light-colour-panel [hidden]{display:none!important}
-      .colour-meta{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600;min-height:32px}.colour-swatch{flex:0 0 28px;width:28px;height:28px;border-radius:8px;border:2px solid rgba(128,128,128,.5);box-sizing:border-box}.colour-value{margin-left:auto;color:var(--secondary-text-color);font-variant-numeric:tabular-nums;font-size:13px;font-weight:500}
-      .colour-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-      .colour-mode{appearance:none;min-height:42px;background:color-mix(in srgb,var(--primary-text-color) 7%,transparent);border:0;border-radius:10px;color:var(--primary-text-color);font:inherit;font-weight:600;cursor:pointer}
-      .colour-mode[aria-pressed="true"]{background:color-mix(in srgb,var(--primary-text-color) 18%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--primary-text-color) 28%,transparent)}
-      .colour-plane{position:relative;min-height:110px;height:clamp(128px,38vw,204px);border-radius:10px;overflow:hidden;background:linear-gradient(to bottom,#fff,transparent),linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);touch-action:none;cursor:crosshair;outline:none}
-      .colour-plane:focus-visible,.colour-mode:focus-visible{outline:2px solid var(--primary-color);outline-offset:3px}
-      .colour-handle{position:absolute;left:clamp(10px,var(--hue,50%),calc(100% - 10px));top:clamp(10px,var(--sat,100%),calc(100% - 10px));width:20px;height:20px;border:2px solid white;box-sizing:border-box;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 1px #0005,0 1px 5px #0004;pointer-events:none}
-      .white-plane{position:relative;min-height:80px;height:clamp(85px,24vw,128px);border-radius:10px;background:linear-gradient(to right,#ff9e43,#fff1d2 48%,#c2e0ff);display:flex;align-items:center;padding:0 12px}
-      .white-plane input{width:100%;accent-color:white;cursor:pointer;margin:0}
-      .colour-error{font-size:13px;color:var(--error-color,#e35b64)}
-    </style><ha-card><div class="chip-container" id="buttons"></div><div class="light-colour-panel" id="light-colour-panel" hidden></div></ha-card>`;
-    this._container=this.shadowRoot.getElementById("buttons");this._themeStyle=this.shadowRoot.getElementById("theme-style");this._colourPanel=this.shadowRoot.getElementById("light-colour-panel");
+      ${MYHS_LIGHT_COLOUR_CSS}
+    </style><ha-card id="toolbar-card"><div class="chip-container" id="buttons"></div><div class="light-colour-panel" id="light-colour-panel" hidden></div></ha-card>`;
+    this._container=this.shadowRoot.getElementById("buttons");this._themeStyle=this.shadowRoot.getElementById("theme-style");this._colourPanel=this.shadowRoot.getElementById("light-colour-panel");this._colourPanelHome=this.shadowRoot.getElementById("toolbar-card");
   }
   static getStubConfig(){return {chips:[{type:"template",icon:"mdi:power",tap_action:{action:"none"}}]};}
   getGridOptions(){return {columns:12,rows:"auto",min_columns:1};} getCardSize(){return 1;}
@@ -4545,14 +4567,57 @@ class MyhsPopupToolbar extends HTMLElement {
     const found=[];while(i<siblings.length&&sceneType(config(siblings[i])))found.push(siblings[i++]);
     return found.length?(header?[header,...found]:found):[];
   }
-  _hideSceneWrappers(){for(const w of this._sceneWrappers()){const value=w.style.getPropertyValue("display"),priority=w.style.getPropertyPriority("display");this._colourHidden.push({w,value,priority});w.style.setProperty("display","none","important");}}
-  _restoreSceneWrappers(){for(const {w,value,priority} of this._colourHidden||[]){if(value)w.style.setProperty("display",value,priority);else w.style.removeProperty("display");}this._colourHidden=[];}
+  _reserveSceneWrappers(){
+    const wrappers=this._sceneWrappers();if(!wrappers.length)return false;
+    const rects=wrappers.map(w=>w.getBoundingClientRect?.());
+    if(rects.some(r=>!r||!Number.isFinite(r.width)||r.width<=0||!Number.isFinite(r.height)||r.height<=0))return false;
+    const first=wrappers[0],cfg=first.querySelector?.("hui-card")?.config||first.querySelector?.("hui-card")?._config||{};
+    const hasHeading=["heading","custom:myhs-heading-card"].includes(cfg.type);
+    // Keep every original grid item mounted, in its exact row and measured height.
+    // The overlay is an absolutely positioned sibling of the first hui-card, so it
+    // contributes no height to the popup grid and cannot move following sections.
+    const host=document.createElement("div");host.className="myhs-light-colour-overlay";
+    for(const [k,v] of Object.entries({position:"absolute","z-index":"3",visibility:"visible","pointer-events":"auto","box-sizing":"border-box",margin:"0",padding:"0",overflow:"visible"}))host.style.setProperty(k,v,"important");
+    const root=host.attachShadow({mode:"open"}),style=document.createElement("style");style.textContent=MYHS_LIGHT_COLOUR_CSS;root.append(style);
+    if(hasHeading){const label=this._makeColour("div","colour-section-heading","FARBE");root.append(label);}
+    root.append(this._colourPanel);this._colourPanel.setAttribute("data-reserved","");
+    this._colourOverlay={host,wrappers,hasHeading};first.append(host);
+    for(let i=0;i<wrappers.length;i++){
+      const w=wrappers[i],props={};for(const key of ["visibility","height","min-height","max-height","box-sizing"])props[key]={value:w.style.getPropertyValue(key),priority:w.style.getPropertyPriority(key)};
+      const child=w.querySelector?.("hui-card"),aria=child?.getAttribute?.("aria-hidden"),inert=child?.inert;
+      this._colourHidden.push({w,props,child,aria,inert});
+      // visibility:hidden, not display:none: the original grid rows remain present.
+      w.style.setProperty("visibility","hidden","important");
+      w.style.setProperty("box-sizing","border-box","important");
+      for(const key of ["height","min-height","max-height"])w.style.setProperty(key,rects[i].height+"px","important");
+      if(child){child.inert=true;child.setAttribute("aria-hidden","true");}
+    }
+    this._layoutColourOverlay();
+    if(typeof ResizeObserver==="function"){this._colourResize=new ResizeObserver(()=>this._layoutColourOverlay());for(const w of wrappers)this._colourResize.observe(w);}
+    return true;
+  }
+  _layoutColourOverlay(){
+    const overlay=this._colourOverlay;if(!overlay||!this._colourOpen)return;
+    const {host,wrappers,hasHeading}=overlay,rects=wrappers.map(w=>w.getBoundingClientRect?.());
+    if(rects.some(r=>!r||r.width<=0||r.height<=0))return;
+    const base=rects[0],tiles=hasHeading?rects.slice(1):rects,top=Math.min(...tiles.map(r=>r.top)),left=Math.min(...tiles.map(r=>r.left)),right=Math.max(...tiles.map(r=>r.right)),bottom=Math.max(...tiles.map(r=>r.bottom));
+    for(const [k,v] of Object.entries({left:(left-base.left)+"px",top:"0px",width:(right-left)+"px",height:(bottom-base.top)+"px"}))host.style.setProperty(k,v,"important");
+    this._colourPanel.style.setProperty("--myhs-colour-tile-top",Math.max(0,top-base.top)+"px");
+    if(bottom-top<180)this._colourPanel.setAttribute("data-compact","");else this._colourPanel.removeAttribute("data-compact");
+  }
+  _restoreSceneWrappers(){
+    this._colourResize?.disconnect();this._colourResize=null;
+    if(this._colourOverlay){this._colourPanelHome.append(this._colourPanel);this._colourOverlay.host.remove();this._colourOverlay=null;}
+    if(this._colourPanel){this._colourPanel.removeAttribute("data-reserved");this._colourPanel.removeAttribute("data-compact");this._colourPanel.removeAttribute("data-single-mode");this._colourPanel.style.removeProperty("--myhs-colour-tile-top");}
+    for(const {w,props,child,aria,inert} of this._colourHidden||[]){for(const [key,{value,priority}] of Object.entries(props)){if(value)w.style.setProperty(key,value,priority);else w.style.removeProperty(key);}if(child){child.inert=!!inert;if(aria==null)child.removeAttribute("aria-hidden");else child.setAttribute("aria-hidden",aria);}}
+    this._colourHidden=[];
+  }
   _resetColour(){this._colourOpen=false;this._colourDragging=false;this._colourPending=false;this._colourGeneration=(this._colourGeneration||0)+1;this._hue=undefined;this._sat=undefined;this._colourUI=null;clearTimeout(this._colourTimer);this._colourTimer=null;this._colourPointer=null;this._restoreSceneWrappers();if(this._colourPanel){this._colourPanel.hidden=true;this._colourPanel.replaceChildren();}this._syncColourButton();}
   _toggleColour(entry){
     if(entry!==this._colourEntry)return false;
     const caps=this._colourCapabilities(this._colourId);if(!caps.ready||(!caps.colour&&!caps.white))return false;
     if(this._colourOpen){this._resetColour();return true;}
-    this._colourOpen=true;this._colourCaps=caps;this._colourMode=caps.white&&(!caps.colour||this._h.states[this._colourId]?.attributes?.color_mode==="color_temp")?"white":"colour";this._readColourState();this._hideSceneWrappers();this._buildColourPanel();this._syncColourButton();return true;
+    this._colourOpen=true;this._colourCaps=caps;this._colourMode=caps.white&&(!caps.colour||this._h.states[this._colourId]?.attributes?.color_mode==="color_temp")?"white":"colour";this._readColourState();this._reserveSceneWrappers();this._buildColourPanel();this._syncColourButton();return true;
   }
   _readColourState(){
     const state=this._colourLastState=this._h?.states?.[this._colourId],a=state?.attributes||{},hs=a.hs_color;
@@ -4566,8 +4631,8 @@ class MyhsPopupToolbar extends HTMLElement {
   _makeColour(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
   _buildColourPanel(){
     const panel=this._colourPanel;panel.hidden=false;panel.replaceChildren();
-    const meta=this._makeColour("div","colour-meta"),swatch=this._makeColour("span","colour-swatch"),label=this._makeColour("span","","Lichtfarbe"),value=this._makeColour("span","colour-value");meta.append(swatch,label,value);panel.append(meta);
-    const tabs=this._makeColour("div","colour-modes"),white=this._makeColour("button","colour-mode","Weiß"),colour=this._makeColour("button","colour-mode","Farben");white.type=colour.type="button";white.onclick=()=>this._setColourMode("white");colour.onclick=()=>this._setColourMode("colour");tabs.append(white,colour);tabs.hidden=!(this._colourCaps.colour&&this._colourCaps.white);panel.append(tabs);
+    const meta=this._makeColour("div","colour-meta"),swatch=this._makeColour("span","colour-swatch"),label=this._makeColour("span","colour-label","Lichtfarbe"),value=this._makeColour("span","colour-value");meta.append(swatch,label,value);panel.append(meta);
+    const tabs=this._makeColour("div","colour-modes"),white=this._makeColour("button","colour-mode","Weiß"),colour=this._makeColour("button","colour-mode","Farben");white.type=colour.type="button";white.onclick=()=>this._setColourMode("white");colour.onclick=()=>this._setColourMode("colour");tabs.append(white,colour);tabs.hidden=!(this._colourCaps.colour&&this._colourCaps.white);if(tabs.hidden)panel.setAttribute("data-single-mode","");else panel.removeAttribute("data-single-mode");panel.append(tabs);
     const plane=this._makeColour("div","colour-plane"),handle=this._makeColour("span","colour-handle");plane.tabIndex=0;plane.setAttribute("role","slider");plane.setAttribute("aria-label","Farbton und Sättigung (Pfeile links/rechts: Farbton, hoch/runter: Sättigung)");plane.setAttribute("aria-valuemin","0");plane.setAttribute("aria-valuemax","360");plane.append(handle);panel.append(plane);
     const whitePlane=this._makeColour("div","white-plane"),range=this._makeColour("input");range.type="range";range.min=this._kelvinMin;range.max=this._kelvinMax;range.step="1";range.setAttribute("aria-label","Farbtemperatur in Kelvin");whitePlane.append(range);panel.append(whitePlane);
     const error=this._makeColour("div","colour-error");error.hidden=true;error.setAttribute("role","status");panel.append(error);

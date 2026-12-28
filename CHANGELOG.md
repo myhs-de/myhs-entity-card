@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.130.0
+
+- Licht-Popup: integrierte Farbfläche im MYHS-Szenendesign, mit kompakter Darstellung für kurze Szenenabschnitte. Unsichtbar reservierte Original-Rasterpositionen verhindern, dass Automatik und folgende Karten beim Wechsel zwischen Farbe und Stimmungen ihre Position ändern.
+
 ## 1.129.0
 
 - Licht-Popup: Farbkreis tauscht den Szenenbereich gegen eine integrierte rechteckige Farbwahl aus; Rückkehr über das Szenensymbol in derselben Taste. Warm-/Kaltweiß für unterstützte Leuchten, tatsächliche HA-Lichtdienste, Rücksetzung beim Schließen und automatische Erkennung der bestehenden MYHS-Toolbar. Visueller Editor mit optionaler Zielentität und Szenensymbol.

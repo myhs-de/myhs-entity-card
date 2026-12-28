@@ -1,8 +1,8 @@
 const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict"),path=require("node:path");
 class E {constructor(tag="host"){this.tagName=tag.toUpperCase();this.children=[];this.className="";this.attributes={};this.events=[];this.isConnected=true;this.localName=tag;this.classList={contains:k=>this.className.split(/\s+/).includes(k)};this.style={values:{},priorities:{},getPropertyValue(k){return this.values[k]||""},getPropertyPriority(k){return this.priorities[k]||""},setProperty(k,v,p=""){this.values[k]=v;this.priorities[k]=p},removeProperty(k){delete this.values[k];delete this.priorities[k]}};}
-  append(...x){this.children.push(...x);x.forEach(e=>e.parentNode=this)} replaceChildren(...x){this.children=x;x.forEach(e=>e.parentNode=this)} setAttribute(k,v){this.attributes[k]=v} removeAttribute(k){delete this.attributes[k]} remove(){if(this.parentNode?.children)this.parentNode.children=this.parentNode.children.filter(c=>c!==this)} querySelector(k){return this.children.find(c=>c.localName===k)||null} addEventListener(k,v){this["on"+k]=v} dispatchEvent(e){this.events.push(e)} getElementById(id){this.nodes??={};return this.nodes[id]??=new E("div");}}
+  append(...x){for(const e of x){e.remove?.();this.children.push(e);e.parentNode=this}} replaceChildren(...x){this.children=x;x.forEach(e=>e.parentNode=this)} setAttribute(k,v){this.attributes[k]=v} getAttribute(k){return this.attributes[k]??null} attachShadow(){this.shadowRoot=new E("shadow");this.shadowRoot.host=this;return this.shadowRoot} removeAttribute(k){delete this.attributes[k]} remove(){if(this.parentNode?.children)this.parentNode.children=this.parentNode.children.filter(c=>c!==this);this.parentNode=null} querySelector(k){return this.children.find(c=>c.localName===k)||null} addEventListener(k,v){this["on"+k]=v} dispatchEvent(e){this.events.push(e)} getElementById(id){this.nodes??={};return this.nodes[id]??=new E("div");}}
 class H extends E {attachShadow(){this.shadowRoot=new E("shadow");return this.shadowRoot}}
-const def=new Map(),sandbox={MutationObserver:class{constructor(fn){this.fn=fn}observe(){}disconnect(){}},HTMLElement:H,CustomEvent:class{constructor(type,opts){this.type=type;Object.assign(this,opts)}},document:{createElement:t=>new E(t)},window:{addEventListener(){}},customElements:{get:k=>def.get(k),define:(k,v)=>def.set(k,v)},console:{info(){},warn(){}},setTimeout,clearTimeout,setInterval,clearInterval};
+const def=new Map(),sandbox={ResizeObserver:class{constructor(fn){this.fn=fn;this.observed=[]}observe(e){this.observed.push(e)}disconnect(){this.observed=[]}},MutationObserver:class{constructor(fn){this.fn=fn}observe(){}disconnect(){}},HTMLElement:H,CustomEvent:class{constructor(type,opts){this.type=type;Object.assign(this,opts)}},document:{createElement:t=>new E(t)},window:{addEventListener(){}},customElements:{get:k=>def.get(k),define:(k,v)=>def.set(k,v)},console:{info(){},warn(){}},setTimeout,clearTimeout,setInterval,clearInterval};
 vm.createContext(sandbox);const code=fs.readFileSync(path.join(__dirname,"../dist/myhs-entity-card.js"),"utf8");vm.runInContext(code,sandbox);
 const C=def.get("myhs-popup-toolbar-card"),card=new C(),calls=[],stops=[];
 const power={type:"template",icon:"mdi:power",tap_action:{action:"perform-action",perform_action:"light.toggle",target:{entity_id:"light.a"}},hold_action:{action:"more-info"}};
@@ -36,11 +36,26 @@ const h={states:{"light.a":{state:"off"},"light.b":{state:"off"}},connection:{su
  const config={chips:[power,rainbow],toolbar_layout:"joined",toolbar_style:".chip-container>:nth-child(2)::after{background:conic-gradient(red,blue,red)}"};
  wrap({type:"custom:myhs-popup-toolbar-card"},light);
  const sh=wrap({type:"custom:myhs-heading-card",heading:"STIMMUNGEN"}),sc=wrap({type:"custom:myhs-custom-control-card"}),ah=wrap({type:"custom:myhs-heading-card",heading:"AUTOMATIK"}),auto=wrap({type:"custom:myhs-toggle-card"});
- sc.style.setProperty("display","grid");
+ sc.style.setProperty("display","grid");sc.style.setProperty("height","auto");sc.style.setProperty("min-height","0px");
+ const rect=(left,top,width,height)=>({left,top,width,height,right:left+width,bottom:top+height});
+ sh.getBoundingClientRect=()=>rect(15,170,350,20);
+ sc.getBoundingClientRect=()=>rect(15,200,350,360);
+ ah.getBoundingClientRect=()=>rect(15,570,350,20);
+ auto.getBoundingClientRect=()=>rect(15,600,350,60);
+ const automationTop=ah.getBoundingClientRect().top;
  const colourHass={states:{[lightId]:{state:"on",attributes:{supported_color_modes:["hs","color_temp"],color_mode:"hs",hs_color:[180,60],min_color_temp_kelvin:2200,max_color_temp_kelvin:6500,color_temp_kelvin:3000}}},callService:async(...a)=>serviceCalls.push(a)};
  light.setConfig(config);light.hass=colourHass;
  const cb=light._buttons.at(-1).button;assert.equal(cb.attributes["aria-expanded"],"false");assert.equal(light._colourPanel.hidden,true);
- cb.onclick({stopPropagation(){}});assert.equal(cb.attributes["aria-expanded"],"true");assert.equal(light._colourPanel.hidden,false);assert.equal(sh.style.getPropertyValue("display"),"none");assert.equal(sc.style.getPropertyValue("display"),"none");assert.equal(ah.style.getPropertyValue("display"),"");assert.equal(auto.style.getPropertyValue("display"),"");
+ cb.onclick({stopPropagation(){}});assert.equal(cb.attributes["aria-expanded"],"true");assert.equal(light._colourPanel.hidden,false);assert.equal(sh.style.getPropertyValue("display"),"");assert.equal(sc.style.getPropertyValue("display"),"grid");
+ assert.equal(sh.style.getPropertyValue("visibility"),"hidden");assert.equal(sc.style.getPropertyValue("visibility"),"hidden");assert.equal(sc.style.getPropertyValue("height"),"360px");assert.equal(sc.style.getPropertyValue("min-height"),"360px");assert.equal(sc.querySelector("hui-card").inert,true);
+ assert.equal(ah.style.getPropertyValue("display"),"");assert.equal(auto.style.getPropertyValue("display"),"");assert.equal(ah.style.getPropertyValue("visibility"),"");assert.equal(ah.getBoundingClientRect().top,automationTop);
+ const overlay=light._colourOverlay.host;assert.equal(overlay.parentNode,sh);assert.equal(overlay.style.getPropertyValue("position"),"absolute");assert.equal(overlay.style.getPropertyValue("visibility"),"visible");assert.equal(overlay.style.getPropertyValue("height"),"390px");assert.equal(overlay.style.getPropertyValue("width"),"350px");assert.equal(light._colourPanel.style.getPropertyValue("--myhs-colour-tile-top"),"30px");assert.equal(light._colourPanel.attributes["data-reserved"],"");
+ assert.equal(light._colourPanel.attributes["data-compact"],undefined);assert.equal(light._colourPanel.parentNode,overlay.shadowRoot);
+ // Changing scene sizes/viewport while open updates bounds but does not insert an extra grid row.
+ sc.getBoundingClientRect=()=>rect(15,200,300,120);light._colourResize.fn();
+ assert.equal(overlay.style.getPropertyValue("height"),"150px");assert.equal(overlay.style.getPropertyValue("width"),"300px");assert.equal(light._colourPanel.attributes["data-compact"],"");assert.equal(grid.children.length,5);
+ sc.getBoundingClientRect=()=>rect(15,200,350,360);light._colourResize.fn();
+ assert.equal(light._colourPanel.attributes["data-compact"],undefined);
  assert.equal(light._colourMode,"colour");assert.equal(light._hue,180);assert.equal(light._sat,60);
  // A press on the colour rectangle at 50% hue, 100% saturation selects cyan.
  light._colourUI.plane.getBoundingClientRect=()=>({left:0,top:0,width:300,height:100});
@@ -51,11 +66,15 @@ const h={states:{"light.a":{state:"off"},"light.b":{state:"off"}},connection:{su
  assert.deepEqual(Array.from(serviceCalls.at(-1)[2].hs_color),[180,100]);assert.equal(serviceCalls.at(-1)[3].entity_id,lightId);
  light._setColourMode("white");light._colourUI.range.value="4000";light._colourUI.range.onchange();await new Promise(r=>setTimeout(r,0));assert.equal(serviceCalls.at(-1)[2].color_temp_kelvin,4000);
  cb.onclick({stopPropagation(){}});assert.equal(cb.attributes["aria-expanded"],"false");assert.equal(sc.style.getPropertyValue("display"),"grid");assert.equal(sh.style.getPropertyValue("display"),"");
+ assert.equal(sc.style.getPropertyValue("height"),"auto");assert.equal(sc.style.getPropertyValue("min-height"),"0px");assert.equal(sc.style.getPropertyValue("visibility"),"");assert.equal(sc.querySelector("hui-card").inert,false);assert.equal(sc.querySelector("hui-card").getAttribute("aria-hidden"),null);assert.equal(light._colourPanel.parentNode,light._colourPanelHome);assert.equal(light._colourOverlay,null);assert.equal(overlay.parentNode,null);assert.equal(ah.getBoundingClientRect().top,automationTop);
  cb.onclick({stopPropagation(){}});assert.equal(light._colourOpen,true);popup.hidden=true;light._colourObserver.fn([{attributeName:"hidden",oldValue:null}]);assert.equal(light._colourOpen,false);assert.equal(sc.style.getPropertyValue("display"),"grid");popup.hidden=false;light._colourObserver.fn([{attributeName:"hidden",oldValue:""}]);assert.equal(cb.attributes["aria-expanded"],"false");
  cb.onclick({stopPropagation(){}});popup.style.pointerEvents="none";light._colourObserver.fn([{attributeName:"style",oldValue:""}]);assert.equal(light._colourOpen,false);popup.style.pointerEvents="";
  light.hass={...colourHass,states:{[lightId]:{state:"on",attributes:{supported_color_modes:["brightness"]}}}};assert.equal(cb.attributes["data-myhs-colour-button"],undefined);cb.onclick({stopPropagation(){}});assert.equal(light.events.at(-1).detail.config.tap_action.action,"more-info");
  assert(C.getConfigForm().schema.some(f=>f.name==="light_color_picker"));assert(C.getConfigForm().schema.some(f=>f.name==="light_color_entity"));
- light.disconnectedCallback();console.log("PASS: light spectrum/white temperature, scoped scene replacement, automation preserved, popup reset including reused popup, unsupported-light fallback, editor fields.");
+ light.disconnectedCallback();
+ const lone=new C();wrap({type:"custom:myhs-popup-toolbar-card"},lone);lone.setConfig(config);lone.hass=colourHass;lone._buttons.at(-1).button.onclick({stopPropagation(){}});assert.equal(lone._colourOpen,true);assert.equal(lone._colourOverlay,undefined);assert.equal(lone._colourPanel.hidden,false);lone.disconnectedCallback();
+ assert(code.includes("var(--myhs-popup-scene-radius,20px)"));assert(code.includes("var(--myhs-lx-popup-card-surface,var(--myhs-menu-card"));
+ console.log("PASS: light spectrum & white, fixed scene grid geometry, overlay dimensions, compact mode, inert scene controls, restored layout, popup reset, unsupported-light and no-scenes fallbacks.");
  assert(code.includes("place-content:center!important;place-items:center!important"));assert(code.includes("--k-name-d:var(--myhs-card-title-size,18px)!important;--k-btn-d:var(--myhs-card-control-size,44px)!important;--k-klein:var(--myhs-card-secondary-size,14px)!important"));
  console.log("PASS: native button geometry rules, original action payloads, hold action, nested state conditions, live template results and unsubscribe.");
 })().catch(e=>{console.error(e);process.exit(1)});
