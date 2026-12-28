@@ -1,5 +1,11 @@
 # Änderungen – MYHS Entity Card
 
+## 1.152.0
+
+- Native Popup-Toolbar: deutlich rechteckige Außenkacheln (standardmäßig 66 × 54 px); gemeinsames Höhenmaß, Abstand, Radius und Oberflächenfarben für Licht, Klima und Audio. Die alte fast quadratische Theme-Breite überschreibt den Standard nicht mehr.
+- Audioplayer: Quellen-, Warteschlangen-, Gruppierungs-, Such- und Lautstärkebedienelemente verwenden die native Toolbar-Geometrie. Auswahl des Lautsprechers und Suchbutton gleich hoch. Beim Minimieren bleibt die Medienübersicht an ihrer endgültigen Position; nur das Cover bewegt sich.
+- Einfache horizontale Navigationszeilen ohne Zustand, deren Pfeil und Kachel zur gleichen Seite führen (z. B. Licht-Aktivitätsprotokoll), zeigen den Pfeil ohne eigene Füllung. Andere Aktionen und Schalter bleiben unverändert.
+
 ## 1.151.0
 
 - Einheitliche native Popup-Toolbar für Licht, Klima/Heizung, Beschattung, Medien, Steckdosen und zentrale Bedienelemente, ohne erforderliche UIX- oder zusätzliche CSS-Regeln.

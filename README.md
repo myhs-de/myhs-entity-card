@@ -188,7 +188,7 @@ Radio und Playlists lesen die verschachtelten Sonos-Favoritenordner einschließl
 
 Optionaler Raumschalter: group_switch akzeptiert eine switch- oder input_boolean-Entität. Die Gruppierungsansicht zeigt dann oben zwei Kacheln zum Verbinden (turn_on) und Trennen (turn_off). Der echte Entitätszustand markiert die aktive Kachel. group_switch_invert: true kehrt die Logik um. group_entities ist eine separate Liste der in der Gruppierungsansicht dargestellten Sonos-Lautsprecher; ohne Liste gilt die bisherige automatische Auswahl, eine leere Liste zeigt keine Einzelgeräte. Die tatsächliche Sonos-Gruppe wird durch die Filterliste nicht geändert. queue_icon erlaubt die Auswahl eines vorhandenen Icons für die Wiedergabeliste (lokaler Standard: local:playlist-3, MDI-Fallback ohne lokalen Iconanbieter).
 
-Alle Optionen sind im visuellen Editor einstellbar. Alte start_view-Angaben werden ignoriert: der Player startet immer groß. Ohne feste entity erscheint bei mehreren Geräten die Lautsprecherauswahl zusätzlich in der Quellenansicht. Die Medienübersicht hat eine feste Suchleiste; ein Tippen auf die kleine Wiedergabekarte öffnet den großen Player. Warteschlange und Gruppierung sind eigenständige transparente Ansichten ohne sichtbare Hintergrundfläche der unteren Leiste. Die Gruppierung zeigt je Lautsprecher Mitgliedschaft, Wiedergabe und Lautstärke; gemeinsame Steuerung unten. Bei installiertem local:-Iconanbieter nutzt der Player vorhandene lokale Pfeil-, Wiedergabe-, Lautstärke-, Playlist- und Lautsprecher-Symbole. Für vorherigen/nächsten Titel, Zufall und Wiederholung stehen Icon-Felder im visuellen Editor zur Verfügung. discover_sonos ergänzt bekannte Sonos-Geräte aus dem HA-Entitätsregister. Keine generische HA-Medienbibliothek oder zusätzliche Menüansicht.
+Alle Optionen sind im visuellen Editor einstellbar. Alte start_view-Angaben werden ignoriert: der Player startet immer groß. Ohne feste entity erscheint bei mehreren Geräten die Lautsprecherauswahl zusätzlich in der Quellenansicht. Die Medienübersicht hat eine feste Suchleiste; ab 1.152.0 hat die Lautsprecherauswahl dieselbe Höhe wie der Suchbutton. Kopfzeile, Quellen-, Lautstärke-, Warteschlangen- und Gruppierungsbedienung verwenden die gemeinsame native Toolbar-Geometrie. Beim Minimieren animiert nur das Cover seine Position; die Übersicht überblendet ohne vertikale Bewegung. Ein Tippen auf die kleine Wiedergabekarte öffnet den großen Player. Warteschlange und Gruppierung sind eigenständige transparente Ansichten ohne sichtbare Hintergrundfläche der unteren Leiste. Die Gruppierung zeigt je Lautsprecher Mitgliedschaft, Wiedergabe und Lautstärke; gemeinsame Steuerung unten. Bei installiertem local:-Iconanbieter nutzt der Player vorhandene lokale Pfeil-, Wiedergabe-, Lautstärke-, Playlist- und Lautsprecher-Symbole. Für vorherigen/nächsten Titel, Zufall und Wiederholung stehen Icon-Felder im visuellen Editor zur Verfügung. discover_sonos ergänzt bekannte Sonos-Geräte aus dem HA-Entitätsregister. Keine generische HA-Medienbibliothek oder zusätzliche Menüansicht.
 
 ### 1.146.0 – Quellenreihenfolge und Spotify-Katalogsuche
 
@@ -269,6 +269,10 @@ werden die fünf Positionen `start`, `decrease`, `value`, `increase`, `end`
 als Außenknöpfe und eine zusammengefasste mittlere Steuerfläche dargestellt.
 `state` stellt drei getrennte Flächen dar; `central` verteilt die sichtbaren
 Tasten gleichmäßig. Die Karte übernimmt Höhe, Radius und Oberflächenfarben vom MYHS-Theme.
+Ab 1.152.0 sind die äußeren Tasten bei 54 px Toolbar-Höhe standardmäßig 66 px breit
+(Höhe + 12 px). Die neue optionale Theme-Variable `myhs-popup-toolbar-edge-width`
+überschreibt dieses Maß für native Toolbars und Audio gemeinsam. Die ältere
+`myhs-popup-toolbar-width` wird für diese Außenkacheln nicht mehr verwendet.
 Bedingte Tasten können sich dieselbe Position teilen. Legacy-CSS bleibt für ältere Dashboards kompatibel.
 
 Pro Taste lässt sich `appearance` auf `default`, `muted`, eine MYHS-Farbe wie `blue`
@@ -278,6 +282,11 @@ oder `active:blue` (Farbe und aktiver Hintergrund) setzen; HA-Jinja-Templates si
 Temperatur-Schritt und -Grenzen werden aus der Entität gelesen. Bei fahrendem Rollo stoppt ein Richtungsbutton.
 `light_color_entity` benennt die Lichtentität für die letzte Farbtaste (ohne CSS).
 Diese Felder sind im visuellen Editor verfügbar.
+
+Horizontale Sensor-Navigationszeilen ohne Zustandsanzeige (z. B. Aktivitätsprotokoll),
+bei denen `button_action` und `tap_action` dasselbe Ziel haben und das Pfeilsymbol
+verwendet wird, zeigen in MYHS-Detailpopups automatisch einen ungefüllten Pfeil.
+Die Tippfläche bleibt unverändert.
 
 ### 1.103.0
 

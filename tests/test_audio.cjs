@@ -68,7 +68,7 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  card._c.show_source_bar=false;assert.equal(card._head().children.length,2);delete card._c.show_source_bar;
  assert(C.getConfigForm().schema.some(x=>x.name==="show_source_bar"));
  assert(C.getConfigForm().schema.some(x=>x.name==="cover_volume_gesture"));
- assert.match(card.shadowRoot.innerHTML,/\.group-panel \.audio-head \.round,\.group-panel \.group-card \.round,\.group-panel \.group-actions \.round\{[^}]*width:var\(--myhs-popup-toolbar-height,54px\)/);
+ assert.match(card.shadowRoot.innerHTML,/\.group-panel \.audio-head \.round,\.group-panel \.group-card \.round,\.group-panel \.group-actions \.round\{[^}]*width:var\(--myhs-native-toolbar-edge\)/);
  assert.doesNotMatch(card.shadowRoot.innerHTML,/\.group-panel \.pill button\{/);assert.doesNotMatch(card.shadowRoot.innerHTML,/\.group-panel \.pill\{background:transparent/);
  // Synthetic two-finger events: real touch requires on-device testing.
  const touch=(deg=0,shift=0,radius=50)=>[{identifier:1,clientX:150+shift,clientY:150},{identifier:2,clientX:150+shift+Math.cos(deg*Math.PI/180)*radius,clientY:150+Math.sin(deg*Math.PI/180)*radius}];
@@ -335,12 +335,12 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  assert(C.getConfigForm().schema.some(x=>x.name==="animate_player"));
  assert(C.getConfigForm().schema.some(x=>x.name==="shuffle_icon"));
  // Same control-row geometry as the existing MYHS light toolbar, not the title header.
- assert.match(card.shadowRoot.innerHTML,/:host\(\[popup-screen\]\) \.now-head\{padding-top:var\(--myhs-audio-toolbar-top-gap,10px\)/);
- assert.match(card.shadowRoot.innerHTML,/\.now-head \.round\{[^}]*width:var\(--myhs-audio-toolbar-width,66px\);height:var\(--myhs-popup-toolbar-height,54px\);min-height:var\(--myhs-popup-toolbar-height,54px\)/);
- assert.match(card.shadowRoot.innerHTML,/\.now-head \.round\{[^}]*padding:0;margin:0;flex:0 0 auto;display:grid;place-items:center/);
+ assert.match(card.shadowRoot.innerHTML,/:host\(\[popup-screen\]\) \.audio-head\{padding-top:var\(--myhs-audio-toolbar-top-gap,10px\)/);
+ assert.match(card.shadowRoot.innerHTML,/\.now-head \.round\{[^}]*width:var\(--myhs-native-toolbar-edge\);height:var\(--myhs-popup-toolbar-height,54px\);min-height:var\(--myhs-popup-toolbar-height,54px\)/);
+ assert.match(card.shadowRoot.innerHTML,/\.now-head \.round\{[^}]*padding:0;margin:0;flex:0 1 var\(--myhs-native-toolbar-edge\);min-width:40px;display:grid;place-items:center/);
  assert.match(card.shadowRoot.innerHTML,/\.now-head \.round>ha-icon\{[^}]*--mdc-icon-size:var\(--myhs-popup-toolbar-icon-size,22px\)/);
  assert.doesNotMatch(card.shadowRoot.innerHTML,/\.now-head \.round:first-child/);
- const src=card.shadowRoot.innerHTML;assert.match(src,/\.pill\{[^}]*height:var\(--myhs-popup-toolbar-height,54px\)/);assert.match(src,/\.group-pill\{[^}]*height:var\(--myhs-popup-toolbar-height,54px\)/);assert.match(src,/\.group-pill>ha-icon,\.pill button>ha-icon\{--mdc-icon-size:var\(--myhs-popup-toolbar-icon-size,22px\)/);assert.match(src,/\.now-head \.round\{[^}]*border-radius:var\(--myhs-menu-bar-radius,12px\)/);assert.match(src,/\.pill\{[^}]*border-radius:var\(--myhs-menu-bar-radius,var\(--au-control-radius\)\)/);assert.match(src,/\.group-pill\{border-radius:var\(--myhs-menu-bar-radius,var\(--au-control-radius\)\)/);assert.match(src,/\.transport \.big\{[^}]*border-radius:50%/);assert.match(src,/\.round\{[^}]*border-radius:50%/);assert.match(src,/\.transport \.active\{color:var\(--au-timeline\)\}/);assert.match(src,/--au-timeline:var\(--myhs-audio-progress-color,#00cde7\)/);assert.match(src,/\.transport \.round\{background:transparent!important;border:0/);assert.match(src,/\.transport \.big\{[^}]*border:0/);assert.match(src,/animation:myhs-player-live 3.2s ease-in-out infinite alternate/);assert.match(src,/\.audio-tail\{[^}]*background:transparent/);assert.match(src,/\.queue-panel,\.group-panel\{[^}]*background:transparent/);
+ const src=card.shadowRoot.innerHTML;assert.match(src,/\.pill\{[^}]*height:var\(--myhs-popup-toolbar-height,54px\)/);assert.match(src,/\.group-pill\{[^}]*height:var\(--myhs-popup-toolbar-height,54px\)/);assert.match(src,/\.group-pill>ha-icon,\.pill button>ha-icon\{--mdc-icon-size:var\(--myhs-popup-toolbar-icon-size,22px\)/);assert.match(src,/\.now-head \.round\{[^}]*border-radius:var\(--myhs-menu-bar-radius,12px\)/);assert.match(src,/\.pill\{[^}]*border-radius:var\(--myhs-menu-bar-radius,12px\)/);assert.match(src,/\.group-pill\{border-radius:var\(--myhs-menu-bar-radius,12px\)/);assert.match(src,/\.transport \.big\{[^}]*border-radius:50%/);assert.match(src,/\.round\{[^}]*border-radius:50%/);assert.match(src,/\.transport \.active\{color:var\(--au-timeline\)\}/);assert.match(src,/--au-timeline:var\(--myhs-audio-progress-color,#00cde7\)/);assert.match(src,/\.transport \.round\{background:transparent!important;border:0/);assert.match(src,/\.transport \.big\{[^}]*border:0/);assert.match(src,/animation:myhs-player-live 3.2s ease-in-out infinite alternate/);assert.match(src,/\.audio-tail\{[^}]*background:transparent/);assert.match(src,/\.queue-panel,\.group-panel\{[^}]*background:transparent/);
  sandbox.window.customIcons={local:{}};
  assert.equal(card._icon("mdi:playlist-play").attributes.icon,"local:playlist-3");card._c.queue_icon="local:playlist-4";assert.equal(card._icon("mdi:playlist-play").attributes.icon,"local:playlist-4");delete card._c.queue_icon;
  assert.equal(card._icon("mdi:speaker-multiple").attributes.icon,"local:speakers");
@@ -403,3 +403,19 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  console.log("PASS: real queue removal, all 42 reorder directions, current-track protection, stale order rejection, insert verification, no deletion on uncertainty.");
  console.log("PASS: Sonos favorites only, classification, static inputs, initial playback, fixed footer, local history, playback, volume clamping, grouping, editor (mock HA/DOM).");
 })().catch(e=>{console.error(e);process.exit(1)});
+
+// The cover still moves; the source overview fades at its final location.
+{
+ const player=new C(), frames=[], from={left:0,top:20,width:200,height:200}, to={left:5,top:400,width:46,height:46};
+ player._c={animate_player:true};player._el.getBoundingClientRect=()=>({left:0,top:0});
+ const clone=new E(), dest=new E();dest.getBoundingClientRect=()=>to;
+ clone.animate=(keyframes)=>{frames.push(keyframes);return {}};
+ player.shadowRoot.querySelector=()=>({animate:keyframes=>frames.push(keyframes)});
+ player._animateCover(clone,from,dest);
+ assert.equal(frames.length,2);assert(frames[0].every(f=>f.transform));assert(frames[1].every(f=>!("transform" in f)));
+ const css=player.shadowRoot.innerHTML;
+ assert.match(css,/--myhs-native-toolbar-edge:var\(--myhs-popup-toolbar-edge-width,calc\(var\(--myhs-popup-toolbar-height,54px\) \+ 12px\)\)/);
+ assert.match(css,/\.audio-head \.home-search,\.choice,\.search-field,\.search-tabs button,\.search-head \.search-cancel\{\s*height:var\(--myhs-popup-toolbar-height,54px\)/);
+ assert.doesNotMatch(css,/\.now-head \.round\{width:48px\}/);
+ console.log("PASS: fixed source overview position during cover transition, shared rectangular toolbar width, search/select height.");
+}

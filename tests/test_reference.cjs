@@ -126,3 +126,15 @@ state={state:"playing",attributes:{supported_features:32768|262144}};
 wideMedia._extras(state);assert(!extra.hidden);assert(extra._els.every(e=>!e.disabled));
 metaClasses.add("popup");state={state:"idle",attributes:{}};wideMedia._extras(state);assert(extra.hidden);metaClasses.delete("popup");
 console.log("PASS: known optional audio controls retain their slots while stopped and are disabled until available.");
+
+// Ordinary detail navigation rows keep a plain disclosure arrow, not a second filled tile.
+const linkAction={action:"navigate",navigation_path:"#lichtlog"};
+const log=mock("sensor",{entity:"light.test",layout:"horizontal",show_state:false,button_action:linkAction,tap_action:linkAction});
+const logState={entity_id:"light.test",state:"on",attributes:{}};
+assert.equal(log.buttons(logState).find(b=>b&&b.id==="own").plain,true);
+log._c.button_action={action:"navigate",navigation_path:"#different"};
+assert.equal(log.buttons(logState).find(b=>b&&b.id==="own").plain,false);
+log._c.button_action=linkAction;log._c.show_state=true;
+assert.equal(log.buttons(logState).find(b=>b&&b.id==="own").plain,false);
+assert.match(source,/\.buttons button\.plain-link::before\{\s*background:transparent!important;opacity:0!important/);
+console.log("PASS: plain disclosure for duplicate navigation action; other controls preserved.");

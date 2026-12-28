@@ -121,3 +121,6 @@ const h={states:{"light.a":{state:"off"},"light.b":{state:"off"}},connection:{su
  console.log("PASS: CSS-free slots, theme palette, native climate temperature, disabled limits, conditional modes, cover stop/open, and explicit rainbow.");
 
 })().catch(e=>{console.error(e);process.exit(1)});
+assert.match(code,/--myhs-native-toolbar-edge:var\(--myhs-popup-toolbar-edge-width,calc\(var\(--myhs-popup-toolbar-height,54px\) \+ 12px\)\)/);
+assert.match(code,/flex:0 1 var\(--myhs-native-toolbar-edge\)!important;width:var\(--myhs-native-toolbar-edge\);min-width:40px/);
+console.log("PASS: native outer toolbar edges use the common rectangular width independently of the older theme token.");
