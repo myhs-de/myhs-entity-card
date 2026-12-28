@@ -348,7 +348,7 @@ Ab 1.128.0 sind in der Gruppierungsansicht alle Einzel- und Gruppensteuerungen q
 Die Logos kennzeichnen die Dienste; die Karte ist nicht mit ihnen verbunden. Quellen: [Spotify](https://github.com/gilbarbara/logos/blob/main/logos/spotify.svg), [Apple Music](https://github.com/DasFletchi/Orchard/blob/1e220214de96b93894789c9ad61587f5b41c89a0/qml/assets/apple-music-logo.svg), [DAB+](https://upload.wikimedia.org/wikipedia/de/f/fb/DAB%2B_Logo_2017.svg), [SiriusXM](https://d1io3yog0oux5.cloudfront.net/_aa1210075de06aa45024641fbffdd3ec/siriusxm/db/2301/21011/hover_image.png), [Audible](https://commons.wikimedia.org/wiki/File:Audible_logo.svg).
 
 
-## MYHS Darstellung (ab 1.138.0)
+## MYHS Darstellung (ab 1.138.0, Server-Galerie ab 1.139.0)
 
 ```yaml
 type: custom:myhs-appearance-card
@@ -363,9 +363,9 @@ Die Karte kann im visuellen Dashboard-Editor hinzugefügt werden. In einer eigen
 
 Installiere die vier vorhandenen MYHS-Themes (`MYHS LOXONE Light`, `MYHS LOXONE System`, `MYHS LOXONE Dark`, `MYHS LOXONE Wallpaper`) und lade sie in Home Assistant. Wähle als Basistheme **MYHS LOXONE System** aus, damit neue Geräte bereits vor dem ersten Öffnen der Karte automatisch dem Betriebssystem folgen. Alternativ aktiviert der erste Besuch der Darstellungsansicht die Systemdarstellung. Keine fest vorgegebenen Fremdthemes auf einzelnen Ansichten/Karten verwenden: diese können die lokalen CSS-Variablen überlagern. Die Karte ändert nicht die native HA-Profilauswahl oder den serverseitigen Standard (`frontend.set_theme`).
 
-- **System** ist die Standardauswahl, Hell/Dunkel folgt sofort der Geräte-Einstellung. Hintergrundbilder können unabhängig davon gewählt werden.
+- **System** ist die Standardauswahl, Hell/Dunkel folgt der Geräte-Einstellung. Im Modus Hintergrundbild ist das Kartenfarbschema separat als System, Hell oder Dunkel wählbar; das gewählte Motiv bleibt beim Umschalten erhalten.
 - **Suchbutton / Navbar:** je Element Automatisch (passende Wallpaper-Farbe, sonst Theme), Theme-Farbe oder Individuell. Materialien, empfohlene Farben, frei wählbare Farbe per Farbton/Sättigung/Helligkeit und HEX. Bei einfarbigen Hintergründen und abstrakten Vorlagen ist die automatische Farbe direkt verfügbar; bei Fotos wird eine kleine lokale Bildprobe ausgewertet. Fehlender Zugriff (z. B. CORS bei fremden Bildern) fällt auf die Theme-Farbe zurück. Für geräteübergreifend konsistente manuell gesetzte UI-Kontraste ist **MYHS Navigation Bar 1.64.0** erforderlich; die gerätelokale Auswahl hat Vorrang vor den Akzentfarben der jeweiligen Karten.
-- **Hintergründe:** vorhandener Theme-Hintergrund, originale CSS-Abstraktvorlagen, eigene Fotos, frei wählbare Farben und separat konfigurierbare Galerie. Natur/Städte enthalten absichtlich keine fremden oder proprietären Bilder. Im visuellen Editor eigene Bild-URLs hinzufügen, z. B.:
+- **Hintergründe:** vorhandener Theme-Hintergrund, originale CSS-Abstraktvorlagen, eigene Fotos, frei wählbare Farben und eine automatisch ausgelesene Server-Galerie (siehe unten). Ohne Integration oder für zusätzliche URLs können eigene Bild-URLs im visuellen Editor hinterlegt werden, z. B.:
 
 ```yaml
 type: custom:myhs-appearance-card
@@ -379,7 +379,36 @@ gallery:
     url: /local/wallpapers/meine-stadt.jpg
 ```
 
-- **Eigene Bilder:** Datei-/Fotoauswahl oder Kamera, abhängig von Betriebssystem/WebView und Kamera-Freigabe. Die Datei wird lokal auf maximal 1800 px Kantenlänge verkleinert und in IndexedDB abgelegt; kein Bild-Upload an einen externen Dienst. Fotos können einzeln entfernt werden.
-- **Gerätelokal:** Einstellungen in localStorage pro HA-Benutzer und Browser-Origin, Fotos in IndexedDB. Auch bei gleichem HA-Konto sind unterschiedliche Browser/App-WebViews getrennt. Das Löschen von Website-/App-Daten, eine Neuinstallation, unterschiedliche Server-URLs oder Speicherbereinigung können die Einstellungen bzw. Fotos zurücksetzen. Der Reset stellt System und automatische Akzentfarben wieder her, lässt die eigenen Fotos in der Galerie.
+- **Eigene Bilder:** Mit installierter Server-Galerie kann ein HA-Administrator eigene Fotos über die Datei-/Fotoauswahl oder Kamera direkt in `www/wallpapers/own` speichern. Die Bilder werden auf maximal 2400 px Kantenlänge verkleinert und als WebP ohne Originalmetadaten gespeichert. Alternativ ist unter „Nur dieses Gerät“ die lokale IndexedDB-Speicherung verfügbar (1800 px). Kein externer Dienst. Über MYHS hochgeladene Serverbilder sind durch Administratoren entfernbar; manuell kopierte Dateien verwaltest du im Dateisystem.
+- **Gerätelokal:** Einstellungen in localStorage pro HA-Benutzer und Browser-Origin, lokale Fotos in IndexedDB; Serverbilder bleiben im gemeinsamen Serverordner. Auch bei gleichem HA-Konto sind unterschiedliche Browser/App-WebViews getrennt. Das Löschen von Website-/App-Daten, eine Neuinstallation, unterschiedliche Server-URLs oder Speicherbereinigung können die Einstellungen bzw. Fotos zurücksetzen. Der Reset stellt System und automatische Akzentfarben wieder her, lässt die eigenen Fotos in der Galerie.
 - **Geltungsbereich:** Die Anwendung der registrierten Theme-Variablen erfolgt in der aktuellen HA-WebView und bleibt über Ansichtswechsel erhalten. Nicht alle HA-internen Zustände oder zusätzlich erzwungenen Kartenthemes folgen dieser CSS-Schicht. Der Akzentflächen-Header gilt für Hauptansichten mit Menü; bei Wallpaper bleibt er neutral. Der Schneeeffekt berücksichtigt die Betriebssystemeinstellung für reduzierte Bewegungen.
 
+
+### Automatische Wallpaper-Ordner (ab 1.139.0)
+
+Einmalig die kleine Integration [MYHS Wallpapers](custom_components/myhs_wallpapers) installieren:
+
+1. Die Dateien `__init__.py` und `manifest.json` aus diesem Ordner nach `/config/custom_components/myhs_wallpapers/` kopieren. (Frontend-HACS-Updates installieren die separate Backend-Integration nicht automatisch.)
+2. In `configuration.yaml` auf oberster Ebene ergänzen:
+
+   ```yaml
+   myhs_wallpapers:
+   ```
+3. Home Assistant neu starten. Die Integration erstellt fehlende Ordner unter `/config/www/wallpapers/`.
+4. Eigene oder lizenzierte Bilder in die Ordner kopieren; in der Darstellungsansicht unter Hintergrundbild erscheinen sie automatisch. „Aktualisieren“ liest die Galerie erneut ein.
+
+```text
+/config/www/wallpapers/
+├── nature/
+├── city/
+│   ├── cities-01 - Los Angeles - portrait.jpg
+│   └── cities-01 - Los Angeles - landscape.jpg
+├── abstract/
+└── own/
+```
+
+Der bereits verwendete Ordner `cities/` wird ebenfalls gelesen. Die beiden Dateien mit identischem Motivnamen und den Suffixen `portrait` bzw. `landscape` werden als **ein Motiv** angezeigt. Die Bildschirm-Ausrichtung entscheidet live über die Bildvariante. Ist nur eines der Formate vorhanden, wird dieses zugeschnitten. Alternativ sind Ordner `portrait/` und `landscape/` innerhalb einer Kategorie möglich. Hoch-/Querformat-Paare können auch manuell in `own/` abgelegt werden. Eine Aktualisierung des Dashboards ist für die Auswahl oder den Formatwechsel nicht erforderlich; nach Installation einer neuen JS-Version kann einmaliges Neuladen nötig sein.
+
+**Privatsphäre:** Home Assistant stellt Dateien unter `www` bzw. `/local` ohne Authentifizierung bereit; nur unkritische Bilder dort speichern. Das Hochladen und Entfernen von MYHS-Uploads erfordert ein Administratorkonto. Siehe [Home Assistant Dokumentation](https://www.home-assistant.io/integrations/frontend/#hosting-files).
+
+Die gewählte Bildserie und das Wallpaper-Farbschema bleiben pro Gerät erhalten. Die Bilder selbst sind auf dem gemeinsamen Server verfügbar. Behalte die vier Basis-Themes und optional einen Wallpaper-Fallback. Separat angelegte individuelle Wallpaper-Themes sind für die neue Galerie nicht mehr erforderlich. Die Hintergrundebene ist vom Scrollbereich getrennt; die CSS-Variablen werden auch auf neu eingeblendete Dashboard-Ansichten angewendet.

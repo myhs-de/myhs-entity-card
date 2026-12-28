@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.138.0";
+const VERSION = "1.139.0";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -5717,13 +5717,12 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
     type:TAG, name:"MYHS Überschrift", description:"Transparente Abschnittsüberschrift mit variablen Abständen.", preview:true
   });
 })();
-
 /* MYHS Appearance — independent client preferences; no backend theme writes. */
 (() => {
   const TAG = "myhs-appearance-card", EDITOR = TAG + "-editor";
   const MODES = {system:["System","mdi:theme-light-dark"],light:["Hell","mdi:white-balance-sunny"],dark:["Dunkel","mdi:weather-night"],wallpaper:["Hintergrundbild","mdi:image-outline"]};
   const THEMES = {system:"MYHS LOXONE System",light:"MYHS LOXONE Light",dark:"MYHS LOXONE Dark",wallpaper:"MYHS LOXONE Wallpaper"};
-  const DEFAULT = {enabled:false,mode:"system",header:"neutral",headerColor:"",navbarColor:"",headerSource:"auto",navbarSource:"auto",simple:false,snow:false,wallpaper:"theme"};
+  const DEFAULT = {enabled:false,mode:"system",header:"neutral",headerColor:"",navbarColor:"",headerSource:"auto",navbarSource:"auto",simple:false,snow:false,wallpaper:"theme",wallpaperScheme:"system",variants:{}};
   const CATEGORIES = {own:"Eigene Bilder",abstract:"Abstrakt",nature:"Natur",cities:"Städte",color:"Farbe"};
   // Original CSS backgrounds, no assets or external requests.
   const PRESETS = [
@@ -5739,8 +5738,8 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
   ];
   const own = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
   const color = x => typeof x==="string" && /^#[0-9a-f]{6}$/i.test(x) ? x : "";
-  const safeId = x => typeof x==="string" && x.length<300 ? x : "theme";
-  const cleanPrefs = p => ({enabled:p?.enabled===true,mode:own(MODES,p?.mode)?p.mode:"system",header:p?.header==="accent"?"accent":"neutral",headerColor:color(p?.headerColor),navbarColor:color(p?.navbarColor),headerSource:["auto","theme","custom"].includes(p?.headerSource)?p.headerSource:color(p?.headerColor)?"custom":"auto",navbarSource:["auto","theme","custom"].includes(p?.navbarSource)?p.navbarSource:color(p?.navbarColor)?"custom":"auto",simple:p?.simple===true,snow:p?.snow===true,wallpaper:safeId(p?.wallpaper)});
+  const safeId = x => typeof x==="string" && x.length<2048 ? x : "theme";
+  const cleanPrefs = p => ({enabled:p?.enabled===true,mode:own(MODES,p?.mode)?p.mode:"system",header:p?.header==="accent"?"accent":"neutral",headerColor:color(p?.headerColor),navbarColor:color(p?.navbarColor),headerSource:["auto","theme","custom"].includes(p?.headerSource)?p.headerSource:color(p?.headerColor)?"custom":"auto",navbarSource:["auto","theme","custom"].includes(p?.navbarSource)?p.navbarSource:color(p?.navbarColor)?"custom":"auto",simple:p?.simple===true,snow:p?.snow===true,wallpaper:safeId(p?.wallpaper),wallpaperScheme:["system","light","dark"].includes(p?.wallpaperScheme)?p.wallpaperScheme:"system",variants:localVariants(p?.variants)});
   const parsePrefs = raw => {try{return cleanPrefs(JSON.parse(raw));}catch{return {...DEFAULT};}};
   const themeName = (themes,mode) => {
     const wanted=THEMES[mode], aliases={system:["MYHS System"],light:["MYHS Light"],dark:["MYHS Dark"],wallpaper:["MYHS Wallpaper"]};
@@ -5766,6 +5765,16 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
     if(typeof v!=="string"||!v.trim())return "";
     try{const u=new URL(v,location.origin);return ((u.protocol==="https:"||u.protocol==="http:")&&!u.username&&!u.password)?u.href:"";}catch{return "";}
   };
+  const localVariants = v => Object.fromEntries(["default","portrait","landscape"].flatMap(k=>{
+    const url=safeUrl(v?.[k]);if(!url)return [];
+    const u=new URL(url);return u.origin===location.origin && u.pathname.startsWith("/local/wallpapers/")?[[k,u.href]]:[];
+  }));
+  const variantUrl = (v,landscape) => v?.[landscape?"landscape":"portrait"]||v?.default||v?.[landscape?"portrait":"landscape"]||"";
+  const serverItems = data => (Array.isArray(data)?data:[]).slice(0,2000).flatMap(x=>{
+    if(!x||!own(CATEGORIES,x.category)||x.category==="color"||typeof x.id!=="string")return [];
+    const variants=localVariants(x.variants);if(!variantUrl(variants,false))return [];
+    return [{id:"server:"+encodeURIComponent(x.id),category:x.category,name:String(x.name||"Bild").slice(0,100),variants,filename:typeof x.filename==="string"?x.filename:null}];
+  });
   const bgUrl = url => 'url("'+url.replace(/["\\\n\r]/g, c=>"\\"+c.charCodeAt(0).toString(16)+" ")+'")';
   const gallery = a => (Array.isArray(a)?a:[]).slice(0,100).flatMap((x,i)=>{
     const url=safeUrl(x?.url), category=["abstract","nature","cities"].includes(x?.category)?x.category:"nature";
@@ -5790,13 +5799,13 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
       tx.oncomplete=()=>resolve(request.result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error("Speichern abgebrochen."));
     });
   };
-  async function resizePhoto(file){
+  async function resizePhoto(file,maxEdge=1800){
     if(!file || !/^image\/(jpeg|png|webp|heic|heif|avif|gif|bmp)$/i.test(file.type) || file.size>30*1024*1024)throw Error("Bitte ein Bild bis 30 MB auswählen.");
     const url=URL.createObjectURL(file);
     try{
       const img=new Image(); img.src=url; await img.decode();
       if(!img.naturalWidth||!img.naturalHeight)throw Error("Bild konnte nicht geöffnet werden.");
-      const scale=Math.min(1,1800/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement("canvas");
+      const scale=Math.min(1,maxEdge/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement("canvas");
       c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));
       c.getContext("2d").drawImage(img,0,0,c.width,c.height);
       return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(Error("Bild konnte nicht gespeichert werden.")),"image/webp",.87));
@@ -5832,6 +5841,11 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
   class AppearanceRuntime {
     constructor(){
       this.prefs={...DEFAULT};this.photos=[];this.urls=new Map();this.listeners=new Set();this.media=window.matchMedia?.("(prefers-color-scheme: dark)");this.dark=!!this.media?.matches;
+      this.orientation=window.matchMedia?.("(orientation: landscape)");this.landscape=!!this.orientation?.matches;
+      const rotate=()=>{const next=!!this.orientation?.matches;if(next!==this.landscape){this.landscape=next;this.apply();this.notify();}};
+      if(this.orientation?.addEventListener)this.orientation.addEventListener("change",rotate);else this.orientation?.addListener?.(rotate);
+      this.serverImages=[];this.serverState="unknown";this.lastList=0;this.liveLayers=new Map();this.liveVars=new Map();
+      window.addEventListener("location-changed",()=>{window.requestAnimationFrame?.(()=>this.syncLayers());});
       this.media?.addEventListener?.("change",()=>{this.dark=!!this.media.matches;this.apply();this.notify();});
       if(!this.media?.addEventListener)this.media?.addListener?.(()=>{this.dark=!!this.media.matches;this.apply();this.notify();});
       window.addEventListener("storage",e=>{if(e.key===this.key){this.prefs=parsePrefs(e.newValue);this.last=null;this.apply();this.notify();this.loadPhotos();}});
@@ -5842,8 +5856,9 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
     sync(hass){
       if(!hass?.user?.id||!hass?.themes?.themes)return;
       const user=String(hass.user.id), changed=this.user!==user;
+      this.hass=hass;
       if(changed){
-        this.user=user;this.auto=false;this.clearUrls();try{this.prefs=parsePrefs(localStorage.getItem(this.key));}catch{this.prefs={...DEFAULT};this.error="Lokale Speicherung ist deaktiviert.";}
+        this.user=user;this.auto=false;this.serverImages=[];this.serverState="unknown";this.lastList=0;this.clearUrls();try{this.prefs=parsePrefs(localStorage.getItem(this.key));}catch{this.prefs={...DEFAULT};this.error="Lokale Speicherung ist deaktiviert.";}
         this.last=null;this.accentKey=null;this.wallAccent="";this.loadPhotos();
       }
       const themes=hass.themes.themes;
@@ -5854,9 +5869,14 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
       const auto=/^MYHS (?:LOXONE )?(?:Light|Dark|System|Wallpaper)$/i.test(String(selected||""));
       const changedAuto=this.auto!==auto;this.auto=auto;
       if(changed||changedThemes||changedAuto){this.apply();this.notify();}
+      else if(this.active&&Date.now()-(this.lastLayerSync||0)>500)this.syncLayers();
+      if(this.prefs.mode==="wallpaper"&&Date.now()-this.lastList>30000)this.refreshGallery();
     }
     save(patch){
+      const wallpaper=patch.wallpaper;
+      if(wallpaper!==undefined&&wallpaper!==this.prefs.wallpaper&&!patch.variants)patch={...patch,variants:{}};
       this.prefs=cleanPrefs({...this.prefs,...patch,enabled:true});
+      if(this.prefs.mode==="wallpaper"&&Date.now()-this.lastList>30000)this.refreshGallery();
       try{if(!this.key)throw Error();localStorage.setItem(this.key,JSON.stringify(this.prefs));this.error="";}catch{this.error="Einstellungen konnten nicht dauerhaft gespeichert werden.";}
       this.apply();this.notify();
     }
@@ -5876,6 +5896,52 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
         this.last=null;this.apply();this.notify();
       }catch{if(this.user===user){this.photoError="Eigene Bilder sind auf diesem Gerät nicht verfügbar.";this.notify();}}
     }
+    async refreshGallery(force=false){
+      if(!this.hass?.callWS||this.listPending||(!force&&Date.now()-this.lastList<30000))return;
+      const user=this.user, prior=JSON.stringify([this.serverState,this.serverImages,this.prefs.wallpaper,this.prefs.variants]);this.lastList=Date.now();this.listPending=true;
+      try{
+        const data=await this.hass.callWS({type:"myhs_wallpapers/list"});
+        if(this.user!==user)return;
+        this.serverImages=serverItems(data);this.serverState="ready";
+        const selected=this.serverImages.find(x=>x.id===this.prefs.wallpaper);
+        if(!selected&&this.prefs.wallpaper.startsWith("server:")){this.prefs=cleanPrefs({...this.prefs,wallpaper:"theme",variants:{}});try{localStorage.setItem(this.key,JSON.stringify(this.prefs));}catch{}}
+        if(selected&&JSON.stringify(selected.variants)!==JSON.stringify(this.prefs.variants)){
+          this.prefs=cleanPrefs({...this.prefs,variants:selected.variants});
+          try{localStorage.setItem(this.key,JSON.stringify(this.prefs));}catch{}
+        }
+        this.apply();
+      }catch{if(this.user===user)this.serverState="unavailable";}
+      finally{this.listPending=false;if(this.user===user&&prior!==JSON.stringify([this.serverState,this.serverImages,this.prefs.wallpaper,this.prefs.variants]))this.notify();}
+    }
+    async uploadServer(file){
+      if(this.serverState!=="ready")throw Error("MYHS Wallpapers ist nicht erreichbar.");
+      if(!this.hass?.user?.is_admin)throw Error("Zum Hochladen ist ein Administrator erforderlich.");
+      const blob=await resizePhoto(file,2400), user=this.user;
+      const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(reader.error);reader.onload=()=>resolve(String(reader.result).split(",")[1]);reader.readAsDataURL(blob);});
+      const result=await this.hass.callWS({type:"myhs_wallpapers/upload",name:file.name.slice(0,200)||"Foto",data});
+      if(this.user!==user)return;
+      const entry=serverItems([result])[0];if(!entry)throw Error("Ungültige Serverantwort.");
+      this.serverImages=[...this.serverImages.filter(x=>x.id!==entry.id),entry];this.save({mode:"wallpaper",wallpaper:entry.id,variants:entry.variants});
+      await this.refreshGallery(true);
+    }
+    async removeServer(entry){
+      if(!entry.filename||!this.hass?.user?.is_admin)throw Error("Keine Berechtigung.");
+      await this.hass.callWS({type:"myhs_wallpapers/delete",filename:entry.filename});
+      this.serverImages=this.serverImages.filter(x=>x.id!==entry.id);
+      if(this.prefs.wallpaper===entry.id)this.save({wallpaper:"theme"});
+      await this.refreshGallery(true);
+    }
+    chosenUrl(){
+      const p=this.prefs.wallpaper;
+      if(p.startsWith("photo:"))return this.urls.get(p)||"";
+      if(p.startsWith("server:"))return variantUrl(this.serverImages.find(x=>x.id===p)?.variants||this.prefs.variants,this.landscape);
+      if(p.startsWith("gallery:")){try{
+        const u=safeUrl(decodeURIComponent(p.slice(8)));
+        const entry=this.serverImages.find(x=>Object.values(x.variants).includes(u));
+        return entry?variantUrl(entry.variants,this.landscape):u;
+      }catch{return "";}}
+      return "";
+    }
     async upload(file){
       const user=this.user;if(!user)throw Error("Home Assistant ist noch nicht bereit.");
       const blob=await resizePhoto(file), id="photo:"+ (window.crypto?.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2));
@@ -5893,9 +5959,7 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
       if(p==="theme")return "";
       if(p.startsWith("solid:")&&color(p.slice(6)))return "linear-gradient("+p.slice(6)+","+p.slice(6)+")";
       const preset=PRESETS.find(x=>x.id===p);if(preset)return preset.background;
-      if(p.startsWith("photo:")){const u=this.urls.get(p);return u?bgUrl(u):"";}
-      if(p.startsWith("gallery:")){try{const u=safeUrl(decodeURIComponent(p.slice(8)));return u?bgUrl(u):"";}catch{return "";}}
-      return "";
+      const u=this.chosenUrl();return u?bgUrl(u):"";
     }
     accent(kind){
       const p=this.prefs,source=p[kind+"Source"];
@@ -5910,8 +5974,7 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
       if(preset){this.accentKey=preset.id;this.wallAccent=preset.accent;return;}
       if(p.wallpaper.startsWith("solid:")&&color(p.wallpaper.slice(6))){const c=p.wallpaper.slice(6);this.accentKey=p.wallpaper;this.wallAccent=accentFromPixels(new Uint8ClampedArray([parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16),255]))||c;return;}
       let url="";
-      if(p.wallpaper.startsWith("photo:"))url=this.urls.get(p.wallpaper)||"";
-      else if(p.wallpaper.startsWith("gallery:")){try{url=safeUrl(decodeURIComponent(p.wallpaper.slice(8)));}catch{}}
+      if(p.wallpaper!=="theme")url=this.chosenUrl();
       else {
         const match=/url\(\s*["']?([^"')]+)["']?\s*\)/i.exec(String(t.values["myhs-background-image"]||""));
         if(match)url=safeUrl(match[1]);
@@ -5922,23 +5985,70 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
       if(!url||typeof Image!=="function")return;
       imageAccent(url).then(c=>{if(this.accentKey===key){this.wallAccent=c;this.last=null;this.apply();this.notify();}}).catch(()=>{/* Cross-origin images without CORS safely fall back to theme. */});
     }
+    syncLayers(){
+      if(!document.querySelectorAll)return;
+      this.lastLayerSync=Date.now();
+      const active=new Set(), roots=[document], targets=/^(HTML|HOME-ASSISTANT|HOME-ASSISTANT-MAIN|HA-PANEL-LOVELACE|HUI-ROOT|HUI-VIEW|HUI-[A-Z-]+-VIEW|HUI-VIEW-BACKGROUND)$/;
+      if(this.theme){
+        while(roots.length){
+          const root=roots.pop();
+          for(const node of root.querySelectorAll("*")){
+            if(targets.test(node.tagName)&&node.style)active.add(node);
+            if(node.shadowRoot&&!/^(HA-ICON|HA-SVG-ICON|MWC-ICON|SVG|HA-STATE-ICON|HA-ICON-BUTTON|HA-SLIDER|HA-CARD)$/.test(node.tagName))roots.push(node.shadowRoot);
+          }
+        }
+      }
+      const restore=(node,key,entry)=>{if(node.style.getPropertyValue(key)===entry.applied && node.style.getPropertyPriority(key)==="important"){if(entry.value)node.style.setProperty(key,entry.value,entry.priority);else node.style.removeProperty(key);}};
+      for(const [node,rec] of this.liveLayers){
+        if(!active.has(node)){for(const [key,entry] of rec.props)restore(node,key,entry);rec.hide?.remove();this.liveLayers.delete(node);}
+      }
+      for(const node of active){
+        let rec=this.liveLayers.get(node);
+        if(!rec){rec={props:new Map()};this.liveLayers.set(node,rec);}
+        const fixed=!!this.fixedBackground&&node.tagName==="HUI-VIEW-BACKGROUND";
+        const vars=new Map(this.liveVars);
+        if(fixed){
+          for(const [key,value] of Object.entries({position:"fixed",inset:"0",width:"auto",height:"auto","background-image":this.fixedImage,"background-color":"var(--primary-background-color)","background-position":"center","background-size":"cover","background-repeat":"no-repeat","background-attachment":"scroll","pointer-events":"none"}))vars.set(key,value);
+          if(node.shadowRoot&&!rec.hide){rec.hide=el("style");rec.hide.textContent="img { visibility:hidden!important; } :host::before,:host::after { content:none!important; }";node.shadowRoot.append(rec.hide);}
+        }else if(rec.hide){rec.hide.remove();rec.hide=null;}
+        for(const [key,entry] of rec.props){if(!vars.has(key)){restore(node,key,entry);rec.props.delete(key);}}
+        for(const [key,value] of vars){
+          const current=node.style.getPropertyValue(key),priority=node.style.getPropertyPriority(key);
+          let entry=rec.props.get(key);
+          if(!entry||current!==entry.applied||priority!=="important")entry={value:current,priority,applied:value};
+          if(!entry||entry.requested!==value||current!==entry.applied||priority!=="important")node.style.setProperty(key,value,"important");
+          entry.requested=value;
+          entry.applied=node.style.getPropertyValue(key);rec.props.set(key,entry);
+        }
+      }
+    }
     apply(){
       if(!this.themes||!this.user)return;
-      const t=this.active?makeTheme(this.themes,this.prefs.mode,this.dark):null;
+      const scheme=this.prefs.mode==="wallpaper"?this.prefs.wallpaperScheme:"system";
+      const effectiveDark=scheme==="system"?this.dark:scheme==="dark";
+      const t=this.active?makeTheme(this.themes,this.prefs.mode,effectiveDark):null;
       this.theme=t;this.missing=this.active&&!t;if(t)this.updateWallpaperAccent(t);
       const bg=this.background(), signature=JSON.stringify([this.user,this.active,this.prefs,this.dark,t?.name,bg,this.wallAccent]);
-      if(this.last===signature && this.appliedThemes===this.themes)return;
+      if(this.last===signature && this.appliedThemes===this.themes){this.syncLayers();return;}
       this.last=signature;this.appliedThemes=this.themes;
       if(!this.sheet){this.sheet=el("style");this.sheet.id="myhs-device-appearance";document.head.append(this.sheet);}
       this.sheet.textContent="";
       this.snowOverlay?.remove();this.snowOverlay=null;
-      if(!t){window.dispatchEvent(new CustomEvent("myhs-appearance-changed"));return;}
+      this.liveVars=new Map();this.fixedBackground="";this.fixedImage="";if(!t){this.syncLayers();window.dispatchEvent(new CustomEvent("myhs-appearance-changed"));return;}
       this.sheet.textContent=":root, home-assistant { }";
       const r=this.sheet.sheet?.cssRules[0]?.style;if(!r)return;
-      const put=(key,value)=>{if(value!==null&&value!==undefined&&/^[a-zA-Z0-9_-]+$/.test(key)&&!key.startsWith("card-mod"))r.setProperty("--"+key,String(value),"important");};
+      const put=(key,value)=>{if(value!==null&&value!==undefined&&/^[a-zA-Z0-9_-]+$/.test(key)&&!key.startsWith("card-mod")){r.setProperty("--"+key,String(value),"important");this.liveVars.set("--"+key,String(value));}};
       for(const [key,value] of Object.entries(t.values))if(typeof value==="string"||typeof value==="number")put(key,value);
       r.setProperty("color-scheme",t.isDark?"dark":"light","important");
-      if(this.prefs.mode==="wallpaper"&&bg){put("myhs-background-image",bg);put("lovelace-background",bg+" center / cover no-repeat fixed var(--primary-background-color)");}
+      this.liveVars.set("color-scheme",t.isDark?"dark":"light");
+      if(this.prefs.mode==="wallpaper"){
+        let image=bg||String(t.values["myhs-background-image"]||"");
+        if(image&&image!=="none"){
+          // The layer is fixed, not background-attachment:fixed (unreliable in iOS WebViews).
+          this.fixedImage=image;this.fixedBackground=image+" center / cover no-repeat scroll var(--primary-background-color)";
+          put("myhs-background-image",image);put("lovelace-background",this.fixedBackground);
+        }
+      }
       const hc=this.accent("header"),nc=this.accent("navbar");
       put("myhs-appearance-header-accent",hc||"var(--myhs-header-accent,var(--myhs-navigation-accent,#8DFF70))");
       put("myhs-appearance-navbar-accent",nc||"var(--myhs-navbar-accent,var(--myhs-navigation-accent,#8DFF70))");
@@ -5954,6 +6064,7 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
         this.sheet.sheet.insertRule("@media(prefers-reduced-motion: reduce){#myhs-device-snow{display:none!important}}");
         const snow=el("div");snow.id="myhs-device-snow";snow.setAttribute("aria-hidden","true");snow.style.cssText="position:fixed;inset:-120px 0 0;pointer-events:none;z-index:5;opacity:.38;background-image:radial-gradient(circle,#fff 1px,transparent 2px),radial-gradient(circle,#fff 1.5px,transparent 2.5px);background-size:70px 120px,113px 120px;background-position:10px 0,45px 60px;animation:myhs-snow-fall 10s linear infinite";document.body.append(snow);this.snowOverlay=snow;
       }
+      this.syncLayers();
       window.dispatchEvent(new CustomEvent("myhs-appearance-changed",{detail:{mode:this.prefs.mode,dark:t.isDark}}));
     }
   }
@@ -5961,7 +6072,7 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
   // Loaded as a dashboard resource, so preferences survive navigation even without the card mounted.
   if(typeof document!=="undefined" && window.document===document && document.querySelector && window.setInterval){
     const tick=()=>{const h=document.querySelector("home-assistant")?.hass;if(h)runtime.sync(h);};
-    window.setInterval(tick,1200);window.addEventListener("pageshow",tick);tick();
+    window.setInterval(tick,1200);window.addEventListener("pageshow",tick);window.addEventListener("location-changed",()=>window.requestAnimationFrame?.(tick));tick();
   }
   const CSS_TEXT=`
     :host{display:block;color:var(--primary-text-color);font-family:var(--primary-font-family,system-ui,sans-serif);--ap-accent:var(--myhs-navigation-accent,var(--primary-color,#388bda));--ap-surface:var(--ha-card-background,var(--card-background-color,#222));--ap-field:var(--myhs-card-button,color-mix(in srgb,currentColor 7%,transparent));--ap-radius:var(--ha-card-border-radius,14px)}
@@ -6005,7 +6116,7 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
     set hass(h){this._h=h;runtime.sync(h);this.activate();}
     getCardSize(){return 6;}
     getGridOptions(){return {columns:12,rows:"auto",min_columns:6,min_rows:3};}
-    connectedCallback(){this._change=()=>this.render();runtime.listeners.add(this._change);runtime.sync(this._h);this.activate();this.render();}
+    connectedCallback(){this._change=()=>this.render();runtime.listeners.add(this._change);runtime.sync(this._h);this.activate();if(runtime.prefs.mode==="wallpaper")runtime.refreshGallery(true);this.render();}
     activate(){if(this.isConnected&&this._c&&runtime.user&&!runtime.active&&runtime.themes&&makeTheme(runtime.themes,"system",runtime.dark))runtime.save({mode:"system"});}
     disconnectedCallback(){runtime.listeners.delete(this._change);}
     render(){
@@ -6021,26 +6132,41 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
       if(!runtime.active)modePanel.append(el("p","muted","System ist vorausgewählt. Wähle eine Option, um MYHS auf diesem Gerät zu aktivieren."));
       wrap.append(modePanel);
       if(p.mode==="wallpaper"){
+        const scheme=el("div","grid");scheme.style.gridTemplateColumns="repeat(3,minmax(0,1fr))";
+        for(const [v,label] of [["system","System"],["light","Hell"],["dark","Dunkel"]]){
+          const b=btn(label,()=>runtime.save({wallpaperScheme:v}),"button"+(p.wallpaperScheme===v?" selected":""));b.setAttribute("aria-pressed",String(p.wallpaperScheme===v));scheme.append(b);
+        }
+        wrap.append(section("Wallpaper-Farbschema",scheme));
         const body=el("div","wrap"),tabs=el("div","tabs"),g=el("div","gallery");this.category ||= "own";
         for(const [k,name] of Object.entries(CATEGORIES)){const b=btn(name,()=>{this.category=k;this.render();},"tab"+(this.category===k?" selected":""));b.setAttribute("aria-pressed",String(k===this.category));tabs.append(b);}
         body.append(tabs);
-        const items=[...PRESETS,...gallery(this._c.gallery),...runtime.photos.map(x=>({...x,category:"own",url:runtime.urls.get(x.id)}))];
+        const items=[...PRESETS,...gallery(this._c.gallery),...runtime.serverImages.map(x=>({...x,url:variantUrl(x.variants,runtime.landscape)})),...runtime.photos.map(x=>({...x,category:"own",url:runtime.urls.get(x.id),local:true}))];
+        if(this.category!=="color"){
+          const row=el("div","row");
+          row.append(el("p","muted",runtime.serverState==="ready"?"Server-Galerie · automatisch nach Bildschirmformat":runtime.serverState==="unavailable"?"Server-Galerie nicht installiert oder erreichbar.":"Server-Galerie wird geprüft …"),btn("Aktualisieren",()=>runtime.refreshGallery(true),"button small"));body.append(row);
+        }
         if(this.category==="own"){
           const choose=el("input","visually-hidden");choose.type="file";choose.accept="image/*";
           const camera=el("input","visually-hidden");camera.type="file";camera.accept="image/*";camera.setAttribute("capture","environment");
-          const add=async e=>{const f=e.target.files?.[0];if(!f)return;this._status="Bild wird gespeichert …";this.render();try{await runtime.upload(f);this._status="Bild gespeichert.";}catch(err){this._status="Bild konnte nicht gespeichert werden: "+err.message;}this.render();};
+          let local=runtime.serverState!=="ready"||!runtime.hass?.user?.is_admin;
+          const add=async e=>{const f=e.target.files?.[0];if(!f)return;this._status="Bild wird gespeichert …";this.render();try{if(local)await runtime.upload(f);else await runtime.uploadServer(f);this._status=local?"Bild auf diesem Gerät gespeichert.":"Bild im Serverordner own gespeichert.";}catch(err){this._status="Bild konnte nicht gespeichert werden: "+err.message;}this.render();};
           choose.addEventListener("change",add);camera.addEventListener("change",add);
-          const actions=el("div","actions");actions.append(btn("Bild auswählen",()=>choose.click()),btn("Kamera",()=>camera.click()));body.append(actions,choose,camera);
+          const actions=el("div","actions");
+          const serverReady=runtime.serverState==="ready"&&runtime.hass?.user?.is_admin;
+          if(serverReady){const pick=btn("Auf Server hochladen",()=>{local=false;choose.click();}),cam=btn("Kamera",()=>{local=false;camera.click();});actions.append(pick,cam);}
+          actions.append(btn("Nur dieses Gerät",()=>{local=true;choose.click();}));body.append(actions,choose,camera);
+          if(serverReady)body.append(el("p","muted","Serverbilder landen in www/wallpapers/own. Alle /local-Dateien sind ohne HA-Anmeldung abrufbar. Keine vertraulichen Fotos hochladen."));
+          else body.append(el("p","muted","Server-Upload benötigt MYHS Wallpapers und ein Administratorkonto."));
           const b=btn("Theme-Hintergrund",()=>runtime.save({wallpaper:"theme"}),"button"+(p.wallpaper==="theme"?" selected":""));body.append(b);
         }
         for(const x of items.filter(x=>x.category===this.category)){
-          const item=el("div","photo-wrap");const b=btn("",()=>runtime.save({wallpaper:x.id,mode:"wallpaper"}),"photo"+(x.id===p.wallpaper?" selected":""));b.setAttribute("aria-pressed",String(x.id===p.wallpaper));const thumb=el("div","thumb");
+          const item=el("div","photo-wrap");const b=btn("",()=>runtime.save({wallpaper:x.id,mode:"wallpaper",variants:x.variants||{}}),"photo"+(x.id===p.wallpaper?" selected":""));b.setAttribute("aria-pressed",String(x.id===p.wallpaper));const thumb=el("div","thumb");
           if(x.background)thumb.style.background=x.background;else if(x.url){const img=el("img");img.loading="lazy";img.alt=x.name;img.src=x.url;thumb.append(img);}
           b.append(thumb,el("span","",x.name));item.append(b);
-          if(x.category==="own")item.append(btn("Entfernen",async()=>{try{await runtime.remove(x.id);}catch(e){this._status=e.message;this.render();}},"button delete"));
+          if(x.local||(x.filename&&runtime.hass?.user?.is_admin))item.append(btn("Entfernen",async()=>{if(x.filename&&!window.confirm("Dieses Bild vom Server für alle Geräte entfernen?"))return;try{if(x.local)await runtime.remove(x.id);else await runtime.removeServer(x);}catch(e){this._status=e.message;this.render();}},"button delete"));
           g.append(item);
         }
-        if(this.category==="color"){const initial=p.wallpaper.startsWith("solid:")?p.wallpaper.slice(6):"#495c4a";body.append(palette(initial,c=>runtime.save({wallpaper:"solid:"+c,mode:"wallpaper"})));}else body.append(g);if(!g.children.length && this.category!=="own" && this.category!=="color")body.append(el("p","muted","Für diese Kategorie können Bilder im visuellen Karteneditor hinterlegt werden."));
+        if(this.category==="color"){const initial=p.wallpaper.startsWith("solid:")?p.wallpaper.slice(6):"#495c4a";body.append(palette(initial,c=>runtime.save({wallpaper:"solid:"+c,mode:"wallpaper"})));}else body.append(g);if(!g.children.length && this.category!=="own" && this.category!=="color")body.append(el("p","muted","Keine Bilder im passenden Serverordner. Alternativ Bild-URLs im visuellen Editor hinterlegen."));
         if(runtime.photoError)body.append(el("p","status error",runtime.photoError));if(this._status)body.append(el("p","status",this._status));
         wrap.append(section("Hintergrundbild",body));
       }
@@ -6061,7 +6187,7 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
       wrap.append(section("Weitere Optionen",switches));
       if(runtime.missing)wrap.append(el("p","status error","MYHS-Theme fehlt. Installiere MYHS Light, System, Dark und Wallpaper und lade die Themes neu."));
       if(runtime.error)wrap.append(el("p","status error",runtime.error));
-      wrap.append(btn("Darstellung auf System zurücksetzen",()=>runtime.reset(),"button reset"),el("p","muted","Einstellungen und eigene Bilder werden nur in dieser App beziehungsweise diesem Browser gespeichert."));
+      wrap.append(btn("Darstellung auf System zurücksetzen",()=>runtime.reset(),"button reset"),el("p","muted","Die Auswahl bleibt auf diesem Gerät. Serverbilder sind geräteübergreifend verfügbar; lokale Fotos bleiben im Browser."));
       root.replaceChildren(sr,wrap);
     }
   }
@@ -6079,7 +6205,7 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
         for(const [k,label] of [["name","Bildname"],["url","Bild-URL oder /local/…"]]){const field=el("label","field",label),input=el("input");input.value=g[k]||"";input.addEventListener("change",()=>{const current=this._c.gallery||[];this.update({gallery:current.map((x,j)=>j===i?{...x,[k]:input.value}:x)});});field.append(input);box.append(field);}
         const category=el("select");for(const k of ["abstract","nature","cities"]){const o=el("option","",CATEGORIES[k]);o.value=k;category.append(o);}category.value=g.category||"nature";category.addEventListener("change",()=>{const current=this._c.gallery||[];this.update({gallery:current.map((x,j)=>j===i?{...x,category:category.value}:x)});});box.append(category,btn("Bild entfernen",()=>this.update({gallery:this._c.gallery.filter((_,j)=>j!==i)},true)));fields.append(box);
       });
-      fields.append(btn("Galeriebild hinzufügen",()=>this.update({gallery:[...(this._c.gallery||[]),{name:"",url:"",category:"nature"}]},true)),el("p","","Eigene Fotos werden direkt in der Darstellungsansicht hinzugefügt. Galerie-URLs sind Teil der Dashboard-Konfiguration."));
+      fields.append(btn("Galeriebild hinzufügen",()=>this.update({gallery:[...(this._c.gallery||[]),{name:"",url:"",category:"nature"}]},true)),el("p","","Ordnerbilder werden durch MYHS Wallpapers automatisch erkannt. Hier können zusätzliche Galerie-URLs eingetragen werden."));
       root.replaceChildren(s,fields);
     }
   }

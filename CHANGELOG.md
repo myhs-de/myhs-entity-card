@@ -1,5 +1,11 @@
 # Änderungen – MYHS Entity Card
 
+## 1.139.0
+
+- Optionale MYHS Wallpapers-Integration liest `/config/www/wallpapers/{nature,city,abstract,own}` und den bisherigen Ordner `cities` aus; Administratoren können eigene Bilder direkt in `own` hochladen und MYHS-Uploads entfernen.
+- Ein Motiv für `portrait` und `landscape`, einschließlich bestehender Dateinamen mit Leerzeichen; automatischer Wechsel bei Drehung mit Einzelbild-Fallback. Auswahl und Farbmodus bleiben gerätelokal gespeichert.
+- Wallpaper mit unabhängigem System-/Hell-/Dunkel-Farbschema; feste Hintergrundebene statt scrollender Bildfläche, direkte Anwendung der Theme-Variablen auch bei neu eingeblendeten Ansichten.
+
 ## 1.138.0
 
 - Neue MYHS-Darstellungskarte mit visuellem Editor, Systemstandard, gerätelokalem Hell/Dunkel/Wallpaper, Auswahl eigener Fotos, Bildgalerie und Material-/Farbvorlagen.
