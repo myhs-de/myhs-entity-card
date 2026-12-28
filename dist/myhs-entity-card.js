@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.139.0";
+const VERSION = "1.140.0";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -5845,6 +5845,11 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
       const rotate=()=>{const next=!!this.orientation?.matches;if(next!==this.landscape){this.landscape=next;this.apply();this.notify();}};
       if(this.orientation?.addEventListener)this.orientation.addEventListener("change",rotate);else this.orientation?.addListener?.(rotate);
       this.serverImages=[];this.serverState="unknown";this.lastList=0;this.liveLayers=new Map();this.liveVars=new Map();
+      this.reducedMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)");
+      if(typeof MutationObserver==="function")this.layerObserver=new MutationObserver(records=>{
+        if(!this.theme||!records.some(r=>r.type==="attributes"||r.type==="childList"&&[...r.addedNodes,...r.removedNodes].some(n=>this.isViewMutation(n))))return;
+        this.syncLayers();
+      });
       window.addEventListener("location-changed",()=>{window.requestAnimationFrame?.(()=>this.syncLayers());});
       this.media?.addEventListener?.("change",()=>{this.dark=!!this.media.matches;this.apply();this.notify();});
       if(!this.media?.addEventListener)this.media?.addListener?.(()=>{this.dark=!!this.media.matches;this.apply();this.notify();});
@@ -5985,28 +5990,63 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
       if(!url||typeof Image!=="function")return;
       imageAccent(url).then(c=>{if(this.accentKey===key){this.wallAccent=c;this.last=null;this.apply();this.notify();}}).catch(()=>{/* Cross-origin images without CORS safely fall back to theme. */});
     }
+    isViewMutation(node){
+      if(!node||node.nodeType!==1)return false;
+      const pattern=/^(HOME-ASSISTANT|HOME-ASSISTANT-MAIN|PARTIAL-PANEL-RESOLVER|HA-PANEL-[A-Z-]+|HUI-ROOT|HUI-VIEW(?:-CONTAINER|-BACKGROUND)?|HUI-[A-Z-]+-VIEW)$/;
+      return pattern.test(node.tagName)||!!node.querySelector?.("home-assistant,home-assistant-main,partial-panel-resolver,ha-panel-lovelace,hui-root,hui-view,hui-view-container,hui-view-background,hui-sections-view,hui-masonry-view,hui-panel-view,hui-sidebar-view");
+    }
+    clearVeil(rec){
+      const veil=rec.veil;if(!veil)return;
+      rec.veil=null;veil.animation?.cancel();veil.element.remove();
+    }
+    showVeil(node,rec){
+      this.clearVeil(rec);
+      if(this.reducedMotion?.matches||!node.shadowRoot||node.hidden)return;
+      // Preserve the previous 150 ms delay + 150 ms ease-out fade visually,
+      // but put the animation on a viewport-matched background cover ABOVE
+      // the already fully rendered glass. Never fade a backdrop-filter ancestor.
+      const cover=el("div");cover.setAttribute("aria-hidden","true");cover.setAttribute("data-myhs-view-transition","");
+      if(typeof cover.animate!=="function")return;
+      cover.style.cssText="position:fixed;inset:0;z-index:2147483000;pointer-events:none;overflow:hidden;background:var(--lovelace-background,var(--primary-background-color));background-attachment:scroll;opacity:1;";
+      node.shadowRoot.append(cover);
+      const animation=cover.animate([{opacity:1},{opacity:0}],{delay:150,duration:150,easing:"ease-out",fill:"both"});
+      rec.veil={element:cover,animation};const done=()=>{if(rec.veil?.element===cover){rec.veil=null;cover.remove();}};
+      animation.finished.then(done,done);
+    }
     syncLayers(){
       if(!document.querySelectorAll)return;
       this.lastLayerSync=Date.now();
-      const active=new Set(), roots=[document], targets=/^(HTML|HOME-ASSISTANT|HOME-ASSISTANT-MAIN|HA-PANEL-LOVELACE|HUI-ROOT|HUI-VIEW|HUI-[A-Z-]+-VIEW|HUI-VIEW-BACKGROUND)$/;
+      // HA can rewrite inline theme styles during a view change; observe the
+      // relevant hosts and structural roots before the next paint instead of waiting for polling.
+      this.layerObserver?.disconnect();
+      const active=new Set(), observed=new Set([document]), roots=[document], targets=/^(HTML|HOME-ASSISTANT|HOME-ASSISTANT-MAIN|HA-PANEL-LOVELACE|HUI-ROOT|HUI-VIEW|HUI-VIEW-CONTAINER|HUI-[A-Z-]+-VIEW|HUI-VIEW-BACKGROUND)$/;
+      const wallpaper=this.prefs.mode==="wallpaper"&&!!this.theme;
+      const layout=/^HUI-(SECTIONS|MASONRY|PANEL|SIDEBAR)-VIEW$/;
       if(this.theme){
         while(roots.length){
           const root=roots.pop();
           for(const node of root.querySelectorAll("*")){
-            if(targets.test(node.tagName)&&node.style)active.add(node);
+            if(targets.test(node.tagName)&&node.style){active.add(node);observed.add(root);if(node.shadowRoot)observed.add(node.shadowRoot);}
+            if(node.shadowRoot&&/^(PARTIAL-PANEL-RESOLVER|HA-PANEL-[A-Z-]+)$/.test(node.tagName))observed.add(node.shadowRoot);
             if(node.shadowRoot&&!/^(HA-ICON|HA-SVG-ICON|MWC-ICON|SVG|HA-STATE-ICON|HA-ICON-BUTTON|HA-SLIDER|HA-CARD)$/.test(node.tagName))roots.push(node.shadowRoot);
           }
         }
       }
       const restore=(node,key,entry)=>{if(node.style.getPropertyValue(key)===entry.applied && node.style.getPropertyPriority(key)==="important"){if(entry.value)node.style.setProperty(key,entry.value,entry.priority);else node.style.removeProperty(key);}};
       for(const [node,rec] of this.liveLayers){
-        if(!active.has(node)){for(const [key,entry] of rec.props)restore(node,key,entry);rec.hide?.remove();this.liveLayers.delete(node);}
+        if(!active.has(node)){for(const [key,entry] of rec.props)restore(node,key,entry);rec.hide?.remove();this.clearVeil(rec);this.liveLayers.delete(node);}
       }
       for(const node of active){
         let rec=this.liveLayers.get(node);
+        const newLayer=!rec;
         if(!rec){rec={props:new Map()};this.liveLayers.set(node,rec);}
+        const view=layout.test(node.tagName);
         const fixed=!!this.fixedBackground&&node.tagName==="HUI-VIEW-BACKGROUND";
         const vars=new Map(this.liveVars);
+        // Keep normal MYHS navigation animation in other themes. Wallpaper
+        // layouts must never become an opacity/backdrop root; the cover below
+        // reproduces exactly the former timing without altering the real glass.
+        if(wallpaper&&view)vars.set("animation","none");
         if(fixed){
           for(const [key,value] of Object.entries({position:"fixed",inset:"0",width:"auto",height:"auto","background-image":this.fixedImage,"background-color":"var(--primary-background-color)","background-position":"center","background-size":"cover","background-repeat":"no-repeat","background-attachment":"scroll","pointer-events":"none"}))vars.set(key,value);
           if(node.shadowRoot&&!rec.hide){rec.hide=el("style");rec.hide.textContent="img { visibility:hidden!important; } :host::before,:host::after { content:none!important; }";node.shadowRoot.append(rec.hide);}
@@ -6016,10 +6056,16 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
           const current=node.style.getPropertyValue(key),priority=node.style.getPropertyPriority(key);
           let entry=rec.props.get(key);
           if(!entry||current!==entry.applied||priority!=="important")entry={value:current,priority,applied:value};
-          if(!entry||entry.requested!==value||current!==entry.applied||priority!=="important")node.style.setProperty(key,value,"important");
+          if(entry.requested!==value||current!==entry.applied||priority!=="important")node.style.setProperty(key,value,"important");
           entry.requested=value;
           entry.applied=node.style.getPropertyValue(key);rec.props.set(key,entry);
         }
+        if(view&&(this.transitionPending||(wallpaper&&newLayer)))this.showVeil(node,rec);
+      }
+      this.transitionPending=false;
+      if(this.theme&&this.layerObserver){
+        for(const node of active)this.layerObserver.observe(node,{attributes:true,attributeFilter:["style"]});
+        for(const root of observed)this.layerObserver.observe(root,{childList:true,subtree:true});
       }
     }
     apply(){
@@ -6030,16 +6076,17 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
       this.theme=t;this.missing=this.active&&!t;if(t)this.updateWallpaperAccent(t);
       const bg=this.background(), signature=JSON.stringify([this.user,this.active,this.prefs,this.dark,t?.name,bg,this.wallAccent]);
       if(this.last===signature && this.appliedThemes===this.themes){this.syncLayers();return;}
-      this.last=signature;this.appliedThemes=this.themes;
-      if(!this.sheet){this.sheet=el("style");this.sheet.id="myhs-device-appearance";document.head.append(this.sheet);}
-      this.sheet.textContent="";
-      this.snowOverlay?.remove();this.snowOverlay=null;
-      this.liveVars=new Map();this.fixedBackground="";this.fixedImage="";if(!t){this.syncLayers();window.dispatchEvent(new CustomEvent("myhs-appearance-changed"));return;}
-      this.sheet.textContent=":root, home-assistant { }";
+      if(!this.sheet){this.sheet=el("style");this.sheet.id="myhs-device-appearance";this.sheet.textContent=":root, home-assistant { }";document.head.append(this.sheet);}
       const r=this.sheet.sheet?.cssRules[0]?.style;if(!r)return;
-      const put=(key,value)=>{if(value!==null&&value!==undefined&&/^[a-zA-Z0-9_-]+$/.test(key)&&!key.startsWith("card-mod")){r.setProperty("--"+key,String(value),"important");this.liveVars.set("--"+key,String(value));}};
+      this.last=signature;this.appliedThemes=this.themes;
+      const oldVars=this.liveVars;
+      const transitionKey=t?JSON.stringify([this.user,this.prefs.mode,t.isDark,this.prefs.mode==="wallpaper"?this.prefs.wallpaper:null]):null;
+      this.transitionPending=!!(this.transitionKey&&transitionKey&&this.transitionKey!==transitionKey);
+      this.transitionKey=transitionKey;
+      this.liveVars=new Map();this.fixedBackground="";this.fixedImage="";
+      if(!t){for(const key of oldVars.keys())r.removeProperty(key);this.snowOverlay?.remove();this.snowOverlay=null;this.syncLayers();window.dispatchEvent(new CustomEvent("myhs-appearance-changed"));return;}
+      const put=(key,value)=>{if(value!==null&&value!==undefined&&/^[a-zA-Z0-9_-]+$/.test(key)&&!key.startsWith("card-mod"))this.liveVars.set("--"+key,String(value));};
       for(const [key,value] of Object.entries(t.values))if(typeof value==="string"||typeof value==="number")put(key,value);
-      r.setProperty("color-scheme",t.isDark?"dark":"light","important");
       this.liveVars.set("color-scheme",t.isDark?"dark":"light");
       if(this.prefs.mode==="wallpaper"){
         let image=bg||String(t.values["myhs-background-image"]||"");
@@ -6059,9 +6106,13 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
         put("myhs-appearance-header-bg",c);put("myhs-appearance-header-ink",ink(c));put("myhs-appearance-header-search-bg","transparent");
       }
       if(this.prefs.simple){put("myhs-card-glow","0");put("myhs-card-light","0");put("myhs-card-glass",t.isDark?"#202327":"#ffffff");put("myhs-card-flat","var(--myhs-card-glass)");put("ha-card-background","var(--myhs-card-glass)");put("ha-card-box-shadow","none");put("ha-card-backdrop-filter","none");}
-      if(this.prefs.snow&&document.body){
-        this.sheet.sheet.insertRule("@keyframes myhs-snow-fall { to { transform:translateY(120px) } }");
-        this.sheet.sheet.insertRule("@media(prefers-reduced-motion: reduce){#myhs-device-snow{display:none!important}}");
+      // Diff values in the existing rule, never clear the live stylesheet.
+      for(const key of oldVars.keys())if(!this.liveVars.has(key))r.removeProperty(key);
+      for(const [key,value] of this.liveVars)if(oldVars.get(key)!==value)r.setProperty(key,value,"important");
+      if(!this.prefs.snow&&this.snowOverlay){this.snowOverlay.remove();this.snowOverlay=null;}
+      if(this.prefs.snow&&document.body&&!this.snowOverlay){
+        if(!this.snowRules){this.sheet.sheet.insertRule("@keyframes myhs-snow-fall { to { transform:translateY(120px) } }",this.sheet.sheet.cssRules.length);
+          this.sheet.sheet.insertRule("@media(prefers-reduced-motion: reduce){#myhs-device-snow{display:none!important}}",this.sheet.sheet.cssRules.length);this.snowRules=true;}
         const snow=el("div");snow.id="myhs-device-snow";snow.setAttribute("aria-hidden","true");snow.style.cssText="position:fixed;inset:-120px 0 0;pointer-events:none;z-index:5;opacity:.38;background-image:radial-gradient(circle,#fff 1px,transparent 2px),radial-gradient(circle,#fff 1.5px,transparent 2.5px);background-size:70px 120px,113px 120px;background-position:10px 0,45px 60px;animation:myhs-snow-fall 10s linear infinite";document.body.append(snow);this.snowOverlay=snow;
       }
       this.syncLayers();

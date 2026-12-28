@@ -1,5 +1,11 @@
 # Änderungen – MYHS Entity Card
 
+## 1.140.0
+
+- Wallpaper-Seitenwechsel mit der bisherigen 150-ms-Verzögerung und 150-ms-Einblendung: eine zum Hintergrund passende, ausblendende Abdeckung ersetzt die Deckkraftanimation des gesamten Views, damit der Glas-/Backdrop-Filter bereits beim ersten sichtbaren Frame aktiv bleibt. Themewechsel verwenden dieselbe Übergangszeit; reduzierte Bewegung wird berücksichtigt.
+- Theme-Variablen werden in der bestehenden CSS-Regel aktualisiert, ohne sie kurzzeitig zu leeren. Neue Dashboard-Ansichten und Home-Assistants Theme-Wrapper werden bei Änderungen sofort neu synchronisiert (MutationObserver), zusätzlich zur bisherigen Fallback-Prüfung. Das soll Refresh-Zwang und kurzfristig abweichende Kartenfarben beseitigen.
+- Serverintegration MYHS Wallpapers bleibt unverändert (1.0.0).
+
 ## 1.139.0
 
 - Optionale MYHS Wallpapers-Integration liest `/config/www/wallpapers/{nature,city,abstract,own}` und den bisherigen Ordner `cities` aus; Administratoren können eigene Bilder direkt in `own` hochladen und MYHS-Uploads entfernen.
