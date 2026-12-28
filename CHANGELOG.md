@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.128.0
+
+- Audioplayer: Gruppierungsbuttons auf quadratische MYHS-Toolbar-Flächen vereinheitlicht. Audible als erkannte Quelle mit Logo ergänzt. Zwei-Finger-Drehgeste über dem Cover steuert die Lautstärke des ausgewählten Players mit temporärem türkisem Lautstärkering, Prozentwert, gedrosselten HA-Dienstaufrufen und Editor-Option.
+
 ## 1.127.0
 
 - Audioplayer: DAB+ für europäische bzw. gewöhnliche Radiosender, SiriusXM für US-Radio inklusive iHeartRadio. Spotify, Apple Music, AirPlay, TV und Line-in bleiben eigene Quellen. Zentrierte, kompakte Logos (max. 112 × 24 px); quadratisches Cover bündig zur gesamten oberen Bedienleiste.
