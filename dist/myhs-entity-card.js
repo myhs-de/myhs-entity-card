@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.128.0";
+const VERSION = "1.129.0";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -4430,6 +4430,7 @@ if(!window.customCards.some(c=>c.type==="myhs-audio-player-card"))window.customC
 
 /* Native MYHS toolbar: the hit area and icon share the same actual button box. */
 class MyhsPopupToolbar extends HTMLElement {
+  static editorDefaults={light_color_picker:true};
   static getStubConfig(){return {chips:[{icon:"mdi:power",tap_action:{action:"none"}}]};}
   static getConfigElement(){return adaptiveEditor(this);}
   static getConfigForm(){
@@ -4437,11 +4438,14 @@ class MyhsPopupToolbar extends HTMLElement {
     return {schema:[
       {name:"toolbar_layout",selector:{select:{options:[{value:"equal",label:"Gleich breit / automatisch"},{value:"joined",label:"Zusammengefasst"},{value:"single",label:"Einzelne Leiste"},{value:"state",label:"Mit Zustandsanzeige"},{value:"central",label:"Zentral"}]}}},
       {name:"chips",selector:{object:{multiple:true,label_field:"icon",description_field:"entity",fields:{...chip,type:{label:"Typ",selector:{select:{options:["template","conditional"]}}},conditions:{label:"Bedingungen (nur bedingte Taste)",selector:{object:{}}},chip:{label:"Innere bedingte Taste",selector:{object:{fields:chip}}}}}}},
+      {name:"light_color_picker",selector:{boolean:{}}},
+      {name:"light_color_entity",selector:{entity:{domain:"light"}}},
+      {name:"light_scene_icon",selector:{icon:{}}},
       {name:"toolbar_style",selector:{text:{multiline:true}}}
-    ],computeLabel:f=>({toolbar_layout:"Tastenlayout",chips:"Bedientasten",toolbar_style:"Erweiterte CSS / Template-Stile"})[f.name]||f.name};
+    ],computeLabel:f=>({toolbar_layout:"Tastenlayout",chips:"Bedientasten",light_color_picker:"Farbauswahl im Licht-Popup (automatisch)",light_color_entity:"Licht für die Farbauswahl (optional; letzte Taste)",light_scene_icon:"Symbol zurück zu Stimmungen (optional)",toolbar_style:"Erweiterte CSS / Template-Stile"})[f.name]||f.name};
   }
   constructor() {
-    super();this.attachShadow({mode:"open"});this._subscriptions=new Map();this._values=new Map();
+    super();this.attachShadow({mode:"open"});this._subscriptions=new Map();this._values=new Map();this._colourHidden=[];
     this.shadowRoot.innerHTML=`<style>
       :host{display:block;width:100%;min-width:0;font-family:"MYHS Loxone Reference",var(--primary-font-family,system-ui,sans-serif);color:var(--primary-text-color);--myhs-menu-bar:var(--myhs-popup-toolbar-height,54px);}
       ha-card{display:block;padding:0;min-width:0;border:0;box-shadow:none;background:transparent;overflow:visible}
@@ -4466,20 +4470,132 @@ class MyhsPopupToolbar extends HTMLElement {
       :host([toolbar-layout="joined"]) .chip-container>:nth-child(4){background:transparent}
       :host([toolbar-layout="joined"]) .chip-container>:nth-child(2),:host([toolbar-layout="joined"]) .chip-container>:nth-child(4){flex:0 1 60px!important}
       :host([toolbar-layout="single"]) .chip-container>button,:host([toolbar-layout="state"]) .chip-container>:nth-child(2){background:transparent}
-    </style><ha-card><div class="chip-container" id="buttons"></div></ha-card>`;
-    this._container=this.shadowRoot.getElementById("buttons");this._themeStyle=this.shadowRoot.getElementById("theme-style");
+      /* The existing rainbow pseudo-element stays in the same toolbar slot. */
+      .chip-container>button[data-myhs-colour-button]:after{content:"";position:absolute;inset:auto;top:50%;left:50%;transform:translate(-50%,-50%);width:var(--myhs-popup-toolbar-color-size,24px);height:var(--myhs-popup-toolbar-color-size,24px);border-radius:50%;background:radial-gradient(circle,#fff 0%,transparent 65%),conic-gradient(#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);pointer-events:none}
+      .chip-container>button[data-myhs-colour-button][aria-expanded="true"]:after{content:none!important;display:none!important}
+      .chip-container>button[data-myhs-colour-button]>ha-icon:not(.myhs-scene-symbol),.chip-container>button[data-myhs-colour-button]>.myhs-scene-symbol[hidden]{display:none!important}
+      .light-colour-panel{display:flex;flex-direction:column;gap:12px;margin:12px 0 0;padding:14px;background:var(--myhs-card-flat,var(--ha-card-background,var(--card-background-color,#202020)));border:0;border-radius:var(--myhs-menu-bar-radius,12px);box-sizing:border-box;min-width:0}
+      .light-colour-panel[hidden],.light-colour-panel [hidden]{display:none!important}
+      .colour-meta{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600;min-height:32px}.colour-swatch{flex:0 0 28px;width:28px;height:28px;border-radius:8px;border:2px solid rgba(128,128,128,.5);box-sizing:border-box}.colour-value{margin-left:auto;color:var(--secondary-text-color);font-variant-numeric:tabular-nums;font-size:13px;font-weight:500}
+      .colour-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+      .colour-mode{appearance:none;min-height:42px;background:color-mix(in srgb,var(--primary-text-color) 7%,transparent);border:0;border-radius:10px;color:var(--primary-text-color);font:inherit;font-weight:600;cursor:pointer}
+      .colour-mode[aria-pressed="true"]{background:color-mix(in srgb,var(--primary-text-color) 18%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--primary-text-color) 28%,transparent)}
+      .colour-plane{position:relative;min-height:110px;height:clamp(128px,38vw,204px);border-radius:10px;overflow:hidden;background:linear-gradient(to bottom,#fff,transparent),linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);touch-action:none;cursor:crosshair;outline:none}
+      .colour-plane:focus-visible,.colour-mode:focus-visible{outline:2px solid var(--primary-color);outline-offset:3px}
+      .colour-handle{position:absolute;left:clamp(10px,var(--hue,50%),calc(100% - 10px));top:clamp(10px,var(--sat,100%),calc(100% - 10px));width:20px;height:20px;border:2px solid white;box-sizing:border-box;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 1px #0005,0 1px 5px #0004;pointer-events:none}
+      .white-plane{position:relative;min-height:80px;height:clamp(85px,24vw,128px);border-radius:10px;background:linear-gradient(to right,#ff9e43,#fff1d2 48%,#c2e0ff);display:flex;align-items:center;padding:0 12px}
+      .white-plane input{width:100%;accent-color:white;cursor:pointer;margin:0}
+      .colour-error{font-size:13px;color:var(--error-color,#e35b64)}
+    </style><ha-card><div class="chip-container" id="buttons"></div><div class="light-colour-panel" id="light-colour-panel" hidden></div></ha-card>`;
+    this._container=this.shadowRoot.getElementById("buttons");this._themeStyle=this.shadowRoot.getElementById("theme-style");this._colourPanel=this.shadowRoot.getElementById("light-colour-panel");
   }
   static getStubConfig(){return {chips:[{type:"template",icon:"mdi:power",tap_action:{action:"none"}}]};}
   getGridOptions(){return {columns:12,rows:"auto",min_columns:1};} getCardSize(){return 1;}
   setConfig(config){
     if(!Array.isArray(config.chips)||!config.chips.length)throw Error("MYHS Toolbar: chips muss eine Liste sein");
-    this._reset();this._c=config;this.setAttribute("toolbar-layout",config.toolbar_layout||"equal");this._syncCentralLayout();
+    this._resetColour();this._unbindColourPopup();this._reset();this._c=config;this.setAttribute("toolbar-layout",config.toolbar_layout||"equal");this._syncCentralLayout();
     this._themeStyle.textContent=this._staticCSS(config.toolbar_style||"");
     this._buttons=config.chips.map((source,index)=>this._build(source,index));
-    this._container.replaceChildren(...this._buttons.map(x=>x.button));this._update();this._ensureSubscriptions();
+    this._container.replaceChildren(...this._buttons.map(x=>x.button));this._update();this._syncColourPopup();this._ensureSubscriptions();
   }
-  set hass(h){if(this._h?.connection&&this._h.connection!==h?.connection)this._reset();this._h=h;this._syncCentralLayout();this._update();this._ensureSubscriptions();}
-  connectedCallback(){this._syncCentralLayout();this._ensureSubscriptions();} disconnectedCallback(){this._reset();}
+  set hass(h){if(this._h?.connection&&this._h.connection!==h?.connection)this._reset();this._h=h;this._syncCentralLayout();this._update();this._syncColourPopup();this._ensureSubscriptions();}
+  connectedCallback(){this._syncCentralLayout();this._syncColourPopup();this._ensureSubscriptions();} disconnectedCallback(){this._resetColour();this._unbindColourPopup();this._reset();}
+  _ownPopup(){for(let n=this;n;n=n.parentNode||n.host)if(n.localName==="myhs-popup-flaeche")return n;return null;}
+  _colourCandidate(){
+    if(!this._c||this._c.light_color_picker===false||!this._ownPopup())return null;
+    const explicit=this._c.light_color_entity,entry=this._buttons?.at(-1);
+    if(!entry)return null;
+    // Existing MYHS dashboards paint the last, more-info chip with a rainbow CSS gradient.
+    if(!explicit&&(!(this._c.toolbar_style||"").includes("conic-gradient")||entry.chip.tap_action?.action!=="more-info"||domainOf(entry.chip.entity||"")!=="light"))return null;
+    const id=explicit||entry.chip.entity;
+    return domainOf(id||"")==="light"?{entry,id}:null;
+  }
+  _colourCapabilities(id){
+    const st=this._h?.states?.[id],a=st?.attributes||{},m=Array.isArray(a.supported_color_modes)?a.supported_color_modes:[];
+    return {ready:!!st&&!["unknown","unavailable"].includes(st.state),colour:m.some(v=>["hs","rgb","rgbw","rgbww","xy"].includes(v))||(!m.length&&!!(a.hs_color||a.rgb_color||a.xy_color)),white:m.includes("color_temp")||(!m.length&&(a.color_temp_kelvin!=null||a.min_color_temp_kelvin!=null||a.color_temp!=null))};
+  }
+  _syncColourPopup(){
+    const popup=this._ownPopup();if(popup!==this._colourPopup){this._resetColour();this._unbindColourPopup();this._colourPopup=popup;
+      if(popup&&typeof MutationObserver==="function"){this._colourObserver=new MutationObserver(records=>{if(popup.hidden||popup.style?.pointerEvents==="none"||records.some(r=>r.attributeName==="hidden"&&r.oldValue!==null||r.attributeName==="style"&&/pointer-events:\s*none/i.test(r.oldValue||"")))this._resetColour();});this._colourObserver.observe(popup,{attributes:true,attributeFilter:["hidden","style"],attributeOldValue:true});}
+    }
+    const candidate=this._colourCandidate(),cap=candidate?this._colourCapabilities(candidate.id):null;
+    const enabled=!!(candidate&&cap.ready&&(cap.colour||cap.white));
+    if(this._colourEntry&&(!enabled||this._colourEntry!==candidate.entry)){this._resetColour();this._clearColourEntry();}
+    if(!enabled)return;
+    const {entry,id}=candidate;
+    if(this._colourEntry!==entry){this._colourEntry=entry;this._colourId=id;const icon=document.createElement("ha-icon");icon.className="myhs-scene-symbol";icon.setAttribute("icon",preferredMyhsIcon(this._c.light_scene_icon||"mdi:circle-multiple-outline"));icon.hidden=true;entry.button.append(icon);entry.sceneSymbol=icon;entry.button.setAttribute("data-myhs-colour-button","");this._syncColourButton();}
+    if(this._colourOpen&&!this._colourDragging&&!this._colourPending){const state=this._h?.states?.[this._colourId];if(state!==this._colourLastState){this._readColourState();this._paintColour();}}
+  }
+  _clearColourEntry(){const entry=this._colourEntry;if(!entry)return;entry.button.removeAttribute("data-myhs-colour-button");entry.button.removeAttribute("aria-expanded");entry.button.setAttribute("aria-label",entry.chip.entity||entry.chip.icon||"Bedienung");entry.button.title=entry.chip.entity||entry.chip.icon||"Bedienung";entry.sceneSymbol?.remove();entry.sceneSymbol=null;this._colourEntry=null;}
+  _unbindColourPopup(){this._colourObserver?.disconnect();this._colourObserver=null;this._colourPopup=null;this._clearColourEntry();}
+  _syncColourButton(){const entry=this._colourEntry;if(!entry)return;entry.button.setAttribute("aria-expanded",String(!!this._colourOpen));entry.button.setAttribute("aria-label",this._colourOpen?"Stimmungen anzeigen":"Lichtfarbe einstellen");entry.button.title=this._colourOpen?"Stimmungen anzeigen":"Lichtfarbe einstellen";if(entry.sceneSymbol)entry.sceneSymbol.hidden=!this._colourOpen;}
+  _sceneWrappers(){
+    // MYHS popup creates one .card wrapper per hui-card, each carrying its own config.
+    // Traverse only our own siblings; never hide a different popup or unrelated section.
+    let wrapper=null;
+    for(let n=this;n&&n!==this._colourPopup;n=n.parentNode||n.host)if(n.classList?.contains("card")&&n.parentNode?.classList?.contains("bubble-cards-container")){wrapper=n;break;}
+    if(!wrapper)return [];
+    const siblings=Array.from(wrapper.parentNode.children),index=siblings.indexOf(wrapper);
+    const config=w=>w.querySelector?.("hui-card")?.config||w.querySelector?.("hui-card")?._config||{};
+    const heading=c=>["heading","custom:myhs-heading-card"].includes(c.type);
+    const sceneType=c=>["custom:myhs-custom-control-card","custom:myhs-light-control-card","custom:myhs-scene-card","custom:kachel-stimmungen","custom:myhs-stimmungen-card","custom:control-tiles-licht"].includes(c.type);
+    // Only the first known mood section after this toolbar can be replaced.
+    let i=index+1;const next=config(siblings[i]||{});let header=null;
+    if(heading(next)){if(!/^(stimmungen|szenen|moods|scenes|modus|mode|modes)$/i.test(String(next.heading||next.title||"").trim()))return [];header=siblings[i++];}
+    const found=[];while(i<siblings.length&&sceneType(config(siblings[i])))found.push(siblings[i++]);
+    return found.length?(header?[header,...found]:found):[];
+  }
+  _hideSceneWrappers(){for(const w of this._sceneWrappers()){const value=w.style.getPropertyValue("display"),priority=w.style.getPropertyPriority("display");this._colourHidden.push({w,value,priority});w.style.setProperty("display","none","important");}}
+  _restoreSceneWrappers(){for(const {w,value,priority} of this._colourHidden||[]){if(value)w.style.setProperty("display",value,priority);else w.style.removeProperty("display");}this._colourHidden=[];}
+  _resetColour(){this._colourOpen=false;this._colourDragging=false;this._colourPending=false;this._colourGeneration=(this._colourGeneration||0)+1;this._hue=undefined;this._sat=undefined;this._colourUI=null;clearTimeout(this._colourTimer);this._colourTimer=null;this._colourPointer=null;this._restoreSceneWrappers();if(this._colourPanel){this._colourPanel.hidden=true;this._colourPanel.replaceChildren();}this._syncColourButton();}
+  _toggleColour(entry){
+    if(entry!==this._colourEntry)return false;
+    const caps=this._colourCapabilities(this._colourId);if(!caps.ready||(!caps.colour&&!caps.white))return false;
+    if(this._colourOpen){this._resetColour();return true;}
+    this._colourOpen=true;this._colourCaps=caps;this._colourMode=caps.white&&(!caps.colour||this._h.states[this._colourId]?.attributes?.color_mode==="color_temp")?"white":"colour";this._readColourState();this._hideSceneWrappers();this._buildColourPanel();this._syncColourButton();return true;
+  }
+  _readColourState(){
+    const state=this._colourLastState=this._h?.states?.[this._colourId],a=state?.attributes||{},hs=a.hs_color;
+    if(Array.isArray(hs)&&hs.length>=2){this._hue=Math.max(0,Math.min(360,Number(hs[0])||0));this._sat=Math.max(0,Math.min(100,Number(hs[1])||0));}
+    else if(Array.isArray(a.rgb_color)){const [r,g,b]=a.rgb_color.map(v=>Number(v)/255),max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;this._sat=max?d/max*100:0;this._hue=d?(((max===r?(g-b)/d:max===g?(b-r)/d+2:(r-g)/d+4)*60+360)%360):0;}
+    else if(this._hue===undefined){this._hue=0;this._sat=0;}
+    const min=Number(a.min_color_temp_kelvin)||(a.max_mireds?Math.round(1e6/a.max_mireds):2000),max=Number(a.max_color_temp_kelvin)||(a.min_mireds?Math.round(1e6/a.min_mireds):6500);
+    this._kelvinMin=Math.max(1000,Math.min(min,max));this._kelvinMax=Math.max(this._kelvinMin,Math.max(min,max));
+    this._kelvin=Math.round(Math.max(this._kelvinMin,Math.min(this._kelvinMax,Number(a.color_temp_kelvin)||(a.color_temp?1e6/a.color_temp:(this._kelvinMin+this._kelvinMax)/2))));
+  }
+  _makeColour(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
+  _buildColourPanel(){
+    const panel=this._colourPanel;panel.hidden=false;panel.replaceChildren();
+    const meta=this._makeColour("div","colour-meta"),swatch=this._makeColour("span","colour-swatch"),label=this._makeColour("span","","Lichtfarbe"),value=this._makeColour("span","colour-value");meta.append(swatch,label,value);panel.append(meta);
+    const tabs=this._makeColour("div","colour-modes"),white=this._makeColour("button","colour-mode","Weiß"),colour=this._makeColour("button","colour-mode","Farben");white.type=colour.type="button";white.onclick=()=>this._setColourMode("white");colour.onclick=()=>this._setColourMode("colour");tabs.append(white,colour);tabs.hidden=!(this._colourCaps.colour&&this._colourCaps.white);panel.append(tabs);
+    const plane=this._makeColour("div","colour-plane"),handle=this._makeColour("span","colour-handle");plane.tabIndex=0;plane.setAttribute("role","slider");plane.setAttribute("aria-label","Farbton und Sättigung (Pfeile links/rechts: Farbton, hoch/runter: Sättigung)");plane.setAttribute("aria-valuemin","0");plane.setAttribute("aria-valuemax","360");plane.append(handle);panel.append(plane);
+    const whitePlane=this._makeColour("div","white-plane"),range=this._makeColour("input");range.type="range";range.min=this._kelvinMin;range.max=this._kelvinMax;range.step="1";range.setAttribute("aria-label","Farbtemperatur in Kelvin");whitePlane.append(range);panel.append(whitePlane);
+    const error=this._makeColour("div","colour-error");error.hidden=true;error.setAttribute("role","status");panel.append(error);
+    this._colourUI={swatch,value,white,colour,plane,range,whitePlane,error};
+    const pick=e=>{const r=plane.getBoundingClientRect();if(!r.width||!r.height)return;this._hue=Math.max(0,Math.min(360,(e.clientX-r.left)/r.width*360));this._sat=Math.max(0,Math.min(100,(e.clientY-r.top)/r.height*100));this._paintColour();};
+    plane.addEventListener("pointerdown",e=>{if(e.button!==undefined&&e.button!==0)return;e.preventDefault();this._colourDragging=true;this._colourPointer=e.pointerId;plane.setPointerCapture?.(e.pointerId);pick(e);});
+    plane.addEventListener("pointermove",e=>{if(this._colourDragging&&e.pointerId===this._colourPointer)pick(e);});
+    plane.addEventListener("pointerup",e=>{if(this._colourDragging&&e.pointerId===this._colourPointer){pick(e);this._colourDragging=false;this._colourPointer=null;this._applyColour();}});
+    plane.addEventListener("pointercancel",()=>{this._colourDragging=false;this._colourPointer=null;this._readColourState();this._paintColour();});
+    plane.addEventListener("keydown",e=>{if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key))return;e.preventDefault();if(e.key==="ArrowLeft")this._hue=Math.max(0,this._hue-5);if(e.key==="ArrowRight")this._hue=Math.min(360,this._hue+5);if(e.key==="ArrowUp")this._sat=Math.max(0,this._sat-5);if(e.key==="ArrowDown")this._sat=Math.min(100,this._sat+5);this._paintColour();this._colourPending=true;clearTimeout(this._colourTimer);this._colourTimer=setTimeout(()=>this._applyColour(),120);});
+    range.addEventListener("pointerdown",()=>{this._colourDragging=true;});range.addEventListener("pointercancel",()=>{this._colourDragging=false;this._readColourState();this._paintColour();});
+    range.addEventListener("input",()=>{this._kelvin=Number(range.value);this._paintColour();});range.addEventListener("change",()=>{this._colourDragging=false;this._kelvin=Number(range.value);this._applyColour();});
+    this._paintColour();
+  }
+  _setColourMode(mode){if(mode==="white"&&!this._colourCaps.white||mode==="colour"&&!this._colourCaps.colour)return;clearTimeout(this._colourTimer);this._colourPending=false;this._colourMode=mode;this._paintColour();}
+  _colourHex(){const h=((this._hue%360)+360)%360/60,s=this._sat/100,c=s,x=c*(1-Math.abs(h%2-1)),m=1-c;const rgb=h<1?[c,x,0]:h<2?[x,c,0]:h<3?[0,c,x]:h<4?[0,x,c]:h<5?[x,0,c]:[c,0,x];return "#"+rgb.map(v=>Math.round((v+m)*255).toString(16).padStart(2,"0")).join("").toUpperCase();}
+  _paintColour(){const u=this._colourUI;if(!this._colourOpen||!u)return;const white=this._colourMode==="white",hex=this._colourHex();u.plane.hidden=white;u.whitePlane.hidden=!white;u.white.setAttribute("aria-pressed",String(white));u.colour.setAttribute("aria-pressed",String(!white));u.plane.style.setProperty("--hue",this._hue/360*100+"%");u.plane.style.setProperty("--sat",this._sat+"%");u.plane.setAttribute("aria-valuenow",String(Math.round(this._hue)));u.plane.setAttribute("aria-valuetext",Math.round(this._hue)+"° · "+Math.round(this._sat)+"% Sättigung");u.range.value=String(this._kelvin);u.value.textContent=white?this._kelvin+" K":hex;u.swatch.style.background=white?"color-mix(in srgb,#ffab54 "+(100*(1-(this._kelvin-this._kelvinMin)/Math.max(1,this._kelvinMax-this._kelvinMin)))+"%,#d1e5ff)":hex;}
+  async _applyColour(){
+    if(!this._colourOpen||!this._colourId)return;clearTimeout(this._colourTimer);this._colourTimer=null;const generation=this._colourGeneration,id=this._colourId,mode=this._colourMode,cap=this._colourCapabilities(id);
+    if(!cap.ready||mode==="white"&&!cap.white||mode==="colour"&&!cap.colour){this._colourPending=false;return;}
+    const data=mode==="white"?{color_temp_kelvin:Math.round(this._kelvin)}:{hs_color:[Math.round(this._hue%360*10)/10,Math.round(this._sat*10)/10]};
+    // Serialize writes so fast successive taps cannot make an earlier choice win.
+    this._colourPending=true;const serial=this._colourWrite?.catch(()=>{} )||Promise.resolve(),token=(this._colourApplyToken||0)+1;this._colourApplyToken=token;
+    const write=serial.then(()=>{if(generation!==this._colourGeneration||token!==this._colourApplyToken)return;return this._h.callService("light","turn_on",data,{entity_id:id});});this._colourWrite=write;
+    try{await write;if(generation===this._colourGeneration&&token===this._colourApplyToken&&this._colourUI)this._colourUI.error.hidden=true;}
+    catch(e){if(generation===this._colourGeneration&&this._colourUI){this._colourUI.error.hidden=false;this._colourUI.error.textContent="Farbe konnte nicht gesetzt werden.";}}
+    finally{if(this._colourWrite===write)this._colourWrite=null;if(generation===this._colourGeneration&&token===this._colourApplyToken){this._colourPending=false;}}
+  }
   _syncCentralLayout(){this.setAttribute("central-layout",String(this._c?.toolbar_layout==="central" || (inCentralPopup(this)&&(!this._c?.toolbar_layout||this._c.toolbar_layout==="equal"))));}
   _staticCSS(css){
     // Retain unconditional CSS while HA renders conditionally selected colors on the server.
@@ -4519,9 +4635,9 @@ class MyhsPopupToolbar extends HTMLElement {
     button.addEventListener("pointermove",e=>{if(timer&&Math.hypot(e.clientX-x,e.clientY-y)>10)stop();});
     for(const ev of ["pointerup","pointercancel","pointerleave"])button.addEventListener(ev,stop);
     button.addEventListener("contextmenu",e=>{if(canHold())e.preventDefault();});
-    button.addEventListener("click",e=>{e.stopPropagation();if(held){held=false;return;}run("tap");});
+    button.addEventListener("click",e=>{e.stopPropagation();if(held){held=false;return;}if(this._toggleColour(entry))return;run("tap");});
     button.disabled=![chip.tap_action,chip.hold_action,chip.double_tap_action].some(a=>a?.action&&a.action!=="none");
-    return {source,chip,button,text};
+    const entry={source,chip,button,text};return entry;
   }
   _update(){if(!this._buttons)return;for(const {source,button} of this._buttons)button.hidden=!this._eligible(source);}
 }

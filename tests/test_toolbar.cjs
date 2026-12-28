@@ -1,8 +1,8 @@
 const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict"),path=require("node:path");
-class E {constructor(tag="host"){this.tagName=tag.toUpperCase();this.children=[];this.className="";this.attributes={};this.events=[];this.isConnected=true;}
-  append(...x){this.children.push(...x)} replaceChildren(...x){this.children=x} setAttribute(k,v){this.attributes[k]=v} addEventListener(k,v){this["on"+k]=v} dispatchEvent(e){this.events.push(e)} getElementById(id){this.nodes??={};return this.nodes[id]??=new E("div");}}
+class E {constructor(tag="host"){this.tagName=tag.toUpperCase();this.children=[];this.className="";this.attributes={};this.events=[];this.isConnected=true;this.localName=tag;this.classList={contains:k=>this.className.split(/\s+/).includes(k)};this.style={values:{},priorities:{},getPropertyValue(k){return this.values[k]||""},getPropertyPriority(k){return this.priorities[k]||""},setProperty(k,v,p=""){this.values[k]=v;this.priorities[k]=p},removeProperty(k){delete this.values[k];delete this.priorities[k]}};}
+  append(...x){this.children.push(...x);x.forEach(e=>e.parentNode=this)} replaceChildren(...x){this.children=x;x.forEach(e=>e.parentNode=this)} setAttribute(k,v){this.attributes[k]=v} removeAttribute(k){delete this.attributes[k]} remove(){if(this.parentNode?.children)this.parentNode.children=this.parentNode.children.filter(c=>c!==this)} querySelector(k){return this.children.find(c=>c.localName===k)||null} addEventListener(k,v){this["on"+k]=v} dispatchEvent(e){this.events.push(e)} getElementById(id){this.nodes??={};return this.nodes[id]??=new E("div");}}
 class H extends E {attachShadow(){this.shadowRoot=new E("shadow");return this.shadowRoot}}
-const def=new Map(),sandbox={HTMLElement:H,CustomEvent:class{constructor(type,opts){this.type=type;Object.assign(this,opts)}},document:{createElement:t=>new E(t)},window:{addEventListener(){}},customElements:{get:k=>def.get(k),define:(k,v)=>def.set(k,v)},console:{info(){},warn(){}},setTimeout,clearTimeout,setInterval,clearInterval};
+const def=new Map(),sandbox={MutationObserver:class{constructor(fn){this.fn=fn}observe(){}disconnect(){}},HTMLElement:H,CustomEvent:class{constructor(type,opts){this.type=type;Object.assign(this,opts)}},document:{createElement:t=>new E(t)},window:{addEventListener(){}},customElements:{get:k=>def.get(k),define:(k,v)=>def.set(k,v)},console:{info(){},warn(){}},setTimeout,clearTimeout,setInterval,clearInterval};
 vm.createContext(sandbox);const code=fs.readFileSync(path.join(__dirname,"../dist/myhs-entity-card.js"),"utf8");vm.runInContext(code,sandbox);
 const C=def.get("myhs-popup-toolbar-card"),card=new C(),calls=[],stops=[];
 const power={type:"template",icon:"mdi:power",tap_action:{action:"perform-action",perform_action:"light.toggle",target:{entity_id:"light.a"}},hold_action:{action:"more-info"}};
@@ -29,6 +29,33 @@ const h={states:{"light.a":{state:"off"},"light.b":{state:"off"}},connection:{su
  inherited.setConfig({toolbar_layout:"equal",chips:[power]});assert.equal(inherited.attributes["central-layout"],"true");
  inherited.setConfig({toolbar_layout:"joined",chips:[power]});assert.equal(inherited.attributes["central-layout"],"false");
 
+ // Test the legacy rainbow toolbar in the actual MYHS popup's .card/hui-card sibling structure.
+ const popup=new E("myhs-popup-flaeche"),grid=new E("div");grid.className="bubble-cards-container";popup.append(grid);
+ const wrap=(config,child)=>{const w=new E("div"),k=new E("hui-card");w.className="card";k.config=config;if(child)k.append(child);w.append(k);grid.append(w);return w;};
+ const light=new C(),lightId="light.kueche",rainbow={type:"template",entity:lightId,tap_action:{action:"more-info"}},serviceCalls=[];
+ const config={chips:[power,rainbow],toolbar_layout:"joined",toolbar_style:".chip-container>:nth-child(2)::after{background:conic-gradient(red,blue,red)}"};
+ wrap({type:"custom:myhs-popup-toolbar-card"},light);
+ const sh=wrap({type:"custom:myhs-heading-card",heading:"STIMMUNGEN"}),sc=wrap({type:"custom:myhs-custom-control-card"}),ah=wrap({type:"custom:myhs-heading-card",heading:"AUTOMATIK"}),auto=wrap({type:"custom:myhs-toggle-card"});
+ sc.style.setProperty("display","grid");
+ const colourHass={states:{[lightId]:{state:"on",attributes:{supported_color_modes:["hs","color_temp"],color_mode:"hs",hs_color:[180,60],min_color_temp_kelvin:2200,max_color_temp_kelvin:6500,color_temp_kelvin:3000}}},callService:async(...a)=>serviceCalls.push(a)};
+ light.setConfig(config);light.hass=colourHass;
+ const cb=light._buttons.at(-1).button;assert.equal(cb.attributes["aria-expanded"],"false");assert.equal(light._colourPanel.hidden,true);
+ cb.onclick({stopPropagation(){}});assert.equal(cb.attributes["aria-expanded"],"true");assert.equal(light._colourPanel.hidden,false);assert.equal(sh.style.getPropertyValue("display"),"none");assert.equal(sc.style.getPropertyValue("display"),"none");assert.equal(ah.style.getPropertyValue("display"),"");assert.equal(auto.style.getPropertyValue("display"),"");
+ assert.equal(light._colourMode,"colour");assert.equal(light._hue,180);assert.equal(light._sat,60);
+ // A press on the colour rectangle at 50% hue, 100% saturation selects cyan.
+ light._colourUI.plane.getBoundingClientRect=()=>({left:0,top:0,width:300,height:100});
+ light._colourUI.plane.onpointerdown({button:0,pointerId:1,clientX:150,clientY:100,preventDefault(){}});
+ light._colourUI.plane.onpointerup({pointerId:1,clientX:150,clientY:100});
+ await new Promise(r=>setTimeout(r,0));
+ assert.equal(light._colourHex(),"#00FFFF");assert.equal(serviceCalls.at(-1)[0],"light");assert.equal(serviceCalls.at(-1)[1],"turn_on");
+ assert.deepEqual(Array.from(serviceCalls.at(-1)[2].hs_color),[180,100]);assert.equal(serviceCalls.at(-1)[3].entity_id,lightId);
+ light._setColourMode("white");light._colourUI.range.value="4000";light._colourUI.range.onchange();await new Promise(r=>setTimeout(r,0));assert.equal(serviceCalls.at(-1)[2].color_temp_kelvin,4000);
+ cb.onclick({stopPropagation(){}});assert.equal(cb.attributes["aria-expanded"],"false");assert.equal(sc.style.getPropertyValue("display"),"grid");assert.equal(sh.style.getPropertyValue("display"),"");
+ cb.onclick({stopPropagation(){}});assert.equal(light._colourOpen,true);popup.hidden=true;light._colourObserver.fn([{attributeName:"hidden",oldValue:null}]);assert.equal(light._colourOpen,false);assert.equal(sc.style.getPropertyValue("display"),"grid");popup.hidden=false;light._colourObserver.fn([{attributeName:"hidden",oldValue:""}]);assert.equal(cb.attributes["aria-expanded"],"false");
+ cb.onclick({stopPropagation(){}});popup.style.pointerEvents="none";light._colourObserver.fn([{attributeName:"style",oldValue:""}]);assert.equal(light._colourOpen,false);popup.style.pointerEvents="";
+ light.hass={...colourHass,states:{[lightId]:{state:"on",attributes:{supported_color_modes:["brightness"]}}}};assert.equal(cb.attributes["data-myhs-colour-button"],undefined);cb.onclick({stopPropagation(){}});assert.equal(light.events.at(-1).detail.config.tap_action.action,"more-info");
+ assert(C.getConfigForm().schema.some(f=>f.name==="light_color_picker"));assert(C.getConfigForm().schema.some(f=>f.name==="light_color_entity"));
+ light.disconnectedCallback();console.log("PASS: light spectrum/white temperature, scoped scene replacement, automation preserved, popup reset including reused popup, unsupported-light fallback, editor fields.");
  assert(code.includes("place-content:center!important;place-items:center!important"));assert(code.includes("--k-name-d:var(--myhs-card-title-size,18px)!important;--k-btn-d:var(--myhs-card-control-size,44px)!important;--k-klein:var(--myhs-card-secondary-size,14px)!important"));
  console.log("PASS: native button geometry rules, original action payloads, hold action, nested state conditions, live template results and unsubscribe.");
 })().catch(e=>{console.error(e);process.exit(1)});

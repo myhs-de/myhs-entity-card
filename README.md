@@ -193,6 +193,12 @@ Alle Optionen sind im visuellen Editor einstellbar. Alte start_view-Angaben werd
 Bei Navigationszeilen im Referenzdesign: `reference_variant: overview` für einfache Raum-/Gewerke-Links und `reference_variant: detail_link` für zentrale Popup-Detailzeilen mit Navigation.
 
 
+### Farbwechsel im Licht-Popup (ab 1.129.0)
+
+Bestehende MYHS-Licht-Popups mit dem Farbkreis rechts in der Toolbar werden automatisch erkannt. Tippen öffnet eine rechteckige Farbton-/Sättigungsfläche **anstelle der Stimmungen**; die rechte Taste zeigt dann das Szenensymbol. Erneutes Tippen stellt die Stimmungen wieder her. Beim Schließen (auch bei zwischengespeicherten MYHS-Popups) wird die Auswahl zurückgesetzt. Andere Bereiche wie Automatik, Einzellichtkreise und Aktivitätsprotokoll bleiben sichtbar. Ein Licht ohne Szenen erhält die Farbauswahl direkt unter der Toolbar. Die Helligkeits- und Ein/Aus-Tasten bleiben unverändert.
+
+Der Farbwert wird beim Loslassen an `light.turn_on` übergeben. Warm-/Kaltweiß wird nur bei gemeldeter Farbtemperatur-Unterstützung angeboten und verwendet die Kelvin-Grenzen des Lichts. Ohne Farb- oder Farbtemperatur-Unterstützung bleibt die bisherige More-info-Aktion erhalten. Die Farbauswahl ist im visuellen Toolbar-Editor deaktivierbar (`light_color_picker: false`). Optional kann `light_color_entity` ein Licht ausdrücklich als Ziel der letzten Toolbar-Taste bestimmen und `light_scene_icon` das Symbol für die Rückkehr zu Stimmungen überschreiben.
+
 ### MYHS Popup Toolbar (ab 1.101.0)
 
 Die Karte verwendet native Buttons anstelle verschachtelter Mushroom-Chips. Dadurch sitzt jede Grafik mittig in ihrer eigenen Bedienfläche. Bestehende `chips` mit `type: template` oder `type: conditional`, `icon`, `content`, `tap_action` und `hold_action` können übernommen werden. `toolbar_style` nimmt optionale CSS-Regeln auf, auch mit HA-Jinja-Templates; für verbundene Leisten stehen `toolbar_layout: joined`, `single` und `state` zur Verfügung. Beim Audioplayer scrollt nur der Mittelteil – Kopf- und Fußleiste belegen feste Bereiche. In MYHS-Popups dazu Navigation Bar ab 1.55.0 nutzen.

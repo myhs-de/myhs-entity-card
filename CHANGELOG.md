@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.129.0
+
+- Licht-Popup: Farbkreis tauscht den Szenenbereich gegen eine integrierte rechteckige Farbwahl aus; Rückkehr über das Szenensymbol in derselben Taste. Warm-/Kaltweiß für unterstützte Leuchten, tatsächliche HA-Lichtdienste, Rücksetzung beim Schließen und automatische Erkennung der bestehenden MYHS-Toolbar. Visueller Editor mit optionaler Zielentität und Szenensymbol.
+
 ## 1.128.0
 
 - Audioplayer: Gruppierungsbuttons auf quadratische MYHS-Toolbar-Flächen vereinheitlicht. Audible als erkannte Quelle mit Logo ergänzt. Zwei-Finger-Drehgeste über dem Cover steuert die Lautstärke des ausgewählten Players mit temporärem türkisem Lautstärkering, Prozentwert, gedrosselten HA-Dienstaufrufen und Editor-Option.
