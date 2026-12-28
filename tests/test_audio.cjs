@@ -109,8 +109,11 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  assert(nowTail.querySelector(".progress"));const transport=nowTail.querySelector(".transport");
  assert(transport.children.some(e=>e.dataset.slot==="play"&&e.className==="big"));
  assert(nowTail.querySelector(".volume-line"));
- assert.match(card.shadowRoot.innerHTML,/\.now-art-slot\{[^}]*flex:1 1 0!important;min-height:0;[^}]*container-type:size/);
+ assert.match(card.shadowRoot.innerHTML,/\.now-art-slot\{[^}]*flex:0 1 auto!important;min-height:0;height:100cqw;[^}]*container-type:size/);
  assert.match(card.shadowRoot.innerHTML,/\.transport\{display:grid;[^}]*flex-wrap:nowrap/);
+ assert.match(card.shadowRoot.innerHTML,/\.now-body\{flex:0 1 auto;/);
+ assert.match(card.shadowRoot.innerHTML,/\.now-tail\{[^}]*flex:1 0 auto;display:flex;flex-direction:column/);
+ assert.match(card.shadowRoot.innerHTML,/\.now-footer \.volume-line\{margin-top:auto\}/);
  assert.match(card.shadowRoot.innerHTML,/@container myhs-audio-shell \(max-height:410px\)/);
  // Measurement uses actual available viewport, even with a popup taller than it.
  const measured=new C();measured.isConnected=true;measured.getClientRects=()=>[{}];measured.getBoundingClientRect=()=>({top:100});
@@ -163,6 +166,25 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  art.children[1].onerror();assert.equal(art.children[1].src,urls[1]);art.children[1].onerror();assert.equal(art.children[1].src,testRadio.entity_picture);
  card._currentArt();assert.equal(queries,1);
  card._c.radio_cover_lookup=false;art=card._currentArt();assert.equal(art.children[1].src,testRadio.entity_picture);
+ // Server-side REST command is preferred when installed; browser fetch is not needed.
+ const originalWS=h.callWS;let serverQueries=0;
+ h.services.rest_command={myhs_cover_search:{}};
+ h.callWS=async request=>{if(request.domain==="rest_command"){serverQueries++;assert.equal(request.service,"myhs_cover_search");assert.equal(request.return_response,true);assert.match(request.service_data.query,/recording:"Test Song" AND artist:"Test Artist"/);return {response:{status:200,content:JSON.stringify(mb)}};}return originalWS(request);};
+ card._c.radio_cover_lookup=true;card._artFailures.clear();
+ h.states[id].attributes={...testRadio,media_album_name:"Antenne Bayern [Live]",media_title:"Test Artist – Test Song",media_artist:"Radio A"};
+ sandbox.backendHass=h;sandbox.backendQuery=vm.runInContext('myhsRadioTrack({media_channel:"Radio A",media_title:"Test Artist – Test Song",media_artist:"Radio A",media_album_name:"Antenne Bayern [Live]"})',sandbox);
+ assert.equal(sandbox.backendQuery.artist,"Test Artist");assert.equal(sandbox.backendQuery.title,"Test Song");
+ card._currentArt();await vm.runInContext('myhsRadioArtEntry(backendQuery,backendHass).pending',sandbox);
+ art=card._currentArt();assert.equal(art.children[1].src,urls[0]);assert.equal(serverQueries,1);assert.equal(queries,1);
+ // The album tag in radio metadata is only a ranking hint, never a hard filter.
+ assert.equal(vm.runInContext('myhsRadioArtMatches(mb,backendQuery)[0]',sandbox),urls[0]);
+ // Non-radio music uses native art normally; if missing, the same search works.
+ h.states[id].attributes={media_content_type:"music",media_artist:"Test Artist",media_title:"Test Song",entity_picture:"https://example.test/real-album.jpg"};
+ art=card._currentArt();assert.equal(art.children[1].src,"https://example.test/real-album.jpg");assert.equal(serverQueries,1);
+ delete h.states[id].attributes.entity_picture;card._currentArt();
+ await vm.runInContext('myhsRadioArtEntry(q,backendHass).pending',sandbox);
+ art=card._currentArt();assert.equal(art.children[1].src,urls[0]);assert.equal(serverQueries,2);assert.equal(queries,1);
+ h.callWS=originalWS;delete h.services.rest_command;card._c.radio_cover_lookup=false;
  h.states[id]=radioOriginal;card._artFailures.clear();card._render();
  console.log("PASS: current radio song cover, exact artist/title matching, opt-in and cached requests, station logo fallback after image errors.");
  card._go("home");const [middle,tail]=card._el.children;assert.equal(card._el.children.length,2);assert.equal(card.shadowRoot.querySelector(".audio-head"),null);assert.equal(middle.className,"audio-middle");assert.deepEqual(Array.from(middle.children[0].children,e=>e.children[0].textContent),["Zuletzt gespielt","Radio","Playlists","Inputs"]);assert.equal(tail.children[0].children[0].className,"mini");assert.equal(tail.children[0].children[1].className,"volume-line");
