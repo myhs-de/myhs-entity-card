@@ -247,6 +247,23 @@ Die Hash-Ziele müssen in der gleichen Ansicht vorhanden sein. Für tatsächlich
 eine vorhandene HA-Entität mit `mode: state` bzw. `mode: attribute` verwenden; die Karte
 ruft selbst keine externen Nachrichtenquellen ab.
 
+### 1.135.0 – Albumcover über Home Assistant
+
+Der Player nutzt vorhandene Sonos-/HA-Bilder. Wenn **Albumcover online suchen** (`radio_cover_lookup: true`) aktiviert ist, sucht er bei Radio und Musiktiteln ohne eigenes Bild anhand von Künstler und Titel. Die Suche läuft bevorzugt über HA, wenn folgender REST-Befehl unter `configuration.yaml` eingerichtet wurde:
+
+```yaml
+rest_command:
+  myhs_cover_search:
+    url: "https://musicbrainz.org/ws/2/recording/?fmt=json&limit=12&query={{ query | urlencode }}"
+    method: GET
+    headers:
+      Accept: application/json
+      User-Agent: "MYHS-Audio-Player/1.135.0 (https://github.com/myhs-de/myhs-entity-card)"
+    timeout: 10
+```
+
+Falls `rest_command:` bereits vorhanden ist, nur `myhs_cover_search:` darunter ergänzen. HA-Konfiguration prüfen und neu laden bzw. neu starten. Die Karte erkennt die Aktion automatisch; keine zusätzliche Entität erforderlich. Ohne den Befehl erfolgt die Suche weiterhin im Browser. Nur Künstler und Titel (keine HA-Zugangsdaten) werden an MusicBrainz übermittelt; die Cover selbst lädt der Browser aus Cover Art Archive. Der Serverweg verhindert CORS-/Browserprobleme bei der Katalogabfrage, garantiert aber keine vollständige Coverabdeckung. Bei fehlenden Metadaten oder Bildern bleibt das Senderlogo bzw. das vorhandene HA-Bild. Bei hohen Displays liegen Fortschritt und Transport näher an Titel/Künstler, die Lautstärke bleibt unten.
+
 ### 1.134.0 – Audio Player: responsive Wiedergabe und Radio-Cover
 
 Bei `custom:myhs-audio-player-card` ist die Wiedergabeansicht fest: Das Cover bleibt quadratisch und wird bei wenig verfügbarer Höhe kleiner; die Transportsteuerung (inklusive Play/Pause), Fortschrittsanzeige und Lautstärkebedienung befinden sich dauerhaft in der unteren Bedienzone. Bei genügend Höhe bleibt das Cover so breit wie die obere Leiste. Home, Warteschlange und Gruppierungslisten bleiben scrollbar. Die Lautstärkeregelung in der Gruppierung verwendet dieselbe gemeinsame Fläche (Minus, Wert, Plus) wie der Hauptplayer.
