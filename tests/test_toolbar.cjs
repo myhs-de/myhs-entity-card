@@ -101,4 +101,23 @@ const h={states:{"light.a":{state:"off"},"light.b":{state:"off"}},connection:{su
  console.log("PASS: light spectrum & white, fixed scene grid geometry, overlay dimensions, compact mode, inert scene controls, restored layout, popup reset, unsupported-light and no-scenes fallbacks.");
  assert(code.includes("place-content:center!important;place-items:center!important"));assert(code.includes("--k-name-d:var(--myhs-card-title-size,18px)!important;--k-btn-d:var(--myhs-card-control-size,44px)!important;--k-klein:var(--myhs-card-secondary-size,14px)!important"));
  console.log("PASS: native button geometry rules, original action payloads, hold action, nested state conditions, live template results and unsubscribe.");
+ const native=new C(),climateId="climate.a",coverId="cover.a",nativeCalls=[];
+ const nativeHass={states:{[climateId]:{state:"heat",attributes:{temperature:22,target_temp_step:0.5,min_temp:18,max_temp:28}},[coverId]:{state:"closing",attributes:{current_position:35}}},callService(...args){nativeCalls.push(args)},connection:{subscribeMessage:async(fn,m)=>{fn({result:"active:blue"});return ()=>{}}}};
+ native.setConfig({toolbar_layout:"joined",chips:[{icon:"local:onnoff",appearance:"{{ 'active:blue' }}",tap_action:power.tap_action},{entity:climateId,native_control:"climate_down",icon:"local:substract-1"},{entity:climateId,native_control:"climate_value",tap_action:{action:"more-info"}},{entity:climateId,native_control:"climate_up",icon:"local:add-1"},{type:"conditional",conditions:[{condition:"state",entity:climateId,state:"heat"}],chip:{slot:"end",icon:"local:flame-2",appearance:"orange"}}]});
+ native.hass=nativeHass;await new Promise(r=>setTimeout(r,0));
+ assert.equal(native.attributes["native-layout"],"true");
+ assert.equal(native._buttons[0].button.attributes["data-active"],"");
+ assert.equal(native._buttons[0].button.style.getPropertyValue("--myhs-toolbar-ink"),"var(--custom_blue, rgb(var(--custom_rgb_blue, 15,164,255)))");
+ assert.equal(native._buttons[2].text.textContent,"22°");assert.equal(native._buttons[3].button.attributes["data-slot"],"increase");
+ native._buttons[3].button.onclick({stopPropagation(){}});assert.equal(nativeCalls.at(-1)[1],"set_temperature");assert.equal(nativeCalls.at(-1)[2].temperature,22.5);
+ native.hass={...nativeHass,states:{...nativeHass.states,[climateId]:{state:"off",attributes:{temperature:22}}}};
+ assert.equal(native._buttons[2].text.textContent,"Aus");assert(native._buttons[1].button.disabled);assert(native._buttons[4].button.hidden);
+ native.disconnectedCallback();
+ const cover=new C();cover.setConfig({toolbar_layout:"state",chips:[{entity:coverId,native_control:"cover_up",icon:"local:arrow-up-2"},{entity:coverId,native_control:"cover_value",tap_action:{action:"more-info"}},{entity:coverId,native_control:"cover_down",icon:"local:arrow-down-2"}]});cover.hass=nativeHass;
+ assert.equal(cover._buttons[1].text.textContent,"Schließt · 35 %");cover._buttons[0].button.onclick({stopPropagation(){}});assert.equal(nativeCalls.at(-1)[1],"stop_cover");
+ cover.hass={...nativeHass,states:{[coverId]:{state:"closed",attributes:{current_position:0}}}};assert(cover._buttons[2].button.disabled);cover._buttons[0].button.onclick({stopPropagation(){}});assert.equal(nativeCalls.at(-1)[1],"open_cover");
+ const explicit=new C();wrap({type:"custom:myhs-popup-toolbar-card"},explicit);explicit.setConfig({chips:[power,rainbow],toolbar_layout:"equal",light_color_entity:lightId});explicit.hass=colourHass;
+ assert.equal(explicit._buttons.at(-1).button.getAttribute("data-myhs-rainbow"),"");assert.equal(explicit._colourCandidate().id,lightId);explicit.disconnectedCallback();
+ console.log("PASS: CSS-free slots, theme palette, native climate temperature, disabled limits, conditional modes, cover stop/open, and explicit rainbow.");
+
 })().catch(e=>{console.error(e);process.exit(1)});

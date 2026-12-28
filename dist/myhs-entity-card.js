@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.150.0";
+const VERSION = "1.151.0";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -5346,7 +5346,7 @@ class MyhsPopupToolbar extends HTMLElement {
   static getStubConfig(){return {chips:[{icon:"mdi:power",tap_action:{action:"none"}}]};}
   static getConfigElement(){return adaptiveEditor(this);}
   static getConfigForm(){
-    const chip={entity:{label:"Entität",selector:{entity:{}}},icon:{label:"Symbol",selector:{icon:{}}},content:{label:"Text / Template",selector:{text:{}}},tap_action:{label:"Tippen",selector:{ui_action:{}}},hold_action:{label:"Halten",selector:{ui_action:{}}}};
+    const chip={entity:{label:"Entität",selector:{entity:{}}},icon:{label:"Symbol",selector:{icon:{}}},content:{label:"Text / Template",selector:{text:{}}},tap_action:{label:"Tippen",selector:{ui_action:{}}},hold_action:{label:"Halten",selector:{ui_action:{}}},double_tap_action:{label:"Doppeltippen",selector:{ui_action:{}}},appearance:{label:"Darstellung / Template (default, muted, Farbe, active:Farbe)",selector:{text:{multiline:true}}},slot:{label:"Position in verbundener Leiste",selector:{select:{options:["start","decrease","value","increase","end"]}}},small_icon:{label:"Kleines Icon",selector:{boolean:{}}},native_control:{label:"Native Entitätsbedienung",selector:{select:{options:[{value:"climate_down",label:"Temperatur senken"},{value:"climate_value",label:"Solltemperatur"},{value:"climate_up",label:"Temperatur erhöhen"},{value:"cover_up",label:"Beschattung hoch / Stopp"},{value:"cover_value",label:"Beschattungsposition"},{value:"cover_down",label:"Beschattung runter / Stopp"}]}}}};
     return {schema:[
       {name:"toolbar_layout",selector:{select:{options:[{value:"equal",label:"Gleich breit / automatisch"},{value:"joined",label:"Zusammengefasst"},{value:"single",label:"Einzelne Leiste"},{value:"state",label:"Mit Zustandsanzeige"},{value:"central",label:"Zentral"}]}}},
       {name:"chips",selector:{object:{multiple:true,label_field:"icon",description_field:"entity",fields:{...chip,type:{label:"Typ",selector:{select:{options:["template","conditional"]}}},conditions:{label:"Bedingungen (nur bedingte Taste)",selector:{object:{}}},chip:{label:"Innere bedingte Taste",selector:{object:{fields:chip}}}}}}},
@@ -5382,6 +5382,26 @@ class MyhsPopupToolbar extends HTMLElement {
       :host([toolbar-layout="joined"]) .chip-container>:nth-child(4){background:transparent}
       :host([toolbar-layout="joined"]) .chip-container>:nth-child(2),:host([toolbar-layout="joined"]) .chip-container>:nth-child(4){flex:0 1 60px!important}
       :host([toolbar-layout="single"]) .chip-container>button,:host([toolbar-layout="state"]) .chip-container>:nth-child(2){background:transparent}
+      /* Native geometry: all surfaces have a common height and text baseline. */
+      :host([native-layout="true"]) .chip-container{gap:var(--myhs-popup-toolbar-gap,8px);height:auto;align-items:stretch}
+      :host([native-layout="true"]) .chip-container>button{height:var(--myhs-popup-toolbar-height,54px);max-height:none;min-width:0;border-radius:var(--myhs-menu-bar-radius,12px);background:var(--myhs-lx-popup-card-surface,var(--ha-card-background,var(--card-background-color,rgba(128,128,128,.1))));color:var(--myhs-toolbar-ink,var(--primary-text-color));font-size:var(--myhs-popup-toolbar-font-size,18px)}
+      :host([native-layout="true"]) .chip-container>button[data-small-icon]{--chip-icon-size:16px}
+      :host([native-layout="true"]) .chip-container>button[data-active]{background:color-mix(in srgb,var(--myhs-toolbar-ink,var(--primary-text-color)) 15%,var(--myhs-lx-popup-card-surface,var(--ha-card-background,var(--card-background-color,#242424))))}
+      :host([native-layout="true"][toolbar-layout="joined"]) .chip-container{gap:0;flex-wrap:nowrap}
+      :host([native-layout="true"][toolbar-layout="joined"]) .chip-container>button[data-slot="start"],
+      :host([native-layout="true"][toolbar-layout="joined"]) .chip-container>button[data-slot="end"],
+      :host([native-layout="true"][toolbar-layout="state"]) .chip-container>button[data-slot="start"],
+      :host([native-layout="true"][toolbar-layout="state"]) .chip-container>button[data-slot="end"]{flex:0 1 var(--myhs-popup-toolbar-width,66px)!important;width:16%;min-width:40px}
+      :host([native-layout="true"][toolbar-layout="joined"]) .chip-container>button[data-slot="start"]{margin-right:var(--myhs-popup-toolbar-gap,8px)}
+      :host([native-layout="true"][toolbar-layout="joined"]) .chip-container>button[data-slot="end"]{margin-left:var(--myhs-popup-toolbar-gap,8px)}
+      :host([native-layout="true"][toolbar-layout="joined"]) .chip-container>button[data-slot="decrease"],
+      :host([native-layout="true"][toolbar-layout="joined"]) .chip-container>button[data-slot="increase"]{flex:1 1 36px!important;min-width:32px;background:var(--myhs-lx-popup-card-surface,var(--ha-card-background,var(--card-background-color,rgba(128,128,128,.1))))}
+      :host([native-layout="true"][toolbar-layout="joined"]) .chip-container>button[data-slot="decrease"]{border-radius:var(--myhs-menu-bar-radius,12px) 0 0 var(--myhs-menu-bar-radius,12px)}
+      :host([native-layout="true"][toolbar-layout="joined"]) .chip-container>button[data-slot="increase"]{border-radius:0 var(--myhs-menu-bar-radius,12px) var(--myhs-menu-bar-radius,12px) 0}
+      :host([native-layout="true"][toolbar-layout="joined"]) .chip-container>button[data-slot="value"]{flex:2 1 54px!important;border-radius:0;background:var(--myhs-lx-popup-card-surface,var(--ha-card-background,var(--card-background-color,rgba(128,128,128,.1))))}
+      :host([native-layout="true"][toolbar-layout="state"]) .chip-container>button[data-slot="value"]{flex:1 1 0;background:var(--myhs-lx-popup-card-surface,var(--ha-card-background,var(--card-background-color,rgba(128,128,128,.1))))}
+      :host([native-layout="true"][toolbar-layout="single"]) .chip-container>button{background:var(--myhs-lx-popup-card-surface,var(--ha-card-background,var(--card-background-color,rgba(128,128,128,.1))))}
+      .chip-container>button[data-myhs-rainbow]:not([aria-expanded="true"]):after{content:"";position:absolute;inset:auto;top:50%;left:50%;transform:translate(-50%,-50%);width:var(--myhs-popup-toolbar-color-size,24px);height:var(--myhs-popup-toolbar-color-size,24px);border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff 0%,transparent 65%),conic-gradient(#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
       /* The existing rainbow pseudo-element stays in the same toolbar slot. */
       .chip-container>button[data-myhs-colour-button]:after{content:"";position:absolute;inset:auto;top:50%;left:50%;transform:translate(-50%,-50%);width:var(--myhs-popup-toolbar-color-size,24px);height:var(--myhs-popup-toolbar-color-size,24px);border-radius:50%;background:radial-gradient(circle,#fff 0%,transparent 65%),conic-gradient(#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);pointer-events:none}
       .chip-container>button[data-myhs-colour-button][aria-expanded="true"]:after{content:none!important;display:none!important}
@@ -5394,9 +5414,10 @@ class MyhsPopupToolbar extends HTMLElement {
   getGridOptions(){return {columns:12,rows:"auto",min_columns:1};} getCardSize(){return 1;}
   setConfig(config){
     if(!Array.isArray(config.chips)||!config.chips.length)throw Error("MYHS Toolbar: chips muss eine Liste sein");
-    this._resetColour();this._unbindColourPopup();this._reset();this._c=config;this.setAttribute("toolbar-layout",config.toolbar_layout||"equal");this._syncCentralLayout();
+    this._resetColour();this._unbindColourPopup();this._reset();this._c=config;this.setAttribute("toolbar-layout",config.toolbar_layout||"equal");this.setAttribute("native-layout",String(!config.toolbar_style));this._syncCentralLayout();
     this._themeStyle.textContent=this._staticCSS(config.toolbar_style||"");
     this._buttons=config.chips.map((source,index)=>this._build(source,index));
+    if(config.light_color_entity&&!config.toolbar_style&&config.light_color_picker!==false)this._buttons.at(-1)?.button.setAttribute("data-myhs-rainbow","");
     this._container.replaceChildren(...this._buttons.map(x=>x.button));this._update();this._syncColourPopup();this._ensureSubscriptions();
   }
   set hass(h){if(this._h?.connection&&this._h.connection!==h?.connection)this._reset();this._h=h;this._syncCentralLayout();this._update();this._syncColourPopup();this._ensureSubscriptions();}
@@ -5628,7 +5649,7 @@ class MyhsPopupToolbar extends HTMLElement {
   _ensureSubscriptions(){
     if(!this._c||!this._h)return;
     const css=this._c.toolbar_style||"";this._subscribe("style",css,v=>{this._themeStyle.textContent=String(v);});
-    (this._buttons||[]).forEach(({chip,text},i)=>{if(text)this._subscribe("text"+i,chip.content,v=>{text.textContent=String(v);},{config:chip,entity:chip.entity});});
+    (this._buttons||[]).forEach((entry,i)=>{const {chip,text}=entry;if(text&&chip.native_control===undefined)this._subscribe("text"+i,chip.content,v=>{text.textContent=String(v);},{config:chip,entity:chip.entity});this._subscribe("appearance"+i,chip.appearance,v=>this._appearance(entry,v),{config:chip,entity:chip.entity});});
   }
   _eligible(source,h=this._h){if(source.type!=="conditional")return true;return (source.conditions||[]).every(c=>this._condition(c,h));}
   _condition(c,h){
@@ -5639,12 +5660,34 @@ class MyhsPopupToolbar extends HTMLElement {
       const eq=v=>Array.isArray(v)?v.includes(st):v===st;return (c.state===undefined||eq(c.state))&&(c.state_not===undefined||!eq(c.state_not));}
     return false;
   }
+  _appearance(entry,value){
+    const {button}=entry,raw=String(value??"default").trim().toLowerCase(),active=raw.startsWith("active:"),ink=active?raw.slice(7):raw;
+    if(active)button.setAttribute("data-active","");else button.removeAttribute("data-active");
+    const color=ink==="muted"?"color-mix(in srgb,var(--primary-text-color) 35%,transparent)":COLORS[ink]?colorOf(ink):"var(--primary-text-color)";
+    button.style.setProperty("--myhs-toolbar-ink",color);
+  }
+  _nativeState(chip){
+    const st=this._h?.states?.[chip.entity],mode=chip.native_control,a=st?.attributes||{},missing=!st||["unknown","unavailable"].includes(st.state);
+    if(mode?.startsWith("climate_")){
+      const t=a.temperature,off=st?.state==="off",disabled=missing||off||typeof t!=="number";
+      if(mode==="climate_value")return {text:missing?"–":off?"Aus":typeof t==="number"?t.toLocaleString("de-DE",{maximumFractionDigits:1})+"°":"–"};
+      return {disabled,service:"set_temperature",domain:"climate",data:disabled?{}:{temperature:Math.max(a.min_temp??-Infinity,Math.min(a.max_temp??Infinity,Math.round((t+(mode==="climate_down"?-1:1)*(Number(a.target_temp_step)||0.5))*10)/10))}};
+    }
+    if(mode?.startsWith("cover_")){
+      const moving=["opening","closing"].includes(st?.state),p=a.current_position;
+      if(mode==="cover_value")return {text:missing?"–":(moving?(st.state==="opening"?"Öffnet":"Schließt"):st.state==="closed"?"Geschlossen":st.state==="open"?"Offen":st.state)+(p!=null?" · "+p+" %":"")};
+      const up=mode==="cover_up",disabled=missing||(!moving&&(up?st.state==="open"&&(p==null||p>=100):st.state==="closed"));
+      return {disabled,domain:"cover",service:moving?"stop_cover":up?"open_cover":"close_cover",data:{}};
+    }
+    return {};
+  }
   _build(source,index){
     const chip=source.type==="conditional"?source.chip:source,button=document.createElement("button");
-    button.type="button";const label=chip.entity||chip.icon||"Bedienung";button.title=label;button.setAttribute("aria-label",label);let text=null;
+    button.type="button";const layout=this._c.toolbar_layout,slots=layout==="joined"?["start","decrease","value","increase","end"]:layout==="state"?["start","value","end"]:[];const slot=chip.slot||slots[index];if(slot)button.setAttribute("data-slot",slot);if(chip.small_icon)button.setAttribute("data-small-icon","");
+    const label=chip.entity||chip.icon||"Bedienung";button.title=label;button.setAttribute("aria-label",label);let text=null;
     if(chip.icon){const icon=document.createElement("ha-icon");icon.setAttribute("icon",preferredMyhsIcon(chip.icon));button.append(icon);}
-    if(chip.content!==undefined){text=document.createElement("span");text.textContent=this._isTemplated(chip.content)?"–":String(chip.content);button.append(text);}
-    const run=(kind)=>{const a=chip[kind+"_action"];if(!a||a.action==="none")return;fire(this,"hass-action",{config:{entity:chip.entity,tap_action:chip.tap_action,hold_action:chip.hold_action,double_tap_action:chip.double_tap_action},action:kind});};
+    if(chip.content!==undefined||chip.native_control?.endsWith("_value")){text=document.createElement("span");text.textContent=chip.content===undefined||this._isTemplated(chip.content)?"–":String(chip.content);button.append(text);}
+    const run=(kind)=>{if(kind==="tap"&&chip.native_control&&!chip.native_control.endsWith("_value")){const n=this._nativeState(chip);if(!n.disabled&&n.service)this._h?.callService(n.domain,n.service,n.data,{entity_id:chip.entity});return;}const a=chip[kind+"_action"];if(!a||a.action==="none")return;fire(this,"hass-action",{config:{entity:chip.entity,tap_action:chip.tap_action,hold_action:chip.hold_action,double_tap_action:chip.double_tap_action},action:kind});};
     let timer,held=false,x=0,y=0;
     const stop=()=>{clearTimeout(timer);timer=undefined;};
     const canHold=()=>chip.hold_action?.action&&chip.hold_action.action!=="none";
@@ -5652,11 +5695,12 @@ class MyhsPopupToolbar extends HTMLElement {
     button.addEventListener("pointermove",e=>{if(timer&&Math.hypot(e.clientX-x,e.clientY-y)>10)stop();});
     for(const ev of ["pointerup","pointercancel","pointerleave"])button.addEventListener(ev,stop);
     button.addEventListener("contextmenu",e=>{if(canHold())e.preventDefault();});
-    button.addEventListener("click",e=>{e.stopPropagation();if(held){held=false;return;}if(this._toggleColour(entry))return;run("tap");});
-    button.disabled=![chip.tap_action,chip.hold_action,chip.double_tap_action].some(a=>a?.action&&a.action!=="none");
-    const entry={source,chip,button,text};return entry;
+    let tapTimer;
+    button.addEventListener("click",e=>{e.stopPropagation();if(held){held=false;return;}if(this._toggleColour(entry))return;if(chip.double_tap_action?.action&&chip.double_tap_action.action!=="none"){if(tapTimer){clearTimeout(tapTimer);tapTimer=undefined;run("double_tap");}else tapTimer=setTimeout(()=>{tapTimer=undefined;if(this.isConnected&&this._buttons?.includes(entry))run("tap");},260);}else run("tap");});
+    button.disabled=!chip.native_control&&![chip.tap_action,chip.hold_action,chip.double_tap_action].some(a=>a?.action&&a.action!=="none");
+    const entry={source,chip,button,text};if(!this._isTemplated(chip.appearance))this._appearance(entry,chip.appearance);return entry;
   }
-  _update(){if(!this._buttons)return;for(const {source,button} of this._buttons)button.hidden=!this._eligible(source);}
+  _update(){if(!this._buttons)return;for(const [i,entry] of this._buttons.entries()){const {source,button,chip,text}=entry;button.hidden=!this._eligible(source);if(chip.native_control){const n=this._nativeState(chip);if(n.text!==undefined&&text)text.textContent=n.text;if(n.disabled!==undefined){button.disabled=n.disabled;this._appearance(entry,n.disabled?"muted":chip.appearance||"default");}}else if(this._isTemplated(chip.appearance)){const v=this._values.get("appearance"+i);if(v!==undefined)this._appearance(entry,v);}}}
 }
 define("myhs-popup-toolbar-card",MyhsPopupToolbar);
 if(!window.customCards.some(c=>c.type==="myhs-popup-toolbar-card"))window.customCards.push({type:"myhs-popup-toolbar-card",name:"MYHS Popup Toolbar",description:"Zentrierte eigene Buttons mit Home-Assistant-Aktionen und Templates",preview:false});

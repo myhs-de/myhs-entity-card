@@ -262,6 +262,23 @@ Der Farbwert wird beim Loslassen an `light.turn_on` übergeben. Warm-/Kaltweiß 
 
 Die Karte verwendet native Buttons anstelle verschachtelter Mushroom-Chips. Dadurch sitzt jede Grafik mittig in ihrer eigenen Bedienfläche. Bestehende `chips` mit `type: template` oder `type: conditional`, `icon`, `content`, `tap_action` und `hold_action` können übernommen werden. `toolbar_style` nimmt optionale CSS-Regeln auf, auch mit HA-Jinja-Templates; für verbundene Leisten stehen `toolbar_layout: joined`, `single` und `state` zur Verfügung. Beim Audioplayer scrollt nur der Mittelteil – Kopf- und Fußleiste belegen feste Bereiche. In MYHS-Popups dazu Navigation Bar ab 1.55.0 nutzen.
 
+#### Native Toolbar ab 1.151.0
+
+Für neue Karten ist kein `toolbar_style`, `uix` oder `card_mod` nötig. Mit `toolbar_layout: joined`
+werden die fünf Positionen `start`, `decrease`, `value`, `increase`, `end`
+als Außenknöpfe und eine zusammengefasste mittlere Steuerfläche dargestellt.
+`state` stellt drei getrennte Flächen dar; `central` verteilt die sichtbaren
+Tasten gleichmäßig. Die Karte übernimmt Höhe, Radius und Oberflächenfarben vom MYHS-Theme.
+Bedingte Tasten können sich dieselbe Position teilen. Legacy-CSS bleibt für ältere Dashboards kompatibel.
+
+Pro Taste lässt sich `appearance` auf `default`, `muted`, eine MYHS-Farbe wie `blue`
+oder `active:blue` (Farbe und aktiver Hintergrund) setzen; HA-Jinja-Templates sind ebenfalls möglich.
+`native_control` bietet die Entitätsbedienung `climate_down`, `climate_value`, `climate_up`,
+`cover_up`, `cover_value`, `cover_down`; die mittlere Anzeige kann `more-info` öffnen.
+Temperatur-Schritt und -Grenzen werden aus der Entität gelesen. Bei fahrendem Rollo stoppt ein Richtungsbutton.
+`light_color_entity` benennt die Lichtentität für die letzte Farbtaste (ohne CSS).
+Diese Felder sind im visuellen Editor verfügbar.
+
 ### 1.103.0
 
 Unified MYHS palette (including foreground, grey and light blue); 44px default controls; adaptive switch outline/knob contrast; centered standard buttons. Explicit sizes and user actions retained.

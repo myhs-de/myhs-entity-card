@@ -1,5 +1,12 @@
 # Änderungen – MYHS Entity Card
 
+## 1.151.0
+
+- Einheitliche native Popup-Toolbar für Licht, Klima/Heizung, Beschattung, Medien, Steckdosen und zentrale Bedienelemente, ohne erforderliche UIX- oder zusätzliche CSS-Regeln.
+- Verbundene Leisten mit festen Positionen, gleicher Höhe und mittig ausgerichteten Symbolen. Bedingte Modustasten belegen nur sichtbaren Platz.
+- Deklarative Zustandsdarstellung (inkl. HA-Templates), aktive Farbpalette, kleine Symbole und explizite Lichtfarbauswahl. Bestehende Toolbar-CSS-Konfigurationen bleiben als Legacy-Fallback kompatibel.
+- Native Temperaturänderung mit Entitätsgrenzen, Absenkung/Halten, Position/Stoppen von Beschattung und visuelle Editor-Felder.
+
 ## 1.150.0
 
 - Apple-Playlist-Importe zentral im HA-Benutzerspeicher für alle Player und Geräte desselben Kontos; lokaler Fallback und Migration bestehender Links beim Öffnen.
