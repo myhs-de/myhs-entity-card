@@ -1,5 +1,11 @@
 # Änderungen – MYHS Entity Card
 
+## 1.134.0
+
+- MYHS Audio Player: responsive, nicht scrollende Wiedergabeansicht. Cover passt sich quadratisch der tatsächlich verfügbaren Höhe an; Fortschrittsbalken, Play/Pause, Transport und Lautstärke bleiben in der festen unteren Bedienzone. Kompakte Maße bei wenig Platz; Home, Warteschlange und Gruppierungslisten scrollen weiterhin.
+- Radio: vorhandenes Titelcover bevorzugen, bei fehlenden Bildern das Senderlogo bzw. die passende Sonos-Favoriten-Grafik nutzen. Optional im visuellen Editor aktivierbare Onlinesuche nach Künstler und Titel über MusicBrainz und Cover Art Archive, mit exakter Metadatenübereinstimmung, gedrosselten und zwischengespeicherten Anfragen, Bildfehler-Fallback und Schutz gegen verspätete Ergebnisse bei Titelwechsel.
+- Gruppierung: Lautstärke pro Lautsprecher in einer gemeinsamen Bedienfläche wie im Hauptplayer, ohne separate Kachelflächen für Minus und Plus.
+
 ## 1.133.0
 
 - Breite Audiokachel: Cover, drei Textzeilen und Fortschrittsanzeige behalten beim Starten, Pausieren und Stoppen ihre Position. Fehlende Metadaten kollabieren nicht mehr; der Gerätename bleibt in seiner unteren Zeile, der Zustand ersetzt bei fehlendem Titel die mittlere Zeile. Im Stillstand ist der Fortschrittsbalken neutral und nicht bedienbar. Bereits bekannte Shuffle-/Repeat-Bedienelemente behalten ihren Platz und werden bei fehlender Unterstützung deaktiviert. Kompakte Audiokacheln und Audio-Popups unverändert.
