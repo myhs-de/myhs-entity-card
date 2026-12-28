@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.137.0
+
+- Audio Player: kostenpflichtige optionale Last.fm-Suche vollständig entfernt (REST-Aufruf, Editor-Option, Quellenlink und neue Einrichtungsanleitung). Die kostenlose Sonos-/HA- und MusicBrainz-Coversuche, Fehler-Fallback und das Spielerlayout bleiben erhalten.
+
 ## 1.136.0
 
 - Audio Player: optionale zweite Coversuche via `rest_command.myhs_cover_lastfm`, wenn MusicBrainz keinen Treffer liefert oder alle Katalogbilder nicht laden. Vorhandenes Titelcover bleibt bevorzugt, Senderbild bleibt Rückfall. Exakte Künstler-/Titelprüfung, Platzhalterfilter, Quellenlink am Last.fm-Bild und begrenzter URL-Cache. Der API-Key verbleibt in Home Assistant; Last.fm ist im visuellen Editor separat aktivierbar.
