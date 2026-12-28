@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.130.0";
+const VERSION = "1.131.0";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -4432,16 +4432,25 @@ if(!window.customCards.some(c=>c.type==="myhs-audio-player-card"))window.customC
 const MYHS_LIGHT_COLOUR_CSS = `
   :host{font-family:"MYHS Loxone Reference",var(--primary-font-family,system-ui,sans-serif);color:var(--primary-text-color);display:block;min-width:0}
   .colour-section-heading{position:absolute;top:0;left:5px;right:5px;font-size:var(--myhs-popup-section-title-size,14px);font-weight:var(--myhs-popup-section-title-weight,600);line-height:var(--myhs-popup-section-title-line-height,20px);color:var(--myhs-popup-section-text,var(--secondary-text-color));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .light-colour-panel{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);gap:10px;margin:12px 0 0;padding:14px;background:var(--myhs-lx-popup-card-surface,var(--myhs-menu-card,var(--ha-card-background,var(--card-background-color,#202020))));border:0;box-shadow:none;border-radius:var(--myhs-popup-scene-radius,20px);box-sizing:border-box;min-width:0;color:var(--myhs-lx-on-surface,var(--primary-text-color))}
+  .light-colour-panel{
+    --colour-surface:var(--myhs-colour-scene-surface,var(--myhs-lx-popup-card-surface,var(--myhs-menu-card,var(--ha-card-background,var(--card-background-color,#202020)))));
+    --colour-radius:var(--myhs-colour-scene-radius,var(--myhs-popup-scene-radius,20px));
+    --colour-accent:var(--custom_yellow,#ffe342);
+    --colour-gap:var(--myhs-colour-grid-gap,var(--myhs-lx-grid-gap,12px));
+    display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);gap:10px;margin:12px 0 0;padding:14px;background:var(--colour-surface);border:0;box-shadow:none;border-radius:var(--colour-radius);box-sizing:border-box;min-width:0;color:var(--myhs-lx-on-surface,var(--primary-text-color));pointer-events:auto;font-synthesis:none;
+  }
   .light-colour-panel[data-reserved]{position:absolute;left:0;right:0;bottom:0;top:var(--myhs-colour-tile-top,0px);margin:0;min-height:0;overflow:hidden}
   .light-colour-panel[hidden],.light-colour-panel [hidden]{display:none!important}
-  .colour-meta{grid-row:1;display:flex;align-items:center;gap:10px;font-size:var(--myhs-popup-scene-font-size,16px);font-weight:600;min-height:26px;min-width:0;line-height:1.2}
-  .colour-swatch{flex:0 0 26px;width:26px;height:26px;border-radius:50%;border:2px solid color-mix(in srgb,var(--primary-text-color) 25%,transparent);box-sizing:border-box}
+  .colour-palette{display:contents}
+  .colour-meta{grid-row:1;display:flex;align-items:center;gap:8px;font-size:var(--myhs-colour-scene-font-size,var(--myhs-popup-scene-font-size,16px));font-weight:600;min-height:26px;min-width:0;line-height:1.2}
+  .colour-swatch{flex:0 0 24px;width:24px;height:24px;border-radius:50%;border:2px solid color-mix(in srgb,var(--primary-text-color) 25%,transparent);box-sizing:border-box}
   .colour-value{margin-left:auto;color:var(--secondary-text-color);font-variant-numeric:tabular-nums;font-size:14px;font-weight:600;white-space:nowrap}
   .colour-modes{grid-row:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
-  .colour-mode{appearance:none;min-height:42px;padding:0 8px;background:var(--myhs-popup-button-fill,color-mix(in srgb,var(--primary-text-color) 7%,transparent));border:0;border-radius:var(--myhs-menu-bar-radius,12px);color:inherit;font:inherit;font-size:var(--myhs-popup-scene-font-size,16px);font-weight:600;cursor:pointer;min-width:0;white-space:nowrap}
-  .colour-mode[aria-pressed="true"]{background:color-mix(in srgb,var(--custom_yellow,#ffe342) 22%,var(--myhs-popup-selected-neutral,rgba(255,255,255,.16)));box-shadow:none}
-  .colour-plane,.white-plane{grid-row:3;grid-column:1;position:relative;border-radius:var(--myhs-menu-bar-radius,12px);overflow:hidden;min-width:0}
+  .colour-mode{appearance:none;display:flex;align-items:center;justify-content:center;min-height:42px;padding:0 8px;background:var(--myhs-popup-button-fill,color-mix(in srgb,var(--primary-text-color) 7%,transparent));border:0;border-radius:var(--myhs-menu-bar-radius,12px);color:inherit;font:inherit;font-size:var(--myhs-colour-scene-font-size,var(--myhs-popup-scene-font-size,16px));font-weight:600;cursor:pointer;min-width:0;white-space:nowrap}
+  .colour-mode ha-icon{display:none;pointer-events:none}
+  .colour-mode[aria-pressed="true"]{background:color-mix(in srgb,var(--colour-accent) 17%,var(--myhs-popup-selected-neutral,rgba(255,255,255,.16)));box-shadow:none}
+  .colour-mode[aria-pressed="true"] ha-icon{color:var(--colour-accent)}
+  .colour-plane,.white-plane{grid-row:3;grid-column:1;position:relative;border-radius:var(--myhs-menu-bar-radius,12px);overflow:hidden;min-width:0;box-sizing:border-box}
   .colour-plane{min-height:110px;height:clamp(128px,38vw,204px);background:linear-gradient(to bottom,#fff,transparent),linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);touch-action:none;cursor:crosshair;outline:none}
   .colour-plane:focus-visible,.colour-mode:focus-visible{outline:2px solid var(--primary-color);outline-offset:-2px}
   .colour-handle{position:absolute;left:clamp(11px,var(--hue,50%),calc(100% - 11px));top:clamp(11px,var(--sat,100%),calc(100% - 11px));width:22px;height:22px;border:2px solid white;box-sizing:border-box;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 1px #0005,0 1px 5px #0004;pointer-events:none}
@@ -4449,6 +4458,7 @@ const MYHS_LIGHT_COLOUR_CSS = `
   .white-plane input{width:100%;accent-color:white;cursor:pointer;margin:0}
   .light-colour-panel[data-reserved] .colour-plane,.light-colour-panel[data-reserved] .white-plane{min-height:0;height:auto;align-self:stretch}
   .light-colour-panel[data-single-mode]{grid-template-rows:auto minmax(0,1fr)}.light-colour-panel[data-single-mode] .colour-plane,.light-colour-panel[data-single-mode] .white-plane{grid-row:2}
+  /* For one short scene row, retain a single full-width surface and compact mode buttons. */
   .light-colour-panel[data-compact]{padding:10px;gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:minmax(32px,auto) minmax(0,1fr)}
   .light-colour-panel[data-compact] .colour-meta{grid-column:1;gap:6px;min-height:32px}
   .light-colour-panel[data-compact] .colour-meta .colour-label{display:none}
@@ -4459,8 +4469,27 @@ const MYHS_LIGHT_COLOUR_CSS = `
   .light-colour-panel[data-compact] .colour-plane,.light-colour-panel[data-compact] .white-plane{grid-row:2;grid-column:1 / -1}
   .light-colour-panel[data-compact][data-single-mode] .colour-meta{grid-column:1 / -1}
   .light-colour-panel[data-compact][data-single-mode] .colour-label{display:inline}
+  /* In larger scene regions use actual scene-sized mode cards followed by a matching palette card.
+     No outer dialog, border, or extra grid line. The colour and white modes occupy identical geometry. */
+  .light-colour-panel[data-roomy]:not([data-single-mode]){
+    padding:0;background:transparent;gap:var(--colour-gap);grid-template-columns:minmax(0,1fr);
+    grid-template-rows:min(var(--myhs-colour-scene-height,112px),calc(100% - 96px - var(--colour-gap))) minmax(0,1fr);
+  }
+  .light-colour-panel[data-roomy]:not([data-single-mode]) .colour-modes{grid-row:1;grid-column:1;gap:var(--colour-gap)}
+  .light-colour-panel[data-roomy]:not([data-single-mode]) .colour-mode{
+    flex-direction:column;gap:8px;padding:12px 8px;background:var(--colour-surface);border-radius:var(--colour-radius);min-height:0;
+  }
+  .light-colour-panel[data-roomy]:not([data-single-mode]) .colour-mode[aria-pressed="true"]{background:color-mix(in srgb,var(--colour-accent) 17%,var(--myhs-popup-selected-neutral,rgba(255,255,255,.16)))}
+  .light-colour-panel[data-roomy]:not([data-single-mode]) .colour-mode ha-icon{display:block;width:var(--myhs-colour-scene-icon,32px);height:var(--myhs-colour-scene-icon,32px);--mdc-icon-size:var(--myhs-colour-scene-icon,32px);flex:none}
+  .light-colour-panel[data-roomy]:not([data-single-mode]) .colour-palette{
+    display:grid;grid-row:2;grid-column:1;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px;
+    min-height:0;min-width:0;padding:12px;background:var(--colour-surface);border-radius:var(--colour-radius);box-sizing:border-box;overflow:hidden;
+  }
+  .light-colour-panel[data-roomy]:not([data-single-mode]) .colour-palette .colour-meta{grid-row:1}
+  .light-colour-panel[data-roomy]:not([data-single-mode]) .colour-palette :is(.colour-plane,.white-plane){grid-row:2;grid-column:1}
   .colour-error{font-size:13px;color:var(--error-color,#e35b64)}
   .light-colour-panel[data-reserved] .colour-error{position:absolute;bottom:12px;left:16px;right:16px;background:var(--ha-card-background,var(--card-background-color,#202020));padding:6px;border-radius:8px}
+
 `;
 class MyhsPopupToolbar extends HTMLElement {
   static editorDefaults={light_color_picker:true};
@@ -4551,12 +4580,13 @@ class MyhsPopupToolbar extends HTMLElement {
   _clearColourEntry(){const entry=this._colourEntry;if(!entry)return;entry.button.removeAttribute("data-myhs-colour-button");entry.button.removeAttribute("aria-expanded");entry.button.setAttribute("aria-label",entry.chip.entity||entry.chip.icon||"Bedienung");entry.button.title=entry.chip.entity||entry.chip.icon||"Bedienung";entry.sceneSymbol?.remove();entry.sceneSymbol=null;this._colourEntry=null;}
   _unbindColourPopup(){this._colourObserver?.disconnect();this._colourObserver=null;this._colourPopup=null;this._clearColourEntry();}
   _syncColourButton(){const entry=this._colourEntry;if(!entry)return;entry.button.setAttribute("aria-expanded",String(!!this._colourOpen));entry.button.setAttribute("aria-label",this._colourOpen?"Stimmungen anzeigen":"Lichtfarbe einstellen");entry.button.title=this._colourOpen?"Stimmungen anzeigen":"Lichtfarbe einstellen";if(entry.sceneSymbol)entry.sceneSymbol.hidden=!this._colourOpen;}
+  _colourWrapper(){
+    for(let n=this;n&&n!==this._colourPopup;n=n.parentNode||n.host)if(n.classList?.contains("card")&&n.parentNode?.classList?.contains("bubble-cards-container"))return n;
+    return null;
+  }
   _sceneWrappers(){
-    // MYHS popup creates one .card wrapper per hui-card, each carrying its own config.
     // Traverse only our own siblings; never hide a different popup or unrelated section.
-    let wrapper=null;
-    for(let n=this;n&&n!==this._colourPopup;n=n.parentNode||n.host)if(n.classList?.contains("card")&&n.parentNode?.classList?.contains("bubble-cards-container")){wrapper=n;break;}
-    if(!wrapper)return [];
+    const wrapper=this._colourWrapper();if(!wrapper)return [];
     const siblings=Array.from(wrapper.parentNode.children),index=siblings.indexOf(wrapper);
     const config=w=>w.querySelector?.("hui-card")?.config||w.querySelector?.("hui-card")?._config||{};
     const heading=c=>["heading","custom:myhs-heading-card"].includes(c.type);
@@ -4567,30 +4597,58 @@ class MyhsPopupToolbar extends HTMLElement {
     const found=[];while(i<siblings.length&&sceneType(config(siblings[i])))found.push(siblings[i++]);
     return found.length?(header?[header,...found]:found):[];
   }
+  _findColourNodes(root,match){
+    // Home Assistant mounts the actual card inside one or more open shadow roots.
+    const seen=new Set(),out=[],queue=[root];
+    while(queue.length&&seen.size<500){const n=queue.shift();if(!n||seen.has(n))continue;seen.add(n);if(match(n))out.push(n);
+      if(n.shadowRoot)queue.push(n.shadowRoot);for(const child of n.children||[])queue.push(child);}
+    return out;
+  }
+  _colourSceneGeometry(wrappers,hasHeading){
+    const cards=wrappers.slice(hasHeading?1:0).flatMap(w=>this._findColourNodes(w,n=>n.localName==="ha-card"&&!n.hidden))
+      .filter(n=>{const r=n.getBoundingClientRect?.();return r&&r.width>0&&r.height>0;});
+    const tile=cards.find(n=>!n.classList?.contains("on"))||cards[0],result={height:112,gap:12};
+    if(!tile)return result;
+    result.height=tile.getBoundingClientRect().height;
+    // The real scene surface/radius, not an unrelated dialog/theme colour.
+    if(typeof getComputedStyle==="function"){
+      const cs=getComputedStyle(tile),parent=tile.parentElement||tile.parentNode,gs=parent?.nodeType===1?getComputedStyle(parent):null;
+      const gap=parseFloat(gs?.rowGap);if(Number.isFinite(gap)&&gap>=0)result.gap=gap;
+      const panel=this._colourPanel;
+      if(cs.borderRadius)panel.style.setProperty("--myhs-colour-scene-radius",cs.borderRadius);
+      if(!tile.classList?.contains("on")&&cs.backgroundColor&&cs.backgroundColor!=="transparent"&&cs.backgroundColor!=="rgba(0, 0, 0, 0)")panel.style.setProperty("--myhs-colour-scene-surface",cs.backgroundColor);
+      const label=this._findColourNodes(tile,n=>n.localName==="span"&&n.parentNode?.classList?.contains("in"))[0];
+      if(label){const ls=getComputedStyle(label);if(ls.fontSize)panel.style.setProperty("--myhs-colour-scene-font-size",ls.fontSize);}
+      const icon=this._findColourNodes(tile,n=>n.localName==="ha-icon")[0],is=icon?getComputedStyle(icon):null;
+      if(is?.getPropertyValue("--mdc-icon-size").trim())panel.style.setProperty("--myhs-colour-scene-icon",is.getPropertyValue("--mdc-icon-size").trim());
+    }
+    return result;
+  }
   _reserveSceneWrappers(){
     const wrappers=this._sceneWrappers();if(!wrappers.length)return false;
     const rects=wrappers.map(w=>w.getBoundingClientRect?.());
     if(rects.some(r=>!r||!Number.isFinite(r.width)||r.width<=0||!Number.isFinite(r.height)||r.height<=0))return false;
     const first=wrappers[0],cfg=first.querySelector?.("hui-card")?.config||first.querySelector?.("hui-card")?._config||{};
     const hasHeading=["heading","custom:myhs-heading-card"].includes(cfg.type);
-    // Keep every original grid item mounted, in its exact row and measured height.
-    // The overlay is an absolutely positioned sibling of the first hui-card, so it
-    // contributes no height to the popup grid and cannot move following sections.
+    // Keep the real grid items and their size entirely untouched. Only make their
+    // contents invisible/inert; an out-of-flow sibling overlay cannot resize the grid.
     const host=document.createElement("div");host.className="myhs-light-colour-overlay";
-    for(const [k,v] of Object.entries({position:"absolute","z-index":"3",visibility:"visible","pointer-events":"auto","box-sizing":"border-box",margin:"0",padding:"0",overflow:"visible"}))host.style.setProperty(k,v,"important");
+    for(const [k,v] of Object.entries({position:"absolute","z-index":"3",visibility:"visible","pointer-events":"none","box-sizing":"border-box",margin:"0",padding:"0",overflow:"visible"}))host.style.setProperty(k,v,"important");
     const root=host.attachShadow({mode:"open"}),style=document.createElement("style");style.textContent=MYHS_LIGHT_COLOUR_CSS;root.append(style);
-    if(hasHeading){const label=this._makeColour("div","colour-section-heading","FARBE");root.append(label);}
+    let headingText=null,label=null;
+    if(hasHeading){
+      headingText=this._findColourNodes(first,n=>n.classList?.contains("text")&&String(n.textContent||"").trim()===String(cfg.heading||cfg.title||"").trim())[0]||null;
+      label=this._makeColour("div","colour-section-heading","FARBE");root.append(label);
+    }
     root.append(this._colourPanel);this._colourPanel.setAttribute("data-reserved","");
-    this._colourOverlay={host,wrappers,hasHeading};first.append(host);
-    for(let i=0;i<wrappers.length;i++){
-      const w=wrappers[i],props={};for(const key of ["visibility","height","min-height","max-height","box-sizing"])props[key]={value:w.style.getPropertyValue(key),priority:w.style.getPropertyPriority(key)};
-      const child=w.querySelector?.("hui-card"),aria=child?.getAttribute?.("aria-hidden"),inert=child?.inert;
-      this._colourHidden.push({w,props,child,aria,inert});
-      // visibility:hidden, not display:none: the original grid rows remain present.
-      w.style.setProperty("visibility","hidden","important");
-      w.style.setProperty("box-sizing","border-box","important");
-      for(const key of ["height","min-height","max-height"])w.style.setProperty(key,rects[i].height+"px","important");
-      if(child){child.inert=true;child.setAttribute("aria-hidden","true");}
+    this._colourOverlay={host,wrappers,hasHeading,headingText,label};first.append(host);
+    for(const w of wrappers){
+      const child=w.querySelector?.("hui-card");if(!child)continue;
+      const props={};for(const key of ["opacity","pointer-events"])props[key]={value:child.style.getPropertyValue(key),priority:child.style.getPropertyPriority(key)};
+      const aria=child.getAttribute?.("aria-hidden"),inert=child.inert;
+      this._colourHidden.push({child,props,aria,inert});
+      child.style.setProperty("opacity","0","important");child.style.setProperty("pointer-events","none","important");
+      child.inert=true;child.setAttribute("aria-hidden","true");
     }
     this._layoutColourOverlay();
     if(typeof ResizeObserver==="function"){this._colourResize=new ResizeObserver(()=>this._layoutColourOverlay());for(const w of wrappers)this._colourResize.observe(w);}
@@ -4598,18 +4656,29 @@ class MyhsPopupToolbar extends HTMLElement {
   }
   _layoutColourOverlay(){
     const overlay=this._colourOverlay;if(!overlay||!this._colourOpen)return;
-    const {host,wrappers,hasHeading}=overlay,rects=wrappers.map(w=>w.getBoundingClientRect?.());
+    const {host,wrappers,hasHeading,headingText,label}=overlay,rects=wrappers.map(w=>w.getBoundingClientRect?.());
     if(rects.some(r=>!r||r.width<=0||r.height<=0))return;
     const base=rects[0],tiles=hasHeading?rects.slice(1):rects,top=Math.min(...tiles.map(r=>r.top)),left=Math.min(...tiles.map(r=>r.left)),right=Math.max(...tiles.map(r=>r.right)),bottom=Math.max(...tiles.map(r=>r.bottom));
     for(const [k,v] of Object.entries({left:(left-base.left)+"px",top:"0px",width:(right-left)+"px",height:(bottom-base.top)+"px"}))host.style.setProperty(k,v,"important");
-    this._colourPanel.style.setProperty("--myhs-colour-tile-top",Math.max(0,top-base.top)+"px");
-    if(bottom-top<180)this._colourPanel.setAttribute("data-compact","");else this._colourPanel.removeAttribute("data-compact");
+    const panel=this._colourPanel,geometry=this._colourSceneGeometry(wrappers,hasHeading),height=bottom-top;
+    panel.style.setProperty("--myhs-colour-tile-top",Math.max(0,top-base.top)+"px");
+    panel.style.setProperty("--myhs-colour-scene-height",geometry.height+"px");
+    panel.style.setProperty("--myhs-colour-grid-gap",geometry.gap+"px");
+    const roomy=height>=geometry.height+geometry.gap+96&&right-left>=260;
+    if(roomy)panel.setAttribute("data-roomy","");else panel.removeAttribute("data-roomy");
+    if(height<180)panel.setAttribute("data-compact","");else panel.removeAttribute("data-compact");
+    if(label&&headingText&&typeof getComputedStyle==="function"){
+      const r=headingText.getBoundingClientRect?.(),cs=getComputedStyle(headingText);
+      if(r){label.style.setProperty("left",r.left-left+"px");label.style.setProperty("top",r.top-base.top+"px");}
+      for(const key of ["font-family","font-size","font-weight","line-height","color"])if(cs.getPropertyValue(key))label.style.setProperty(key,cs.getPropertyValue(key));
+    }
   }
   _restoreSceneWrappers(){
     this._colourResize?.disconnect();this._colourResize=null;
     if(this._colourOverlay){this._colourPanelHome.append(this._colourPanel);this._colourOverlay.host.remove();this._colourOverlay=null;}
-    if(this._colourPanel){this._colourPanel.removeAttribute("data-reserved");this._colourPanel.removeAttribute("data-compact");this._colourPanel.removeAttribute("data-single-mode");this._colourPanel.style.removeProperty("--myhs-colour-tile-top");}
-    for(const {w,props,child,aria,inert} of this._colourHidden||[]){for(const [key,{value,priority}] of Object.entries(props)){if(value)w.style.setProperty(key,value,priority);else w.style.removeProperty(key);}if(child){child.inert=!!inert;if(aria==null)child.removeAttribute("aria-hidden");else child.setAttribute("aria-hidden",aria);}}
+    if(this._colourPanel){for(const key of ["data-reserved","data-compact","data-roomy","data-single-mode"])this._colourPanel.removeAttribute(key);
+      for(const key of ["--myhs-colour-tile-top","--myhs-colour-scene-height","--myhs-colour-grid-gap","--myhs-colour-scene-radius","--myhs-colour-scene-surface","--myhs-colour-scene-font-size","--myhs-colour-scene-icon"])this._colourPanel.style.removeProperty(key);}
+    for(const {props,child,aria,inert} of this._colourHidden||[]){for(const [key,{value,priority}] of Object.entries(props)){if(value)child.style.setProperty(key,value,priority);else child.style.removeProperty(key);}child.inert=!!inert;if(aria==null)child.removeAttribute("aria-hidden");else child.setAttribute("aria-hidden",aria);}
     this._colourHidden=[];
   }
   _resetColour(){this._colourOpen=false;this._colourDragging=false;this._colourPending=false;this._colourGeneration=(this._colourGeneration||0)+1;this._hue=undefined;this._sat=undefined;this._colourUI=null;clearTimeout(this._colourTimer);this._colourTimer=null;this._colourPointer=null;this._restoreSceneWrappers();if(this._colourPanel){this._colourPanel.hidden=true;this._colourPanel.replaceChildren();}this._syncColourButton();}
@@ -4617,7 +4686,14 @@ class MyhsPopupToolbar extends HTMLElement {
     if(entry!==this._colourEntry)return false;
     const caps=this._colourCapabilities(this._colourId);if(!caps.ready||(!caps.colour&&!caps.white))return false;
     if(this._colourOpen){this._resetColour();return true;}
-    this._colourOpen=true;this._colourCaps=caps;this._colourMode=caps.white&&(!caps.colour||this._h.states[this._colourId]?.attributes?.color_mode==="color_temp")?"white":"colour";this._readColourState();this._reserveSceneWrappers();this._buildColourPanel();this._syncColourButton();return true;
+    this._colourOpen=true;this._colourCaps=caps;this._colourMode=caps.white&&(!caps.colour||this._h.states[this._colourId]?.attributes?.color_mode==="color_temp")?"white":"colour";this._readColourState();
+    if(!this._reserveSceneWrappers()){
+      // A standalone light can use the inline field; before other cards it would
+      // push them down, so retain the original HA more-info action instead.
+      const wrapper=this._colourWrapper(),siblings=wrapper?Array.from(wrapper.parentNode.children):[];
+      if(wrapper&&siblings.indexOf(wrapper)<siblings.length-1){this._resetColour();return false;}
+    }
+    this._buildColourPanel();this._syncColourButton();return true;
   }
   _readColourState(){
     const state=this._colourLastState=this._h?.states?.[this._colourId],a=state?.attributes||{},hs=a.hs_color;
@@ -4631,10 +4707,15 @@ class MyhsPopupToolbar extends HTMLElement {
   _makeColour(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
   _buildColourPanel(){
     const panel=this._colourPanel;panel.hidden=false;panel.replaceChildren();
-    const meta=this._makeColour("div","colour-meta"),swatch=this._makeColour("span","colour-swatch"),label=this._makeColour("span","colour-label","Lichtfarbe"),value=this._makeColour("span","colour-value");meta.append(swatch,label,value);panel.append(meta);
-    const tabs=this._makeColour("div","colour-modes"),white=this._makeColour("button","colour-mode","Weiß"),colour=this._makeColour("button","colour-mode","Farben");white.type=colour.type="button";white.onclick=()=>this._setColourMode("white");colour.onclick=()=>this._setColourMode("colour");tabs.append(white,colour);tabs.hidden=!(this._colourCaps.colour&&this._colourCaps.white);if(tabs.hidden)panel.setAttribute("data-single-mode","");else panel.removeAttribute("data-single-mode");panel.append(tabs);
-    const plane=this._makeColour("div","colour-plane"),handle=this._makeColour("span","colour-handle");plane.tabIndex=0;plane.setAttribute("role","slider");plane.setAttribute("aria-label","Farbton und Sättigung (Pfeile links/rechts: Farbton, hoch/runter: Sättigung)");plane.setAttribute("aria-valuemin","0");plane.setAttribute("aria-valuemax","360");plane.append(handle);panel.append(plane);
-    const whitePlane=this._makeColour("div","white-plane"),range=this._makeColour("input");range.type="range";range.min=this._kelvinMin;range.max=this._kelvinMax;range.step="1";range.setAttribute("aria-label","Farbtemperatur in Kelvin");whitePlane.append(range);panel.append(whitePlane);
+    const palette=this._makeColour("div","colour-palette");
+    const meta=this._makeColour("div","colour-meta"),swatch=this._makeColour("span","colour-swatch"),label=this._makeColour("span","colour-label","Lichtfarbe"),value=this._makeColour("span","colour-value");meta.append(swatch,label,value);palette.append(meta);
+    const tabs=this._makeColour("div","colour-modes"),white=this._makeColour("button","colour-mode"),colour=this._makeColour("button","colour-mode");
+    for(const [button,icon,title] of [[white,"mdi:brightness-6","Weiß"],[colour,"mdi:palette-outline","Farben"]]){
+      button.type="button";const glyph=this._makeColour("ha-icon");glyph.setAttribute("icon",preferredMyhsIcon(icon));glyph.setAttribute("aria-hidden","true");button.append(glyph,this._makeColour("span","colour-mode-label",title));
+    }
+    white.onclick=()=>this._setColourMode("white");colour.onclick=()=>this._setColourMode("colour");tabs.append(white,colour);tabs.hidden=!(this._colourCaps.colour&&this._colourCaps.white);if(tabs.hidden)panel.setAttribute("data-single-mode","");else panel.removeAttribute("data-single-mode");panel.append(tabs,palette);
+    const plane=this._makeColour("div","colour-plane"),handle=this._makeColour("span","colour-handle");plane.tabIndex=0;plane.setAttribute("role","slider");plane.setAttribute("aria-label","Farbton und Sättigung (Pfeile links/rechts: Farbton, hoch/runter: Sättigung)");plane.setAttribute("aria-valuemin","0");plane.setAttribute("aria-valuemax","360");plane.append(handle);palette.append(plane);
+    const whitePlane=this._makeColour("div","white-plane"),range=this._makeColour("input");range.type="range";range.min=this._kelvinMin;range.max=this._kelvinMax;range.step="1";range.setAttribute("aria-label","Farbtemperatur in Kelvin");whitePlane.append(range);palette.append(whitePlane);
     const error=this._makeColour("div","colour-error");error.hidden=true;error.setAttribute("role","status");panel.append(error);
     this._colourUI={swatch,value,white,colour,plane,range,whitePlane,error};
     const pick=e=>{const r=plane.getBoundingClientRect();if(!r.width||!r.height)return;this._hue=Math.max(0,Math.min(360,(e.clientX-r.left)/r.width*360));this._sat=Math.max(0,Math.min(100,(e.clientY-r.top)/r.height*100));this._paintColour();};
