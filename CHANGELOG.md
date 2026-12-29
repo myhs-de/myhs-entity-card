@@ -1,5 +1,13 @@
 # Änderungen – MYHS Entity Card
 
+## 1.157.0
+
+- Zehn neue Gerätekarten: Fahrzeug, Haushalt, Saugroboter, System, Müllabfuhr, Paket, Verkehr, Batterie, Netzwerk und Pflanze. Visuell konfigurierbare Werte und Aktionen, klare Leerzustände, bedienbare Zusatzwerte; native Robotersteuerung nach unterstützten Funktionen.
+- Luftqualität: kompakte Skala, optionale Zeilenskala, Akzent und neutrale Oberfläche. Verlauf: Raster, Min/Max und Zeitraum in beiden Größen, Scrubbing berücksichtigt Texthierarchie.
+- Editor-Prüfung aller 38 Kartentypen: unpassende Felder für eigene Tasten, ausgeblendete Zustände und deaktivierte Leuchteffekte werden bedingt angezeigt. Versteckte YAML-Optionen bleiben erhalten.
+- Audio (kleine/breite Kacheln und großer Player): Lauter hebt zuerst die native Stummschaltung auf, auch bei Gruppen; die Lautstärke bleibt dabei erhalten und das Symbol unverändert.
+- Bestehende Kartentypen und Konfigurationen bleiben erhalten.
+
 ## 1.156.0
 
 - Fernseherkarte: überlange Titel, Sender-/Quellennamen und kombinierte Zustandszeilen nutzen denselben automatischen Vor-/Zurücklauf wie Audiokarten. Kurze Zeilen bleiben still; Kachelmaße und Steuerung bleiben gleich.

@@ -48,3 +48,13 @@ events.pointerdown(pointer);events.pointerup(pointer);events.click(click);assert
 events.pointerdown(pointer);for(const fn of [...timers.values()])fn();timers.clear();events.pointerup(pointer);events.click(click);assert.deepEqual(gesture,["tap","hold"]);
 events.pointerdown(pointer);events.pointermove({...pointer,clientX:30});assert.equal(timers.size,0);events.pointercancel(pointer);
 console.log("PASS: combined labels, independent artist/title panning, stable playback updates, resize, hidden slots, mute capability, grouped and single-target controls, short/long press distinction.");
+for(const card of [audio,wide]){
+  card._c={...card.constructor.defaults,entity:a,extra_entities:[b,c,d]};
+  h.states[a].attributes.is_volume_muted=true;h.states[b].attributes.is_volume_muted=false;
+  const plus=()=>card.buttons(h.states[a]).find(x=>x?.id==="+");
+  plus().tap();assert.deepEqual(calls.pop(),["media_player.volume_mute",{is_volume_muted:false},{entity_id:a}]);
+  h.states[a].attributes.is_volume_muted=false;
+  plus().tap();assert.deepEqual(calls.pop(),["media_player.volume_up",{},{entity_id:[a,b,c]}]);
+  h.states[b].attributes.is_volume_muted=true;plus().tap();assert.deepEqual(calls.pop(),["media_player.volume_mute",{is_volume_muted:false},{entity_id:b}]);
+}
+console.log("PASS: louder unmutes only muted available speakers first and leaves volume unchanged; normal louder operation resumes.");

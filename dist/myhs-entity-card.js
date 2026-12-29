@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.156.0";
+const VERSION = "1.157.0";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -372,6 +372,38 @@ button.both>span{flex:none;max-width:100%}
 button.both .fill{order:2;position:relative;flex:1;min-width:0;height:8px;margin-left:4px;border-radius:4px;overflow:hidden;background:rgba(128,128,128,.28);opacity:1}
 button.both .fill u{position:absolute;inset:0;border-radius:4px;transition:transform .5s ease}
 button.both .fill[hidden],button.both:not(:only-child) .fill{display:none}
+/* Device cards: compact labels, readable values and separate touch targets. */
+.myhs-summary .summary-details{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,104px),1fr));gap:5px 9px;margin:0 12px 9px;min-width:0}
+.myhs-summary .summary-details[hidden]{display:none}
+.myhs-summary .summary-detail{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0;min-height:42px;width:100%;height:auto;gap:2px;padding:5px 8px;border:0;border-radius:9px;background:var(--myhs-card-button,rgba(128,128,128,.09));color:var(--primary-text-color);font:inherit;text-align:left;overflow:hidden}
+.myhs-summary .summary-detail::before{display:none}
+.myhs-summary .summary-detail span{display:block;width:100%;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.myhs-summary .summary-detail span:first-child{font-size:11px;font-weight:400;opacity:.72}
+.myhs-summary .summary-detail span:last-child{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.myhs-summary .summary-detail:focus-visible{outline:2px solid var(--primary-color);outline-offset:-2px}
+.myhs-summary .left{height:3px}
+.myhs-summary:not(.row):has(.summary-details:not([hidden])){height:auto;min-height:0}
+.myhs-summary .buttons{flex-wrap:wrap}
+.myhs-summary .buttons>button{min-width:36px}
+.myhs-summary.row .buttons{flex-wrap:nowrap}
+ha-card.myhs-summary.row:has(.buttons>button:nth-child(4)){flex-wrap:wrap;height:auto!important;min-height:var(--myhs-row-height,64px)}
+ha-card.myhs-summary.row:has(.buttons>button:nth-child(4)) .buttons{flex:1 0 100%;justify-content:space-between;flex-wrap:wrap;margin:0;padding:0 12px 10px}
+ha-card.myhs-summary.row:has(.buttons>button:nth-child(4)) .buttons>button{flex:1;min-width:36px}
+.myhs-air .scale{padding:0 6px}
+.myhs-air .scale div{height:6px;gap:3px}
+.myhs-air .scale i{border-radius:3px;opacity:.45}
+.myhs-air .scale i.on{opacity:1}
+.myhs-air .scale b{width:12px;height:12px;margin:-6px 0 0 -6px;border:2px solid var(--primary-text-color);background:rgb(var(--k-rgb));box-shadow:none}
+.myhs-air.row .scale{flex:0 0 62px;width:62px;min-width:48px}
+.myhs-history .chart{margin:0 12px 10px;border-radius:6px;height:74px;background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(33.333% - 1px),color-mix(in srgb,var(--primary-text-color) 10%,transparent) 33.333%)}
+.myhs-history .chart.big{height:126px}
+.myhs-history .chart .line{stroke-width:2}
+.myhs-history .chart .area{opacity:.55}
+.myhs-history .axis{font-size:11px;opacity:.82;padding:2px 12px 7px;gap:5px;flex-wrap:wrap}
+.myhs-history .axis span{min-width:0;overflow-wrap:anywhere}
+.myhs-history .chart .dot{width:9px;height:9px;margin:-4.5px 0 0 -4.5px;box-shadow:0 0 0 2px var(--primary-text-color)}
+.myhs-history .chart .none{background:var(--ha-card-background,var(--card-background-color));opacity:.85}
+@media(prefers-reduced-motion:reduce){.myhs-air .scale b,.myhs-summary .left i{transition:none}}
 /* Kalenderliste und Kamerabild */
 .list{position:relative;margin:0 calc(16px + var(--k-b,0px)) calc(8px + var(--k-b,0px));pointer-events:none;overflow:hidden;font-size:13px;color:var(--primary-text-color)}
 .list div{position:relative;display:flex;gap:12px;padding:7px 0;line-height:1.3}
@@ -887,6 +919,7 @@ class KachelBase extends HTMLElement {
     this._card.classList.toggle("lx-overview-row", enabled && this.wide && (this._raw.reference_variant === "overview" || (this._c.show_state === false && this._c.tap_action?.action === "navigate" && !String(this._c.tap_action.navigation_path || "").startsWith("#"))));
     this._card.classList.toggle("lx-central-detail", themeEnabled && popup && this._raw.reference_variant === "detail_link");
     this._card.classList.toggle("lx-controls-hidden", /\.buttons\s*\{[^}]*display\s*:\s*none/i.test(ownStyle));
+    if (this instanceof KachelLuft && this._raw.show_scale_in_row == null) this._c.show_scale_in_row=themeEnabled;
     if (this._raw.headline == null) this._c.headline = this._referenceTheme ? "below" : (this.constructor.defaults.headline || LOOK.headline);
     if (this instanceof KachelLicht && this._raw.use_toggle == null) this._c.use_toggle = this._reference || KachelLicht.defaults.use_toggle;
     if (this instanceof KachelKlima && this._raw.temperature_as_icon == null) this._c.temperature_as_icon = this._reference || KachelKlima.defaults.temperature_as_icon;
@@ -1598,7 +1631,7 @@ class KachelSensor extends KachelBase {
     if (PICKS[domainOf(c.entity)]) return [{ name: "show_options", selector: { boolean: {} } }, ...(c.show_options ? [{ name: "select_icon", selector: { icon: {} } }] : [])];
     if (domainOf(c.entity) === "update") return [{ name: "button_icon", selector: { icon: {} } }];
     const extra = this.noRow ? [] : [{ type: "expandable", name: "", flatten: true, title: "Eigener Button", icon: "mdi:gesture-tap-button", schema: [
-      { name: "button_action", selector: { ui_action: { default_action: "none" } } }, { name: "button_icon", selector: { icon: {} } }] }];
+      { name: "button_action", selector: { ui_action: { default_action: "none" } } }, ...(c.button_action?.action&&c.button_action.action!=="none"?[{ name: "button_icon", selector: { icon: {} } }]:[])] }];
     if (domainOf(c.entity) === "binary_sensor") return extra;
     const box = { number: { mode: "box", step: "any" } };
     return [{ type: "grid", name: "", schema: [{ name: "warn_below", selector: box }, { name: "warn_above", selector: box }] }, { name: "glow_always", selector: { boolean: {} } },
@@ -1661,7 +1694,7 @@ class KachelVerlauf extends KachelSensor {
   static domains = ["sensor", "input_number", "number", "counter"];
   static noRow = true;
   static anyEntity = false;
-  static defaults = { state_content: ["state"], hours: 24, size: "small", glow_always: false, show_bar: false };
+  static defaults = { state_content: ["state"], hours: 24, size: "small", glow_always: false, show_bar: false, show_axis:true };
   static suits(hass, id) {
     const st = hass?.states[id];
     return KachelBase.suits.call(this, hass, id) && numOf(st?.state) !== undefined && (!!st.attributes.unit_of_measurement || domainOf(id) !== "sensor");
@@ -1676,14 +1709,17 @@ class KachelVerlauf extends KachelSensor {
         { value: "small", label: "Kachel (halbe Breite)" }, { value: "wide", label: "Breit (volle Breite)" }] } } },
       { name: "hours", selector: { select: { mode: "dropdown", options: [[6, "6 Stunden"], [12, "12 Stunden"], [24, "24 Stunden"], [48, "2 Tage"], [168, "7 Tage"], [720, "30 Tage"]]
         .map(([v, label]) => ({ value: String(v), label })) } } },
-      ...super.schema({ ...c, layout: undefined }, hass)];
+      {name:"show_axis",selector:{boolean:{}}}, ...super.schema({ ...c, layout: undefined }, hass).filter(f=>!["show_bar","bar_min","bar_max"].includes(f.name))];
   }
   get wide() { return false; }
   get _big() { return this._c?.size === "wide"; }
   get _hours() { return Math.min(8760, Math.max(1, numOf(this._c.hours) || 24)); }
   getGridOptions() { return this._big ? { columns: 12, rows: "auto", min_columns: 6 } : super.getGridOptions(); }
 
-  setConfig(config) { super.setConfig(config); this._span(); if (this.isConnected) this._load(); }
+  setConfig(config) {
+    if(config.entity!==this._c?.entity||Number(config.hours||24)!==this._hours_safe()){this._raws=undefined;this._points=undefined;this._key2=undefined;this._busy=undefined;this._failed=false;}
+    super.setConfig(config); this._span(); if (this.isConnected) this._load();
+  }
   connectedCallback() {
     super.connectedCallback();
     this._span();
@@ -1698,6 +1734,7 @@ class KachelVerlauf extends KachelSensor {
   }
   _build() {
     super._build();
+    this._card.classList.add("myhs-history");
     const chart = document.createElement("div"), axis = document.createElement("div");
     chart.className = "chart"; axis.className = "axis";
     chart.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="k-fill" x1="0" y1="0" x2="0" y2="1">
@@ -1719,7 +1756,7 @@ class KachelVerlauf extends KachelSensor {
     super._update(force);
     if (!this._hass || !this._c || (!force && before === this._last)) return;
     const st = this.st(this._c.entity), v = st && numOf(st.state);
-    if (this._raws && v !== undefined) this._raws.push([Date.now(), v]);
+    if (this._raws) this._raws.push([Date.now(), v ?? null]);
     if (this.isConnected && !this._raws && !this._busy) this._load();
     this._draw();
   }
@@ -1781,9 +1818,9 @@ class KachelVerlauf extends KachelSensor {
     e.chart.classList.toggle("big", this._big);
     const bins = st && this._raws ? this._bins() : [], vals = bins.filter((b) => b.v !== null).map((b) => b.v);
     this._points = vals.length > 1 ? bins : undefined;
-    e.none.hidden = vals.length > 1 || !this._raws;
-    e.none.textContent = this._failed ? "Verlauf nicht verfügbar" : "Noch kein Verlauf";
-    e.axis.hidden = !this._big || vals.length < 2;
+    e.none.hidden = vals.length > 1;
+    e.none.textContent = this._failed ? "Verlauf nicht verfügbar" : !st ? "Keine Entität" : !this._raws ? "Verlauf wird geladen …" : "Noch kein Verlauf";
+    e.axis.hidden = this._c.show_axis===false || vals.length < 2;
     if (vals.length < 2) { e.line.setAttribute("d", ""); e.area.setAttribute("d", ""); this._scrub(); return; }
     let lo = Math.min(...vals), hi = Math.max(...vals);
     const least = Math.max(Math.abs(hi) * 0.02, 0.2), pad = Math.max(0, (least - (hi - lo)) / 2);   // ruhige Werte nicht aufblasen
@@ -1816,8 +1853,8 @@ class KachelVerlauf extends KachelSensor {
     let p;
     if (ev && pts) {
       const box = e.chart.getBoundingClientRect();
-      p = pts[Math.min(pts.length - 1, Math.max(0, Math.round(((ev.clientX - box.left) / box.width) * (pts.length - 1))))];
-      if (p.v === null) p = undefined;
+      if(box.width>0) p = pts[Math.min(pts.length - 1, Math.max(0, Math.round(((ev.clientX - box.left) / box.width) * (pts.length - 1))))];
+      if (p?.v === null) p = undefined;
     }
     e.mark.hidden = e.dot.hidden = !p;
     if (p) {
@@ -1825,8 +1862,10 @@ class KachelVerlauf extends KachelSensor {
       e.dot.style.top = `${p.y}%`;
       const when = new Date(p.t).toLocaleString(this._hass.locale?.language, this._hours > 24
         ? { weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" } : { hour: "2-digit", minute: "2-digit" });
-      e.name.textContent = this._fmt(st, p.v);
-      e.state.textContent = when;
+      const value=this._fmt(st,p.v);
+      const flip=this._card.classList.contains("flip");
+      e.name.textContent=flip?when:value;
+      e.state.textContent=flip?value:when;
       e.state.hidden = false;
       this._over = true;
     } else if (this._over && st) {
@@ -1888,16 +1927,17 @@ const AIR_LIMITS = { carbon_dioxide: [1000, 2000], pm25: [15, 50], pm10: [45, 10
 const AIR_WORDS = [/^(good|very[ _]good|excellent|ok|gut|sehr gut|ausgezeichnet|optimal|ausgewogen|angenehm|komfortabel|zu warm)$/i, /^(fair|moderate|medium|inferior|acceptable|mittel|mäßig|maessig|ausreichend|zu .*)$/i,
   /^(bad|poor|very[ _]poor|unhealthy.*|hazardous|extremely[ _]poor|schlecht|sehr schlecht)$/i];
 class KachelLuft extends KachelInfo {
+  _build(){super._build();this._card.classList.add("myhs-air");}
   static domains = ["sensor", "air_quality"];
   static color = "light_green";
-  static defaults = { state_content: ["state"], show_scale: true, show_bar: true };
+  static defaults = { state_content: ["state"], show_scale: true, show_scale_in_row: false, show_bar: true };
   static suits(hass, id) { return domainOf(id) === "air_quality" || hass?.states[id]?.attributes.device_class in AIR_LIMITS; }
   static getStubConfig(hass) { return this.preset(hass, Object.keys(hass?.states || {}).find((id) => this.suits(hass, id)) || ""); }
-  static schema() {
+  static schema(c={}) {
     const box = { number: { mode: "box", step: "any" } };
     return [{ name: "info_entities", selector: { entity: { domain: "sensor", multiple: true } } },
       { type: "grid", name: "", schema: [{ name: "medium_above", selector: box }, { name: "bad_above", selector: box }] },
-      { name: "show_scale", selector: { boolean: {} } }];
+      { name: "show_scale", selector: { boolean: {} } }, ...(c.layout==="horizontal" && c.show_scale!==false?[{name:"show_scale_in_row",selector:{boolean:{}}}]:[])];
   }
   /* 0 = gut, 1 = mäßig, 2 = schlecht, undefined = nicht bewertbar */
   _rate(id) {
@@ -1929,7 +1969,7 @@ class KachelLuft extends KachelInfo {
   }
   buttons(st) {
     const own = this._rate(st.entity_id), more = this.infos();
-    if (this.wide || !this._c.show_scale || own === undefined) return more;
+    if ((this.wide && !this._c.show_scale_in_row) || !this._c.show_scale || own === undefined) return more;
     return [{ id: "sc", scale: { level: own, at: this._at(st) }, label: `Luftqualität: ${["gut", "mäßig", "schlecht"][own]}` }, ...more.slice(0, 1)];
   }
   stateText(st) {
@@ -1937,6 +1977,137 @@ class KachelLuft extends KachelInfo {
     return l === undefined || numOf(st.state) === undefined ? text.charAt(0).toUpperCase() + text.slice(1) : `${["Gut", "Mäßig", "Schlecht"][l]} · ${text}`;
   }
 }
+
+/* Device summaries: all data come from explicitly selected HA entities. No guessed
+ * integration-specific commands, names, credentials or background device actions. */
+const summaryEntity = (name, domain) => ({name, selector:{entity:domain?{domain}: {}}});
+const summaryFields = (fields) => fields.map(([name, label])=>summaryEntity(name));
+const summaryAction = (name) => ({name, selector:{ui_action:{default_action:"none"}}});
+const SUMMARY_COMMON = [{name:"show_bar",selector:{boolean:{}}}, INFO_FIELD, summaryAction("primary_action"),summaryAction("secondary_action")];
+const summaryAvailable = st => !!st && !GONE.includes(st.state);
+class KachelDeviceSummary extends KachelInfo {
+  static anyEntity = true;
+  static domains = ["sensor","binary_sensor","switch","input_boolean","select","input_select","update"];
+  static defaults = {show_bar:true, headline:"below",tap_action:{action:"more-info"}};
+  static fields = [];
+  static symbol = "mdi:information-outline";
+  static schema(c={}) { return [...summaryFields(this.fields),...SUMMARY_COMMON.filter(f=>f.name!=="show_bar"||this.prototype.level!==KachelBase.prototype.level),
+    ...(c.primary_action?.action && c.primary_action.action!=="none"?[{name:"primary_icon",selector:{icon:{}}}]:[]),
+    ...(c.secondary_action?.action && c.secondary_action.action!=="none"?[{name:"secondary_icon",selector:{icon:{}}}]:[])]; }
+  // Do not suggest these specialized multi-entity cards for unrelated sensors.
+  static suits(){return false;}
+  static getStubConfig(hass,entities=[],fallback=[]) {
+    const ids=[...entities,...fallback,...Object.keys(hass?.states||{})];
+    return this.preset(hass,ids.find(id=>this.suits(hass,id))||"");
+  }
+  static preset(hass,entity){return {...super.preset(hass,entity),icon:this.symbol};}
+  watched(){return [...new Set([...super.watched(),...this.constructor.fields.map(([k])=>this._c[k]),this._c.progress_entity,this._c.battery_entity,this._c.room_entity].filter(Boolean))];}
+  iconName(){return this._c.icon||this.constructor.symbol;}
+  _valid(id){const st=this.st(id);return summaryAvailable(st)?st:undefined;}
+  _metric(key){const st=this._valid(this._c[key]);return st?this._hass.formatEntityState(st):"";}
+  _number(key){const st=this._valid(this._c[key]);return st&&numOf(st.state);}
+  _percent(key){const n=this._number(key);return n===undefined?undefined:Math.max(0,Math.min(100,n));}
+  _attributePercent(st,key){const n=summaryAvailable(st)?numOf(st.attributes?.[key]):undefined;return n===undefined?undefined:Math.max(0,Math.min(100,n));}
+  _state(st){return this._c.state_content ? this.contentText(st,this._c.state_content) : this._hass.formatEntityState(st);}
+  stateText(st){return this._state(st);}
+  active(st){return summaryAvailable(st);}
+  glowing(st){return summaryAvailable(st);}
+  get edge(){return true;}
+  _build(){
+    super._build();
+    this._card.classList.add("myhs-summary");
+    const detail=document.createElement("div");detail.className="summary-details";
+    this._e.buttons.before(detail);this._e.summary=detail;
+  }
+  _details(st){
+    const used=new Set([st.entity_id]);
+    return this.constructor.fields.flatMap(([key,label])=>{
+      const id=this._c[key],v=this._valid(id);if(!v||used.has(id))return [];
+      used.add(id);return [{label,value:this._hass.formatEntityState(v),id}];
+    }).concat((this._c.info_entities||[]).flatMap(id=>{
+      const v=this._valid(id);if(!v||used.has(id))return [];
+      used.add(id);return [{label:v.attributes.friendly_name||id,value:this._hass.formatEntityState(v),id}];
+    }));
+  }
+  _update(force){
+    const before=this._last;super._update(force);
+    if(!this._hass||!this._c||!this._e?.summary||(!force&&before===this._last))return;
+    const st=this.st(this._c.entity), details=st&&summaryAvailable(st)?this._details(st):[];
+    const key=JSON.stringify(details);
+    if(key!==this._summaryKey){this._summaryKey=key;this._e.summary.replaceChildren(...details.map(d=>{
+      const b=document.createElement("button"),label=document.createElement("span"),value=document.createElement("span");
+      b.type="button";b.className="summary-detail";label.textContent=d.label;value.textContent=d.value;
+      b.append(label,value);b.title=d.label+": "+d.value;b.addEventListener("click",ev=>{ev.stopPropagation();fire(this,"hass-more-info",{entityId:d.id});});return b;
+    }));}
+    this._e.summary.hidden=this.wide||!details.length;
+  }
+  extraText(st){
+    if(!this.wide||!summaryAvailable(st))return "";
+    return this._details(st).slice(0,2).map(d=>d.value).join(" · ");
+  }
+  _actions(st){
+    return ["primary","secondary"].flatMap((key,i)=>{
+      const action=this._c[key+"_action"];
+      if(!action?.action||action.action==="none")return [];
+      return [{id:"summary-"+key,icon:this._c[key+"_icon"]|| (i?"mdi:dots-horizontal":"mdi:play"),label:i?"Zweite Aktion":"Aktion",disabled:!summaryAvailable(st),
+        tap:()=>{if(summaryAvailable(this.st(st.entity_id)))this.action({entity:st.entity_id,tap_action:action});}}];
+    });
+  }
+  buttons(st){return this._actions(st);}
+}
+class KachelFahrzeug extends KachelDeviceSummary {
+  static color="blue";static symbol="mdi:car-electric";
+  static fields=[["battery_entity","Akku"],["range_entity","Reichweite"],["charging_entity","Ladestatus"],["charging_power_entity","Ladeleistung"],["lock_status_entity","Verriegelung"],["remaining_entity","Restzeit"]];
+  static suits(h,id){return ["sensor","binary_sensor","device_tracker"].includes(domainOf(id))&&/vehicle|car_|auto_|fahrzeug|reichweite|soc_/.test(id);}
+  level(st){return summaryAvailable(st)?(this._percent("battery_entity")??(st.attributes.unit_of_measurement==="%"?(numOf(st.state)===undefined?undefined:Math.max(0,Math.min(100,numOf(st.state)))):this._attributePercent(st,"battery_level"))):undefined;}
+  stateText(st){if(!summaryAvailable(st)||this._c.state_content)return this._state(st);const p=this.level(st);return Number.isFinite(p)?Math.round(p)+" %":this._state(st);}
+  activeColor(st){const p=this.level(st);return Number.isFinite(p)&&p<=20?"amber":undefined;}
+}
+class KachelHaushaltsgeraet extends KachelDeviceSummary {
+  static color="cyan";static symbol="mdi:washing-machine";
+  static fields=[["program_entity","Programm"],["remaining_entity","Restlaufzeit"],["finish_entity","Fertig um"],["progress_entity","Fortschritt"],["power_entity","Leistung"]];
+  static suits(h,id){return /waschmaschine|washing_machine|dryer|trockner|dishwasher|geschirrspueler/.test(id)&&["sensor","binary_sensor","switch"].includes(domainOf(id));}
+  level(st){return summaryAvailable(st)?this._percent("progress_entity")??this._attributePercent(st,"progress"):undefined;}
+  stateText(st){return summaryAvailable(st)&&!this._c.state_content?(this._metric("remaining_entity")||this._state(st)):this._state(st);}
+}
+class KachelRoboter extends KachelDeviceSummary {
+  static anyEntity=false;static domains=["vacuum"];static color="cyan";static symbol="mdi:robot-vacuum";
+  static fields=[["battery_entity","Akku"],["progress_entity","Fortschritt"],["room_entity","Aktueller Raum"],["area_entity","Gereinigte Fläche"],["remaining_entity","Restzeit"]];
+  static suits(h,id){return domainOf(id)==="vacuum";}
+  static defaults={...KachelDeviceSummary.defaults,show_vacuum_controls:true};
+  static schema(c){return [...super.schema(c),{name:"show_vacuum_controls",selector:{boolean:{}}}];}
+  level(st){return summaryAvailable(st)?this._percent("progress_entity")??this._attributePercent(st,"progress")??this._percent("battery_entity")??this._attributePercent(st,"battery_level"):undefined;}
+  stateText(st){if(!summaryAvailable(st)||this._c.state_content)return this._state(st);const charge=this._percent("battery_entity")??this._attributePercent(st,"battery_level");return [this._state(st),charge===undefined?"":Math.round(charge)+" %"].filter(Boolean).join(" · ");}
+  activeColor(st){return st.state==="error"?"red":undefined;}
+  buttons(st){
+    if(!this._c.show_vacuum_controls)return this._actions(st);
+    const ready=summaryAvailable(st),f=Number(st.attributes.supported_features)||0,clean=st.state==="cleaning";
+    const blocked=(action,state)=>action==="pause"?state!=="cleaning":action==="start"?state==="cleaning":action==="stop"?["docked","idle"].includes(state):["docked","returning"].includes(state);
+    const mk=(key,icon,label,flag,off)=>({id:"vacuum-"+key,icon,label,disabled:!ready||!!off||!(f&flag),tap:()=>{
+      const now=this.st(st.entity_id);if(summaryAvailable(now)&&!blocked(key,now.state)&&(Number(now.attributes.supported_features)&flag))this.call("vacuum."+key,{}, {entity_id:st.entity_id});
+    }});
+    const result=[];
+    if(f&(8192|4))result.push(clean&&f&4?mk("pause","mdi:pause","Pausieren",4):mk("start","mdi:play","Starten / Fortsetzen",8192,clean));
+    if(f&8)result.push(mk("stop","mdi:stop","Stoppen",8,["docked","idle"].includes(st.state)));
+    if(f&16)result.push(mk("return_to_base","mdi:home","Zur Ladestation",16,["docked","returning"].includes(st.state)));
+    // Keep room-cleaning workflows as explicitly configured HA actions.
+    return [...result,...this._actions(st)];
+  }
+}
+class KachelSystem extends KachelDeviceSummary {
+  static color="blue";static symbol="mdi:server";
+  static fields=[["cpu_entity","CPU"],["memory_entity","Arbeitsspeicher"],["disk_entity","Speicher"],["temperature_entity","Temperatur"],["uptime_entity","Laufzeit"]];
+  static suits(h,id){return domainOf(id)==="update"||(/processor_use|memory_use|disk_use|system_monitor|uptime/.test(id)&&domainOf(id)==="sensor");}
+  level(st){return summaryAvailable(st)?this._percent("cpu_entity"):undefined;}
+  stateText(st){return summaryAvailable(st)&&!this._c.state_content&&domainOf(st.entity_id)==="update"?(st.state==="on"?"Update verfügbar":"Aktuell"):this._state(st);}
+  activeColor(st){return domainOf(st.entity_id)==="update"&&st.state==="on"?"amber":undefined;}
+}
+class KachelMuell extends KachelDeviceSummary {static color="green";static symbol="mdi:trash-can-outline";static fields=[["next_date_entity","Abholung"],["days_entity","Tage bis Abholung"],["waste_type_entity","Abfallart"]];static suits(h,id){return /muell|müll|abfall|waste|trash/.test(id)&&["sensor","calendar"].includes(domainOf(id));}}
+class KachelPaket extends KachelDeviceSummary {static color="blue";static symbol="mdi:package-variant-closed";static fields=[["delivery_entity","Zustellung"],["carrier_entity","Dienstleister"],["tracking_entity","Sendungsnummer"],["progress_entity","Fortschritt"]];static suits(h,id){return /parcel|package|paket|shipment/.test(id)&&domainOf(id)==="sensor";}level(st){return summaryAvailable(st)?this._percent("progress_entity"):undefined;}}
+class KachelVerkehr extends KachelDeviceSummary {static color="orange";static symbol="mdi:traffic-light";static fields=[["travel_time_entity","Fahrzeit"],["distance_entity","Entfernung"],["delay_entity","Verzögerung"],["destination_entity","Ziel"]];static suits(h,id){return /travel_time|fahrzeit|commute|traffic/.test(id)&&domainOf(id)==="sensor";}}
+class KachelBatterie extends KachelDeviceSummary {static color="green";static symbol="mdi:battery";static fields=[];static suits(h,id){return domainOf(id)==="sensor"&&h?.states[id]?.attributes?.device_class==="battery";}level(st){if(!summaryAvailable(st))return;const vals=[st,...(this._c.info_entities||[]).map(id=>this._valid(id))].filter(v=>v&&v.attributes?.unit_of_measurement==="%").map(v=>numOf(v.state)).filter(n=>n!==undefined);return vals.length?Math.max(0,Math.min(100,...vals)):undefined;}stateText(st){const p=this.level(st);return summaryAvailable(st)&&!this._c.state_content&&p!==undefined?(this._c.info_entities?.length?"Niedrigster: ":"")+Math.round(p)+" %":this._state(st);}activeColor(st){const p=this.level(st);return p!==undefined&&p<=20?"amber":undefined;}}
+class KachelNetzwerk extends KachelDeviceSummary {static color="blue";static symbol="mdi:router-wireless";static fields=[["download_entity","Download"],["upload_entity","Upload"],["latency_entity","Latenz"],["clients_entity","Geräte"]];static suits(h,id){return /speedtest|router|network|internet/.test(id)&&["sensor","binary_sensor"].includes(domainOf(id));}}
+class KachelPflanze extends KachelDeviceSummary {static color="green";static symbol="mdi:sprout-outline";static fields=[["moisture_entity","Bodenfeuchte"],["temperature_entity","Temperatur"],["light_entity","Licht"],["battery_entity","Akku"]];static suits(h,id){return /plant|pflanze|soil_moisture/.test(id)&&["sensor","plant"].includes(domainOf(id));}level(st){return summaryAvailable(st)?this._percent("moisture_entity"):undefined;}}
 
 const ALARM_MODES = { armed_home: ["Zuhause", "arm_home", "mdi:home"], armed_away: ["Abwesend", "arm_away", "mdi:shield-lock"],
   armed_night: ["Nacht", "arm_night", "mdi:weather-night"], armed_vacation: ["Urlaub", "arm_vacation", "mdi:airplane"], disarmed: ["Unscharf", "disarm", "mdi:shield-off"] };
@@ -2171,7 +2342,7 @@ class KachelKamera extends KachelFlex {
   static domains = ["camera"];
   static color = "blue";
   static defaults = { state_content: ["state"], size: "wide", refresh: 10, show_picture: false, button_icon: "mdi:video" };
-  static schema(c) { return c.layout === "horizontal" ? [{ name: "button_action", selector: { ui_action: { default_action: "none" } } }, { name: "button_icon", selector: { icon: {} } }] : [SIZE_FIELD, { name: "refresh", selector: { number: { min: 2, max: 300, mode: "box", unit_of_measurement: "s" } } }]; }
+  static schema(c) { return c.layout === "horizontal" ? [{ name: "button_action", selector: { ui_action: { default_action: "none" } } }, ...(c.button_action?.action&&c.button_action.action!=="none"?[{ name: "button_icon", selector: { icon: {} } }]:[])] : [SIZE_FIELD, { name: "refresh", selector: { number: { min: 2, max: 300, mode: "box", unit_of_measurement: "s" } } }]; }
   activeColor() { return COLORS[this._c.color] ? undefined : "blue"; }
   glowing(st) { return st.state === "recording"; }
   buttons(st) {
@@ -2356,6 +2527,12 @@ class KachelAudio extends KachelScrollingMedia {
     const is_volume_muted = !targets.every(id => this.attr(id, "is_volume_muted") === true);
     this.call("media_player.volume_mute", { is_volume_muted }, { entity_id: targets.length === 1 ? targets[0] : targets });
   }
+  _louder(ids) {
+    const ready=[...new Set(ids)].filter(id=>this.st(id)&&!GONE.includes(this.st(id).state));
+    const muted=this._muteTargets(ready).filter(id=>this.attr(id,"is_volume_muted")===true);
+    if(muted.length)return this.call("media_player.volume_mute",{is_volume_muted:false},{entity_id:muted.length===1?muted[0]:muted});
+    if(ready.length)return this.call("media_player.volume_up",{},{entity_id:ready.length===1?ready[0]:ready});
+  }
   _muteButton(ids) {
     const targets = this._muteTargets(ids), muted = targets.length > 0 && targets.every(id => this.attr(id, "is_volume_muted") === true);
     return { icon: this._c.down_icon,
@@ -2398,7 +2575,7 @@ class KachelAudio extends KachelScrollingMedia {
       { id: "p", icon: play ? c.pause_icon : c.play_icon, label: play ? "Pause" : "Wiedergabe", tap: () => this.call("media_player.media_play_pause", {}, id) },
       ...(!c.show_volume || (this.wide && !play) ? [] : [   // horizontal: leiser/lauter nur bei Wiedergabe
       { id: "-", ...this._muteButton(ids), dim: !play || vol === 0, tap: () => this.call("media_player.volume_down", {}, id) },
-      { id: "+", icon: c.up_icon, label: "Lauter", dim: !play || vol === 1, tap: () => this.call("media_player.volume_up", {}, id) }])];
+      { id: "+", icon: c.up_icon, label: "Lauter", dim: !ids.some(id=>this.attr(id,"is_volume_muted")===true) && (!play || vol === 1), tap: () => this._louder(ids) }])];
   }
 }
 
@@ -2578,7 +2755,7 @@ class KachelPlayer extends KachelAudio {
     const keys = c.show_volume && c.volume_style !== "slider";
     return [
       keys && { id: "-", ...this._muteButton(ids), dim: !play || a.volume_level === 0, disabled: gone, tap: run("volume_down", all) },
-      keys && { id: "+", icon: c.up_icon, label: "Lauter", dim: !play || a.volume_level === 1, disabled: gone, tap: run("volume_up", all) },
+      keys && { id: "+", icon: c.up_icon, label: "Lauter", dim: !ids.some(id=>this.attr(id,"is_volume_muted")===true) && (!play || a.volume_level === 1), disabled: gone, tap: () => this._louder(ids) },
       c.show_skip && { id: "b", icon: c.previous_icon, label: "Zurück", push: keys, dim: no(16), disabled: no(16), tap: run("media_previous_track") },
       { id: "p", icon: play ? c.pause_icon : c.play_icon, label: play ? "Pause" : "Wiedergabe", push: keys && !c.show_skip, dim: gone, disabled: gone,
         tap: run("media_play_pause", all) },
@@ -3614,7 +3791,7 @@ const editorReference = (el,c) => {
   const themes=el._hass?.themes, theme=themes?.themes?.[themes.theme];
   return String(theme?.modes?.[themes.darkMode?"dark":"light"]?.["myhs-loxone-reference"] ?? theme?.["myhs-loxone-reference"] ?? "")==="1";
 };
-const LABELS = { reference_variant:"Zeilentyp (leer = automatisch)", mood_names:"Zuordnung Stimmung → Name", minus_icon:"Icon Minus", plus_icon:"Icon Plus", second_prefix:"Vorsatz zweiter Wert", domain:"Alle Entitäten dieser Domain", active_states:"Aktive Zustände", inactive_states:"Inaktive Zustände", active_when:"Zusätzliche Aktiv-Bedingung", icon_active:"Aktives Icon", active_color_always:"Farbe immer anzeigen", icon_when:"Icon nach Zustand", color_when:"Farbe nach Zustand", button_place:"Tastenposition", buttons:"Bedientasten",
+const LABELS = { battery_entity:"Akku (Entität)",range_entity:"Reichweite (Entität)",charging_entity:"Ladestatus (Entität)",charging_power_entity:"Ladeleistung (Entität)",lock_status_entity:"Verriegelung (Entität)",remaining_entity:"Restzeit (Entität)",program_entity:"Programm (Entität)",finish_entity:"Fertig um (Entität)",progress_entity:"Fortschritt (Entität)",power_entity:"Leistung (Entität)",room_entity:"Aktueller Raum (Entität)",area_entity:"Gereinigte Fläche (Entität)",cpu_entity:"CPU (Entität)",memory_entity:"Arbeitsspeicher (Entität)",disk_entity:"Speicher (Entität)",temperature_entity:"Temperatur (Entität)",uptime_entity:"Laufzeit (Entität)",next_date_entity:"Abholung (Entität)",days_entity:"Tage bis Abholung (Entität)",waste_type_entity:"Abfallart (Entität)",delivery_entity:"Zustellung (Entität)",carrier_entity:"Dienstleister (Entität)",tracking_entity:"Sendungsnummer (Entität)",travel_time_entity:"Fahrzeit (Entität)",distance_entity:"Entfernung (Entität)",delay_entity:"Verzögerung (Entität)",destination_entity:"Ziel (Entität)",download_entity:"Download (Entität)",upload_entity:"Upload (Entität)",latency_entity:"Latenz (Entität)",clients_entity:"Geräte (Entität)",moisture_entity:"Bodenfeuchte (Entität)",light_entity:"Licht (Entität)",primary_action:"Erste Schnellaktion",secondary_action:"Zweite Schnellaktion",primary_icon:"Symbol erste Schnellaktion",secondary_icon:"Symbol zweite Schnellaktion",show_vacuum_controls:"Native Saugrobotersteuerung",show_axis:"Min/Max und Zeitraum anzeigen",show_scale_in_row:"Qualitätsskala auch in horizontalen Zeilen", reference_variant:"Zeilentyp (leer = automatisch)", mood_names:"Zuordnung Stimmung → Name", minus_icon:"Icon Minus", plus_icon:"Icon Plus", second_prefix:"Vorsatz zweiter Wert", domain:"Alle Entitäten dieser Domain", active_states:"Aktive Zustände", inactive_states:"Inaktive Zustände", active_when:"Zusätzliche Aktiv-Bedingung", icon_active:"Aktives Icon", active_color_always:"Farbe immer anzeigen", icon_when:"Icon nach Zustand", color_when:"Farbe nach Zustand", button_place:"Tastenposition", buttons:"Bedientasten",
   design_mode: "Kartendesign",
   speed_controls: "Intensität einstellen", speed_step: "Individuelle Stufengröße (0 = automatisch)",
   scenes: "Stimmungen", columns: "Kacheln pro Reihe", height: "Höhe der Kacheln",
@@ -3684,7 +3861,7 @@ const HELP = {
   bar_max: "Zum Beispiel 3000 bei Watt. Leer lassen = kein Balken.",
   progress_entity: "Falls dein Gerät den Fortschritt selbst meldet.",
   total_minutes: "Daraus wird der Balken berechnet. Leer lassen = kein Balken.",
-  info_entities: "Bis zu drei Werte unten in der Kachel, z. B. Handy-Akku. Antippen zeigt Details.",
+  info_entities: "Zusätzliche Messwerte; je nach Kartentyp als Details oder Kurzwerte. Antippen zeigt Details.",
   medium_above: "Leer lassen = üblicher Richtwert für die Messgröße.",
   show_buttons: "Ist ein Code nötig, öffnet sich die Code-Eingabe von Home Assistant.",
   options: "Leer lassen = alle Optionen.",
@@ -3745,6 +3922,7 @@ class KachelEditor extends HTMLElement {
     const base = this.card.formOnly ? { ...this.card.defaults } : { ...LOOK, ...this.card.defaults, ...styleFor(this._config) };
     if (this._referenceEditor()) {
       base.headline = "below";
+      if (this.card === KachelLuft || this.card.prototype instanceof KachelLuft) base.show_scale_in_row = true;
       if (this.card === KachelLicht || this.card.prototype instanceof KachelLicht) base.use_toggle = true;
       if (this.card === KachelKlima || this.card.prototype instanceof KachelKlima) { base.temperature_as_icon = true; base.show_action = true; }
       for (const k of [...REF_LEGACY_FIELDS,...REF_SIZE_FIELDS]) delete base[k];
@@ -3775,7 +3953,7 @@ class KachelEditor extends HTMLElement {
     const overview = ref && c.layout === "horizontal" && (c.reference_variant === "overview" || (c.show_state === false && c.tap_action?.action === "navigate" && !String(c.tap_action.navigation_path || "").startsWith("#")));
     const detail = ref && c.reference_variant === "detail_link";
     const customSize = (min,max) => ref ? {number:{min,max,step:1,mode:"box",unit_of_measurement:"px"}} : px(min,max);
-    const designFields = schema => schema.filter(f => (!ref || (!REF_LEGACY_FIELDS.has(f.name) && (!(overview || detail) || !REF_SIZE_FIELDS.has(f.name)))) && (!K.fixed || !["compact","percent_on_change","show_name","state_content","state_entities"].includes(f.name)));
+    const designFields = schema => schema.filter(f => (c.show_state!==false||!["state_content","state_entities","percent_on_change","state_size"].includes(f.name)) && (c.glow||!["glow_strength","light_strength"].includes(f.name)) && (K!==KachelVerlauf||f.name!=="button_height") && (!ref || (!REF_LEGACY_FIELDS.has(f.name) && (!(overview || detail) || !REF_SIZE_FIELDS.has(f.name)))) && (!K.fixed || !["compact","percent_on_change","show_name","state_content","state_entities"].includes(f.name)));
     return [
       { name: "entity", required: true, selector: { entity: K.anyEntity ? {} : { domain: K.domains } } },
       { name: "design_mode", selector: { select: { mode: "dropdown", options: DESIGN_OPTIONS } } },
@@ -3809,7 +3987,7 @@ class KachelEditor extends HTMLElement {
           { name: "glow_strength", selector: { number: { min: 0, max: 40, step: 1, mode: "slider", unit_of_measurement: "%" } } },
           { name: "light_strength", selector: { number: { min: 0, max: 10, step: 1, mode: "slider", unit_of_measurement: "%" } } },
           { name: "border_radius", selector: customSize(0, 30) }]) }] ) },
-      ...(!K.fixed && stateList(this._hass, c.entity).length ? [{ type: "expandable", name: "", flatten: true, title: "Eigene Zustandstexte", icon: "mdi:form-textbox", schema: [
+      ...(!K.fixed && c.show_state!==false && stateList(this._hass, c.entity).length ? [{ type: "expandable", name: "", flatten: true, title: "Eigene Zustandstexte", icon: "mdi:form-textbox", schema: [
         { type: "grid", name: "", schema: stateList(this._hass, c.entity).map((x) => ({ name: `st__${x}`, selector: { text: {} } })) }] }] : [])];
   }
   /* Nur speichern, was vom Standard abweicht – so bleibt der YAML-Code kurz */
@@ -3852,6 +4030,7 @@ class KachelEditor extends HTMLElement {
     for (const k of order) {
       const v = value[k];
       if (!visible.has(k) && k in this._config && k !== "reference_style" && JSON.stringify(v)===JSON.stringify(this._config[k])) {out[k]=v;continue;}
+      if (!visible.has(k) && !(k in this._config) && k in base && JSON.stringify(v)===JSON.stringify(base[k])) continue;
       if (v === undefined || v === null || v === "" || (Array.isArray(v) && !v.length && !["state_content","buttons","active_states","inactive_states"].includes(k))) continue;
       const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
       if (ref && k !== "reference_style" && same(v, shown[k])) {
@@ -3932,6 +4111,17 @@ const DEMO_COVER = svg(100, 100, `<defs><linearGradient id="a" x2="1" y2="1"><st
 const DEMO_CAM = svg(320, 180, `<defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#1e3a5f"/><stop offset=".7" stop-color="#c2785a"/></linearGradient></defs><rect width="320" height="180" fill="url(#s)"/><path d="M0 128Q80 112 160 124T320 118V180H0Z" fill="#26382f"/><path d="M96 78L160 40L224 78V136H96Z" fill="#33302f"/><path d="M86 82L160 36L234 82" fill="none" stroke="#1c1a1a" stroke-width="8"/><rect x="112" y="88" width="26" height="22" fill="#ffd978"/><rect x="184" y="88" width="26" height="22" fill="#ffd978"/><rect x="150" y="96" width="22" height="40" fill="#1c1a1a"/><path d="M150 136H172L196 180H126Z" fill="#565250"/><circle cx="262" cy="104" r="22" fill="#1d2c25"/><rect x="259" y="116" width="6" height="20" fill="#1c1a1a"/><circle cx="50" cy="108" r="17" fill="#1d2c25"/><rect x="47" y="118" width="6" height="16" fill="#1c1a1a"/>`);
 const own = (cls) => (window.customIcons?.local || window.customIconsets?.local ? cls.icons : {});   // eigene Symbole, falls das Symbolpaket geladen ist
 const DEMOS = {
+  "kachel-fahrzeug": () => ({config:{"entity": "sensor.vehicle_demo", "name": "Fahrzeug", "icon": "mdi:car-electric", "range_entity": "sensor.metric_demo"},states:[demoState("sensor.vehicle_demo","78",{"unit_of_measurement": "%"}),demoState("sensor.metric_demo","312",{"unit_of_measurement": "km"})]}),
+  "kachel-haushaltsgeraet": () => ({config:{"entity": "sensor.appliance_demo", "name": "Haushaltsgerät", "icon": "mdi:washing-machine", "remaining_entity": "sensor.metric_demo"},states:[demoState("sensor.appliance_demo","Läuft",{}),demoState("sensor.metric_demo","42",{"unit_of_measurement": "min"})]}),
+  "kachel-roboter": () => ({config:{"entity": "vacuum.demo", "name": "Saugroboter", "icon": "mdi:robot-vacuum", "battery_entity": "sensor.metric_demo"},states:[demoState("vacuum.demo","cleaning",{"supported_features": 8220, "battery_level": 86}),demoState("sensor.metric_demo","86",{"unit_of_measurement": "%"})]}),
+  "kachel-system": () => ({config:{"entity": "sensor.system_demo", "name": "System", "icon": "mdi:server", "cpu_entity": "sensor.metric_demo"},states:[demoState("sensor.system_demo","Online",{}),demoState("sensor.metric_demo","28",{"unit_of_measurement": "%"})]}),
+  "kachel-muell": () => ({config:{"entity": "sensor.waste_demo", "name": "Müllabfuhr", "icon": "mdi:trash-can-outline", "days_entity": "sensor.metric_demo"},states:[demoState("sensor.waste_demo","Biomüll",{}),demoState("sensor.metric_demo","2",{"unit_of_measurement": "d"})]}),
+  "kachel-paket": () => ({config:{"entity": "sensor.parcel_demo", "name": "Paket", "icon": "mdi:package-variant-closed", "delivery_entity": "sensor.metric_demo"},states:[demoState("sensor.parcel_demo","Unterwegs",{}),demoState("sensor.metric_demo","Morgen",{})]}),
+  "kachel-verkehr": () => ({config:{"entity": "sensor.travel_time_demo", "name": "Verkehr", "icon": "mdi:traffic-light", "delay_entity": "sensor.metric_demo"},states:[demoState("sensor.travel_time_demo","25",{"unit_of_measurement": "min"}),demoState("sensor.metric_demo","4",{"unit_of_measurement": "min"})]}),
+  "kachel-batterie": () => ({config:{"entity": "sensor.battery_demo", "name": "Batterien", "icon": "mdi:battery"},states:[demoState("sensor.battery_demo","78",{"unit_of_measurement": "%"})]}),
+  "kachel-netzwerk": () => ({config:{"entity": "binary_sensor.network_demo", "name": "Netzwerk", "icon": "mdi:router-wireless", "download_entity": "sensor.metric_demo"},states:[demoState("binary_sensor.network_demo","on",{}),demoState("sensor.metric_demo","250",{"unit_of_measurement": "Mbit/s"})]}),
+  "kachel-pflanze": () => ({config:{"entity": "sensor.plant_demo", "name": "Pflanze", "icon": "mdi:sprout-outline", "moisture_entity": "sensor.metric_demo"},states:[demoState("sensor.plant_demo","Gut",{}),demoState("sensor.metric_demo","42",{"unit_of_measurement": "%"})]}),
+
   "kachel-licht": () => ({ config: { entity: "light.demo", name: "Wohnzimmer", color: "yellow", icon: "mdi:lightbulb", ...own(KachelLicht) }, states: [demoState("light.demo", "on", { brightness: 178 })] }),
   "kachel-klima": () => ({ config: { entity: "climate.demo", name: "Heizung", mode_entity: "input_select.demo", temperature_as_icon: true, ...own(KachelKlima) },
     states: [demoState("climate.demo", "heat", { temperature: 21.5, current_temperature: 20.8 }), demoState("input_select.demo", "Komfort", { options: ["Aus", "Eco", "Komfort", "Boost"] })] }),
@@ -3963,6 +4153,16 @@ const DEMOS = {
 
 /* Bezeichnung im YAML-Code: neu → alt. Beide zeigen dieselbe Karte, die alte bleibt für bestehende Dashboards. */
 const OLD = {
+  "myhs-vehicle-card": "kachel-fahrzeug",
+  "myhs-appliance-card": "kachel-haushaltsgeraet",
+  "myhs-vacuum-card": "kachel-roboter",
+  "myhs-system-card": "kachel-system",
+  "myhs-waste-card": "kachel-muell",
+  "myhs-parcel-card": "kachel-paket",
+  "myhs-traffic-card": "kachel-verkehr",
+  "myhs-battery-card": "kachel-batterie",
+  "myhs-network-card": "kachel-netzwerk",
+  "myhs-plant-card": "kachel-pflanze",
   "myhs-light-card": "kachel-licht",
   "myhs-climate-card": "kachel-klima",
   "myhs-audio-card": "kachel-audio",
@@ -3994,7 +4194,7 @@ define("kachel-karten-editor", KachelEditor);
 /* ======================================================================= */
 /* Reihenfolge, in der eine passende MYHS-Karte gesucht wird */
 const FAV_TYPES = ["kachel-licht", "kachel-klima", "kachel-rollo", "kachel-schloss", "kachel-alarm", "kachel-kamera", "kachel-person",
-  "kachel-kalender", "kachel-luft", "kachel-tv", "kachel-audio", "kachel-szene", "kachel-lueftung", "kachel-schalter", "kachel-timer", "kachel-sensor"];
+  "kachel-kalender", "kachel-luft", "kachel-roboter", "kachel-tv", "kachel-audio", "kachel-szene", "kachel-lueftung", "kachel-schalter", "kachel-timer", "kachel-sensor"];
 /* Hauptentität eines Geräts: wichtigste Domäne zuerst */
 const FAV_MAIN = ["light", "climate", "cover", "lock", "alarm_control_panel", "media_player", "camera", "fan", "switch", "humidifier",
   "siren", "vacuum", "person", "device_tracker", "calendar", "input_select", "select", "binary_sensor", "sensor"];
@@ -4163,6 +4363,16 @@ class KachelFavoriten extends HTMLElement {
 
 window.customCards = window.customCards || [];
 for (const [type, cls, name, description] of [
+  ["kachel-fahrzeug", KachelFahrzeug, "MYHS Fahrzeug", "Ladestand, Reichweite, Laden und Verriegelung"],
+  ["kachel-haushaltsgeraet", KachelHaushaltsgeraet, "MYHS Haushaltsgerät", "Programm, Restlaufzeit und Fortschritt"],
+  ["kachel-roboter", KachelRoboter, "MYHS Saugroboter", "Reinigung, Akkustand und native Steuerung"],
+  ["kachel-system", KachelSystem, "MYHS System", "CPU, Speicher, Temperatur und Updates"],
+  ["kachel-muell", KachelMuell, "MYHS Müllabfuhr", "Nächste Abholung und Abfallart"],
+  ["kachel-paket", KachelPaket, "MYHS Paket", "Sendungsstatus und Zustellung"],
+  ["kachel-verkehr", KachelVerkehr, "MYHS Verkehr", "Fahrzeit, Distanz und Verzögerung"],
+  ["kachel-batterie", KachelBatterie, "MYHS Batterien", "Niedrigster ausgewählter Akkustand"],
+  ["kachel-netzwerk", KachelNetzwerk, "MYHS Netzwerk", "Internet, Durchsatz und Latenz"],
+  ["kachel-pflanze", KachelPflanze, "MYHS Pflanze", "Bodenfeuchte und weitere Messwerte"],
   ["kachel-licht", KachelLicht, "MYHS Licht", "Licht mit Ein/Aus-Button und Helligkeit"],
   ["kachel-klima", KachelKlima, "MYHS Klima", "Modus-Stufen mit − und +"],
   ["kachel-audio", KachelAudio, "MYHS Audio", "Play/Pause, Lautstärke und Quellenauswahl"],
@@ -4542,7 +4752,7 @@ class MyhsAudioPlayer extends HTMLElement {
   _volume(i=this._selected){const v=this._attrs(i).volume_level;return typeof v==="number"?Math.round(v*100):null;}
   async _service(domain,service,data={},id=this._selected){if(!this._ready(id))return false;try{await this._h.callService(domain,service,data,{entity_id:id});this._error="";return true;}catch(e){this._error=e.message||String(e);this._render();return false;}}
   _toggle(i=this._selected){return this._service("media_player",this._playing(i)?"media_pause":"media_play",{},i);}
-  _step(i,delta){if(this._coverVolumeJob?.id===i)this._cancelCoverVolume();const v=this._volume(i);return v!==null&&this._supports(4,i)?this._service("media_player","volume_set",{volume_level:Math.max(0,Math.min(100,v+delta))/100},i):this._service("media_player",delta>0?"volume_up":"volume_down",{},i);}
+  _step(i,delta){if(this._coverVolumeJob?.id===i)this._cancelCoverVolume();if(delta>0&&myhsCanMute(this._state(i))&&this._attrs(i).is_volume_muted===true)return this._service("media_player","volume_mute",{is_volume_muted:false},i);const v=this._volume(i);return v!==null&&this._supports(4,i)?this._service("media_player","volume_set",{volume_level:Math.max(0,Math.min(100,v+delta))/100},i):this._service("media_player",delta>0?"volume_up":"volume_down",{},i);}
   _wireCoverVolume(art){
     if(this._c?.cover_volume_gesture===false||!this._ready()||!this._supports(4)||this._volume()===null)return;
     art.classList.add("cover-rotatable");
@@ -4609,7 +4819,7 @@ class MyhsAudioPlayer extends HTMLElement {
     const title=canMute?label+(muted?" (halten: Ton einschalten)":" (halten: stummschalten)"):label;
     return this._button("mdi:volume-minus",title,tap,cls,disabled&&!canMute,canMute?()=>this._toggleMute(ids):undefined);
   }
-  _groupAction(action){const ids=this._group();if(action==="play"||action==="pause")return this._service("media_player",action==="play"?"media_play":"media_pause",{},this._coordinator());return Promise.all(ids.map(i=>this._step(i,action==="up"?this._volumeStep():-this._volumeStep())));}
+  _groupAction(action){const ids=this._group();if(action==="play"||action==="pause")return this._service("media_player",action==="play"?"media_play":"media_pause",{},this._coordinator());const muted=action==="up"?this._muteTargets(ids).filter(i=>this._attrs(i).is_volume_muted===true):[];if(muted.length)return Promise.all(muted.map(i=>this._service("media_player","volume_mute",{is_volume_muted:false},i)));return Promise.all(ids.map(i=>this._step(i,action==="up"?this._volumeStep():-this._volumeStep())));}
   _make(tag,cls="",value){const e=document.createElement(tag);if(cls)e.className=cls;if(value!==undefined)e.textContent=String(value);return e;}
   _icon(icon){const n=this._make("ha-icon"),overrides={"mdi:playlist-play":this._c?.queue_icon,"mdi:skip-previous":this._c?.previous_icon,"mdi:skip-next":this._c?.next_icon,"mdi:shuffle":this._c?.shuffle_icon,"mdi:repeat":this._c?.repeat_icon},local={"mdi:playlist-play":"local:playlist-3","mdi:speaker-multiple":"local:speakers","mdi:check-circle-outline":"local:check-circle-2","mdi:plus-circle-outline":"local:add-1"},hasLocal=!!(window.customIcons?.local||window.customIconsets?.local);n.setAttribute("icon",overrides[icon]||((hasLocal&&local[icon])||preferredMyhsIcon(icon)));return n;}
   _button(icon,label,fn,cls="",disabled=false,hold){

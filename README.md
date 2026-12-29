@@ -59,6 +59,36 @@ Seit 1.154.0 bewegen sich überlange Textzeilen der Audio- und Mediaplayer-Karte
 | MYHS Info-Pillen | `custom:myhs-info-pills-card` | Kompakte Wetter-, News- und Sensorinformationen mit frei wählbarem Pop-up-Ziel |
 | MYHS Wetter | `custom:myhs-weather-card` | Live-Wetter mit lokalen Sensoren und stündlichen/täglichen Vorhersagen |
 
+| MYHS Fahrzeug | `custom:myhs-vehicle-card` | Ladestand, Reichweite, Laden und Verriegelung |
+| MYHS Haushaltsgerät | `custom:myhs-appliance-card` | Programm, Restlaufzeit und Fortschritt |
+| MYHS Saugroboter | `custom:myhs-vacuum-card` | Reinigung, Akkustand und native Steuerung |
+| MYHS System | `custom:myhs-system-card` | CPU, Speicher, Temperatur und Updates |
+| MYHS Müllabfuhr | `custom:myhs-waste-card` | Nächste Abholung und Abfallart |
+| MYHS Paket | `custom:myhs-parcel-card` | Sendungsstatus und Zustellung |
+| MYHS Verkehr | `custom:myhs-traffic-card` | Fahrzeit, Distanz und Verzögerung |
+| MYHS Batterien | `custom:myhs-battery-card` | Niedrigster ausgewählter Akkustand |
+| MYHS Netzwerk | `custom:myhs-network-card` | Internet, Durchsatz und Latenz |
+| MYHS Pflanze | `custom:myhs-plant-card` | Bodenfeuchte und weitere Messwerte |
+
+## Neue Gerätekarten (1.157.0)
+
+Alle neuen Karten sind über den visuellen Editor konfigurierbar. Wähle eine vorhandene Hauptentität aus, dann die optionalen Messwerte. Fehlende Werte werden nicht erfunden. Die beiden optionalen Schnellaktionen öffnen bzw. steuern nur ausdrücklich konfigurierte Aktionen. Der Saugroboter bietet Start/Pause, Stopp und Laden nur soweit vom Gerät unterstützt. Für gezielte Raumreinigung eine passende HA-Aktion oder ein Skript auswählen; es gibt keine universelle Raumzuordnung. In der vertikalen Karte sind sämtliche verfügbaren Zusatzwerte sichtbar; die horizontale Zeile zeigt bis zu zwei Zusatzwerte.
+
+**Audio:** Leiser halten schaltet stumm. Lauter tippen schaltet zunächst den Ton wieder ein (bei Gruppen für die stummgeschalteten Lautsprecher), ohne die Lautstärke zu erhöhen. Danach wird wie gewohnt geregelt. Das Symbol bleibt gleich.
+
+Beispiel Fahrzeug (die Entitätsnamen sind Platzhalter):
+
+```yaml
+type: custom:myhs-vehicle-card
+entity: sensor.auto_ladestand
+battery_entity: sensor.auto_ladestand
+range_entity: sensor.auto_reichweite
+charging_entity: binary_sensor.auto_laedt
+show_bar: true
+```
+
+Weitere Karten: Haushalt, System, Müllabfuhr, Paket, Verkehr, Batterien, Netzwerk und Pflanze verwenden dieselbe intuitive Auswahl für vorhandene Entitäten. Die neuen Karten sind optional, vorhandene YAML-Konfigurationen bleiben gültig. Luftqualität hat eine kompakte Skala (bei MYHS-Design auch in Zeilen, separat abschaltbar), Verlauf ein dezentes Raster und optional sichtbare Min/Max-Werte in beiden Größen.
+
 ## Installation
 
 [![In HACS öffnen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=myhs-de&repository=myhs-entity-card&category=plugin)
