@@ -146,3 +146,9 @@ log._c.button_action=linkAction;log._c.show_state=true;
 assert.equal(log.buttons(logState).find(b=>b&&b.id==="own").plain,false);
 assert.match(source,/\.buttons button\.plain-link::before\{\s*background:transparent!important;opacity:0!important/);
 console.log("PASS: plain disclosure for duplicate navigation action; other controls preserved.");
+
+// Reference geometry: CSS dimensions from the Italian screenshot.
+assert(source.includes("--myhs-card-row-height,72px"));
+assert(source.includes("--myhs-card-mood-width,68px"));
+assert(source.includes(".row:not(.popup) .temp{font-size:30px}"));
+assert(source.includes('b === "0" && !this._reference ? "" : `.${b}`'));
