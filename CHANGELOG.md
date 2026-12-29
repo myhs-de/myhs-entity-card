@@ -1,5 +1,11 @@
 # Änderungen – MYHS Entity Card
 
+## 1.158.0
+
+- Vereinfachte visuelle Editoren ohne separate Kartendesign-Auswahl; bestehende YAML-Überschreibungen bleiben erhalten.
+- Registrierte lokale Icons als Standard, individuelle Icons bleiben erhalten. Wo kein passendes lokales Symbol verfügbar ist, bleibt der bisherige Fallback.
+- Optionale MYHS-Zusatzicons werden nur verwendet, wenn der Iconprovider sie bereitstellt.
+
 ## 1.157.0
 
 - Zehn neue Gerätekarten: Fahrzeug, Haushalt, Saugroboter, System, Müllabfuhr, Paket, Verkehr, Batterie, Netzwerk und Pflanze. Visuell konfigurierbare Werte und Aktionen, klare Leerzustände, bedienbare Zusatzwerte; native Robotersteuerung nach unterstützten Funktionen.

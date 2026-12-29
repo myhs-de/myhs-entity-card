@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.157.0";
+const VERSION = "1.158.0";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -861,28 +861,49 @@ const inCentralPopup = (el) => {
 };
 // Use existing Home Assistant user-installed local icons for matching controls.
 // A standard MDI icon remains available when the local provider is not installed.
-const MYHS_LOCAL_ALIASES = Object.freeze({
-  "mdi:plus":"local:add-1","mdi:minus":"local:substract-1",
-  "mdi:power":"local:onnoff","mdi:play":"local:control-play","mdi:pause":"local:control-pause",
-  "mdi:volume-minus":"local:volume-down","mdi:volume-plus":"local:volume-up",
-  "mdi:chevron-right":"local:arrow-right-2","mdi:chevron-left":"local:arrow-left-2",
-  "mdi:chevron-down":"local:arrow-down-2","mdi:chevron-up":"local:arrow-up-2",
-  "mdi:arrow-up":"local:arrow-up-2","mdi:arrow-down":"local:arrow-down-2",
-  "mdi:lightbulb":"local:lightbulb-3-on","mdi:lightbulb-outline":"local:lightbulb-3",
-  "mdi:lightbulb-off-outline":"local:lightbulb-3-off","mdi:brightness-6":"local:brightness",
-  "mdi:fan":"local:fan-1","mdi:snowflake":"local:snowflake","mdi:thermometer":"local:thermometer",
-  "mdi:music":"local:music-note","mdi:music-note":"local:music-note","mdi:television":"local:tv-screen-1",
-  "mdi:lock":"local:lock-close-1","mdi:lock-open":"local:lock-open-1",
-  "mdi:home":"local:home-3","mdi:home-outline":"local:home-3",
-  "mdi:window-shutter":"local:blinds-half-closed","mdi:window-shutter-open":"local:blinds-opened",
-  "mdi:weather-night":"local:night-mode","mdi:clock-outline":"local:clock-3",
-  "mdi:refresh":"local:refresh","mdi:playlist-music":"local:playlist-4"
-});
-function preferredMyhsIcon(icon, enabled=true) {
-  if (!enabled) return icon;
-  const local = window.customIcons?.local || window.customIconsets?.local;
-  if (local) return MYHS_LOCAL_ALIASES[icon] || icon;
-  return icon === "local:lightbulb-3-off" ? "mdi:lightbulb-off-outline" : icon;
+// Local aliases are restricted to actual names in the supplied icon pack.
+const MYHS_LOCAL_ALIASES=Object.freeze({"mdi:plus":"local:add-1","mdi:plus-circle-outline":"local:add-1","mdi:minus":"local:substract-1","mdi:power":"local:onnoff","mdi:power-off":"local:off","mdi:power-on":"local:on","mdi:play":"local:control-play","mdi:play-circle-outline":"local:play-button-2","mdi:pause":"local:control-pause","mdi:stop":"local:control-stop","mdi:stop-circle-outline":"local:control-stop","mdi:skip-previous":"local:control-previous","mdi:skip-next":"local:control-next","mdi:volume-minus":"local:volume-down","mdi:volume-plus":"local:volume-up","mdi:volume-high":"local:volume-max","mdi:volume-low":"local:volume-min","mdi:chevron-right":"local:arrow-right-2","mdi:arrow-right":"local:arrow-right-2","mdi:chevron-left":"local:arrow-left-2","mdi:arrow-left":"local:arrow-left-2","mdi:arrow-down":"local:arrow-down-2","mdi:chevron-down":"local:arrow-down-2","mdi:arrow-up":"local:arrow-up-2","mdi:chevron-up":"local:arrow-up-2","mdi:lightbulb":"local:lightbulb-3","mdi:lightbulb-outline":"local:lightbulb-3","mdi:lightbulb-on":"local:lightbulb-3","mdi:lightbulb-on-outline":"local:lightbulb-3","mdi:brightness-6":"local:brightness","mdi:brightness-5":"local:brightness-decrease","mdi:weather-sunny":"local:sun","mdi:white-balance-sunny":"local:sun","mdi:fan":"local:fan-1","mdi:snowflake":"local:snowflake","mdi:weather-snowy":"local:snowflake","mdi:thermometer":"local:thermometer","mdi:thermostat":"local:temperature-increase-decrease","mdi:thermometer-plus":"local:temperature-increase","mdi:air-conditioner":"local:air-conditioner","mdi:fire":"local:flame-2","mdi:water-percent":"local:humidity","mdi:water":"local:water-drop","mdi:water-outline":"local:water-drop","mdi:music":"local:music-note","mdi:music-note":"local:music-note","mdi:television":"local:tv-screen-1","mdi:speaker":"local:speakers","mdi:speaker-multiple":"local:speakers","mdi:playlist-play":"local:playlist-3","mdi:playlist-music":"local:playlist-4","mdi:equalizer":"local:audio-equalizer","mdi:remote-tv":"local:remote-television","mdi:video":"local:video-camera","mdi:video-outline":"local:video-camera","mdi:cctv":"local:video-camera","mdi:lock":"local:lock-close-1","mdi:lock-outline":"local:lock-close-1","mdi:lock-open":"local:lock-open-1","mdi:lock-open-variant":"local:lock-open-1","mdi:shield":"local:shield","mdi:shield-outline":"local:shield","mdi:shield-check":"local:shield-ok","mdi:shield-check-outline":"local:shield-ok","mdi:shield-off":"local:shield-cancel","mdi:shield-lock":"local:door-lock","mdi:check-circle":"local:check-circle-2","mdi:check-circle-outline":"local:check-circle-2","mdi:alert-outline":"local:report-problem-triangle","mdi:home":"local:home-3","mdi:home-outline":"local:home-3","mdi:window-shutter":"local:blinds-half-closed","mdi:window-shutter-settings":"local:blinds-half-closed","mdi:window-shutter-open":"local:blinds-opened","mdi:weather-night":"local:night-mode","mdi:weather-sunset-up":"local:sunrise","mdi:weather-sunset":"local:sunrise-sunset","mdi:clock":"local:clock-3","mdi:clock-outline":"local:clock-3","mdi:timer":"local:timer","mdi:timer-outline":"local:timer","mdi:alarm":"local:alarm-clock","mdi:refresh":"local:refresh","mdi:autorenew":"local:automatic","mdi:gesture-tap-button":"local:trigger","mdi:sofa":"local:sofa-1","mdi:sofa-outline":"local:sofa-1","mdi:silverware-fork-knife":"local:knife-fork","mdi:chef-hat":"local:chef-hat","mdi:bed":"local:bed-single","mdi:bed-outline":"local:bed-single","mdi:account":"local:person-2","mdi:account-outline":"local:person-2","mdi:motion-sensor":"local:presence","mdi:lightning-bolt":"local:flash-1","mdi:flash":"local:flash-1","mdi:battery":"local:battery-charge","mdi:battery-70":"local:battery-charge","mdi:battery-low":"local:battery-low","mdi:car-electric":"local:electric-car","mdi:car":"local:car","mdi:washing-machine":"local:washing-machine","mdi:robot-vacuum":"local:vacuum-cleaner","mdi:server":"local:server","mdi:trash-can-outline":"local:bin-1","mdi:router-wireless":"local:wifi-modem-2","mdi:sprout-outline":"local:plant","mdi:leaf":"local:plant","mdi:flower-outline":"local:flower","mdi:water-pump":"local:circulation-pump","mdi:power-socket-de":"local:plug-1","mdi:cog":"local:cog","mdi:cog-outline":"local:cog","mdi:star":"local:star","mdi:star-outline":"local:star","mdi:chart-line":"local:graph-line-3","mdi:magnify":"local:search","mdi:search-web":"local:search","mdi:close":"local:delete-1","mdi:weather-cloudy":"local:day-cloud","mdi:weather-partly-cloudy":"local:day-cloud","mdi:weather-rainy":"local:umbrella-open","mdi:weather-pouring":"local:umbrella-open","mdi:weather-lightning":"local:thunderstorm","mdi:weather-lightning-rainy":"local:thunderstorm","mdi:truck-delivery":"local:truck-2","mdi:package-variant-closed":"local:truck-2","mdi:traffic-light":"local:car","mdi:mailbox-outline":"local:mailbox-1","mdi:menu":"local:navigation-drawer"});
+const myhsHasLocal=()=>!!(window.customIcons?.local||window.customIconsets?.local);
+const MYHS_MDI_FALLBACK=Object.freeze(Object.fromEntries(Object.entries(MYHS_LOCAL_ALIASES).map(([m,l])=>[l,m])));
+const MYHS_EXTRA_ICONS=Object.freeze({"mdi:shuffle":"local:myhs-shuffle","mdi:shuffle-variant":"local:myhs-shuffle","mdi:repeat":"local:myhs-repeat","mdi:repeat-once":"local:myhs-repeat-one","mdi:radio":"local:myhs-radio","mdi:radio-tower":"local:myhs-radio","mdi:package-variant-closed":"local:myhs-package","mdi:package-variant":"local:myhs-package","mdi:traffic-light":"local:myhs-traffic","mdi:traffic-light-outline":"local:myhs-traffic","mdi:lightbulb-off-outline":"local:myhs-lightbulb-off","mdi:lightbulb-off":"local:myhs-lightbulb-off","mdi:calendar":"local:myhs-calendar","mdi:calendar-outline":"local:myhs-calendar","mdi:history":"local:myhs-history","mdi:weather-fog":"local:myhs-weather-fog","mdi:weather-rainy":"local:myhs-weather-rain","mdi:weather-pouring":"local:myhs-weather-rain","mdi:weather-windy":"local:myhs-weather-wind","mdi:weather-windy-variant":"local:myhs-weather-wind","mdi:weather-hail":"local:myhs-weather-hail","mdi:weather-snowy-rainy":"local:myhs-weather-sleet"});
+const myhsExtraCache=new WeakMap();
+function preferredMyhsIcon(icon,enabled=true,onReady){
+  if(!enabled||!icon)return icon;
+  const provider=window.customIcons?.local||window.customIconsets?.local;
+  const extra=MYHS_EXTRA_ICONS[icon];
+  if(extra&&provider&&typeof provider.getIcon==="function"){
+    let cache=myhsExtraCache.get(provider);
+    if(!cache){cache=new Map();myhsExtraCache.set(provider,cache);}
+    let entry=cache.get(extra);
+    if(!entry){
+      entry={ready:false,promise:null};cache.set(extra,entry);
+      entry.promise=Promise.resolve().then(()=>provider.getIcon(extra.slice(6))).then(data=>entry.ready=Boolean(data?.path)).catch(()=>false);
+    }
+    if(entry.ready)return extra;
+    if(onReady)entry.promise.then(ok=>{if(ok)onReady(extra);});
+  }
+  return myhsHasLocal()?(MYHS_LOCAL_ALIASES[icon]||icon):(MYHS_MDI_FALLBACK[icon]||icon);
+}
+function myhsIconDefaults(config={}){
+  return Object.fromEntries(Object.entries(config).map(([k,v])=>[k,(k==="icon"||k.endsWith("_icon"))&&typeof v==="string"?preferredMyhsIcon(v):v]));
+}
+function myhsExplicitIcons(config){
+  const result=new Set();
+  const visit=v=>{if(Array.isArray(v))v.forEach(visit);else if(v&&typeof v==="object")Object.entries(v).forEach(([k,x])=>{if((k==="icon"||k.startsWith("icon_")||k.endsWith("_icon"))&&typeof x==="string")result.add(x);else if(x&&typeof x==="object")visit(x);});};
+  visit(config);return result;
+}
+const MYHS_LOCAL_DEVICE_CLASSES=Object.freeze({temperature:"thermometer",humidity:"humidity",moisture:"water-drop",battery:"battery-charge",power:"flash-1",energy:"flash-1",voltage:"flash-1",current:"flash-1",carbon_dioxide:"plant",pm25:"plant",pm10:"plant",aqi:"plant",carbon_monoxide:"plant",volatile_organic_compounds_parts:"plant",illuminance:"brightness",motion:"presence",occupancy:"presence",presence:"presence",door:"door-open",window:"window-state-open-3",garage_door:"garage-closed",water:"water-drop",gas:"flame-2",heat:"temperature-increase",cold:"snowflake",smoke:"alarm-fire",connectivity:"wifi-modem-2",running:"automatic"});
+const MYHS_LOCAL_DOMAINS=Object.freeze({light:"lightbulb-3",switch:"onnoff",input_boolean:"onnoff",button:"trigger",input_button:"trigger",fan:"fan-1",climate:"air-conditioner",media_player:"music-note",lock:"door-lock",cover:"blinds-half-closed",person:"person-2",device_tracker:"house-location-pin",camera:"video-camera",vacuum:"vacuum-cleaner",alarm_control_panel:"shield-ok",timer:"timer",automation:"automatic",scene:"lightbulb-3",script:"trigger",update:"server-refresh-1",humidifier:"humidity",water_heater:"temperature-increase",plant:"plant"});
+function myhsStateDefault(st,K){
+  if(!st||!myhsHasLocal())return undefined;
+  if(st.attributes?.icon)return st.attributes.icon;
+  if(K?.icons?.icon)return K.icons.icon;
+  const d=domainOf(st.entity_id),dc=st.attributes?.device_class;
+  let name=MYHS_LOCAL_DEVICE_CLASSES[dc]||MYHS_LOCAL_DOMAINS[d];
+  if(d==="lock")name=st.state==="locked"?"lock-close-1":"lock-open-1";
+  if(d==="cover"&&!dc)name=st.state==="open"?"blinds-opened":"blinds-half-closed";
+  if(dc==="window")name=st.state==="on"?"window-state-open-3":"window-state-closed";
+  return name?"local:"+name:undefined;
 }
 
 class KachelBase extends HTMLElement {
@@ -941,18 +962,22 @@ class KachelBase extends HTMLElement {
         })[domainOf(st.entity_id)];
       }
       // Resolve generated ha-icon controls through the existing local icon provider.
-      // Keep native HA state-icon resolution and restore MDI outside the MYHS detail theme.
+      // Explicit user-selected icons retain their original namespace.
       if (el.localName === "ha-icon") {
         this._localIconOrigins ??= new WeakMap();
         const previous = this._localIconOrigins.get(el);
         const original = previous?.resolved === icon ? previous.original : icon;
-        const resolved = preferredMyhsIcon(original, this._referenceTheme);
+        const explicit = this._explicitIcons?.has(original) || original===this._hass?.states?.[this._c?.entity]?.attributes?.icon;
+        let resolved;
+        resolved = explicit ? original : preferredMyhsIcon(original,true,extra=>{
+          if(el.isConnected&&el.icon===resolved){el.icon=extra;this._localIconOrigins.set(el,{original,resolved:extra});}
+        });
         if (resolved !== icon) el.icon = resolved;
         if (resolved !== original) this._localIconOrigins.set(el,{original,resolved});
         else this._localIconOrigins.delete(el);
         icon = resolved;
       }
-      const file = this._referenceTheme && LX_ICON_FILES[icon];
+      const file = this._referenceTheme && !myhsHasLocal() && (!this._explicitIcons?.has(icon)||icon?.startsWith("local:")) && LX_ICON_FILES[icon];
       this._onRefAssetReady ??= () => { if (this.isConnected && this._referenceTheme) this._applyReferenceIcons(); };
       const available = !!file && lxIconAvailable(file, this._onRefAssetReady);
       el.toggleAttribute("data-lx-icon", available);
@@ -984,7 +1009,8 @@ class KachelBase extends HTMLElement {
   setConfig(config) {
     if (!config) throw new Error("Ungültige Konfiguration");
     this._raw = config;
-    this._c = { ...LOOK, ...this.constructor.defaults, ...styleFor(config), ...config };
+    this._explicitIcons=myhsExplicitIcons(config);
+    this._c = { ...LOOK, ...myhsIconDefaults(this.constructor.defaults), ...styleFor(config), ...config };
     for (const k of LISTS) {
       if (k in config && !Array.isArray(config[k])) this._c[k] = config[k] ? [config[k]] : [];
     }
@@ -1245,7 +1271,7 @@ class KachelBase extends HTMLElement {
     const h = this._hass, c = this._c;
     if (!h || !c) return;
     if(this._syncReferenceStyle()) force = true;
-    const now = [h.formatEntityState, h.entities, h.areas, h.themes, ...[c.entity, ...this.watched(), ...(c.state_entities || [])].map((id) => this.st(id))];
+    const now = [myhsHasLocal(), h.formatEntityState, h.entities, h.areas, h.themes, ...[c.entity, ...this.watched(), ...(c.state_entities || [])].map((id) => this.st(id))];
     if (!force && this._last && now.length === this._last.length && now.every((v, i) => v === this._last[i])) return;
     this._last = now;
 
@@ -1327,7 +1353,7 @@ class KachelBase extends HTMLElement {
     if (txt) this._icon("temp", txt);
     else if (pic) this._icon("img", { src: h.hassUrl ? h.hassUrl(pic) : pic });
     else if (this.iconName(st) || c.icon) this._icon("ha-icon", { icon: this.iconName(st) || c.icon });
-    else this._icon("ha-state-icon", { hass: h, stateObj: st });
+    else {const local=myhsStateDefault(st,this.constructor);if(local)this._icon("ha-icon",{icon:local});else this._icon("ha-state-icon", { hass: h, stateObj: st });}
     this._drawButtons((this._card.classList.contains("lx-central-detail") && this._has("tap_action") ? [{id:"lx-link",icon:"mdi:chevron-right",label:"Öffnen",tap:()=>this._cardAction("tap")}] : this.buttons(st)).filter(Boolean));
     this._applyReferenceIcons();
   }
@@ -2000,7 +2026,7 @@ class KachelDeviceSummary extends KachelInfo {
     const ids=[...entities,...fallback,...Object.keys(hass?.states||{})];
     return this.preset(hass,ids.find(id=>this.suits(hass,id))||"");
   }
-  static preset(hass,entity){return {...super.preset(hass,entity),icon:this.symbol};}
+  static preset(hass,entity){return {...super.preset(hass,entity),icon:preferredMyhsIcon(this.symbol)};}
   watched(){return [...new Set([...super.watched(),...this.constructor.fields.map(([k])=>this._c[k]),this._c.progress_entity,this._c.battery_entity,this._c.room_entity].filter(Boolean))];}
   iconName(){return this._c.icon||this.constructor.symbol;}
   _valid(id){const st=this.st(id);return summaryAvailable(st)?st:undefined;}
@@ -3741,7 +3767,7 @@ class KachelStimmungen extends HTMLElement {
       const card = document.createElement("ha-card");
       card.tabIndex = 0;
       card.setAttribute("role", "button");
-      card.innerHTML = `<ha-ripple></ha-ripple><div class="in"><${m.icon ? "ha-icon" : "ha-state-icon"}></${m.icon ? "ha-icon" : "ha-state-icon"}><span></span></div>
+      card.innerHTML = `<ha-ripple></ha-ripple><div class="in"><ha-icon></ha-icon><span></span></div>
         <button class="plus" type="button" hidden><svg viewBox="0 0 14 14"><path d="M7 1v12M1 7h12"/></svg></button>`;
       const plus = card.querySelector(".plus");
       card.addEventListener("focusin", () => card.classList.toggle("keys", byKeyboard));
@@ -3763,7 +3789,7 @@ class KachelStimmungen extends HTMLElement {
     for (const { m, card, plus, icon, text } of this._tiles) {
       const st = this.st(m.entity), gone = !st || st.state === "unavailable", on = active.has(m), mine = this._rooms(m);
       const name = m.name || st?.attributes.friendly_name || m.entity;
-      if (m.icon) { if (icon.icon !== m.icon) icon.icon = m.icon; } else Object.assign(icon, { hass: this._hass, stateObj: st });
+      const symbol=m.icon||myhsStateDefault(st)||st?.attributes.icon||preferredMyhsIcon(this._isAuto(m)?"mdi:autorenew":"mdi:lightbulb-outline");if(icon.icon!==symbol)icon.icon=symbol;
       if (text.textContent !== name) text.textContent = name;
       card.classList.toggle("on", on);
       card.hidden = this._isAuto(m) && !m.always && st?.state === "off";
@@ -3780,10 +3806,8 @@ class KachelStimmungen extends HTMLElement {
 /* ======================================================================= */
 /*  Visueller Editor                                                       */
 /* ======================================================================= */
-const DESIGN_OPTIONS = [{value:"theme",label:"Theme folgen"},{value:"reference",label:"Neues MYHS-Design"},{value:"legacy",label:"Klassisches Design"}];
 const REF_LEGACY_FIELDS = new Set(["button_style","button_transparency","compact","glow","glow_strength","light_strength"]);
 const REF_SIZE_FIELDS = new Set(["icon_size","name_size","state_size","button_height","border_radius"]);
-const editorDesign = (c) => c.reference_style === true ? "reference" : c.reference_style === false ? "legacy" : "theme";
 const editorReference = (el,c) => {
   if(c.reference_style != null) return !!c.reference_style;
   const marker=getComputedStyle(el).getPropertyValue("--myhs-loxone-reference").trim();
@@ -3792,7 +3816,6 @@ const editorReference = (el,c) => {
   return String(theme?.modes?.[themes.darkMode?"dark":"light"]?.["myhs-loxone-reference"] ?? theme?.["myhs-loxone-reference"] ?? "")==="1";
 };
 const LABELS = { battery_entity:"Akku (Entität)",range_entity:"Reichweite (Entität)",charging_entity:"Ladestatus (Entität)",charging_power_entity:"Ladeleistung (Entität)",lock_status_entity:"Verriegelung (Entität)",remaining_entity:"Restzeit (Entität)",program_entity:"Programm (Entität)",finish_entity:"Fertig um (Entität)",progress_entity:"Fortschritt (Entität)",power_entity:"Leistung (Entität)",room_entity:"Aktueller Raum (Entität)",area_entity:"Gereinigte Fläche (Entität)",cpu_entity:"CPU (Entität)",memory_entity:"Arbeitsspeicher (Entität)",disk_entity:"Speicher (Entität)",temperature_entity:"Temperatur (Entität)",uptime_entity:"Laufzeit (Entität)",next_date_entity:"Abholung (Entität)",days_entity:"Tage bis Abholung (Entität)",waste_type_entity:"Abfallart (Entität)",delivery_entity:"Zustellung (Entität)",carrier_entity:"Dienstleister (Entität)",tracking_entity:"Sendungsnummer (Entität)",travel_time_entity:"Fahrzeit (Entität)",distance_entity:"Entfernung (Entität)",delay_entity:"Verzögerung (Entität)",destination_entity:"Ziel (Entität)",download_entity:"Download (Entität)",upload_entity:"Upload (Entität)",latency_entity:"Latenz (Entität)",clients_entity:"Geräte (Entität)",moisture_entity:"Bodenfeuchte (Entität)",light_entity:"Licht (Entität)",primary_action:"Erste Schnellaktion",secondary_action:"Zweite Schnellaktion",primary_icon:"Symbol erste Schnellaktion",secondary_icon:"Symbol zweite Schnellaktion",show_vacuum_controls:"Native Saugrobotersteuerung",show_axis:"Min/Max und Zeitraum anzeigen",show_scale_in_row:"Qualitätsskala auch in horizontalen Zeilen", reference_variant:"Zeilentyp (leer = automatisch)", mood_names:"Zuordnung Stimmung → Name", minus_icon:"Icon Minus", plus_icon:"Icon Plus", second_prefix:"Vorsatz zweiter Wert", domain:"Alle Entitäten dieser Domain", active_states:"Aktive Zustände", inactive_states:"Inaktive Zustände", active_when:"Zusätzliche Aktiv-Bedingung", icon_active:"Aktives Icon", active_color_always:"Farbe immer anzeigen", icon_when:"Icon nach Zustand", color_when:"Farbe nach Zustand", button_place:"Tastenposition", buttons:"Bedientasten",
-  design_mode: "Kartendesign",
   speed_controls: "Intensität einstellen", speed_step: "Individuelle Stufengröße (0 = automatisch)",
   scenes: "Stimmungen", columns: "Kacheln pro Reihe", height: "Höhe der Kacheln",
   entities: "Diese Entitäten zählen", second_entity: "Zweite Zeile (Entität)", buttons_when_active: "Buttons nur zeigen, wenn aktiv", text_none: "Text, wenn nichts aktiv ist", text_one: "Text bei genau einem", text_many: "Text bei mehreren", text_all: "Text, wenn alle aktiv sind",
@@ -3841,7 +3864,6 @@ const LABELS = { battery_entity:"Akku (Entität)",range_entity:"Reichweite (Enti
   minus_icon: "Symbol −", plus_icon: "Symbol +",
 };
 const HELP = {
-  design_mode: "Theme folgen übernimmt das aktive MYHS-Theme. Das klassische Design zeigt auch die alten Verlauf- und Button-Einstellungen.",
   icon_size: "Leer = Standard des Designs. Optional individuell überschreiben.",
   name_size: "Leer = Standardgröße. Bei „Zustand unten groß“ ist dies die große Zustandszeile.",
   state_size: "Leer = Standardgröße der kleinen Textzeile.",
@@ -3919,7 +3941,12 @@ class KachelEditor extends HTMLElement {
   }
   _referenceEditor() { return !this.card.formOnly && editorReference(this,this._config); }
   _base() {
-    const base = this.card.formOnly ? { ...this.card.defaults } : { ...LOOK, ...this.card.defaults, ...styleFor(this._config) };
+    const base = this.card.formOnly ? { ...myhsIconDefaults(this.card.defaults) } : { ...LOOK, ...myhsIconDefaults(this.card.defaults), ...styleFor(this._config) };
+    if (!this.card.formOnly && !base.icon && myhsHasLocal()) {
+      if(this.card.symbol)base.icon=preferredMyhsIcon(this.card.symbol);
+      else base.icon=myhsStateDefault(this._hass?.states?.[this._config.entity],this.card);
+      if(!base.icon)delete base.icon;
+    }
     if (this._referenceEditor()) {
       base.headline = "below";
       if (this.card === KachelLuft || this.card.prototype instanceof KachelLuft) base.show_scale_in_row = true;
@@ -3935,7 +3962,7 @@ class KachelEditor extends HTMLElement {
     size.button_transparency = tint === "native" ? NATIVE_CLEAR : tint === "background" ? this.card.backgroundClear ?? 60 : 80;
     const data = { ...this._config };
     if (this._referenceEditor()) for (const k of [...REF_LEGACY_FIELDS,...REF_SIZE_FIELDS]) delete size[k];
-    if (!this.card.formOnly) data.design_mode = editorDesign(this._config);
+    delete data.design_mode;
     for (const k of LISTS) {              // halbfertiger Code: Einzelwert statt Liste
       if (k in data && !Array.isArray(data[k])) data[k] = data[k] ? [data[k]] : [];
     }
@@ -3956,7 +3983,6 @@ class KachelEditor extends HTMLElement {
     const designFields = schema => schema.filter(f => (c.show_state!==false||!["state_content","state_entities","percent_on_change","state_size"].includes(f.name)) && (c.glow||!["glow_strength","light_strength"].includes(f.name)) && (K!==KachelVerlauf||f.name!=="button_height") && (!ref || (!REF_LEGACY_FIELDS.has(f.name) && (!(overview || detail) || !REF_SIZE_FIELDS.has(f.name)))) && (!K.fixed || !["compact","percent_on_change","show_name","state_content","state_entities"].includes(f.name)));
     return [
       { name: "entity", required: true, selector: { entity: K.anyEntity ? {} : { domain: K.domains } } },
-      { name: "design_mode", selector: { select: { mode: "dropdown", options: DESIGN_OPTIONS } } },
       { type: "grid", name: "", schema: [{ name: "name", selector: { text: {} } }, { name: "icon", selector: { icon: {} } }] },
       ...(K.fixed ? [] : [{ name: "headline", selector: { select: { mode: "box", options: [
         { value: "name", label: "Name groß" }, { value: "state", label: "Zustand groß" }, { value: "below", label: "Zustand unten groß" }] } } },
@@ -3995,17 +4021,16 @@ class KachelEditor extends HTMLElement {
     const base = this._base(), auto = this.card.editorData?.(value, this._hass) || {};
     const shown = this._data(), out = {};
     const ref = this._referenceEditor();
-    const mode = value.design_mode;
     value = { ...value };
     delete value.design_mode;
-    if (mode === "reference") value.reference_style = true;
-    else if (mode === "legacy") value.reference_style = false;
-    else if (mode === "theme") delete value.reference_style;
+    // New cards follow the theme; preserve explicit legacy YAML flags on existing cards.
+    if ("reference_style" in this._config) value.reference_style=this._config.reference_style;
+    else delete value.reference_style;
     const visible = new Set();
     const collect = fields => fields.forEach(f => { if (f.name) visible.add(f.name); if (f.schema) collect(f.schema); });
     collect(this._schema());
     // ha-form can omit fields that are hidden; never delete configured hidden options.
-    for (const [k,v] of Object.entries(this._config)) if (k !== "reference_style" && !visible.has(k) && !["state_texts","buttons"].includes(k)) value[k] = v;
+    for (const [k,v] of Object.entries(this._config)) if (k !== "reference_style" && !visible.has(k) && !["state_texts","buttons","design_mode"].includes(k)) value[k] = v;
     // Farbe gewechselt: Transparenz wieder auf den Standard der neuen Farbe
     if ((value.button_style || base.button_style) !== (this._config.button_style || base.button_style)) value = { ...value, button_transparency: undefined };
     if (Array.isArray(this._config.buttons) && !Array.isArray(value.buttons) && !visible.has("buttons")) value.buttons = this._config.buttons;
@@ -4231,7 +4256,7 @@ class MyhsAdaptiveForm extends HTMLElement {
     const sig = JSON.stringify(form.schema);
     if(sig !== this._sig){this._sig=sig;this._form.schema=form.schema;}
     this._form.hass=this._hass;
-    const source={...this.card.editorDefaults,...this._config};
+    const source={...myhsIconDefaults(this.card.editorDefaults),...this._config};
     this._shown=Object.fromEntries(names.filter(k=>k in source).map(k=>[k,source[k]]));this._form.data=this._shown;
   }
 }
@@ -4591,7 +4616,7 @@ const MYHS_POPUP_TOOLBAR_GEOMETRY = `
   --myhs-native-toolbar-edge:var(--myhs-popup-toolbar-edge-width,calc(var(--myhs-popup-toolbar-height,54px) + 12px));
 `;
 class MyhsAudioPlayer extends HTMLElement {
-  static editorDefaults={include_sonos_playlists:true,animate_player:true,discover_sonos:false,volume_step:3,recent_limit:12,show_source_bar:true,cover_volume_gesture:true,radio_cover_lookup:false,show_search:true,show_apple_music:true,apple_music_country:"DE",show_audio_quality:true,source_order:["recent","radio","playlist"]};
+  static editorDefaults={queue_icon:"mdi:playlist-play",previous_icon:"mdi:skip-previous",next_icon:"mdi:skip-next",shuffle_icon:"mdi:shuffle",repeat_icon:"mdi:repeat",include_sonos_playlists:true,animate_player:true,discover_sonos:false,volume_step:3,recent_limit:12,show_source_bar:true,cover_volume_gesture:true,radio_cover_lookup:false,show_search:true,show_apple_music:true,apple_music_country:"DE",show_audio_quality:true,source_order:["recent","radio","playlist"]};
   constructor(){
     super();this.attachShadow({mode:"open"});
     this._view="now";this._queue=[];this._queueOpen=false;this._queueEdit=false;this._queueBusy=false;this._queueDrag=null;this._recent=[];this._favs=[];this._sections={radio:[],playlist:[],inputs:[]};this._token=0;this._historyByPlayer=new Map();this._searchToken=0;this._searchOpen=false;
@@ -4821,7 +4846,7 @@ class MyhsAudioPlayer extends HTMLElement {
   }
   _groupAction(action){const ids=this._group();if(action==="play"||action==="pause")return this._service("media_player",action==="play"?"media_play":"media_pause",{},this._coordinator());const muted=action==="up"?this._muteTargets(ids).filter(i=>this._attrs(i).is_volume_muted===true):[];if(muted.length)return Promise.all(muted.map(i=>this._service("media_player","volume_mute",{is_volume_muted:false},i)));return Promise.all(ids.map(i=>this._step(i,action==="up"?this._volumeStep():-this._volumeStep())));}
   _make(tag,cls="",value){const e=document.createElement(tag);if(cls)e.className=cls;if(value!==undefined)e.textContent=String(value);return e;}
-  _icon(icon){const n=this._make("ha-icon"),overrides={"mdi:playlist-play":this._c?.queue_icon,"mdi:skip-previous":this._c?.previous_icon,"mdi:skip-next":this._c?.next_icon,"mdi:shuffle":this._c?.shuffle_icon,"mdi:repeat":this._c?.repeat_icon},local={"mdi:playlist-play":"local:playlist-3","mdi:speaker-multiple":"local:speakers","mdi:check-circle-outline":"local:check-circle-2","mdi:plus-circle-outline":"local:add-1"},hasLocal=!!(window.customIcons?.local||window.customIconsets?.local);n.setAttribute("icon",overrides[icon]||((hasLocal&&local[icon])||preferredMyhsIcon(icon)));return n;}
+  _icon(icon){const n=this._make("ha-icon"),overrides={"mdi:playlist-play":this._c?.queue_icon,"mdi:skip-previous":this._c?.previous_icon,"mdi:skip-next":this._c?.next_icon,"mdi:shuffle":this._c?.shuffle_icon,"mdi:repeat":this._c?.repeat_icon};let resolved;resolved=overrides[icon]||preferredMyhsIcon(icon,true,extra=>{if(n.getAttribute("icon")===resolved)n.setAttribute("icon",extra);});n.setAttribute("icon",resolved);return n;}
   _button(icon,label,fn,cls="",disabled=false,hold){
     const b=this._make("button",cls);b.type="button";b.setAttribute("aria-label",label);b.title=label;b.disabled=disabled;if(icon)b.append(this._icon(icon));
     if(hold){
@@ -5694,7 +5719,7 @@ const MYHS_LIGHT_COLOUR_CSS = `
 `;
 class MyhsPopupToolbar extends HTMLElement {
   static editorDefaults={light_color_picker:true};
-  static getStubConfig(){return {chips:[{icon:"mdi:power",tap_action:{action:"none"}}]};}
+  static getStubConfig(){return {chips:[{icon:preferredMyhsIcon("mdi:power"),tap_action:{action:"none"}}]};}
   static getConfigElement(){return adaptiveEditor(this);}
   static getConfigForm(){
     const chip={entity:{label:"Entität",selector:{entity:{}}},icon:{label:"Symbol",selector:{icon:{}}},content:{label:"Text / Template",selector:{text:{}}},tap_action:{label:"Tippen",selector:{ui_action:{}}},hold_action:{label:"Halten",selector:{ui_action:{}}},double_tap_action:{label:"Doppeltippen",selector:{ui_action:{}}},appearance:{label:"Darstellung / Template (default, muted, Farbe, active:Farbe)",selector:{text:{multiline:true}}},slot:{label:"Position in verbundener Leiste",selector:{select:{options:["start","decrease","value","increase","end"]}}},small_icon:{label:"Kleines Icon",selector:{boolean:{}}},native_control:{label:"Native Entitätsbedienung",selector:{select:{options:[{value:"climate_down",label:"Temperatur senken"},{value:"climate_value",label:"Solltemperatur"},{value:"climate_up",label:"Temperatur erhöhen"},{value:"cover_up",label:"Beschattung hoch / Stopp"},{value:"cover_value",label:"Beschattungsposition"},{value:"cover_down",label:"Beschattung runter / Stopp"}]}}}};
@@ -5761,7 +5786,7 @@ class MyhsPopupToolbar extends HTMLElement {
     </style><ha-card id="toolbar-card"><div class="chip-container" id="buttons"></div><div class="light-colour-panel" id="light-colour-panel" hidden></div></ha-card>`;
     this._container=this.shadowRoot.getElementById("buttons");this._themeStyle=this.shadowRoot.getElementById("theme-style");this._colourPanel=this.shadowRoot.getElementById("light-colour-panel");this._colourPanelHome=this.shadowRoot.getElementById("toolbar-card");
   }
-  static getStubConfig(){return {chips:[{type:"template",icon:"mdi:power",tap_action:{action:"none"}}]};}
+  static getStubConfig(){return {chips:[{type:"template",icon:preferredMyhsIcon("mdi:power"),tap_action:{action:"none"}}]};}
   getGridOptions(){return {columns:12,rows:"auto",min_columns:1};} getCardSize(){return 1;}
   setConfig(config){
     if(!Array.isArray(config.chips)||!config.chips.length)throw Error("MYHS Toolbar: chips muss eine Liste sein");
@@ -5796,7 +5821,7 @@ class MyhsPopupToolbar extends HTMLElement {
     if(this._colourEntry&&(!enabled||this._colourEntry!==candidate.entry)){this._resetColour();this._clearColourEntry();}
     if(!enabled)return;
     const {entry,id}=candidate;
-    if(this._colourEntry!==entry){this._colourEntry=entry;this._colourId=id;const icon=document.createElement("ha-icon");icon.className="myhs-scene-symbol";icon.setAttribute("icon",preferredMyhsIcon(this._c.light_scene_icon||"mdi:circle-multiple-outline"));icon.hidden=true;entry.button.append(icon);entry.sceneSymbol=icon;entry.button.setAttribute("data-myhs-colour-button","");this._syncColourButton();}
+    if(this._colourEntry!==entry){this._colourEntry=entry;this._colourId=id;const icon=document.createElement("ha-icon");icon.className="myhs-scene-symbol";icon.setAttribute("icon",this._c.light_scene_icon||preferredMyhsIcon("mdi:circle-multiple-outline"));icon.hidden=true;entry.button.append(icon);entry.sceneSymbol=icon;entry.button.setAttribute("data-myhs-colour-button","");this._syncColourButton();}
     if(this._colourOpen&&!this._colourDragging&&!this._colourPending){const state=this._h?.states?.[this._colourId];if(state!==this._colourLastState){this._readColourState();this._paintColour();}}
   }
   _clearColourEntry(){const entry=this._colourEntry;if(!entry)return;entry.button.removeAttribute("data-myhs-colour-button");entry.button.removeAttribute("aria-expanded");entry.button.setAttribute("aria-label",entry.chip.entity||entry.chip.icon||"Bedienung");entry.button.title=entry.chip.entity||entry.chip.icon||"Bedienung";entry.sceneSymbol?.remove();entry.sceneSymbol=null;this._colourEntry=null;}
@@ -6036,7 +6061,7 @@ class MyhsPopupToolbar extends HTMLElement {
     const chip=source.type==="conditional"?source.chip:source,button=document.createElement("button");
     button.type="button";const layout=this._c.toolbar_layout,slots=layout==="joined"?["start","decrease","value","increase","end"]:layout==="state"?["start","value","end"]:[];const slot=chip.slot||slots[index];if(slot)button.setAttribute("data-slot",slot);if(chip.small_icon)button.setAttribute("data-small-icon","");
     const label=chip.entity||chip.icon||"Bedienung";button.title=label;button.setAttribute("aria-label",label);let text=null;
-    if(chip.icon){const icon=document.createElement("ha-icon");icon.setAttribute("icon",preferredMyhsIcon(chip.icon));button.append(icon);}
+    if(chip.icon){const icon=document.createElement("ha-icon");icon.setAttribute("icon",chip.icon);button.append(icon);}
     if(chip.content!==undefined||chip.native_control?.endsWith("_value")){text=document.createElement("span");text.textContent=chip.content===undefined||this._isTemplated(chip.content)?"–":String(chip.content);button.append(text);}
     const run=(kind)=>{if(kind==="tap"&&chip.native_control&&!chip.native_control.endsWith("_value")){const n=this._nativeState(chip);if(!n.disabled&&n.service)this._h?.callService(n.domain,n.service,n.data,{entity_id:chip.entity});return;}const a=chip[kind+"_action"];if(!a||a.action==="none")return;fire(this,"hass-action",{config:{entity:chip.entity,tap_action:chip.tap_action,hold_action:chip.hold_action,double_tap_action:chip.double_tap_action},action:kind});};
     let timer,held=false,x=0,y=0;
@@ -6169,7 +6194,7 @@ class MyhsInfoPills extends HTMLElement {
       }
       if(e.icon){
         if(kind==="ha-state-icon")Object.assign(e.icon,{hass:this._h,stateObj:info.st});
-        else {const v=info.icon==="mdi:weather-sunny"&&(window.customIcons?.local||window.customIconsets?.local)?"local:sun":preferredMyhsIcon(info.icon);if(e.icon.getAttribute("icon")!==v)e.icon.setAttribute("icon",v);}
+        else {let v;const node=e.icon;v=p.icon||preferredMyhsIcon(info.icon,true,extra=>{if(node.getAttribute("icon")===v)node.setAttribute("icon",extra);});if(node.getAttribute("icon")!==v)node.setAttribute("icon",v);}
       }
       e.b.style.setProperty("--pill-color",myhsPillColor(p.color));e.b.hidden=info.hidden;
       e.b.classList.toggle("unavailable",info.unavailable);e.b.disabled=info.action.action==="none";
@@ -6256,9 +6281,9 @@ function myhsWeatherCondition(condition,h,st){
   }catch{}
   return MYHS_WEATHER_LABELS[condition]||String(condition);
 }
-function myhsWeatherIcon(condition){
+function myhsWeatherIcon(condition,onReady){
   if(condition==="sunny"&&(window.customIcons?.local||window.customIconsets?.local))return "local:sun";
-  return MYHS_PILL_WEATHER_ICONS[condition==="clear-night"?"clear_night":condition]||"mdi:weather-cloudy";
+  return preferredMyhsIcon(MYHS_PILL_WEATHER_ICONS[condition==="clear-night"?"clear_night":condition]||"mdi:weather-cloudy",true,onReady);
 }
 function myhsWeatherAccent(condition){
   if(condition==="sunny")return "var(--custom_yellow,#F0B936)";
@@ -6403,7 +6428,7 @@ class MyhsWeatherCard extends HTMLElement {
     }).catch(()=>{if(sub.active){clearTimeout(sub.timer);this._status="unavailable";this._drawForecast();}});
   }
   _node(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=String(text);return n;}
-  _forecastIcon(entry){const n=this._node("ha-icon","f-icon");n.setAttribute("icon",myhsWeatherIcon(entry.condition));n.style.setProperty("--weather-accent",myhsWeatherAccent(entry.condition));n.setAttribute("title",myhsWeatherCondition(entry.condition,this._h));return n;}
+  _forecastIcon(entry){const n=this._node("ha-icon","f-icon");let icon;icon=myhsWeatherIcon(entry.condition,extra=>{if(n.getAttribute("icon")===icon)n.setAttribute("icon",extra);});n.setAttribute("icon",icon);n.style.setProperty("--weather-accent",myhsWeatherAccent(entry.condition));n.setAttribute("title",myhsWeatherCondition(entry.condition,this._h));return n;}
   _drawForecast(){
     if(!this._c)return;const root=this._e.data,st=this._forecastState(),a=st?.attributes||{},loc=this._h?.locale?.language||"de";
     const attribution=a.attribution||"";this._e.source.hidden=!attribution;this._e.source.textContent=attribution;
@@ -6801,7 +6826,7 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
   });
   const el = (tag, cls, label) => {const e=document.createElement(tag);if(cls)e.className=cls;if(label!==undefined)e.textContent=label;return e;};
   const btn = (label, action, cls="button") => {const b=el("button",cls,label);b.type="button";b.addEventListener("click",action);return b;};
-  const icon = name => {const i=el("ha-icon");i.setAttribute("icon",name);i.setAttribute("aria-hidden","true");return i;};
+  const icon = name => {const i=el("ha-icon");i.setAttribute("icon",typeof preferredMyhsIcon==="function"?preferredMyhsIcon(name):name);i.setAttribute("aria-hidden","true");return i;};
   const section = (name, body) => {const s=el("section","panel");s.append(el("h3","section-title",name),body);return s;};
   const DB = "myhs-appearance-v1";
   let dbPromise;

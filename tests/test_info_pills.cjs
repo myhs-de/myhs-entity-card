@@ -25,7 +25,7 @@ card._entries[0].b.onclick({stopPropagation(){}});assert.equal(card.events.at(-1
 card._entries[1].b.onclick({stopPropagation(){}});assert.equal(card.events.at(-1).detail.config.tap_action.navigation_path,"#news");
 const btn=card._entries[0].b;
 card.hass={...hass,states:{...hass.states,"sensor.outside":{...sensor,state:"unavailable"},"weather.test":{...weather,state:"rainy",attributes:{...weather.attributes,temperature:8.2}}}};
-assert.equal(card._entries[0].value.textContent,"8°C");assert.equal(card._entries[0].b,btn);assert.equal(card._entries[0].icon.attributes.icon,"mdi:weather-rainy");
+assert.equal(card._entries[0].value.textContent,"8°C");assert.equal(card._entries[0].b,btn);assert.equal(card._entries[0].icon.attributes.icon,"local:umbrella-open");
 card.hass={...hass,states:{}};assert.equal(card._entries[0].value.textContent,"–");
 assert.equal(card.getGridOptions().columns,12);assert.throws(()=>card.setConfig({pills:[null]}));
 assert.equal(vm.runInContext('myhsPillColor("invalid:color")',b),"var(--primary-text-color)");

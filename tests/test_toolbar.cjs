@@ -22,7 +22,7 @@ const h={states:{"light.a":{state:"off"},"light.b":{state:"off"}},connection:{su
  sandbox.window.customIcons={local:{}};
  const central=new C();central.setConfig({toolbar_layout:"central",chips:[{type:"template",icon:"mdi:lightbulb-off-outline",tap_action:power.tap_action},cond]});
  assert.equal(central.attributes["central-layout"],"true");
- assert.equal(central._buttons[0].button.children[0].attributes.icon,"local:lightbulb-3-off");
+ assert.equal(central._buttons[0].button.children[0].attributes.icon,"mdi:lightbulb-off-outline");
  central._buttons[0].button.onclick({stopPropagation(){}});
  assert.equal(central.events.at(-1).detail.config.tap_action.perform_action,"light.toggle");
  const inherited=new C();inherited.parentNode={localName:"myhs-popup-flaeche",getAttribute:()=>"central"};

@@ -43,8 +43,8 @@ const names=(schema)=>schema.flatMap(f=>[f.name,...(f.schema?names(f.schema):[])
 cssTheme="1";
 let fields=names(ed._schema());
 for(const k of ["button_style","button_transparency","compact","glow","glow_strength","light_strength"])assert(!fields.includes(k),k);
-assert(fields.includes("design_mode") && fields.includes("name_size") && fields.includes("use_toggle") && !fields.includes("button_icon"));
-let data=ed._data();assert.equal(data.headline,"below");assert.equal(data.use_toggle,true);assert.equal(data.name_size,undefined);assert.equal(data.design_mode,"theme");
+assert(!fields.includes("design_mode") && fields.includes("name_size") && fields.includes("use_toggle") && !fields.includes("button_icon"));
+let data=ed._data();assert.equal(data.headline,"below");assert.equal(data.use_toggle,true);assert.equal(data.name_size,undefined);assert.equal(data.design_mode,undefined);
 ed._render=()=>{};ed.dispatchEvent=()=>{}; sb.CustomEvent=class{constructor(a,b){this.type=a;this.detail=b.detail}};
 ed._changed({...data,name:"Neue Bezeichnung"});
 assert.equal(ed._config.name,"Neue Bezeichnung");
@@ -52,8 +52,8 @@ assert.equal(ed._config.button_style,"gray");assert.equal(ed._config.button_tran
 assert(!("use_toggle" in ed._config));assert(!("name_size" in ed._config));assert(!("headline" in ed._config));
 ed._changed({...ed._data(),use_toggle:false,name_size:20});
 assert.equal(ed._config.use_toggle,false);assert.equal(ed._config.name_size,20);assert(names(ed._schema()).includes("button_icon"));
-ed._changed({...ed._data(),design_mode:"legacy"});assert.equal(ed._config.reference_style,false);assert(names(ed._schema()).includes("button_transparency"));
-ed._changed({...ed._data(),design_mode:"theme"});assert(!("reference_style" in ed._config));assert(!names(ed._schema()).includes("button_transparency"));
+ed._config.reference_style=false;assert(names(ed._schema()).includes("button_transparency"));ed._changed({...ed._data(),name:"Alt"});assert.equal(ed._config.reference_style,false);
+delete ed._config.reference_style;ed._changed({...ed._data(),name:"Theme"});assert(!("reference_style" in ed._config));assert(!names(ed._schema()).includes("button_transparency"));
 console.log("PASS: dynamic toggle colors, disabled state, reference-aware editor, local icons and hidden legacy config preserved, explicit overrides and mode switching.");
 const contrastCases = vm.runInContext(`({
   white: myhsToggleTone(myhsRGBA("#FFE647"),myhsRGBA("#FAFAFA"),true),
@@ -89,7 +89,7 @@ nested.c._syncReferenceStyle();assert(!nested.classes.has("myhs-central-row"));
 cssTheme="0";central.c.parentNode.getAttribute=()=>"central";central.c._syncReferenceStyle();assert(!central.classes.has("myhs-central-row"));
 assert.equal(vm.runInContext('preferredMyhsIcon("mdi:lightbulb-off-outline")',sb),"mdi:lightbulb-off-outline");
 sb.window.customIcons={local:{}};
-assert.equal(vm.runInContext('preferredMyhsIcon("mdi:lightbulb-off-outline")',sb),"local:lightbulb-3-off");
+assert.equal(vm.runInContext('preferredMyhsIcon("mdi:lightbulb-off-outline")',sb),"mdi:lightbulb-off-outline");
 assert.equal(vm.runInContext('preferredMyhsIcon("mdi:volume-plus")',sb),"local:volume-up");
 assert.equal(vm.runInContext('preferredMyhsIcon("mdi:unknown")',sb),"mdi:unknown");
 assert.equal(vm.runInContext('preferredMyhsIcon("mdi:plus",false)',sb),"mdi:plus");
