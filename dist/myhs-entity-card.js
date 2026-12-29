@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.158.11";
+const VERSION = "1.158.12";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -6257,7 +6257,7 @@ if(!window.customCards.some(c=>c.type==="myhs-popup-toolbar-card"))window.custom
 class MyhsThermalDetailCard extends HTMLElement {
   static getStubConfig(){return {entity:"climate.living_room",kind:"climate",modes:[]};}
   static getConfigElement(){return adaptiveEditor(this);}
-  static getConfigForm(){return {schema:[{name:"entity",required:true,selector:{entity:{domain:"climate"}}},{name:"room",selector:{text:{}}},{name:"kind",selector:{select:{options:["climate","heating"]}}},{name:"modes",selector:{object:{}}}]};}
+  static getConfigForm(){return {schema:[{name:"entity",required:true,selector:{entity:{domain:"climate"}}},{name:"room",selector:{text:{}}},{name:"kind",selector:{select:{options:["climate","heating"]}}},{name:"modes",selector:{object:{}}},{name:"haptic",selector:{boolean:{}}}]};}
   constructor(){
     super();this.attachShadow({mode:"open"});
     this.shadowRoot.innerHTML=`<style>
@@ -6293,7 +6293,7 @@ class MyhsThermalDetailCard extends HTMLElement {
       .target-number{display:grid;grid-template-columns:max-content max-content;grid-template-rows:16px 16px;align-items:start;line-height:1;white-space:nowrap;}
       .target-number .whole{grid-column:1;grid-row:1/3;line-height:32px;}
       .target-number .degree{grid-column:2;grid-row:1;font-size:18px;line-height:16px;}
-      .target-number .fraction{grid-column:2;grid-row:2;font-size:16px;line-height:16px;opacity:.65;}
+      .target-number .fraction{grid-column:2;grid-row:2;font-size:16px;line-height:16px;opacity:.65;transform:translateY(-3px);}
       @media(max-width:370px){.modes{gap:5px;}.mode{font-size:12px;padding:0 4px;}.target-panel{padding:10px;height:78px;}.target-panel button{height:58px;}}
       @media(max-height:740px){.thermal-native{gap:9px;}.reading-card{padding-bottom:0;}.reading{--temp-size:88px;}.mode{min-height:36px;}.target-panel{padding:9px;height:72px;}.target-panel button{height:54px;}}
     </style>
@@ -6319,7 +6319,8 @@ class MyhsThermalDetailCard extends HTMLElement {
   set hass(h){this._h=h;this._paint();}
   _state(){return this._h?.states?.[this._c?.entity];}
   _native(mode){return MyhsPopupToolbar.prototype._nativeState.call(this,{entity:this._c.entity,native_control:mode});}
-  _adjust(mode){const n=this._native(mode);if(!n.disabled&&n.service)this._h.callService(n.domain,n.service,n.data,{entity_id:this._c.entity});}
+  _haptic(){if(this._c?.haptic===false)return;const ev=new Event("haptic",{bubbles:true,composed:true});ev.detail="light";window.dispatchEvent(ev);}
+  _adjust(mode){const n=this._native(mode);if(!n.disabled&&n.service){this._haptic();this._h.callService(n.domain,n.service,n.data,{entity_id:this._c.entity});}}
   _more(){fire(this,"hass-more-info",{entityId:this._c.entity});}
   _hit(w,own){
     const st=this._h?.states?.[w?.entity||own];if(!st)return false;
@@ -6368,7 +6369,7 @@ class MyhsThermalDetailCard extends HTMLElement {
         b.addEventListener("contextmenu",reveal);
         b.addEventListener("keydown",e=>{if(e.shiftKey&&e.key==="F10")reveal(e);});
       }
-      b.addEventListener("click",e=>{e.stopPropagation();if(held){held=false;return;}this._run(t);if(additional)more.hidden=true;});
+      b.addEventListener("click",e=>{e.stopPropagation();if(held){held=false;return;}if(b.disabled)return;this._haptic();this._run(t);if(additional)more.hidden=true;});
       this._modeButtons.push({t,b});return b;
     };
     row.replaceChildren(...selected.map(t=>make(t)),make({off:true,entity:this._c.entity}));
