@@ -12,7 +12,10 @@ assert.equal(icon("mdi:lightbulb-outline"),"local:lightbulb-3");
 assert.equal(vm.runInContext('myhsStateDefault({entity_id:"light.test",state:"on",attributes:{}})',sb),"mdi:lightbulb");
 assert.equal(vm.runInContext('myhsStateDefault({entity_id:"light.test",state:"off",attributes:{}})',sb),"local:lightbulb-3");
 assert.equal(vm.runInContext('myhsBulbForState("local:lightbulb-3",true)',sb),"mdi:lightbulb");
-assert.equal(vm.runInContext('myhsBulbForState("local:lamp-table",true)',sb),"local:lamp-table");
+for(const [outline,solid] of [["local:lamp-table","mdi:lamp"],["local:hanging-lamp-1","mdi:ceiling-light"],["local:led-strip","mdi:led-strip-variant"],["mdi:lightbulb-group-outline","mdi:lightbulb-group"],["mdi:floor-lamp-outline","mdi:floor-lamp"],["mdi:star","mdi:star"]]){
+  assert.equal(vm.runInContext("myhsBulbForState("+JSON.stringify(outline)+",true)",sb),solid);
+  assert.equal(vm.runInContext("myhsBulbForState("+JSON.stringify(outline)+",false)",sb),outline);
+}
 assert.equal(icon("mdi:magnify"),"local:search");
 assert.equal(icon("mdi:shuffle"),"mdi:shuffle");
 sb.window.customIcons.local={getIcon:async name=>name==="myhs-shuffle"?{path:"M0 0 L1 1"}:null};
@@ -23,5 +26,7 @@ assert.equal(icon("mdi:repeat"),"mdi:repeat");
 await new Promise(r=>setTimeout(r,0));
 assert.equal(icon("mdi:repeat"),"mdi:repeat");
 assert.equal(vm.runInContext('myhsStateDefault({entity_id:"light.test",state:"on",attributes:{icon:"mdi:star"}})',sb),"mdi:star");
-console.log("Icon defaults, explicit entity icon and optional SVG provider verified");
+assert(code.includes("width:calc(var(--k-icon) + var(--myhs-card-cover-extra,2px))"));
+assert(code.includes('(["light","switch","input_boolean"].includes(domainOf(st.entity_id))&&st.state==="on")'));
+console.log("Filled fixture icons, unchanged off states, centered cover sizing and optional icon provider verified");
 })().catch(err=>{console.error(err);process.exitCode=1;});
