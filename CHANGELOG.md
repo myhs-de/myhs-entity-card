@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.158.1
+
+- Aktive Licht- und Szenensymbole wieder gefüllt: die lokale Outline-Zuordnung hebt den gefüllten Standard nicht mehr auf. Bestehende optionale Referenz-Symbole bleiben nutzbar; gefülltes MDI als Fallback.
+
 ## 1.158.0
 
 - Vereinfachte visuelle Editoren ohne separate Kartendesign-Auswahl; bestehende YAML-Überschreibungen bleiben erhalten.

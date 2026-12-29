@@ -17,6 +17,14 @@ let el={icon:"mdi:minus",getAttribute:()=>null,toggleAttribute:(name,on)=>{el[na
 light.shadowRoot={querySelectorAll:()=>[el]};cssTheme="1";light._syncReferenceStyle();light._applyReferenceIcons();assert(!el["data-lx-icon"]);assert(!styles.has("--lx-icon-src")); // no browser Image: ordinary HA icon remains visible
 vm.runInContext('LX_ASSET_STATUS.set(LX_ICON_FILES["mdi:minus"],true)',sandbox);light._applyReferenceIcons();assert(el["data-lx-icon"]);assert(styles.get("--lx-icon-src").includes("substract-1"));
 cssTheme="0";light._syncReferenceStyle();light._applyReferenceIcons();assert(!el["data-lx-icon"]);assert(!styles.has("--lx-icon-src"));
+// A local provider must not suppress the pre-existing filled bulb variant.
+sandbox.window.customIcons={local:{}};
+el.localName="ha-icon";el.icon="mdi:lightbulb";cssTheme="1";light._syncReferenceStyle();
+vm.runInContext('LX_ASSET_STATUS.set(LX_ICON_FILES["mdi:lightbulb"],true)',sandbox);
+light._applyReferenceIcons();
+assert.equal(el.icon,"mdi:lightbulb");assert(el["data-lx-icon"]);assert(styles.get("--lx-icon-src").includes("auroraSolid-lightbulb-3.svg"));
+el.icon="local:lightbulb-3";light._applyReferenceIcons();assert(!el["data-lx-icon"]);assert.equal(el.icon,"local:lightbulb-3");
+delete sandbox.window.customIcons;
 console.log("PASS: reference theme activation/deactivation, config overrides, light/climate presets, "+Object.keys(iconFiles).length+" icon aliases and fallback cleanup.");
 
 // Wide dashboard media only: greater minimum height and spacing below the timeline.
