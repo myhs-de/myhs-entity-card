@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.158.3
+
+- Heizungs- und Klimastatus: gefüllte Symbole 20 statt 16 px, Textposition unverändert.
+
 ## 1.158.2
 
 - Heizungs- und Klimastatus: gefüllte grüne Haken und orange Flammen statt automatisch zugeordneter Kontursymbole. Eigener, vertikal zentrierter 16-px-Symbolplatz in der Statuszeile, ohne Änderung ihrer Höhe. Andere Karten, benutzerdefinierte Hauptsymbole und Navigation bleiben unverändert.

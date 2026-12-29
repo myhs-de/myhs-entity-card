@@ -24,6 +24,6 @@ for(const [action,icon,color] of [["heating","mdi:fire","orange"],["idle","mdi:c
 card._c.heat_icon="local:flame-2";card._c.ok_icon="local:check-circle-2";assert.equal(card.stateIcon(state("heating")).icon,"mdi:fire");assert.equal(card.stateIcon(state("idle")).icon,"mdi:check-circle");
 card._c.heat_icon="local:thermometer";assert.equal(card.stateIcon(state("heating")).icon,"local:thermometer");
 card._renderLabels("Heizung Pascal","Aus",undefined);assert(!card._e.state.classList.contains("myhs-marked"));assert.equal(card._e.state.textContent,"Aus");
-assert(source.includes(".state.myhs-marked{display:flex;align-items:center;gap:6px;min-width:0}"));
-assert(source.includes("width:16px!important;height:16px!important;margin:0!important"));
+assert(source.includes(".state.myhs-marked{display:flex;align-items:center;gap:2px;min-width:0}"));
+assert(source.includes("width:20px!important;height:20px!important;margin:0!important"));
 console.log("PASS: filled climate status icons, legacy selection recovery, custom choices preserved, mark isolation and fixed center slot.");
