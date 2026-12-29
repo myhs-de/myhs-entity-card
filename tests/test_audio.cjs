@@ -17,6 +17,14 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
 (async()=>{
  card.setConfig({entity:id,discover_sonos:true,start_view:"home",playlist_sources:["Meine Sammlung"],volume_step:5});card.hass=h;await new Promise(r=>setTimeout(r,0));
  assert.equal(card._view,"now");assert.equal(card._ids().length,2);
+ // Native mute preserves volume; selected speaker and group use only capable devices.
+ const aMute=card._attrs(id),bMute=card._attrs(b),restore=[aMute.supported_features,bMute.supported_features];
+ aMute.supported_features|=8;bMute.supported_features|=8;aMute.is_volume_muted=false;bMute.is_volume_muted=true;
+ await card._toggleMute([id,b]);assert.equal(calls.at(-2)[2].is_volume_muted,true);assert.equal(calls.at(-1)[2].is_volume_muted,true);assert.equal(calls.at(-1)[1],"volume_mute");
+ aMute.is_volume_muted=true;assert(card._allMuted([id,b]));const pill=card._volumePill(id);assert.match(pill.children[0].attributes["aria-label"],/Ton einschalten/);assert(pill.children[0].onpointerdown);
+ await card._toggleMute([id,b]);assert.equal(calls.at(-1)[2].is_volume_muted,false);
+ aMute.supported_features=restore[0];bMute.supported_features=restore[1];delete aMute.is_volume_muted;delete bMute.is_volume_muted;
+
  assert.equal(card._el.children[0].className,"audio-head now-head");assert.equal(card._el.children[0].children.length,3);assert.equal(card._el.children[0].children[1].className,"source-bar");assert.equal(card._el.children[0].children[2].attributes["aria-label"],"Wiedergabeliste");assert.match(card._el.children[1].className,/audio-middle/);assert.match(card._el.children[2].className,/audio-tail now-tail/);
  // Source classification does not inspect unrelated source_list entries.
  const initialState=h.states[id];

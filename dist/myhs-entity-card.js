@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.153.0";
+const VERSION = "1.154.0";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -95,6 +95,33 @@ function myhsToggleTone(accent,track,light) {
 }
 
 const GONE = ["unavailable", "unknown"];
+// A media line moves only if its actual text is wider than its viewport.
+const myhsCanMute = st => !!st && !GONE.includes(st.state) &&
+  (!!(Number(st.attributes?.supported_features || 0) & 8) ||
+    (st.attributes?.supported_features == null && typeof st.attributes?.is_volume_muted === "boolean"));
+function myhsPanText(box, text, value) {
+  if (!box || !text) return;
+  value = String(value ?? "");
+  if (text.textContent === value) return;
+  box.classList?.remove("scroll-title");
+  box._myhsPanDistance = undefined;
+  text.textContent = value;
+  box.title = value;
+}
+function myhsMeasurePan(box, text) {
+  if (!box?.classList || !text) return;
+  const distance = box.hidden || !box.clientWidth ? 0 : Math.max(0, text.scrollWidth - box.clientWidth) || 0;
+  if (box._myhsPanDistance === distance) return;
+  box._myhsPanDistance = distance;
+  box.classList.toggle("scroll-title", distance > 1);
+  if (distance > 1) {
+    box.style.setProperty("--title-offset", `-${distance}px`);
+    box.style.setProperty("--title-duration", `${Math.max(6, distance / 12 + 3).toFixed(2)}s`);
+  } else {
+    box.style.removeProperty("--title-offset");
+    box.style.removeProperty("--title-duration");
+  }
+}
 /* Hauptschalter von Adaptive Lighting (nicht die Schlafmodus-/Farbe-/Helligkeit-Schalter) */
 const isAdaptive = (id) => /^switch\.adaptive_lighting_(?!(sleep_mode|adapt_color|adapt_brightness)_)/.test(id);
 const PCT = ["brightness", "volume_level", "current_position", "current_tilt_position", "percentage"];
@@ -646,11 +673,13 @@ ha-card.player:not(.popup).lx-reference .media-room{font-family:"MYHS Loxone Ref
 .player .sub-volume{flex:none;white-space:pre}
 ha-card.player:not(.popup).media-meta .media-track{height:24px}
 ha-card.player:not(.popup).media-meta .sub{min-height:1lh}
-ha-card.player:not(.popup) .media-track-text{display:inline-block;width:max-content;white-space:nowrap;vertical-align:top}
-ha-card.player:not(.popup) .media-track.scroll-title .media-track-text{animation:myhs-title-pan var(--title-duration,8s) linear infinite}
+/* Shared motion without changing the existing row heights or typography. */
+.audio-pan-line{min-width:0;max-width:100%;overflow:hidden;white-space:nowrap}
+:is(.audio-pan-line,.media-track,.media-artist) > :is(.audio-pan-text,.media-track-text){display:inline-block;width:max-content;white-space:nowrap;vertical-align:top;flex:none}
+:is(.audio-pan-line,.media-track,.media-artist).scroll-title > :is(.audio-pan-text,.media-track-text){animation:myhs-title-pan var(--title-duration,8s) linear infinite}
 @keyframes myhs-title-pan{0%,14%,100%{transform:translateX(0)}50%,64%{transform:translateX(var(--title-offset,0px))}}
 @media(prefers-reduced-motion:reduce){
-  ha-card.player:not(.popup) .media-track .media-track-text{animation:none!important;transform:none!important;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  :is(.audio-pan-line,.media-track,.media-artist) > :is(.audio-pan-text,.media-track-text){animation:none!important;transform:none!important;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 }
 /* Room/category overview list: reference cards have a 63px row, 32px icon, and regular 17px title. */
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference.lx-overview-row.row:not(.popup){
@@ -1222,8 +1251,7 @@ class KachelBase extends HTMLElement {
       this._card.classList.remove("glow", "rest");
       s.setProperty("--k-color", "var(--state-unavailable-color, #999)");
       this._icon("ha-icon", { icon: c.icon || "mdi:help-circle-outline" });
-      e.name.textContent = c.name || "Keine Entität";
-      e.state.textContent = c.entity ? `${c.entity} nicht gefunden` : "Bitte im Editor auswählen";
+      this._renderLabels(c.name || "Keine Entität", c.entity ? `${c.entity} nicht gefunden` : "Bitte im Editor auswählen");
       e.state.hidden = false;
       this._card.classList.remove("solo","flip");
       this._drawButtons([]);
@@ -1256,15 +1284,7 @@ class KachelBase extends HTMLElement {
     this._card.classList.toggle("flat", !glowOn);
     e.tap.setAttribute("aria-label", name);
     const [big, small] = this.lines(st);
-    e.name.textContent = big;
-    e.state.textContent = small;
-    const mark = small ? this.stateIcon(st) : undefined;       // kleines Symbol vor dem Zustand
-    if (mark) {
-      const el = document.createElement("ha-icon");
-      el.icon = mark.icon;
-      el.style.color = colorOf(mark.color);
-      e.state.prepend(el);
-    }
+    this._renderLabels(big, small, small ? this.stateIcon(st) : undefined);
     e.state.hidden = !small;
     this._card.classList.toggle("solo", !small);
     this._card.classList.toggle("flip", c.headline === "below" && c.show_name !== false && !!small);
@@ -1277,6 +1297,18 @@ class KachelBase extends HTMLElement {
     else this._icon("ha-state-icon", { hass: h, stateObj: st });
     this._drawButtons((this._card.classList.contains("lx-central-detail") && this._has("tap_action") ? [{id:"lx-link",icon:"mdi:chevron-right",label:"Öffnen",tap:()=>this._cardAction("tap")}] : this.buttons(st)).filter(Boolean));
     this._applyReferenceIcons();
+  }
+
+  _renderLabels(big, small, mark) {
+    const e = this._e;
+    e.name.textContent = big;
+    e.state.textContent = small;
+    if (mark) {
+      const el = document.createElement("ha-icon");
+      el.icon = mark.icon;
+      el.style.color = colorOf(mark.color);
+      e.state.prepend(el);
+    }
   }
 
   _icon(kind, props) {
@@ -1377,8 +1409,8 @@ class KachelBase extends HTMLElement {
     if (b.toggle) { el.className = "toggle"; el.setAttribute("role", "switch"); el.firstChild.className = "knob"; }
     this._press(el,
       () => { this.haptic("light"); this._defs[i].tap(); },
-      () => { this.haptic("medium"); this._defs[i].hold(); },
-      () => !!this._defs[i].hold);
+      () => { if (!el.disabled && el.isConnected !== false && this._defs[i]?.hold) { this.haptic("medium"); this._defs[i].hold(); } },
+      () => !el.disabled && !!this._defs[i]?.hold);
     return el;
   }
   _makeMeter() {
@@ -2268,6 +2300,64 @@ class KachelAudio extends KachelBase {
   static color = "cyan";
   static defaults = { state_content: ["state", "volume_level"], source_when_idle: true, show_volume: true, show_title: true,
     play_icon: "mdi:play", pause_icon: "mdi:pause", down_icon: "mdi:volume-minus", up_icon: "mdi:volume-plus" };
+  _build() {
+    super._build();
+    const e = this._e;
+    for (const key of ["name", "state"]) {
+      const box = e[key], text = document.createElement("span");
+      box.classList.add("audio-pan-line");
+      text.className = "audio-pan-text";
+      box.replaceChildren(text);
+      e[key + "PanText"] = text;
+    }
+    this._observeAudioLabels();
+  }
+  connectedCallback() {
+    super.connectedCallback();
+    this._observeAudioLabels();
+  }
+  disconnectedCallback() { this._audioPanObserver?.disconnect(); }
+  _observeAudioLabels() {
+    if (!this.isConnected || !this._e || typeof ResizeObserver !== "function") return;
+    this._audioPanObserver ||= new ResizeObserver(() => this._measureAudioLabels());
+    for (const key of ["name", "state", "mediaTrack", "mediaTitle", "mediaArtist", "mediaArtistText"]) {
+      const el = this._e[key];
+      if (el) this._audioPanObserver.observe(el);
+    }
+    for (const key of ["namePanText", "statePanText"]) if (this._e[key]) this._audioPanObserver.observe(this._e[key]);
+  }
+  _renderLabels(big, small, mark) {
+    const e = this._e;
+    if (!e.namePanText || !e.statePanText) return super._renderLabels(big, small, mark);
+    myhsPanText(e.name, e.namePanText, big);
+    myhsPanText(e.state, e.statePanText, small);
+    // Defer until hidden/visible and layout have been updated, including when a card reconnects.
+    if (!this._audioPanPending) {
+      this._audioPanPending = true;
+      requestAnimationFrame(() => { this._audioPanPending = false; this._measureAudioLabels(); });
+    }
+  }
+  _measureAudioLabels() {
+    const e = this._e;
+    if (!e) return;
+    myhsMeasurePan(e.name, e.namePanText);
+    myhsMeasurePan(e.state, e.statePanText);
+    myhsMeasurePan(e.mediaArtist, e.mediaArtistText);
+    myhsMeasurePan(e.mediaTrack, e.mediaTitle);
+  }
+  _muteTargets(ids) { return [...new Set(ids)].filter(id => myhsCanMute(this.st(id))); }
+  _toggleMute(ids) {
+    const targets = this._muteTargets(ids);
+    if (!targets.length) return;
+    const is_volume_muted = !targets.every(id => this.attr(id, "is_volume_muted") === true);
+    this.call("media_player.volume_mute", { is_volume_muted }, { entity_id: targets.length === 1 ? targets[0] : targets });
+  }
+  _muteButton(ids) {
+    const targets = this._muteTargets(ids), muted = targets.length > 0 && targets.every(id => this.attr(id, "is_volume_muted") === true);
+    return { icon: muted ? "mdi:volume-off" : this._c.down_icon,
+      label: targets.length ? (muted ? "Leiser (halten: Ton einschalten)" : "Leiser (halten: stummschalten)") : "Leiser",
+      hold: targets.length ? () => this._toggleMute(ids) : undefined };
+  }
   /* Bei Wiedergabe Sender (Radio) bzw. Titel statt „Wiedergabe“ */
   stateText(st) {
     const a = st.attributes, t = this._c.show_title && st.state === "playing" ? a.media_channel || a.media_title : "";
@@ -2288,7 +2378,7 @@ class KachelAudio extends KachelBase {
       { type: "expandable", name: "", flatten: true, title: "Button-Symbole", icon: "mdi:gesture-tap-button", schema: [
         { type: "grid", name: "", schema: ["play_icon", "pause_icon", ...(c.show_volume!==false?["down_icon","up_icon"]:[])].map((name) => ({ name, selector: { icon: {} } })) }] }];
   }
-  watched() { return [this._c.control_entity]; }
+  watched() { return [this._c.control_entity, ...(this._c.extra_entities || [])]; }
   glowing(st) { return st.state === "playing"; }
   buttons(st) {
     const c = this._c, lead = c.control_entity || c.entity;
@@ -2303,7 +2393,7 @@ class KachelAudio extends KachelBase {
     return [
       { id: "p", icon: play ? c.pause_icon : c.play_icon, label: play ? "Pause" : "Wiedergabe", tap: () => this.call("media_player.media_play_pause", {}, id) },
       ...(!c.show_volume || (this.wide && !play) ? [] : [   // horizontal: leiser/lauter nur bei Wiedergabe
-      { id: "-", icon: c.down_icon, label: "Leiser", dim: !play || vol === 0, tap: () => this.call("media_player.volume_down", {}, id) },
+      { id: "-", ...this._muteButton(ids), dim: !play || vol === 0, tap: () => this.call("media_player.volume_down", {}, id) },
       { id: "+", icon: c.up_icon, label: "Lauter", dim: !play || vol === 1, tap: () => this.call("media_player.volume_up", {}, id) }])];
   }
 }
@@ -2352,7 +2442,7 @@ class KachelPlayer extends KachelAudio {
     const h = this._reference ? "170px" : `${(152.7 * k).toFixed(2)}px`;
     if (c.style.minHeight !== h) c.style.minHeight = h;
   }
-  disconnectedCallback() { clearInterval(this._timer); this._timer = undefined; this._ro?.disconnect(); }
+  disconnectedCallback() { super.disconnectedCallback(); clearInterval(this._timer); this._timer = undefined; this._ro?.disconnect(); }
   _build() {
     super._build();
     this._card.classList.add("player");
@@ -2378,8 +2468,9 @@ class KachelPlayer extends KachelAudio {
       bar.firstChild.style.transform = `scaleX(${part})`;
       this.call("media_player.media_seek", { seek_position: Math.round(part * dur) }, { entity_id: this._ids()[0] });
     });
-    const mediaArtist = document.createElement("div"), mediaTrack = document.createElement("div"), mediaTitle = document.createElement("span");
+    const mediaArtist = document.createElement("div"), mediaArtistText = document.createElement("span"), mediaTrack = document.createElement("div"), mediaTitle = document.createElement("span");
     mediaArtist.className = "media-artist"; mediaArtist.hidden = true;
+    mediaArtistText.className = "media-track-text"; mediaArtist.append(mediaArtistText);
     mediaTrack.className = "media-track"; mediaTrack.hidden = true;
     mediaTitle.className = "media-track-text"; mediaTrack.append(mediaTitle);
     const mediaTopline = document.createElement("div"), mediaRoom = document.createElement("div");
@@ -2389,7 +2480,8 @@ class KachelPlayer extends KachelAudio {
     subName.className = "sub-name"; subVolume.className = "sub-volume"; sub.append(subName, subVolume);
     this._e.state.after(mediaTopline, mediaTrack, sub);
     const inp = vol.querySelector("input");
-    Object.assign(this._e, { seek, time, extra, bar, sub, subName, subVolume, vol, inp, mediaArtist, mediaRoom, mediaTrack, mediaTitle, num: vol.querySelector("span") });
+    Object.assign(this._e, { seek, time, extra, bar, sub, subName, subVolume, vol, inp, mediaArtist, mediaArtistText, mediaRoom, mediaTrack, mediaTitle, num: vol.querySelector("span") });
+    this._observeAudioLabels();
     inp.addEventListener("input", () => { this._drag = true; this._showVol(+inp.value); });
     inp.addEventListener("change", () => {
       this._hold = Date.now() + 1500;   // Regler springt nicht zurück, bis der neue Wert gemeldet ist
@@ -2463,32 +2555,15 @@ class KachelPlayer extends KachelAudio {
       if (e.mediaRoom.textContent !== room) { e.mediaRoom.textContent = room; e.mediaRoom.title = room; }
     }
     e.mediaTrack.hidden = !title;
-    if (e.mediaArtist.textContent !== artist) { e.mediaArtist.textContent = artist; e.mediaArtist.title = artist; }
-    if (e.mediaTitle.textContent !== title) {
-      e.mediaTrack.classList.remove("scroll-title");
-      this._titleDistance = undefined;
-      e.mediaTitle.textContent = title;
-      e.mediaTrack.title = title;
-    }
+    myhsPanText(e.mediaArtist, e.mediaArtistText || e.mediaArtist, artist);
+    myhsPanText(e.mediaTrack, e.mediaTitle, title);
     this._measureMediaTitle();
   }
   _measureMediaTitle() {
     const e = this._e;
-    if (!e?.mediaTrack || !e.mediaTitle) return;
-    const track = e.mediaTrack;
-    const distance = track.hidden || !track.clientWidth ? 0 : Math.max(0, e.mediaTitle.scrollWidth - track.clientWidth);
-    const pan = distance > 1;
-    // Do not touch the running animation when only the volume or playback position changed.
-    if (this._titleDistance === distance) return;
-    this._titleDistance = distance;
-    track.classList.toggle("scroll-title", pan);
-    if (pan) {
-      track.style.setProperty("--title-offset", `-${distance}px`);
-      track.style.setProperty("--title-duration", `${Math.max(6, distance / 12 + 3).toFixed(2)}s`);
-    } else {
-      track.style.removeProperty("--title-offset");
-      track.style.removeProperty("--title-duration");
-    }
+    if (!e) return;
+    myhsMeasurePan(e.mediaTrack, e.mediaTitle);
+    myhsMeasurePan(e.mediaArtist, e.mediaArtistText);
   }
   buttons(st) {
     const c = this._c, ids = this._ids(), lead = this.st(ids[0]), a = lead?.attributes || {}, feat = a.supported_features || 0;
@@ -2498,7 +2573,7 @@ class KachelPlayer extends KachelAudio {
     const list = c.sources?.length ? c.sources : a.source_list || st.attributes.source_list || [];
     const keys = c.show_volume && c.volume_style !== "slider";
     return [
-      keys && { id: "-", icon: c.down_icon, label: "Leiser", dim: !play || a.volume_level === 0, disabled: gone, tap: run("volume_down", all) },
+      keys && { id: "-", ...this._muteButton(ids), dim: !play || a.volume_level === 0, disabled: gone, tap: run("volume_down", all) },
       keys && { id: "+", icon: c.up_icon, label: "Lauter", dim: !play || a.volume_level === 1, disabled: gone, tap: run("volume_up", all) },
       c.show_skip && { id: "b", icon: c.previous_icon, label: "Zurück", push: keys, dim: no(16), disabled: no(16), tap: run("media_previous_track") },
       { id: "p", icon: play ? c.pause_icon : c.play_icon, label: play ? "Pause" : "Wiedergabe", push: keys && !c.show_skip, dim: gone, disabled: gone,
@@ -4522,10 +4597,25 @@ class MyhsAudioPlayer extends HTMLElement {
     this._coverWrite=request;
     request.then(ok=>{if(!ok)g.failed=true;},()=>{g.failed=true;}).finally(()=>{if(this._coverWrite===request)this._coverWrite=null;g.inFlight=false;if(this._coverVolumeJob===g&&!g.cancelled&&!g.failed&&g.target!==g.sent)this._flushCoverVolume(g,g.ended);});
   }
+  _muteTargets(ids){return [...new Set(ids)].filter(id=>myhsCanMute(this._state(id)));}
+  _allMuted(ids){const targets=this._muteTargets(ids);return targets.length>0&&targets.every(id=>this._attrs(id).is_volume_muted===true);}
+  _toggleMute(ids){const targets=this._muteTargets(ids),is_volume_muted=!this._allMuted(targets);if(!targets.length)return;return Promise.all(targets.map(id=>this._service("media_player","volume_mute",{is_volume_muted},id)));}
+  _leiser(ids,tap,cls="",disabled=false,label="Leiser"){
+    const canMute=this._muteTargets(ids).length>0,muted=this._allMuted(ids);
+    const title=canMute?label+(muted?" (halten: Ton einschalten)":" (halten: stummschalten)"):label;
+    return this._button(muted?"mdi:volume-off":"mdi:volume-minus",title,tap,cls,disabled&&!canMute,canMute?()=>this._toggleMute(ids):undefined);
+  }
   _groupAction(action){const ids=this._group();if(action==="play"||action==="pause")return this._service("media_player",action==="play"?"media_play":"media_pause",{},this._coordinator());return Promise.all(ids.map(i=>this._step(i,action==="up"?this._volumeStep():-this._volumeStep())));}
   _make(tag,cls="",value){const e=document.createElement(tag);if(cls)e.className=cls;if(value!==undefined)e.textContent=String(value);return e;}
   _icon(icon){const n=this._make("ha-icon"),overrides={"mdi:playlist-play":this._c?.queue_icon,"mdi:skip-previous":this._c?.previous_icon,"mdi:skip-next":this._c?.next_icon,"mdi:shuffle":this._c?.shuffle_icon,"mdi:repeat":this._c?.repeat_icon},local={"mdi:playlist-play":"local:playlist-3","mdi:speaker-multiple":"local:speakers","mdi:check-circle-outline":"local:check-circle-2","mdi:plus-circle-outline":"local:add-1"},hasLocal=!!(window.customIcons?.local||window.customIconsets?.local);n.setAttribute("icon",overrides[icon]||((hasLocal&&local[icon])||preferredMyhsIcon(icon)));return n;}
-  _button(icon,label,fn,cls="",disabled=false){const b=this._make("button",cls);b.type="button";b.setAttribute("aria-label",label);b.title=label;b.disabled=disabled;if(icon)b.append(this._icon(icon));b.addEventListener("click",e=>{e.stopPropagation();if(!b.disabled)fn?.();});return b;}
+  _button(icon,label,fn,cls="",disabled=false,hold){
+    const b=this._make("button",cls);b.type="button";b.setAttribute("aria-label",label);b.title=label;b.disabled=disabled;if(icon)b.append(this._icon(icon));
+    if(hold){
+      b.style.touchAction="manipulation";b.style.webkitTouchCallout="none";b.style.userSelect="none";
+      KachelBase.prototype._press.call(this,b,()=>{if(!b.disabled)fn?.();},()=>{if(!b.disabled&&b.isConnected!==false)hold();},()=>!b.disabled);
+    }else b.addEventListener("click",e=>{e.stopPropagation();if(!b.disabled)fn?.();});
+    return b;
+  }
   _art(url,icon="mdi:music-note",fallback=[],eager=false,options={}){
     const d=this._make("div","cover");d.append(this._icon(icon));
     const failed=this._artFailures||(this._artFailures=new Map()),now=Date.now();
@@ -4625,7 +4715,7 @@ class MyhsAudioPlayer extends HTMLElement {
   _tile(i,cat){const d=this._make("div","media"),a=this._art(i.thumbnail||i.artwork||i.image_url||i.album_art_uri,i._sonosInput?"mdi:television":"mdi:music-note");a.append(this._button("mdi:play",i.title,()=>this._activate(i),"round play-cover"));d.append(a,this._make("div","media-name",i.title||"Medium"));return d;}
   _section(title,cat,items){const s=this._make("section","media-section");s.append(this._make("h3","section-title",title));const r=this._make("div","carousel");r.dataset.scroll=cat;items.forEach(i=>r.append(this._tile(i,cat)));if(items.length)s.append(r);else s.append(this._hint(this._loading?"Wird geladen …":cat==="recent"?"Hier erscheinen deine zuletzt gestarteten Medien.":cat==="inputs"?"Keine Sonos-Eingänge verfügbar.":"Keine passenden Sonos-Favoriten verfügbar."));return s;}
   _volumeStep(){return Math.max(1,Math.min(10,Number(this._c.volume_step)||3));}
-  _volumePill(id){const e=this._make("div","pill"),disabled=!this._ready(id)||(!this._supports(4,id)&&!this._supports(512,id)),step=this._volumeStep(),v=this._make("output","",this._volume(id)??"–");v.dataset.volume=id||"";e.append(this._button("mdi:volume-minus","Leiser",()=>this._step(id,-step),"",disabled),v,this._button("mdi:volume-plus","Lauter",()=>this._step(id,step),"",disabled));return e;}
+  _volumePill(id){const e=this._make("div","pill"),disabled=!this._ready(id)||(!this._supports(4,id)&&!this._supports(512,id)),step=this._volumeStep(),v=this._make("output","",this._volume(id)??"–");v.dataset.volume=id||"";e.append(this._leiser([id],()=>{if(!disabled)this._step(id,-step);},"",disabled),v,this._button("mdi:volume-plus","Lauter",()=>this._step(id,step),"",disabled));return e;}
   _volumeLine(){const e=this._make("div","volume-line"),n=this._group().length-1,b=this._button("mdi:speaker-multiple","Lautsprecher gruppieren",()=>{this._groupOpen=true;this._render();},"group-pill",!!this._queueBusy);if(n>0)b.append(this._make("span","", "+"+n));e.append(b,this._volumePill(this._selected));return e;}
   _mini(){const m=this._make("div","mini"),a=this._attrs(),info=this._button(null,"Wiedergabe öffnen",()=>this._go("now"),"info");info.append(this._make("b","",a.media_title||a.media_channel||a.source||"Keine Wiedergabe"),this._make("span","muted",a.media_artist||a.media_channel||this._name(this._selected)));const art=this._currentArt();m.addEventListener("click",()=>this._go("now"));m.style.cursor="pointer";m.append(art,info,this._button(this._playing()?"mdi:pause":"mdi:play","Wiedergabe / Pause",()=>this._toggle(),"round",!this._ready()));return m;}
   _sourceBrand(){
@@ -5311,7 +5401,7 @@ class MyhsAudioPlayer extends HTMLElement {
   _roomSwitchTiles(){const id=this._roomSwitchId();if(!id)return null;const el=this._make("div","room-switch-grid"),state=this._state(id)?.state,valid=["on","off"].includes(state),connected=valid&&(this._c.group_switch_invert?state==="off":state==="on");for(const [connect,icon,label] of [[true,"mdi:link-variant","Verbinden"],[false,"mdi:link-variant-off","Trennen"]]){const active=valid&&connect===connected;const button=this._button(icon,label,()=>this._setRoomConnected(connect),"room-action"+(active?" active":""),!valid||!!this._roomSwitchBusy);button.append(this._make("span","",label));button.setAttribute("aria-pressed",String(active));el.append(button);}return el;}
   _groupPanel(){const p=this._make("div","group-panel");p.setAttribute("role","region");p.setAttribute("aria-label","Lautsprecher und Gruppen");const h=this._make("div","audio-head");h.append(this._button("mdi:chevron-left","Zurück",()=>{this._groupOpen=false;this._render();},"round"),this._make("strong","heading-text","Lautsprecher"));p.append(h);const tiles=this._roomSwitchTiles();if(tiles)p.append(tiles);if(this._error)p.append(this._make("div","error",this._error));const choice=this._playerChoice();if(choice)p.append(choice);const list=this._make("div","group-list"),members=this._group(),ids=this._groupDisplayIds(),coordinator=this._coordinator();if(!ids.length)list.append(this._hint("Keine Lautsprecher für die Gruppierungsansicht ausgewählt."));
     for(const id of ids){const row=this._make("div","group-card"),joined=members.includes(id),ready=this._ready(id),top=this._make("div","group-card-top"),label=this._make("div","name"),controls=this._make("div","group-card-controls");label.append(this._make("strong","",this._name(id)),this._make("small","",!ready?"Nicht verfügbar":id===this._selected?"Ausgewählt":joined?"In Gruppe":"Nicht gruppiert"));const membership=this._button(joined?"mdi:check-circle-outline":"mdi:plus-circle-outline",joined?"Aus Gruppe entfernen":"Zur Gruppe hinzufügen",()=>joined?this._service("media_player","unjoin",{},id):this._service("media_player","join",{group_members:[id]},coordinator),"round"+(joined?" joined":""),id===this._selected||id===coordinator||!ready||!this._supports(524288,coordinator));membership.setAttribute("aria-pressed",String(joined));top.append(label,membership);controls.append(this._button(this._playing(id)?"mdi:pause":"mdi:play","Wiedergabe / Pause – "+this._name(id),()=>this._toggle(id),"round",!ready),this._volumePill(id));row.append(top,controls);list.append(row);}
-    p.append(list);const bar=this._make("div","group-actions"),play=this._make("div"),volume=this._make("div");for(const [dest,icon,label,action] of [[play,"mdi:play","Gruppe abspielen","play"],[play,"mdi:pause","Gruppe pausieren","pause"],[volume,"mdi:volume-minus","Gruppe leiser","down"],[volume,"mdi:volume-plus","Gruppe lauter","up"]])dest.append(this._button(icon,label,()=>this._groupAction(action),"round"));bar.append(play,volume);p.append(bar);return p;}
+    p.append(list);const bar=this._make("div","group-actions"),play=this._make("div"),volume=this._make("div");for(const [dest,icon,label,action] of [[play,"mdi:play","Gruppe abspielen","play"],[play,"mdi:pause","Gruppe pausieren","pause"],[volume,"mdi:volume-minus","Gruppe leiser","down"],[volume,"mdi:volume-plus","Gruppe lauter","up"]])dest.append(action==="down"?this._leiser(this._group(),()=>this._groupAction(action),"round",false,label):this._button(icon,label,()=>this._groupAction(action),"round"));bar.append(play,volume);p.append(bar);return p;}
   _render(){if(!this._el||!this._c||this._queueDrag)return;if(this._coverGesture){if(this._coverGesture.id===this._selected&&this._ready()&&this._view==="now"&&!this._groupOpen&&!this._queueOpen){this._updateOutputs();return;}this._cancelCoverVolume();}if(this._animating){this._pendingRender=true;return;}if(this._searchOpen){this._renderSearch();return;}const oldPanel=this.shadowRoot.querySelector(".group-panel")||this.shadowRoot.querySelector(".queue-panel"),panelScroll=oldPanel?.querySelector(".group-list")?.scrollTop||0;const oldMid=this.shadowRoot.querySelector(".audio-middle"),scroll=this._renderedView===this._view?(oldMid?.scrollTop||0):0;this._renderedView=this._view;const old=new Map([...this.shadowRoot.querySelectorAll("[data-scroll]")].map(x=>[x.dataset.scroll,x.scrollLeft]));this._el.replaceChildren();if(!this._h){this._el.append(this._hint("Warte auf Home Assistant …"));return;}if(!this._selected){this._el.append(this._hint("Kein konfigurierter Audioplayer gefunden."));return;}if(this._groupOpen){const panel=this._groupPanel();this._el.append(panel);if(oldPanel?.className==="group-panel")panel.querySelector(".group-list").scrollTop=panelScroll;return;}const tail=this._make("div","audio-tail");if(this._queueOpen){const f=this._make("div","footer");f.append(this._volumeLine());tail.append(f);const panel=this._queuePanel();this._el.append(panel,tail);if(oldPanel?.className==="queue-panel")panel.querySelector(".group-list").scrollTop=panelScroll;return;}const middle=this._make("div","audio-middle");if(this._view==="now")this._el.append(this._head());else {const head=this._homeHead();if(head)this._el.append(head);}if(this._error)this._el.append(this._make("div","error",this._error));if(this._view==="now")this._now(middle,tail);else this._home(middle,tail);this._el.append(middle,tail);middle.scrollTop=this._view==="home"?scroll:0;for(const x of this.shadowRoot.querySelectorAll("[data-scroll]"))x.scrollLeft=old.get(x.dataset.scroll)||0;}
 }
 define("myhs-audio-player-card",MyhsAudioPlayer);

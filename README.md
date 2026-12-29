@@ -18,6 +18,10 @@ Der aktive Toggle übernimmt automatisch genau die aktive Symbolfarbe (z. B. Gel
 Im visuellen Editor lässt sich unter „Kartendesign“ zwischen Theme folgen, neuem MYHS-Design und klassischem Design wählen. Im neuen Design werden alte Regler für Button-Farbstil, Transparenz, kompakte Skalierung und dekorative Verläufe ausgeblendet. Größen sind optionale individuelle Überschreibungen; leere Felder verwenden die aktuellen Designwerte. Alte YAML-Einstellungen bleiben beim Bearbeiten erhalten. Eigene Icons aus einem vorhandenen Iconset (z. B. `local:add-1`) funktionieren weiter.
 
 
+### Audiokarten: Textlauf und Stummschaltung
+
+Seit 1.154.0 bewegen sich überlange Textzeilen der Audio- und Mediaplayer-Karten automatisch langsam vor und zurück; passend kurze Zeilen bleiben stehen. Das gilt auch für eine kombinierte Anzeige von Titel und Künstler. Ein kurzer Druck auf Leiser senkt die Lautstärke weiterhin, ein langer Druck (500 ms) schaltet unterstützte Lautsprecher stumm bzw. wieder hörbar. Der Lautstärkewert bleibt dabei erhalten. Auch die Lautstärketasten des großen Players und seiner Gruppierung unterstützen die Geste. Keine zusätzliche YAML-Option erforderlich.
+
 ## Alle Karten
 
 ![Alle Karten, heller Modus](images/karten-hell.png)

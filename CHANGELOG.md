@@ -1,5 +1,10 @@
 # Änderungen – MYHS Entity Card
 
+## 1.154.0
+
+- Audio-Kacheln: überlange Namen und Zustandszeilen (auch kombinierter Titel/Künstler) laufen automatisch hin und zurück; in der breiten Mediaplayer-Karte können Künstler-/Senderzeile und Titel unabhängig voneinander laufen. Kurze Texte bleiben still; Größen und Abstände bleiben erhalten. Reduzierte Bewegung des Betriebssystems wird respektiert.
+- Leiser kurz tippen: Lautstärke reduzieren wie bisher. Leiser 500 ms halten: native Stummschaltung umschalten, ohne den Lautstärkewert zu verändern. Auch in der Lautstärkeleiste des großen Audioplayers und in der Gruppierung. Bei gruppierten Steuerelementen werden ausschließlich Lautsprecher mit Mute-Unterstützung angesprochen.
+
 ## 1.153.0
 
 - Audio: quadratische 54 × 54 px Symboltasten innerhalb von Wiedergabeliste und Gruppierung; kompakte quadratische Titel-Bearbeitungstasten. Hauptplayer und breite beschriftete Steuerungen behalten ihre Form.
