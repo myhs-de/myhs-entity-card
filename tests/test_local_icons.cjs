@@ -27,6 +27,8 @@ await new Promise(r=>setTimeout(r,0));
 assert.equal(icon("mdi:repeat"),"mdi:repeat");
 assert.equal(vm.runInContext('myhsStateDefault({entity_id:"light.test",state:"on",attributes:{icon:"mdi:star"}})',sb),"mdi:star");
 assert(code.includes("width:calc(var(--k-icon) + var(--myhs-card-cover-extra,2px))"));
+assert(code.includes(":not(.popup):not(.row):not(.player):not(.round) .icon img{border-radius:var(--myhs-card-cover-radius,7px)}"));
+assert(code.includes('ref && !K.fixed && c.layout !== "horizontal" && c.show_picture !== false'));
 assert(code.includes('(["light","switch","input_boolean"].includes(domainOf(st.entity_id))&&st.state==="on")'));
 console.log("Filled fixture icons, unchanged off states, centered cover sizing and optional icon provider verified");
 })().catch(err=>{console.error(err);process.exitCode=1;});
