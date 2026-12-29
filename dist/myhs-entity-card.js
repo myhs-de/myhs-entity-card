@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.158.14";
+const VERSION = "1.158.15";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -7188,6 +7188,14 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
   const color = x => typeof x==="string" && /^#[0-9a-f]{6}$/i.test(x) ? x : "";
   const safeId = x => typeof x==="string" && x.length<2048 ? x : "theme";
   const cleanPrefs = p => ({enabled:p?.enabled===true,mode:own(MODES,p?.mode)?p.mode:"system",header:p?.header==="accent"?"accent":"neutral",headerColor:color(p?.headerColor),navbarColor:color(p?.navbarColor),headerSource:["auto","theme","custom"].includes(p?.headerSource)?p.headerSource:color(p?.headerColor)?"custom":"auto",navbarSource:["auto","theme","custom"].includes(p?.navbarSource)?p.navbarSource:color(p?.navbarColor)?"custom":"auto",simple:p?.simple===true,snow:p?.snow===true,wallpaper:safeId(p?.wallpaper),wallpaperScheme:["system","light","dark"].includes(p?.wallpaperScheme)?p.wallpaperScheme:"system",variants:localVariants(p?.variants)});
+  const themeAccent=(values,kind)=>{
+    const resolve=(v,depth=0)=>{
+      if(depth>8||typeof v!=="string")return "";
+      v=v.trim();const m=/^var\(\s*--([\w-]+)\s*(?:,\s*(.+))?\)$/.exec(v);
+      return m?(resolve(values?.[m[1]],depth+1)||resolve(m[2],depth+1)):color(v);
+    };
+    return ["myhs-"+kind+"-accent","myhs-navigation-accent","accent-color","primary-color"].map(key=>resolve(values?.[key])).find(Boolean)||"#8dff70";
+  };
   const parsePrefs = raw => {try{return cleanPrefs(JSON.parse(raw));}catch{return {...DEFAULT};}};
   const themeName = (themes,mode) => {
     const wanted=THEMES[mode], aliases={system:["MYHS System"],light:["MYHS Light"],dark:["MYHS Dark"],wallpaper:["MYHS Wallpaper"]};
@@ -7680,12 +7688,15 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
         }
       }
       const hc=this.accent("header"),nc=this.accent("navbar");
-      put("myhs-appearance-header-accent",hc||"var(--myhs-header-accent,var(--myhs-navigation-accent,#8DFF70))");
-      put("myhs-appearance-navbar-accent",nc||"var(--myhs-navbar-accent,var(--myhs-navigation-accent,#8DFF70))");
+      // Only real custom/wallpaper accents may override the card's live theme.
+      // In Theme/Auto-without-wallpaper remove the old override entirely instead
+      // of freezing a CSS fallback inherited from an outer shadow scope.
+      if(hc)put("myhs-appearance-header-accent",hc);
+      if(nc)put("myhs-appearance-navbar-accent",nc);
       if(hc){put("myhs-header-accent",hc);put("myhs-header-accent-foreground",ink(hc));}
       if(nc){put("myhs-navbar-accent",nc);put("myhs-navbar-accent-foreground",ink(nc));}
       if(this.prefs.header==="accent"&&this.prefs.mode!=="wallpaper"){
-        const c=hc||color(t.values["myhs-header-accent"])||color(t.values["myhs-navigation-accent"])||"#8dff70";
+        const c=hc||themeAccent(t.values,"header");
         put("myhs-appearance-header-bg",c);put("myhs-appearance-header-ink",ink(c));put("myhs-appearance-header-search-bg","transparent");
       }
       if(this.prefs.simple){put("myhs-card-glow","0");put("myhs-card-light","0");put("myhs-card-glass",t.isDark?"#202327":"#ffffff");put("myhs-card-flat","var(--myhs-card-glass)");put("ha-card-background","var(--myhs-card-glass)");put("ha-card-box-shadow","none");put("ha-card-backdrop-filter","none");}
@@ -7808,7 +7819,7 @@ console.info(`%c MYHS ENTITY CARD %c ${VERSION} `, "background:#4caf50;color:#ff
       const header=section("Kopfleiste",headers);if(p.mode==="wallpaper")header.append(el("p","muted","Bei Hintergrundbildern bleibt die Kopfleiste neutral."));wrap.append(header);
       const colors=el("div","colors");
       for(const [key,label] of [["headerColor","Suchbutton"],["navbarColor","Navbar"]]){
-        const r=el("div","row"), left=el("span","label",label),right=el("div","color-select"),input=el("input");input.type="color";const kind=key==="headerColor"?"header":"navbar",sourceKey=kind+"Source";input.value=runtime.accent(kind)||color(runtime.theme?.values?.[key==="headerColor"?"myhs-header-accent":"myhs-navbar-accent"])||color(runtime.theme?.values?.["myhs-navigation-accent"])||"#8dff70";input.setAttribute("aria-label",label+"-Farbe");
+        const r=el("div","row"), left=el("span","label",label),right=el("div","color-select"),input=el("input");input.type="color";const kind=key==="headerColor"?"header":"navbar",sourceKey=kind+"Source";input.value=runtime.accent(kind)||themeAccent(runtime.theme?.values,kind);input.setAttribute("aria-label",label+"-Farbe");
         input.addEventListener("change",()=>runtime.save({[key]:input.value,[sourceKey]:"custom"}));
         const source=el("select");source.setAttribute("aria-label",label+" Farbmodus");for(const [v,n] of [["auto","Automatisch"],["theme","Theme-Farbe"],["custom","Individuell"]]){const opt=el("option","",n);opt.value=v;source.append(opt);}source.value=p[sourceKey];source.addEventListener("change",()=>runtime.save({[sourceKey]:source.value,[key]:source.value==="custom"?(p[key]||input.value):p[key]}));input.disabled=p[sourceKey]!=="custom";right.append(source,input);r.append(left,right);colors.append(r);if(p[sourceKey]==="custom"){const toggle=btn(this.colorTarget===kind?"Farbauswahl schließen":"Vorlagen & Farbauswahl",()=>{this.colorTarget=this.colorTarget===kind?null:kind;this.render();},"button small");colors.append(toggle);if(this.colorTarget===kind)colors.append(palette(input.value,c=>runtime.save({[key]:c,[sourceKey]:"custom"})));}
       }
