@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.158.17";
+const VERSION = "1.158.18";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -6335,6 +6335,7 @@ class MyhsThermalDetailCard extends HTMLElement {
     this.shadowRoot.innerHTML=`<style>
       :host{display:block;width:100%;min-width:0;color:var(--primary-text-color);font-family:"MYHS Loxone Reference",var(--primary-font-family,system-ui,sans-serif);--thermal-accent:var(--myhs-heating-accent,#ff7d30);--thermal-surface:var(--myhs-lx-popup-card-surface,var(--ha-card-background,#1c1c1c));--thermal-button:var(--myhs-popup-button-fill,rgba(0,0,0,.28));}
       :host([kind="climate"]){--thermal-accent:#0ba5f5;}
+      :host([kind="climate"][fan-mode]){--thermal-accent:var(--custom_light_green,#B9F542);}
       :host([kind="heating"]){--thermal-accent:#ff7d30;}
       .thermal-native{display:flex;flex-direction:column;gap:12px;min-width:0;}
       .reading-card{background:transparent!important;border:0;box-shadow:none;padding:1px 0 6px;}
@@ -6394,16 +6395,23 @@ class MyhsThermalDetailCard extends HTMLElement {
   _haptic(){if(this._c?.haptic===false)return;const ev=new Event("haptic",{bubbles:true,composed:true});ev.detail="light";window.dispatchEvent(ev);}
   _adjust(mode){const n=this._native(mode);if(!n.disabled&&n.service){this._haptic();this._h.callService(n.domain,n.service,n.data,{entity_id:this._c.entity});}}
   _more(){fire(this,"hass-more-info",{entityId:this._c.entity});}
-  _hit(w,own){
-    const st=this._h?.states?.[w?.entity||own];if(!st)return false;
+  static modeHit(w,own,hass){
+    const st=hass?.states?.[w?.entity||own];if(!st)return false;
     const v=w.attribute?st.attributes?.[w.attribute]:st.state;
     if(v===undefined||v===null||v==="")return !!w.missing;
     const arr=x=>Array.isArray(x)?x:x===undefined?[]:[x],flat=x=>slug(String(x)).replace(/_/g,""),is=x=>/^\*.*\*$/.test(String(x))?flat(v).includes(flat(x)):flat(v)===flat(x);
     return (w.state===undefined||arr(w.state).some(is))&&!arr(w.not).some(is)&&(w.above===undefined||+v>=+w.above)&&(w.below===undefined||+v<=+w.below);
   }
-  _active(t){const st=this._state();if(t.off)return st?.state==="off";if(!st||["off","unknown","unavailable"].includes(st.state))return false;
-    if(Array.isArray(t.active_when))return !!t.active_when.length&&t.active_when.every(w=>this._hit(w,t.entity));
-    const own=this._h?.states?.[t.entity];return !!own&&(t.state!==undefined?[t.state].flat().includes(own.state):t.option!==undefined?own.state===String(t.option):own.state==="on");
+  static modeActive(t,st,hass){if(t.off)return st?.state==="off";if(!st||["off","unknown","unavailable"].includes(st.state))return false;
+    if(Array.isArray(t.active_when))return !!t.active_when.length&&t.active_when.every(w=>this.modeHit(w,t.entity,hass));
+    const own=hass?.states?.[t.entity];return !!own&&(t.state!==undefined?[t.state].flat().includes(own.state):t.option!==undefined?own.state===String(t.option):own.state==="on");
+  }
+  _active(t){return MyhsThermalDetailCard.modeActive(t,this._state(),this._h);}
+  static isFanMode(c,hass){
+    const st=hass?.states?.[c?.entity];
+    if(c?.kind==="heating"||!st||["off","standby","unknown","unavailable"].includes(st.state))return false;
+    if(st.state==="fan_only")return true;
+    return (c.modes||[]).some(t=>["reinigen","luftreinigung","luften","lufter","luftermodus","fan","fan_only","clean","cleaning","purify"].includes(slug(t.name||t.option||""))&&this.modeActive(t,st,hass));
   }
   _run(t){
     if(t.off){if(this._state()?.state!=="off")this._h?.callService("climate","turn_off",{},{entity_id:this._c.entity});return;}
@@ -6452,6 +6460,7 @@ class MyhsThermalDetailCard extends HTMLElement {
     this._createModes();
     const st=this._state(),a=st?.attributes||{},missing=!st||["unknown","unavailable"].includes(st.state),off=missing||st.state==="off";
     const value=a.current_temperature,available=!missing&&typeof value==="number"&&Number.isFinite(value),parts=available?value.toFixed(1).split("."):["–",""];
+    this.toggleAttribute("fan-mode",MyhsThermalDetailCard.isFanMode(this._c,this._h));
     const reading=this._q(".reading");reading.toggleAttribute("data-inactive",off);
     this._q(".reading .whole").textContent=parts[0];this._q(".reading .degree").textContent=available?"°":"";this._q(".reading .fraction").textContent=available?"."+parts[1]:"";
     for(const {t,b} of this._modeButtons){const active=this._active(t);b.toggleAttribute("data-active",active);b.setAttribute("aria-pressed",String(active));b.disabled=missing||(!t.off&&(!this._h?.states?.[t.entity]||this._h.states[t.entity].state==="unavailable"));}
