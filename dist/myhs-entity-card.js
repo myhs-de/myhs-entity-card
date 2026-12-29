@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.158.12";
+const VERSION = "1.158.13";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -4039,6 +4039,8 @@ class KachelEditor extends HTMLElement {
     const detail = ref && c.reference_variant === "detail_link";
     const customSize = (min,max) => ref ? {number:{min,max,step:1,mode:"box",unit_of_measurement:"px"}} : px(min,max);
     const designFields = schema => schema.filter(f => (c.show_state!==false||!["state_content","state_entities","percent_on_change","state_size"].includes(f.name)) && (c.glow||!["glow_strength","light_strength"].includes(f.name)) && (K!==KachelVerlauf||f.name!=="button_height") && (!ref || (!REF_LEGACY_FIELDS.has(f.name) && (!(overview || detail) || !REF_SIZE_FIELDS.has(f.name)))) && (!K.fixed || !["compact","percent_on_change","show_name","state_content","state_entities"].includes(f.name)));
+    const device = K.schema(c, this._hass);
+    const section = (title, icon, schema) => ({type:"expandable",name:"",flatten:true,title,icon,schema});
     return [
       { name: "entity", required: true, selector: { entity: K.anyEntity ? {} : { domain: K.domains } } },
       { type: "grid", name: "", schema: [{ name: "name", selector: { text: {} } }, { name: "icon", selector: { icon: {} } }] },
@@ -4051,27 +4053,31 @@ class KachelEditor extends HTMLElement {
           { value: "none", label: "Nichts" }, { value: "area", label: "Raum (automatisch)" }, { value: "text", label: "Eigener Text" }] } } },
         ...(c.corner === "text" ? [{ name: "corner_text", selector: { text: {} } }] : [])]),
       ...(ref && c.layout === "horizontal" && !K.fixed ? [{name:"reference_variant",selector:{select:{options:[{value:"overview",label:"Raum / Kategorie"},{value:"detail_link",label:"Detail-Link"},{value:"central_row",label:"Zentral-Zeile"}]}}}] : []),
-      ...K.schema(c, this._hass),
+      ...(device.length > 3 && !device.some(f=>f.type==="expandable") ? [section("Gerätefunktionen","mdi:tune-variant",device)] : device),
       { type: "expandable", name: "", flatten: true, title: "Tippen & Pop-up", icon: "mdi:gesture-tap", schema: [
         { name: "tap_action", selector: { ui_action: { default_action: "none" } } },
-        { name: "hold_action", selector: { ui_action: { default_action: "none" } } }] },
+        { name: "hold_action", selector: { ui_action: { default_action: "none" } } },
+        {name:"haptic",selector:{boolean:{}}}] },
       { type: "expandable", name: "", flatten: true, title: "Aussehen", icon: "mdi:palette", schema: designFields([
         { name: "color", selector: { select: { mode: "dropdown", options: [
           { value: "auto", label: "Automatisch (Theme)" },
           ...Object.entries(COLORS).map(([value, [label]]) => ({ value, label }))] } } },
+        { name: "state_content", selector: { ui_state_content: {} }, context: { filter_entity: "entity" } },
+        { name: "state_entities", selector: { entity: { multiple: true } } },
+        {type:"grid",name:"",schema:designFields([...[...(c.layout==="horizontal"?[]:["compact"]),"show_name","show_state","percent_on_change","show_area","show_picture"].map(name=>({name,selector:{boolean:{}}}))])}
+      ]) },
+      ...((overview || detail) && ref ? [] : [section("Größen & Effekte (optional)","mdi:resize", designFields([
         { name: "button_style", selector: { select: { mode: "dropdown", options: [
           { value: "gray", label: "Grau" }, { value: "background", label: "Hintergrundfarbe" }, { value: "native", label: "Nativ (Kachelfarbe des Themes)" }] } } },
         { name: "button_transparency", selector: { number: { min: 0, max: 100, step: 5, mode: "slider", unit_of_measurement: "%" } } },
-        { name: "state_content", selector: { ui_state_content: {} }, context: { filter_entity: "entity" } },
-        { name: "state_entities", selector: { entity: { multiple: true } } },
         { type: "grid", name: "", schema: designFields([
-          ...[...(c.layout === "horizontal" ? [] : ["compact"]), "show_name", "show_state", "percent_on_change", "show_area", "show_picture", "glow", "haptic"].map((name) => ({ name, selector: { boolean: {} } })),
+          {name:"glow",selector:{boolean:{}}},
           { name: "icon_size", selector: customSize(20, 60) }, { name: "button_height", selector: customSize(32, 64) },
           { name: "name_size", selector: customSize(12, 24) }, { name: "state_size", selector: customSize(10, 20) },
           { name: "glow_strength", selector: { number: { min: 0, max: 40, step: 1, mode: "slider", unit_of_measurement: "%" } } },
           { name: "light_strength", selector: { number: { min: 0, max: 10, step: 1, mode: "slider", unit_of_measurement: "%" } } },
           { name: "border_radius", selector: customSize(0, 30) },
-          ...(ref && !K.fixed && c.layout !== "horizontal" && c.show_picture !== false ? [{ name: "cover_radius", selector: customSize(0, 20) }] : [])]) }] ) },
+          ...(ref && !K.fixed && c.layout !== "horizontal" && c.show_picture !== false && (["media_player","camera","person","device_tracker"].includes(domainOf(c.entity||"")) || this._config.cover_radius!==undefined) ? [{ name: "cover_radius", selector: customSize(0, 20) }] : [])]) }] ))]),
       ...(!K.fixed && c.show_state!==false && stateList(this._hass, c.entity).length ? [{ type: "expandable", name: "", flatten: true, title: "Eigene Zustandstexte", icon: "mdi:form-textbox", schema: [
         { type: "grid", name: "", schema: stateList(this._hass, c.entity).map((x) => ({ name: `st__${x}`, selector: { text: {} } })) }] }] : [])];
   }
@@ -4283,6 +4289,13 @@ const FAV_TYPES = ["kachel-licht", "kachel-klima", "kachel-rollo", "kachel-schlo
 const FAV_MAIN = ["light", "climate", "cover", "lock", "alarm_control_panel", "media_player", "camera", "fan", "switch", "humidifier",
   "siren", "vacuum", "person", "device_tracker", "calendar", "input_select", "select", "binary_sensor", "sensor"];
 // Shared editor for cards using HA form schemas: hide irrelevant fields without erasing YAML.
+const myhsEditorSections = (schema, sections=[]) => {
+  const claimed=new Set(sections.flatMap(([, ,keys])=>keys.split(" ")));
+  return [...schema.filter(f=>!claimed.has(f.name)),...sections.flatMap(([title,icon,keys])=>{
+    const fields=schema.filter(f=>keys.split(" ").includes(f.name));
+    return fields.length?[{type:"expandable",name:"",flatten:true,title,icon,schema:fields}]:[];
+  })];
+};
 class MyhsAdaptiveForm extends HTMLElement {
   setConfig(config) { this._config = config; this._render(); }
   set hass(h) { this._hass = h; this._render(); }
@@ -4309,13 +4322,14 @@ class MyhsAdaptiveForm extends HTMLElement {
       }
     }
     const form = this.card.getConfigForm(this._config), names = [];
+    form.schema=myhsEditorSections(form.schema,this.card.editorSections);
     const collect = fields => fields.forEach(f => {if(f.name) names.push(f.name); else if(f.schema) collect(f.schema);});
     collect(form.schema); this._visible = names;
     this._form.computeLabel = form.computeLabel; this._form.computeHelper = form.computeHelper;
     const sig = JSON.stringify(form.schema);
     if(sig !== this._sig){this._sig=sig;this._form.schema=form.schema;}
     this._form.hass=this._hass;
-    const source={...myhsIconDefaults(this.card.editorDefaults),...this._config};
+    const source={...myhsIconDefaults(this.card.editorDefaults),...this._config,...this.card.editorData?.(this._config)};
     this._shown=Object.fromEntries(names.filter(k=>k in source).map(k=>[k,source[k]]));this._form.data=this._shown;
   }
 }
@@ -4675,6 +4689,13 @@ const MYHS_POPUP_TOOLBAR_GEOMETRY = `
   --myhs-native-toolbar-edge:var(--myhs-popup-toolbar-edge-width,calc(var(--myhs-popup-toolbar-height,54px) + 12px));
 `;
 class MyhsAudioPlayer extends HTMLElement {
+  static editorSections=[
+    ["Gruppierung","mdi:speaker-multiple","group_entities group_switch group_switch_invert"],
+    ["Quellen & Favoriten","mdi:playlist-music","favorites_sensor radio_sources playlist_sources include_sonos_playlists favorites source_order recent_limit show_source_bar"],
+    ["Musiksuche","mdi:magnify","show_search spotifyplus_entity show_apple_music apple_music_country"],
+    ["Player & Bedienung","mdi:music","volume_step animate_player show_audio_quality audio_quality_sensor cover_volume_gesture radio_cover_lookup"],
+    ["Eigene Symbole","mdi:palette","queue_icon previous_icon next_icon shuffle_icon repeat_icon"]];
+
   static editorDefaults={queue_icon:"mdi:playlist-play",previous_icon:"mdi:skip-previous",next_icon:"mdi:skip-next",shuffle_icon:"mdi:shuffle",repeat_icon:"mdi:repeat",include_sonos_playlists:true,animate_player:true,discover_sonos:false,volume_step:3,recent_limit:12,show_source_bar:true,cover_volume_gesture:true,radio_cover_lookup:false,show_search:true,show_apple_music:true,apple_music_country:"DE",show_audio_quality:true,source_order:["recent","radio","playlist"]};
   constructor(){
     super();this.attachShadow({mode:"open"});
@@ -5777,18 +5798,30 @@ const MYHS_LIGHT_COLOUR_CSS = `
 
 `;
 class MyhsPopupToolbar extends HTMLElement {
+  static editorSections=[["Licht-Farbauswahl","mdi:palette","light_color_picker light_color_entity light_scene_icon"],["Erweitert (Bestand)","mdi:code-tags","toolbar_style"]];
   static editorDefaults={light_color_picker:true};
   static getStubConfig(){return {chips:[{icon:preferredMyhsIcon("mdi:power"),tap_action:{action:"none"}}]};}
   static getConfigElement(){return adaptiveEditor(this);}
-  static getConfigForm(){
+  static editorData(c){
+    const list=v=>v===undefined?undefined:Array.isArray(v)?v:[String(v)];
+    const adaptCond=w=>({...w,state:list(w.state),state_not:list(w.state_not),...(Array.isArray(w.conditions)?{conditions:w.conditions.map(adaptCond)}:{})});
+    return Array.isArray(c.chips)?{chips:c.chips.map(t=>({...t,...(Array.isArray(t.conditions)?{conditions:t.conditions.map(adaptCond)}:{})}))}:{};
+  }
+  static getConfigForm(c={}){
+    const states={select:{multiple:true,custom_value:true,options:[]}};
+    const conditionSelector=(depth=0)=>({object:{multiple:true,label_field:"condition",description_field:"entity",fields:{
+      condition:{label:"Verknüpfung",required:true,selector:{select:{options:[{value:"state",label:"Entitätszustand"},{value:"and",label:"Alle"},{value:"or",label:"Mindestens eine"},{value:"not",label:"Nicht"}]}}},
+      entity:{label:"Entität",selector:{entity:{}}},state:{label:"Zustand",selector:states},state_not:{label:"Nicht dieser Zustand",selector:states},
+      ...(depth<3?{conditions:{label:"Unterbedingungen",selector:conditionSelector(depth+1)}}:{conditions:{label:"Weitere Bedingungen",selector:{object:{}}}})
+    }}});
     const chip={entity:{label:"Entität",selector:{entity:{}}},icon:{label:"Symbol",selector:{icon:{}}},content:{label:"Text / Template",selector:{text:{}}},tap_action:{label:"Tippen",selector:{ui_action:{}}},hold_action:{label:"Halten",selector:{ui_action:{}}},double_tap_action:{label:"Doppeltippen",selector:{ui_action:{}}},appearance:{label:"Darstellung / Template (default, muted, Farbe, active:Farbe)",selector:{text:{multiline:true}}},slot:{label:"Position in verbundener Leiste",selector:{select:{options:["start","decrease","value","increase","end"]}}},small_icon:{label:"Kleines Icon",selector:{boolean:{}}},native_control:{label:"Native Entitätsbedienung",selector:{select:{options:[{value:"climate_down",label:"Temperatur senken"},{value:"climate_value",label:"Solltemperatur"},{value:"climate_up",label:"Temperatur erhöhen"},{value:"cover_up",label:"Beschattung hoch / Stopp"},{value:"cover_value",label:"Beschattungsposition"},{value:"cover_down",label:"Beschattung runter / Stopp"}]}}}};
     return {schema:[
       {name:"toolbar_layout",selector:{select:{options:[{value:"equal",label:"Gleich breit / automatisch"},{value:"joined",label:"Zusammengefasst"},{value:"single",label:"Einzelne Leiste"},{value:"state",label:"Mit Zustandsanzeige"},{value:"central",label:"Zentral"}]}}},
-      {name:"chips",selector:{object:{multiple:true,label_field:"icon",description_field:"entity",fields:{...chip,type:{label:"Typ",selector:{select:{options:["template","conditional"]}}},conditions:{label:"Bedingungen (nur bedingte Taste)",selector:{object:{}}},chip:{label:"Innere bedingte Taste",selector:{object:{fields:chip}}}}}}},
+      {name:"chips",selector:{object:{multiple:true,label_field:"icon",description_field:"entity",fields:{...chip,type:{label:"Typ",selector:{select:{options:["template","conditional"]}}},conditions:{label:"Bedingungen (nur bedingte Taste)",selector:conditionSelector()},chip:{label:"Innere bedingte Taste",selector:{object:{fields:chip}}}}}}},
       {name:"light_color_picker",selector:{boolean:{}}},
-      {name:"light_color_entity",selector:{entity:{domain:"light"}}},
-      {name:"light_scene_icon",selector:{icon:{}}},
-      {name:"toolbar_style",selector:{text:{multiline:true}}}
+      ...(c.light_color_picker!==false?[{name:"light_color_entity",selector:{entity:{domain:"light"}}},
+      {name:"light_scene_icon",selector:{icon:{}}}]:[]),
+      ...(c.toolbar_style?[{name:"toolbar_style",selector:{text:{multiline:true}}}]:[])
     ],computeLabel:f=>({toolbar_layout:"Tastenlayout",chips:"Bedientasten",light_color_picker:"Farbauswahl im Licht-Popup (automatisch)",light_color_entity:"Licht für die Farbauswahl (optional; letzte Taste)",light_scene_icon:"Symbol zurück zu Stimmungen (optional)",toolbar_style:"Erweiterte CSS / Template-Stile"})[f.name]||f.name};
   }
   constructor() {
@@ -6255,9 +6288,29 @@ if(!window.customCards.some(c=>c.type==="myhs-popup-toolbar-card"))window.custom
  * No dashboard CSS, no overlay grid, and no dependency on the legacy chip layout.
  */
 class MyhsThermalDetailCard extends HTMLElement {
-  static getStubConfig(){return {entity:"climate.living_room",kind:"climate",modes:[]};}
+  static editorDefaults={kind:"climate",haptic:true};
+  static getStubConfig(hass){return {entity:Object.keys(hass?.states||{}).find(id=>id.startsWith("climate."))||"climate.living_room",kind:"climate",modes:[]};}
   static getConfigElement(){return adaptiveEditor(this);}
-  static getConfigForm(){return {schema:[{name:"entity",required:true,selector:{entity:{domain:"climate"}}},{name:"room",selector:{text:{}}},{name:"kind",selector:{select:{options:["climate","heating"]}}},{name:"modes",selector:{object:{}}},{name:"haptic",selector:{boolean:{}}}]};}
+  static editorData(c){
+    const states=v=>v===undefined?undefined:Array.isArray(v)?v:[String(v)];
+    return Array.isArray(c.modes)?{modes:c.modes.map(m=>({...m,state:states(m.state),...(Array.isArray(m.active_when)?{active_when:m.active_when.map(w=>({...w,state:states(w.state),not:states(w.not)}))}:{})}))}:{};
+  }
+  static getConfigForm(){
+    const stateList={select:{multiple:true,custom_value:true,options:[]}};
+    const condition={entity:{label:"Entität (leer = Modus-Entität)",selector:{entity:{}}},attribute:{label:"Attribut (optional)",selector:{text:{}}},state:{label:"Zustand",selector:stateList},not:{label:"Nicht diese Zustände",selector:stateList},above:{label:"Ab Wert",selector:{number:{mode:"box"}}},below:{label:"Bis Wert",selector:{number:{mode:"box"}}},missing:{label:"Fehlendes Attribut zulassen",selector:{boolean:{}}}};
+    return {schema:[
+      {name:"entity",required:true,selector:{entity:{domain:"climate"}}},
+      {name:"room",selector:{text:{}}},
+      {name:"kind",selector:{select:{mode:"box",options:[{value:"climate",label:"Klima"},{value:"heating",label:"Heizung"}]}}},
+      {name:"modes",selector:{object:{multiple:true,label_field:"name",description_field:"entity",fields:{
+        name:{label:"Name des Modus",selector:{text:{}}},entity:{label:"Entität / Skript",required:true,selector:{entity:{}}},
+        option:{label:"Option (bei Auswahlfeld)",selector:{text:{}}},state:{label:"Aktiv bei Zustand (optional)",selector:stateList},
+        active_when:{label:"Aktiv-Bedingungen (alle müssen stimmen)",selector:{object:{multiple:true,label_field:"entity",description_field:"attribute",fields:condition}}},
+        tap_action:{label:"Eigene Aktion (optional)",selector:{ui_action:{}}}
+      }}}},
+      {name:"haptic",selector:{boolean:{}}}
+    ],computeLabel:f=>({entity:"Heizung / Klimagerät",room:"Raum",kind:"Gerätetyp",modes:"Betriebsmodi (Aus wird automatisch ergänzt)",haptic:"Haptisches Feedback"})[f.name]||f.name};
+  }
   constructor(){
     super();this.attachShadow({mode:"open"});
     this.shadowRoot.innerHTML=`<style>
@@ -6394,6 +6447,9 @@ define("myhs-thermal-detail-card",MyhsThermalDetailCard);
 if(!window.customCards.some(c=>c.type==="myhs-thermal-detail-card"))window.customCards.push({type:"myhs-thermal-detail-card",name:"MYHS Temperatur & Modus",description:"Isttemperatur, Modusleiste und Solltemperatur",preview:false});
 
 class MyhsThermalLogLinkCard extends HTMLElement{
+  static getStubConfig(){return {name:"Aktivitätsprotokoll",navigation_path:"#aktivitaetsprotokoll"};}
+  static getConfigElement(){return adaptiveEditor(this);}
+  static getConfigForm(){return {schema:[{name:"name",selector:{text:{}}},{name:"navigation_path",required:true,selector:{text:{}}}],computeLabel:f=>({name:"Bezeichnung",navigation_path:"Ziel (Popup-Hash oder Navigationspfad)"})[f.name]||f.name};}
   constructor(){super();this.attachShadow({mode:"open"});this.shadowRoot.innerHTML=`<style>
   :host{display:block;width:100%;color:var(--primary-text-color);font-family:"MYHS Loxone Reference",var(--primary-font-family,system-ui,sans-serif);}
   button{appearance:none;-webkit-appearance:none;width:100%;height:var(--myhs-popup-row-height,65px);box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:0 16px;border:0;border-radius:14px;background:var(--myhs-lx-popup-card-surface,var(--ha-card-background,#1c1c1c));color:inherit;font:inherit;font-size:16px;text-align:left;cursor:pointer;}
@@ -6652,6 +6708,10 @@ function myhsWeatherTime(datetime,mode,h){
   }catch{return d.toLocaleString();}
 }
 class MyhsWeatherCard extends HTMLElement {
+  static editorSections=[
+    ["Aktuelles Wetter","mdi:weather-partly-cloudy","show_current temperature_entity show_feels_like feels_like_entity decimals"],
+    ["Vorhersage","mdi:weather-cloudy-clock","show_forecast forecast_entity forecast_type hourly_count daily_count forecast_action"],
+    ["Aussehen & Aktion","mdi:palette","icon color tap_action"]];
   static editorDefaults={show_current:true,show_forecast:true,show_feels_like:true,forecast_type:"hourly",hourly_count:24,daily_count:7};
   constructor(){
     super();this.attachShadow({mode:"open"});
