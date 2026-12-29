@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.158.18";
+const VERSION = "1.158.19";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -189,6 +189,7 @@ ha-card.glow{background:var(--k-gv),
   margin:0 0 0 7px;color:var(--k-color);--mdc-icon-size:var(--k-icon);transition:color .18s ease-in-out;flex:none}
 .icon img{width:36px;height:36px;object-fit:cover;border-radius:min(8px,var(--ha-border-radius-sm,4px))}
 /* Soll-Temperatur als Symbol: große Zahl, ° oben, Nachkommastelle unten und blasser */
+ha-icon[data-myhs-fixture-filled]{background-color:currentColor;-webkit-mask:var(--myhs-fixture-mask) center/var(--mdc-icon-size,24px) var(--mdc-icon-size,24px) no-repeat;mask:var(--myhs-fixture-mask) center/var(--mdc-icon-size,24px) var(--mdc-icon-size,24px) no-repeat;}
 .temp{display:flex;align-items:stretch;font-weight:400;font-size:30px;line-height:.78;white-space:nowrap;letter-spacing:-1px;padding-top:2px}
 .temp .f{display:flex;flex-direction:column;justify-content:space-between;margin-left:1px;font-size:.5em;letter-spacing:0}
 .temp .f b{font-weight:400;font-size:1.35em;line-height:.6}
@@ -922,17 +923,9 @@ function myhsExplicitIcons(config){
 const MYHS_LOCAL_DEVICE_CLASSES=Object.freeze({temperature:"thermometer",humidity:"humidity",moisture:"water-drop",battery:"battery-charge",power:"flash-1",energy:"flash-1",voltage:"flash-1",current:"flash-1",carbon_dioxide:"plant",pm25:"plant",pm10:"plant",aqi:"plant",carbon_monoxide:"plant",volatile_organic_compounds_parts:"plant",illuminance:"brightness",motion:"presence",occupancy:"presence",presence:"presence",door:"door-open",window:"window-state-open-3",garage_door:"garage-closed",water:"water-drop",gas:"flame-2",heat:"temperature-increase",cold:"snowflake",smoke:"alarm-fire",connectivity:"wifi-modem-2",running:"automatic"});
 const MYHS_LOCAL_DOMAINS=Object.freeze({light:"lightbulb-3",switch:"onnoff",input_boolean:"onnoff",button:"trigger",input_button:"trigger",fan:"fan-1",climate:"air-conditioner",media_player:"music-note",lock:"door-lock",cover:"blinds-half-closed",person:"person-2",device_tracker:"house-location-pin",camera:"video-camera",vacuum:"vacuum-cleaner",alarm_control_panel:"shield-ok",timer:"timer",automation:"automatic",scene:"lightbulb-3",script:"trigger",update:"server-refresh-1",humidifier:"humidity",water_heater:"temperature-increase",plant:"plant"});
 const MYHS_STD_BULB="local:lightbulb-3";
-// Match the actual fixture silhouette, not just its accent colour. Local outlines
-// use the corresponding built-in solid glyph, so no additional icon files are required.
+// Keep the standard bulb and matching MDI-family variants; never replace another local fixture with a different glyph.
 const MYHS_FILLED_LIGHT_ICONS=Object.freeze({
-  "local:lightbulb-1":"mdi:lightbulb","local:lightbulb-2":"mdi:lightbulb",
   "local:lightbulb-3":"mdi:lightbulb","local:lightbulb-3-off":"mdi:lightbulb","local:lightbulb-3-on":"mdi:lightbulb",
-  "local:eco-lightbulb":"mdi:lightbulb-cfl",
-  "local:lamp-table":"mdi:lamp","local:lamp-table-2":"mdi:lamp","local:table-lamp-2":"mdi:lamp","local:table-lamp-3":"mdi:lamp",
-  "local:lamp-2":"mdi:floor-lamp","local:lamp-3":"mdi:floor-lamp","local:lamp-4":"mdi:floor-lamp","local:lamp-5":"mdi:floor-lamp",
-  "local:hanging-lamp-1":"mdi:ceiling-light","local:hanging-lamp-2":"mdi:ceiling-light","local:hanging-lamp-3":"mdi:ceiling-light",
-  "local:chandeliers":"mdi:chandelier","local:lamp-cabinet":"mdi:led-strip-variant","local:lamp-lava":"mdi:lava-lamp",
-  "local:led-strip":"mdi:led-strip-variant","local:led-strip-2":"mdi:led-strip-variant",
   "mdi:lightbulb-outline":"mdi:lightbulb","mdi:lightbulb-on-outline":"mdi:lightbulb-on",
   "mdi:lightbulb-group-outline":"mdi:lightbulb-group","mdi:lightbulb-multiple-outline":"mdi:lightbulb-multiple",
   "mdi:lamp-outline":"mdi:lamp","mdi:floor-lamp-outline":"mdi:floor-lamp","mdi:ceiling-light-outline":"mdi:ceiling-light",
@@ -942,6 +935,51 @@ const MYHS_FILLED_LIGHT_ICONS=Object.freeze({
 });
 function myhsBulbForState(icon,on){
   return on && Object.hasOwn(MYHS_FILLED_LIGHT_ICONS,icon) ? MYHS_FILLED_LIGHT_ICONS[icon] : icon;
+}
+// Fill the original local fixture outline, rather than substituting an MDI shape.
+const MYHS_FIXTURE_NAME=/^local:(?:lightbulb-[12]|eco-lightbulb|(?:[a-z0-9]+-)*lamp(?:-[a-z0-9]+)*|chandeliers?|led-strip(?:-\d+)?|light-recessed(?:-\d+)?|wall-sconce(?:-[a-z0-9]+)*)$/i;
+const myhsFixtureCache=new WeakMap(),myhsFixtureRequests=new WeakMap();
+function myhsFixtureMask(data){
+  const path=data?.path;
+  if(typeof path!=="string"||!path.trim()||!/^[MmZzLlHhVvCcSsQqTtAa0-9eE+.,\s-]+$/.test(path))return null;
+  const parts=path.match(/[Mm][^Mm]*/g);
+  if(!parts?.length||!parts.every(p=>/[zZ]\s*$/.test(p)))return null;
+  let x=0,y=0;
+  const paths=[];
+  for(const part of parts){
+    const pair=part.slice(1).match(/^\s*([+-]?(?:\d*\.\d+|\d+\.?)(?:e[+-]?\d+)?)[\s,]*([+-]?(?:\d*\.\d+|\d+\.?)(?:e[+-]?\d+)?)/i);
+    if(!pair)return null;
+    const dx=Number(pair[1]),dy=Number(pair[2]);
+    if(!Number.isFinite(dx)||!Number.isFinite(dy))return null;
+    const relative=part[0]==="m";
+    // Each contour is closed, so its ending point is its initial move.
+    // Keeping the original relative path after an absolute empty move preserves implicit line commands.
+    paths.push(relative?`M${x} ${y} ${part}`:part);
+    x=relative?x+dx:dx;y=relative?y+dy:dy;
+  }
+  const supplied=String(data.viewBox??"0 0 24 24").trim().split(/[\s,]+/).map(Number);
+  const vb=supplied.length===4&&supplied.every(Number.isFinite)&&supplied[2]>0&&supplied[3]>0?supplied.join(" "):"0 0 24 24";
+  // Draw each closed contour independently; the outline's interior is filled without moving its outer edge.
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">${paths.map(d=>`<path fill="white" d="${d}"/>`).join("")}</svg>`;
+  return 'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
+}
+function myhsApplyFixtureFill(el,icon,on){
+  if(!el)return;
+  const provider=window.customIcons?.local||window.customIconsets?.local;
+  const eligible=on&&MYHS_FIXTURE_NAME.test(icon||"")&&typeof provider?.getIcon==="function";
+  const previous=myhsFixtureRequests.get(el);
+  if(eligible&&previous?.icon===icon&&previous.provider===provider)return;
+  if(previous){myhsFixtureRequests.delete(el);el.removeAttribute("data-myhs-fixture-filled");el.style.removeProperty("--myhs-fixture-mask");}
+  if(!eligible)return;
+  const token={icon,provider};myhsFixtureRequests.set(el,token);
+  let cache=myhsFixtureCache.get(provider);
+  if(!cache){cache=new Map();myhsFixtureCache.set(provider,cache);}
+  if(!cache.has(icon))cache.set(icon,Promise.resolve().then(()=>provider.getIcon(icon.slice(6))).then(myhsFixtureMask).catch(()=>null));
+  cache.get(icon).then(mask=>{
+    if(!mask||myhsFixtureRequests.get(el)!==token||el.icon!==icon)return;
+    el.style.setProperty("--myhs-fixture-mask",mask);
+    el.setAttribute("data-myhs-fixture-filled","");
+  });
 }
 function myhsStateDefault(st,K){
   if(!st||!myhsHasLocal())return undefined;
@@ -1421,7 +1459,11 @@ class KachelBase extends HTMLElement {
       // A fixture represented by a switch or a central group can also be lit.
       const lightOn=(["light","switch","input_boolean"].includes(domainOf(st.entity_id))&&st.state==="on") ||
         (this instanceof KachelZentral && glow);
-      if(symbol)this._icon("ha-icon",{icon:myhsBulbForState(symbol,lightOn)});
+      if(symbol){
+        const rendered=myhsBulbForState(symbol,lightOn);
+        this._icon("ha-icon",{icon:rendered});
+        myhsApplyFixtureFill(this._e.icon.firstChild,rendered,lightOn);
+      }
       else this._icon("ha-state-icon", { hass: h, stateObj: st });
     }
     this._drawButtons((this._card.classList.contains("lx-central-detail") && this._has("tap_action") ? [{id:"lx-link",icon:"mdi:chevron-right",label:"Öffnen",tap:()=>this._cardAction("tap")}] : this.buttons(st)).filter(Boolean));
@@ -3686,6 +3728,7 @@ ha-card.gone{opacity:.45;cursor:default}
 ha-card[hidden]{display:none}
 ha-card.keys:focus-visible{box-shadow:inset 0 0 0 2px var(--custom_yellow,#ffe342)}
 .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:0 8px;pointer-events:none}
+ha-icon[data-myhs-fixture-filled]{background-color:currentColor;-webkit-mask:var(--myhs-fixture-mask) center/var(--mdc-icon-size,24px) var(--mdc-icon-size,24px) no-repeat;mask:var(--myhs-fixture-mask) center/var(--mdc-icon-size,24px) var(--mdc-icon-size,24px) no-repeat;}
 .in ha-icon,.in ha-state-icon{display:flex;align-items:center;justify-content:center;height:38px;--mdc-icon-size:30px}
 /* Symbolfarbe fest vorgeben: Pop-up und Theme setzen sie sonst über Variablen oder direkt am Symbol auf die Textfarbe */
 ha-card{--k-i:var(--text-color,var(--primary-text-color))}
@@ -3871,7 +3914,7 @@ class KachelStimmungen extends HTMLElement {
     for (const { m, card, plus, icon, text } of this._tiles) {
       const st = this.st(m.entity), gone = !st || st.state === "unavailable", on = active.has(m), mine = this._rooms(m);
       const name = m.name || st?.attributes.friendly_name || m.entity;
-      const selected=m.icon||myhsStateDefault(st)||st?.attributes.icon||preferredMyhsIcon(this._isAuto(m)?"mdi:autorenew":"mdi:lightbulb-outline");const symbol=myhsBulbForState(selected,on);if(icon.icon!==symbol)icon.icon=symbol;
+      const selected=m.icon||myhsStateDefault(st)||st?.attributes.icon||preferredMyhsIcon(this._isAuto(m)?"mdi:autorenew":"mdi:lightbulb-outline");const symbol=myhsBulbForState(selected,on);if(icon.icon!==symbol)icon.icon=symbol;myhsApplyFixtureFill(icon,symbol,on);
       if (text.textContent !== name) text.textContent = name;
       card.classList.toggle("on", on);
       card.hidden = this._isAuto(m) && !m.always && st?.state === "off";
