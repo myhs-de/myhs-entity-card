@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.158.1";
+const VERSION = "1.158.2";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -453,6 +453,13 @@ ha-card.photo{min-height:147px}
 /* Horizontal: Symbol + Text links, quadratische Buttons rechts */
 .row{display:flex;align-items:center;box-sizing:border-box;height:max(60px,calc(var(--k-btn) + 12px))!important}
 .state ha-icon{--mdc-icon-size:1.2em;display:inline-flex;vertical-align:-.22em;margin-right:5px}
+/* Status symbols have their own fixed slot, independent of the glyph's baseline.
+   Keep the text line height and card geometry unchanged. */
+.state.myhs-marked{display:flex;align-items:center;gap:6px;min-width:0}
+.state.myhs-marked[hidden]{display:none!important}
+.state.myhs-marked > .myhs-state-text{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:inherit}
+.state.myhs-marked > ha-icon.myhs-state-mark{--mdc-icon-size:16px!important;display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 16px;width:16px!important;height:16px!important;margin:0!important;line-height:0!important;vertical-align:middle!important}
+
 .row .content{flex:1;min-width:0;flex-direction:row;align-items:center;padding:0 0 0 10px}
 .row .icon{margin:0}
 ha-card.popup.row.solo .name{font-weight:var(--ha-font-weight-normal,400)}   /* nur der Name, kein Zustand: in Pop-ups dünner als die Szenen darüber, auf den Seiten Semibold */
@@ -885,7 +892,7 @@ function preferredMyhsIcon(icon,enabled=true,onReady){
   return myhsHasLocal()?(MYHS_LOCAL_ALIASES[icon]||icon):(MYHS_MDI_FALLBACK[icon]||icon);
 }
 function myhsIconDefaults(config={}){
-  return Object.fromEntries(Object.entries(config).map(([k,v])=>[k,(k==="icon"||k.endsWith("_icon"))&&typeof v==="string"?preferredMyhsIcon(v):v]));
+  return Object.fromEntries(Object.entries(config).map(([k,v])=>[k,(k==="icon"||k.endsWith("_icon"))&&!["heat_icon","cool_icon","ok_icon"].includes(k)&&typeof v==="string"?preferredMyhsIcon(v):v]));
 }
 function myhsExplicitIcons(config){
   const result=new Set();
@@ -957,6 +964,7 @@ class KachelBase extends HTMLElement {
 
   _applyReferenceIcons() {
     for (const el of this.shadowRoot.querySelectorAll("ha-icon,ha-state-icon")) {
+      if(el.classList?.contains("myhs-state-mark"))continue;
       let icon = el.icon || el.getAttribute("icon");
       if (!icon && el.stateObj) {
         const st = el.stateObj;
@@ -1371,13 +1379,18 @@ class KachelBase extends HTMLElement {
   _renderLabels(big, small, mark) {
     const e = this._e;
     e.name.textContent = big;
-    e.state.textContent = small;
+    e.state.classList.toggle("myhs-marked",!!mark);
     if (mark) {
       const el = document.createElement("ha-icon");
-      el.icon = mark.icon;
-      el.style.color = colorOf(mark.color);
-      e.state.prepend(el);
-    }
+      el.className="myhs-state-mark";
+      el.icon=mark.icon;
+      el.style.color=colorOf(mark.color);
+      el.setAttribute("aria-hidden","true");
+      const label=document.createElement("span");
+      label.className="myhs-state-text";
+      label.textContent=small;
+      e.state.replaceChildren(el,label);
+    } else e.state.textContent = small;
   }
 
   _icon(kind, props) {
@@ -3049,9 +3062,9 @@ class KachelKlima extends KachelBase {
     const c = this._c, a = st.attributes, now = a.current_temperature, want = a.temperature;
     if (!c.show_action || GONE.includes(st.state) || this._isOff(st)) return undefined;
     const known = a.hvac_action, both = typeof now === "number" && typeof want === "number";
-    if (known ? ["heating", "preheating"].includes(known) : st.state === "heat" && both && now < want) return { icon: c.heat_icon, color: "orange" };
+    if (known ? ["heating", "preheating"].includes(known) : st.state === "heat" && both && now < want) return { icon: ["local:flame","local:flame-2"].includes(c.heat_icon)?"mdi:fire":c.heat_icon, color: "orange" };
     if (known ? known === "cooling" : st.state === "cool" && both && now > want) return { icon: c.cool_icon, color: "blue" };
-    return known || both ? { icon: c.ok_icon, color: "green" } : undefined;
+    return known || both ? { icon: c.ok_icon==="local:check-circle-2"?"mdi:check-circle":c.ok_icon, color: "green" } : undefined;
   }
   _run(mode) {
     const script = climateScript(this._c, this._hass, mode), id = { entity_id: this._c.entity };
