@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.158.6";
+const VERSION = "1.158.7";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -569,6 +569,7 @@ ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup):not(.row
   width:var(--k-icon);height:var(--k-icon);margin:0;--mdc-icon-size:var(--k-icon);
 }
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup):not(.row):not(.player) .icon img{width:calc(var(--k-icon) + var(--myhs-card-cover-extra,2px));height:calc(var(--k-icon) + var(--myhs-card-cover-extra,2px));max-width:none;flex:none;display:block;margin:0}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup):not(.row):not(.player):not(.round) .icon img{border-radius:var(--myhs-card-cover-radius,7px)}
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup):not(.row):not(.player) .info{margin:10px 0 0;padding:0}
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) .info :is(.name,.state){letter-spacing:0;padding:0;margin:0;color:var(--myhs-lx-on-surface,var(--primary-text-color))}
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup):not(.flip) .name,
@@ -1369,6 +1370,9 @@ class KachelBase extends HTMLElement {
     else s.removeProperty("--myhs-card-light");
     if (rw.border_radius != null && rw.border_radius !== "") { s.setProperty("--ha-card-border-radius", `${rw.border_radius}px`); s.setProperty("--k-rad", `${rw.border_radius}px`); }
     else { s.removeProperty("--ha-card-border-radius"); s.removeProperty("--k-rad"); }
+    const coverRadius = Number(rw.cover_radius);
+    if (rw.cover_radius != null && rw.cover_radius !== "" && Number.isFinite(coverRadius)) s.setProperty("--myhs-card-cover-radius", `${Math.max(0, Math.min(20, coverRadius))}px`);
+    else s.removeProperty("--myhs-card-cover-radius");
     s.setProperty("--k-color", COLORS[key]
       ? (this.active(st) || glow ? colorOf(key) : "var(--state-inactive-color)") : themeColor(st, colorOf(this.constructor.color)));
     this._card.classList.toggle("glow", glowOn && !!glow);
@@ -3851,7 +3855,7 @@ class KachelStimmungen extends HTMLElement {
 /*  Visueller Editor                                                       */
 /* ======================================================================= */
 const REF_LEGACY_FIELDS = new Set(["button_style","button_transparency","compact","glow","glow_strength","light_strength"]);
-const REF_SIZE_FIELDS = new Set(["icon_size","name_size","state_size","button_height","border_radius"]);
+const REF_SIZE_FIELDS = new Set(["icon_size","name_size","state_size","button_height","border_radius","cover_radius"]);
 const editorReference = (el,c) => {
   if(c.reference_style != null) return !!c.reference_style;
   const marker=getComputedStyle(el).getPropertyValue("--myhs-loxone-reference").trim();
@@ -3891,7 +3895,7 @@ const LABELS = { battery_entity:"Akku (Entität)",range_entity:"Reichweite (Enti
   tap_action: "Beim Antippen", hold_action: "Beim Gedrückthalten",
   show_picture: "Bild statt Symbol (falls vorhanden)", show_state: "Zustand anzeigen", glow: "Farbverlauf (optional)",
   haptic: "Haptisches Feedback", icon_size: "Symbolgröße", name_size: "Schriftgröße Name",
-  glow_strength: "Farbverlauf, wenn aktiv (Stärke)", light_strength: "Heller Verlauf, wenn aus (Stärke)", border_radius: "Eckenradius",
+  glow_strength: "Farbverlauf, wenn aktiv (Stärke)", light_strength: "Heller Verlauf, wenn aus (Stärke)", border_radius: "Eckenradius", cover_radius: "Cover-Eckenradius (kleine Kachel)",
   state_size: "Schriftgröße Zustand", button_height: "Button-Höhe",
   button_icon: "Button-Symbol", button_text: "Button-Text", allow_stop: "Laufendes Skript stoppen",
   glow_when: "Farbverlauf, wenn", up_icon: "Symbol hoch", down_icon: "Symbol runter",
@@ -3916,6 +3920,7 @@ const HELP = {
   glow_strength: "Leer lassen = Wert aus dem Theme (myhs-card-glow). Wirkt nur mit „Farbverlauf, wenn aktiv“. Rote Warnungen behalten ihre Stärke.",
   light_strength: "Leer lassen = Wert aus dem Theme (myhs-card-light). 0 = einfarbige Kachel.",
   border_radius: "Leer lassen = Wert aus dem Theme (ha-card-border-radius), ohne Theme-Wert 13 px.",
+  cover_radius: "Nur kleine Referenzkacheln: leer = 7 px bzw. Theme-Wert. Breite Audio-Karten bleiben unverändert.",
   scenes: "Tipp auf die Kachel startet nur diese Stimmung und schaltet die übrigen Räume aus. Das Plus erscheint, wenn in einem anderen Raum schon eine Stimmung läuft.",
   entities: "Leer lassen = Mitglieder der Gruppe. {n} im Text steht für die Anzahl, {g} für alle. Buttons lassen sich im Code-Editor unter „buttons“ eintragen.",
   mood_entity: "Bei Hue die Auswahl „Szene“ des Raums (select). Adaptive Lighting: den Schalter switch.adaptive_lighting_… wählen, dann steht „Adaptiv“ da. Es zählt die erste Quelle in der Liste, die gerade aktiv ist.",
@@ -4056,7 +4061,8 @@ class KachelEditor extends HTMLElement {
           { name: "name_size", selector: customSize(12, 24) }, { name: "state_size", selector: customSize(10, 20) },
           { name: "glow_strength", selector: { number: { min: 0, max: 40, step: 1, mode: "slider", unit_of_measurement: "%" } } },
           { name: "light_strength", selector: { number: { min: 0, max: 10, step: 1, mode: "slider", unit_of_measurement: "%" } } },
-          { name: "border_radius", selector: customSize(0, 30) }]) }] ) },
+          { name: "border_radius", selector: customSize(0, 30) },
+          ...(ref && !K.fixed && c.layout !== "horizontal" && c.show_picture !== false ? [{ name: "cover_radius", selector: customSize(0, 20) }] : [])]) }] ) },
       ...(!K.fixed && c.show_state!==false && stateList(this._hass, c.entity).length ? [{ type: "expandable", name: "", flatten: true, title: "Eigene Zustandstexte", icon: "mdi:form-textbox", schema: [
         { type: "grid", name: "", schema: stateList(this._hass, c.entity).map((x) => ({ name: `st__${x}`, selector: { text: {} } })) }] }] : [])];
   }
