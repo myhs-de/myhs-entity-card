@@ -20,7 +20,7 @@ Im visuellen Editor lässt sich unter „Kartendesign“ zwischen Theme folgen, 
 
 ### Audiokarten: Textlauf und Stummschaltung
 
-Seit 1.154.0 bewegen sich überlange Textzeilen der Audio- und Mediaplayer-Karten automatisch langsam vor und zurück; passend kurze Zeilen bleiben stehen. Das gilt auch für eine kombinierte Anzeige von Titel und Künstler. Ein kurzer Druck auf Leiser senkt die Lautstärke weiterhin, ein langer Druck (500 ms) schaltet unterstützte Lautsprecher stumm bzw. wieder hörbar. Der Lautstärkewert bleibt dabei erhalten. Das Leiser-Symbol bleibt unverändert. Auch die Lautstärketasten des großen Players und seiner Gruppierung unterstützen die Geste. Keine zusätzliche YAML-Option erforderlich.
+Seit 1.154.0 bewegen sich überlange Textzeilen der Audio- und Mediaplayer-Karten automatisch langsam vor und zurück; passend kurze Zeilen bleiben stehen. Das gilt auch für eine kombinierte Anzeige von Titel und Künstler. Ab 1.156.0 nutzt die Fernseherkarte denselben Textlauf für überlange dargestellte Titel, Quellen und Zustände. Ein kurzer Druck auf Leiser senkt die Lautstärke weiterhin, ein langer Druck (500 ms) schaltet unterstützte Lautsprecher stumm bzw. wieder hörbar. Der Lautstärkewert bleibt dabei erhalten. Das Leiser-Symbol bleibt unverändert. Auch die Lautstärketasten des großen Players und seiner Gruppierung unterstützen die Geste. Keine zusätzliche YAML-Option erforderlich.
 
 ## Alle Karten
 

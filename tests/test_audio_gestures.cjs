@@ -13,6 +13,17 @@ audio._renderLabels("Sonos Küche","Ein sehr langer Titel · Künstler");assert.
 state.box.clientWidth=300;audio._measureAudioLabels();assert(!state.classes.has("scroll-title"));assert(!state.props.has("--title-offset"));
 state.box.clientWidth=100;audio._measureAudioLabels();assert.equal(state.props.get("--title-offset"),"-170px");
 state.box.hidden=true;audio._measureAudioLabels();assert(!state.classes.has("scroll-title"));
+// Fernseher: the same title/artist/source overflow behavior, without audio controls.
+const tv=new (defs.get("myhs-tv-card"))(),tvName=line(150,90),tvState=line(150,305);
+tv._e={name:tvName.box,namePanText:tvName.text,state:tvState.box,statePanText:tvState.text};
+tv._renderLabels("Fernseher","Ein besonders langer Filmtitel · Sender");
+assert(!tvName.classes.has("scroll-title"));
+assert(tvState.classes.has("scroll-title"));assert.equal(tvState.props.get("--title-offset"),"-155px");
+const tvWrites=tvState.writes();tv._renderLabels("Fernseher","Ein besonders langer Filmtitel · Sender");assert.equal(tvState.writes(),tvWrites);
+tvState.box.clientWidth=320;tv._measureAudioLabels();assert(!tvState.classes.has("scroll-title"));
+tvState.box.clientWidth=150;tvState.text.scrollWidth=35;tv._renderLabels("Fernseher","Aus");assert(!tvState.classes.has("scroll-title"));
+assert.equal(typeof tv._toggleMute,"undefined"); // do not add mute controls to TV
+tv._c={...tv.constructor.defaults,entity:"media_player.tv"};assert.equal(tv.buttons({entity_id:"media_player.tv",state:"off",attributes:{}}).filter(Boolean).length,1);
 const wide=new (defs.get("myhs-media-player-card"))();wide._e={mediaArtist:artist.box,mediaArtistText:artist.text,mediaTrack:track.box,mediaTitle:track.text,mediaRoom:{}};wide._card={classList:{contains:()=>false,toggle:()=>{}}};wide._c={show_album:true};
 const song={state:"playing",attributes:{media_title:"Ein langer Song",media_artist:"Künstler mit sehr langem Namen",media_album_name:"Album"}};
 wide._syncMediaHeader(song);assert(artist.classes.has("scroll-title"));assert(track.classes.has("scroll-title"));assert.equal(artist.props.get("--title-offset"),"-55px");assert.equal(track.props.get("--title-offset"),"-180px");

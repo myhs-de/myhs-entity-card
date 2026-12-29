@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.156.0
+
+- Fernseherkarte: überlange Titel, Sender-/Quellennamen und kombinierte Zustandszeilen nutzen denselben automatischen Vor-/Zurücklauf wie Audiokarten. Kurze Zeilen bleiben still; Kachelmaße und Steuerung bleiben gleich.
+
 ## 1.155.0
 
 - Audio: Das Leiser-Symbol bleibt auch bei Stummschaltung unverändert (inklusive großem Player und Gruppierung). Halten schaltet weiterhin stumm beziehungsweise wieder hörbar.
