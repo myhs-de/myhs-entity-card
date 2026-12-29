@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.158.10";
+const VERSION = "1.158.11";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -5849,29 +5849,40 @@ class MyhsPopupToolbar extends HTMLElement {
       :host([temperature-layout="true"][native-layout="true"]) .chip-container>button[data-slot="increase"]{grid-column:5/7;grid-row:2;}
       :host([temperature-layout="true"][native-layout="true"]) .chip-container>button:is([data-slot="decrease"],[data-slot="value"],[data-slot="increase"]){height:64px!important;width:100%!important;border-radius:14px!important;}
       :host([temperature-layout="true"][native-layout="true"]) .chip-container>button:is([data-slot="decrease"],[data-slot="increase"]){background:var(--myhs-popup-button-fill)!important;--chip-icon-size:26px;}
-      /* Reference thermal details: controls keep their original native actions and state. */
-      :host([reference-thermal="true"]) .chip-container{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:41px minmax(48px,auto) 76px 54px;gap:10px 8px!important;padding:0!important;}
-      :host([reference-thermal="true"]) .chip-container::before{grid-row:3/5;margin:0;background:var(--myhs-lx-popup-card-surface,var(--ha-card-background));border-radius:14px;}
-      :host([reference-thermal="true"]) .chip-container>button:is([data-slot="start"],[data-slot="end"]){font-size:14px!important;--chip-icon-size:18px;border-radius:8px!important;justify-content:start!important;padding:0 12px!important;gap:6px!important;}
-      :host([reference-thermal="true"]) .chip-container>button[data-slot="start"]{color:var(--myhs-heating-accent,#ff7d30);background:color-mix(in srgb,var(--myhs-heating-accent,#ff7d30) 18%,transparent)!important;}
-      :host([reference-thermal="true"]) .chip-container>button[data-slot="end"]{width:calc(100% - 32px)!important;}
-      :host([reference-thermal="true"]) .chip-container>button[data-slot="start"]:after,:host([reference-thermal="true"]) .chip-container>button[data-slot="end"]:after{content:"";width:7px;height:7px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg);margin-left:auto;}
-      :host([reference-thermal="true"]) .chip-container>button:is([data-slot="decrease"],[data-slot="value"],[data-slot="increase"]){grid-row:3;margin-top:12px!important;}
-      :host([reference-thermal="true"]) .chip-container>button[data-slot="decrease"]{width:calc(100% - 12px)!important;margin-left:12px;}
-      :host([reference-thermal="true"]) .chip-container>button[data-slot="increase"]{width:calc(100% - 12px)!important;margin-right:12px;}
-      :host([reference-thermal="true"]) .chip-container>button[data-slot="value"]{grid-auto-flow:row!important;gap:5px!important;}
-      :host([reference-thermal="true"]) .chip-container>button[data-slot="value"]::after{content:attr(data-target-label);font-size:11px;line-height:12px;font-weight:400;color:var(--secondary-text-color);}
-      :host([reference-thermal="true"]) .chip-container>button.thermal-info{grid-row:2;grid-column:1/-1;height:auto!important;min-height:48px;display:grid!important;grid-template-columns:18px minmax(0,1fr) auto 12px;justify-content:stretch!important;place-content:stretch!important;text-align:left;padding:8px 12px!important;border-radius:14px!important;color:var(--myhs-heating-accent,#ff7d30);background:color-mix(in srgb,var(--myhs-heating-accent,#ff7d30) 12%,transparent)!important;--chip-icon-size:18px;font-size:14px!important;font-weight:400;gap:6px!important;}
-      :host([reference-thermal="true"]) .thermal-info>span{justify-self:start;white-space:normal;}
-      :host([reference-thermal="true"]) .thermal-info>span.thermal-details{justify-self:end;white-space:nowrap;}
-      :host([reference-thermal="true"]) .thermal-footer{grid-column:1/6;grid-row:4;z-index:1;display:flex;align-items:center;gap:6px;font-size:14px;min-width:0;margin:0 0 12px 12px;}
-      :host([reference-thermal="true"]) .thermal-footer:before{content:"";width:14px;height:14px;flex:none;border-radius:50%;background:var(--myhs-thermal-dot,var(--primary-color));}
-      :host([reference-thermal="true"]) .thermal-footer[data-idle]:before{background:var(--secondary-text-color);}
-      :host([reference-thermal="true"]) .chip-container>button.thermal-edit{grid-row:4;grid-column:6;justify-self:end;align-self:start;margin:5px 16px 0 0;width:36px!important;height:36px!important;border-radius:12px!important;background:var(--myhs-popup-button-fill)!important;--chip-icon-size:24px;}
-      :host([reference-thermal="true"][thermal-off]) .chip-container>button:is(.thermal-info,[data-slot="start"]){color:var(--secondary-text-color);}
-      @media(max-width:370px){:host([reference-thermal="true"]) .chip-container>button[data-slot="end"]{width:100%!important;} :host([reference-thermal="true"]) .chip-container>button:is([data-slot="start"],[data-slot="end"]){padding:0 8px!important;font-size:12px!important;}}
-      @media(max-height:790px){:host([reference-thermal="true"]) .chip-container{grid-template-rows:39px minmax(42px,auto) 64px 44px;gap:7px 8px!important;} :host([reference-thermal="true"]) .chip-container>button:is([data-slot="decrease"],[data-slot="value"],[data-slot="increase"]){height:52px!important;margin-top:8px!important;}}
-      .chip-container>button>span.temp-set-value{display:grid;grid-template-columns:max-content max-content;grid-template-rows:16px 16px;align-items:start;line-height:1;overflow:visible;font-size:32px;font-weight:400;}
+      /* The reference detail has its OWN flow layout; legacy chip-grid selectors never match it. */
+      .thermal-layout{display:flex;flex-direction:column;gap:var(--myhs-thermal-stack-gap,10px);min-width:0;width:100%;box-sizing:border-box;}
+      .thermal-layout button{box-sizing:border-box;appearance:none;-webkit-appearance:none;min-width:0;border:0;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0;background:var(--myhs-popup-toolbar-surface,var(--myhs-lx-popup-card-surface));color:var(--primary-text-color);font:inherit;line-height:1.15;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+      .thermal-layout button[hidden]{display:none!important;}
+      .thermal-layout button:focus-visible{outline:2px solid var(--primary-color);outline-offset:2px;}
+      .thermal-layout button:disabled{color:color-mix(in srgb,var(--primary-text-color) 36%,transparent);cursor:default;}
+      .thermal-layout ha-icon{display:block;flex:none;width:var(--mdc-icon-size,20px);height:var(--mdc-icon-size,20px);line-height:1;pointer-events:none;}
+      .thermal-top{display:flex;gap:8px;box-sizing:border-box;padding-right:var(--myhs-thermal-top-end,46px);min-width:0;}
+      :host([data-thermal-kind="climate"]) .thermal-top{--myhs-thermal-top-end:34px;}
+      .thermal-top button{flex:1 1 0;height:var(--myhs-thermal-top-height,41px);justify-content:flex-start;padding:0 12px;font-size:14px;font-weight:600;--mdc-icon-size:18px;}
+      .thermal-top button[data-slot="start"]{flex:1.15 1 0;color:var(--myhs-heating-accent,#ff7d30);background:color-mix(in srgb,var(--myhs-heating-accent,#ff7d30) 18%,transparent);}
+      :host([data-thermal-kind="climate"]) .thermal-top button[data-slot="start"]{flex:1.23 1 0;}
+      .thermal-top button[data-slot="end"]{font-size:15px;font-weight:400;}
+      .thermal-top button[data-slot="end"]>ha-icon{color:var(--myhs-toolbar-ink,var(--primary-text-color));}
+      .thermal-top button[data-slot="end"]:disabled{font-weight:400;}
+      .thermal-top button:after{content:"";flex:none;width:7px;height:7px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg);margin:0 2px 0 auto;}
+      .thermal-top .thermal-chip-label{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      .thermal-layout .thermal-info{display:flex;justify-content:flex-start;width:100%;min-height:var(--myhs-thermal-status-height,48px);padding:10px 12px;gap:8px;border-radius:14px;text-align:left;color:var(--myhs-heating-accent,#ff7d30);background:color-mix(in srgb,var(--myhs-heating-accent,#ff7d30) 12%,transparent);font-size:14px;font-weight:400;--mdc-icon-size:18px;}
+      .thermal-info .thermal-status-text{flex:1 1 auto;min-width:0;white-space:normal;line-height:1.3;}
+      .thermal-info .thermal-details{flex:none;white-space:nowrap;}
+      .thermal-info ha-icon:last-child{--mdc-icon-size:16px;}
+      .thermal-panel{height:var(--myhs-thermal-panel-height,150px);box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;gap:6px;padding:var(--myhs-thermal-panel-inset,12px) 12px var(--myhs-thermal-panel-bottom,17px);border-radius:14px;background:var(--myhs-lx-popup-card-surface,var(--ha-card-background));min-width:0;}
+      .thermal-stepper{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch;min-width:0;height:var(--myhs-thermal-step-height,64px);}
+      .thermal-stepper>button{width:100%;height:100%;border-radius:14px;background:var(--myhs-popup-button-fill);--mdc-icon-size:26px;}
+      .thermal-stepper>button[data-slot="value"]{background:transparent;flex-direction:column;gap:5px;font-size:32px;font-weight:400;line-height:1;}
+      .thermal-stepper>button[data-slot="value"][data-target-label]:not([data-target-label=""])::after{content:attr(data-target-label);font-size:11px;line-height:12px;font-weight:400;color:var(--secondary-text-color);}
+      .thermal-panel-footer{min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-right:4px;}
+      .thermal-panel-footer .thermal-footer{display:flex;align-items:center;gap:6px;min-width:0;font-size:14px;line-height:1.3;}
+      .thermal-panel-footer .thermal-footer:before{content:"";width:14px;height:14px;flex:none;border-radius:50%;background:var(--myhs-thermal-dot,#91ff6c);}
+      .thermal-panel-footer .thermal-footer[data-idle]:before{background:var(--secondary-text-color);}
+      .thermal-panel-footer .thermal-edit{flex:0 0 36px;width:36px;height:36px;border-radius:12px;background:var(--myhs-popup-button-fill);--mdc-icon-size:24px;}
+      :host([thermal-off]) .thermal-top button[data-slot="start"],:host([thermal-off]) .thermal-layout .thermal-info{color:var(--secondary-text-color);}
+      @media(max-width:370px){.thermal-top{padding-right:0;}.thermal-top button{padding:0 8px;font-size:12px;}}
+      :is(.chip-container,.thermal-stepper)>button>span.temp-set-value{display:grid;grid-template-columns:max-content max-content;grid-template-rows:16px 16px;align-items:start;line-height:1;overflow:visible;font-size:32px;font-weight:400;}
       .temp-set-value .temp-set-whole{grid-column:1;grid-row:1/3;line-height:32px;}
       .temp-set-value .temp-set-degree{grid-column:2;grid-row:1;line-height:16px;font-size:18px;}
       .temp-set-value .temp-set-decimal{grid-column:2;grid-row:2;font-size:16px;line-height:16px;opacity:.6;}
@@ -5892,7 +5903,7 @@ class MyhsPopupToolbar extends HTMLElement {
     this._themeStyle.textContent=this._staticCSS(config.toolbar_style||"");
     this._buttons=config.chips.map((source,index)=>this._build(source,index));
     if(config.light_color_entity&&!config.toolbar_style&&config.light_color_picker!==false)this._buttons.at(-1)?.button.setAttribute("data-myhs-rainbow","");
-    this._thermalUI=null;this._container.replaceChildren(...this._buttons.map(x=>x.button));this._update();this._syncColourPopup();this._ensureSubscriptions();
+    this._thermalUI=null;this._container.className="chip-container";this._container.replaceChildren(...this._buttons.map(x=>x.button));this._update();this._syncColourPopup();this._ensureSubscriptions();
   }
   set hass(h){if(this._h?.connection&&this._h.connection!==h?.connection)this._reset();this._h=h;this._syncCentralLayout();this._update();this._syncColourPopup();this._ensureSubscriptions();}
   connectedCallback(){this._syncCentralLayout();this._update();this._syncColourPopup();this._ensureSubscriptions();} disconnectedCallback(){this._resetColour();this._unbindColourPopup();this._reset();}
@@ -6181,7 +6192,8 @@ class MyhsPopupToolbar extends HTMLElement {
   }
   _syncThermalDecoration(){
     if(this.getAttribute("reference-thermal")!=="true"){
-      if(this._thermalUI){for(const node of this._thermalUI.nodes)node.remove();for(const e of this._thermalUI.labels)e.label.remove();this._thermalUI=null;}
+      if(this._thermalUI){for(const e of this._thermalUI.labels)e.label.remove();this._container.className="chip-container";this._container.replaceChildren(...this._buttons.map(e=>e.button));this._thermalUI=null;}
+      this.removeAttribute("data-thermal-kind");
       return;
     }
     const value=this._buttons.find(e=>e.chip.native_control==="climate_value");
@@ -6189,18 +6201,27 @@ class MyhsPopupToolbar extends HTMLElement {
     const cfg=this._c.thermal_detail,st=this._h?.states?.[value.chip.entity],a=st?.attributes||{},missing=!st||["unknown","unavailable"].includes(st.state),off=missing||st.state==="off";
     const heat=cfg.kind==="heating"||st?.state==="heat",fan=st?.state==="fan_only";
     const category=heat?"HEIZUNG":fan?"LÜFTUNG":"KÜHLUNG";
+    this.setAttribute("data-thermal-kind",cfg.kind);
     if(!this._thermalUI){
       const make=(tag,cls,txt)=>{const el=document.createElement(tag);el.className=cls;if(txt)el.textContent=txt;return el;};
       const icon=name=>{const el=make("ha-icon","");el.setAttribute("icon",preferredMyhsIcon(name));return el;};
-      const info=make("button","thermal-info"),status=make("span",""),detail=make("span","thermal-details","Details");
+      const info=make("button","thermal-info"),status=make("span","thermal-status-text"),detail=make("span","thermal-details","Details");
       info.type="button";info.append(icon("mdi:information-outline"),status,detail,icon("mdi:chevron-right"));
       const footer=make("div","thermal-footer"),edit=make("button","thermal-edit");
       edit.type="button";edit.setAttribute("aria-label","Solltemperatur bearbeiten");edit.append(icon("mdi:pencil-outline"));
       const open=e=>{e.stopPropagation();fire(this,"hass-action",{config:{entity:value.chip.entity,tap_action:{action:"more-info"}},action:"tap"});};
       info.addEventListener("click",open);edit.addEventListener("click",open);
       const labels=this._buttons.filter(e=>["start","end"].includes(e.chip.slot)).map(e=>{const label=make("span","thermal-chip-label");e.button.append(label);return {entry:e,label};});
-      const nodes=[info,footer,edit];this._container.append(...nodes);
-      this._thermalUI={nodes,labels,status,footer};
+      // Move the existing live buttons, including listeners and conditional visibility,
+      // into three independent, in-flow groups. There is no shared grid or pseudo-card.
+      const top=make("div","thermal-top"),panel=make("div","thermal-panel"),stepper=make("div","thermal-stepper"),bottom=make("div","thermal-panel-footer");
+      top.append(...this._buttons.filter(e=>["start","end"].includes(e.chip.slot)).map(e=>e.button));
+      stepper.append(...["decrease","value","increase"].map(slot=>this._buttons.find(e=>e.chip.slot===slot).button));
+      bottom.append(footer,edit);panel.append(stepper,bottom);
+      this._container.className="thermal-layout";
+      this._container.replaceChildren(top,info,panel);
+      const nodes=[info,footer,edit];
+      this._thermalUI={nodes,labels,status,footer,top,panel,stepper,bottom};
     }
     const ui=this._thermalUI;
     if(off)this.setAttribute("thermal-off","");else this.removeAttribute("thermal-off");
@@ -6229,6 +6250,159 @@ class MyhsPopupToolbar extends HTMLElement {
 }
 define("myhs-popup-toolbar-card",MyhsPopupToolbar);
 if(!window.customCards.some(c=>c.type==="myhs-popup-toolbar-card"))window.customCards.push({type:"myhs-popup-toolbar-card",name:"MYHS Popup Toolbar",description:"Zentrierte eigene Buttons mit Home-Assistant-Aktionen und Templates",preview:false});
+
+/* Native thermal detail card: independent temperature, mode row and setpoint surfaces.
+ * No dashboard CSS, no overlay grid, and no dependency on the legacy chip layout.
+ */
+class MyhsThermalDetailCard extends HTMLElement {
+  static getStubConfig(){return {entity:"climate.living_room",kind:"climate",modes:[]};}
+  static getConfigElement(){return adaptiveEditor(this);}
+  static getConfigForm(){return {schema:[{name:"entity",required:true,selector:{entity:{domain:"climate"}}},{name:"room",selector:{text:{}}},{name:"kind",selector:{select:{options:["climate","heating"]}}},{name:"modes",selector:{object:{}}}]};}
+  constructor(){
+    super();this.attachShadow({mode:"open"});
+    this.shadowRoot.innerHTML=`<style>
+      :host{display:block;width:100%;min-width:0;color:var(--primary-text-color);font-family:"MYHS Loxone Reference",var(--primary-font-family,system-ui,sans-serif);--thermal-accent:var(--myhs-heating-accent,#ff7d30);--thermal-surface:var(--myhs-lx-popup-card-surface,var(--ha-card-background,#1c1c1c));--thermal-button:var(--myhs-popup-button-fill,rgba(0,0,0,.28));}
+      :host([kind="climate"]){--thermal-accent:#0ba5f5;}
+      :host([kind="heating"]){--thermal-accent:#ff7d30;}
+      .thermal-native{display:flex;flex-direction:column;gap:12px;min-width:0;}
+      .reading-card{background:transparent!important;border:0;box-shadow:none;padding:1px 0 6px;}
+      .room{text-align:center;color:var(--secondary-text-color);font-size:15px;line-height:20px;}
+      .room:empty{display:none;}
+      .reading{--temp-size:clamp(84px,12.55dvh,120px);display:grid;grid-template-columns:max-content max-content;grid-template-rows:repeat(2,calc(var(--temp-size)/2));align-items:start;color:var(--thermal-accent);font-variant-numeric:proportional-nums;font-size:var(--temp-size);font-weight:400;line-height:1;height:var(--temp-size);margin:2px 0 4px;min-width:0;}
+      .reading[data-inactive]{color:var(--secondary-text-color);}
+      .reading .whole{grid-column:1;grid-row:1/3;line-height:var(--temp-size);letter-spacing:-.045em;transform:translateX(-4px);}
+      .reading .degree{grid-column:2;grid-row:1;margin-top:calc(var(--temp-size) * .183);font-size:0;}
+      .reading .degree:not(:empty)::before{content:"";display:block;width:calc(var(--temp-size)*.267);height:calc(var(--temp-size)*.267);box-sizing:border-box;border:calc(var(--temp-size)*.05) solid currentColor;border-radius:50%;}
+      .reading .fraction{grid-column:2;grid-row:2;font-size:calc(var(--temp-size)*.4);line-height:1;align-self:end;margin-bottom:calc(var(--temp-size)*.1);opacity:.65;letter-spacing:-.04em;}
+      .modes{display:flex;gap:8px;align-items:stretch;min-width:0;width:100%;}
+      button{appearance:none;-webkit-appearance:none;box-sizing:border-box;min-width:0;border:0;border-radius:10px;font:inherit;line-height:1.1;cursor:pointer;background:var(--thermal-surface);color:var(--primary-text-color);-webkit-tap-highlight-color:transparent;}
+      button:focus-visible{outline:2px solid var(--primary-color);outline-offset:2px;}
+      button:disabled{opacity:.42;cursor:default;}
+      button[hidden],.additional[hidden]{display:none!important;}
+      .mode{flex:1 1 0;min-height:40px;padding:0 6px;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      .mode[data-active]{background:var(--thermal-accent);color:#101010;}
+      .mode[data-off]{flex:.73 1 0;}
+      .mode[data-off][data-active]{background:var(--secondary-text-color);color:#111;}
+      .additional{display:flex;gap:8px;flex-wrap:wrap;background:transparent;}
+      .additional button{flex:1 0 28%;min-height:40px;padding:6px 8px;font-size:14px;}
+      .target-panel{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr) minmax(0,1fr);gap:8px;align-items:stretch;padding:12px;background:var(--thermal-surface);border:0;border-radius:14px;box-shadow:none;height:88px;}
+      .target-panel button{height:64px;border-radius:14px;background:var(--thermal-button);display:flex;align-items:center;justify-content:center;padding:0;min-width:0;}
+      .target-panel button:disabled{opacity:1;color:color-mix(in srgb,var(--primary-text-color) 36%,transparent);}
+      .target-panel button ha-icon{--mdc-icon-size:26px;width:26px;height:26px;pointer-events:none;}
+      .target-panel .target{background:transparent;color:var(--primary-text-color);font-size:32px;font-weight:400;}
+      .target-number{display:grid;grid-template-columns:max-content max-content;grid-template-rows:16px 16px;align-items:start;line-height:1;white-space:nowrap;}
+      .target-number .whole{grid-column:1;grid-row:1/3;line-height:32px;}
+      .target-number .degree{grid-column:2;grid-row:1;font-size:18px;line-height:16px;}
+      .target-number .fraction{grid-column:2;grid-row:2;font-size:16px;line-height:16px;opacity:.65;}
+      @media(max-width:370px){.modes{gap:5px;}.mode{font-size:12px;padding:0 4px;}.target-panel{padding:10px;height:78px;}.target-panel button{height:58px;}}
+      @media(max-height:740px){.thermal-native{gap:9px;}.reading-card{padding-bottom:0;}.reading{--temp-size:88px;}.mode{min-height:36px;}.target-panel{padding:9px;height:72px;}.target-panel button{height:54px;}}
+    </style>
+    <div class="thermal-native">
+      <ha-card class="reading-card"><div class="room"></div><div class="reading" aria-label="Aktuelle Temperatur"><span class="whole"></span><span class="degree"></span><span class="fraction"></span></div></ha-card>
+      <div class="modes" role="group" aria-label="Betriebsmodus"></div>
+      <div class="additional" role="group" aria-label="Weitere Modi" hidden></div>
+      <ha-card class="target-panel" aria-label="Solltemperatur"><button type="button" class="minus" aria-label="Temperatur senken"><ha-icon icon="local:substract-1"></ha-icon></button><button type="button" class="target" aria-label="Solltemperatur bearbeiten"><span></span></button><button type="button" class="plus" aria-label="Temperatur erhöhen"><ha-icon icon="local:add-1"></ha-icon></button></ha-card>
+    </div>`;
+    this._q=n=>this.shadowRoot.querySelector(n);
+    this._q(".minus").addEventListener("click",()=>this._adjust("climate_down"));
+    this._q(".plus").addEventListener("click",()=>this._adjust("climate_up"));
+    this._q(".target").addEventListener("click",()=>this._more());
+  }
+  getGridOptions(){return {columns:12,rows:"auto",min_columns:1};} getCardSize(){return 4;}
+  setConfig(c){
+    if(!/^climate\./.test(c.entity||""))throw Error("MYHS Temperatur: climate-Entität erforderlich");
+    this._c={...c,modes:Array.isArray(c.modes)?c.modes.filter(t=>t?.entity):[]};
+    this.setAttribute("kind",c.kind==="heating"?"heating":"climate");
+    this._q(".room").textContent=c.room||"";
+    this._modeSignature=null;this._createModes();this._paint();
+  }
+  set hass(h){this._h=h;this._paint();}
+  _state(){return this._h?.states?.[this._c?.entity];}
+  _native(mode){return MyhsPopupToolbar.prototype._nativeState.call(this,{entity:this._c.entity,native_control:mode});}
+  _adjust(mode){const n=this._native(mode);if(!n.disabled&&n.service)this._h.callService(n.domain,n.service,n.data,{entity_id:this._c.entity});}
+  _more(){fire(this,"hass-more-info",{entityId:this._c.entity});}
+  _hit(w,own){
+    const st=this._h?.states?.[w?.entity||own];if(!st)return false;
+    const v=w.attribute?st.attributes?.[w.attribute]:st.state;
+    if(v===undefined||v===null||v==="")return !!w.missing;
+    const arr=x=>Array.isArray(x)?x:x===undefined?[]:[x],flat=x=>slug(String(x)).replace(/_/g,""),is=x=>/^\*.*\*$/.test(String(x))?flat(v).includes(flat(x)):flat(v)===flat(x);
+    return (w.state===undefined||arr(w.state).some(is))&&!arr(w.not).some(is)&&(w.above===undefined||+v>=+w.above)&&(w.below===undefined||+v<=+w.below);
+  }
+  _active(t){const st=this._state();if(t.off)return st?.state==="off";if(!st||["off","unknown","unavailable"].includes(st.state))return false;
+    if(Array.isArray(t.active_when))return !!t.active_when.length&&t.active_when.every(w=>this._hit(w,t.entity));
+    const own=this._h?.states?.[t.entity];return !!own&&(t.state!==undefined?[t.state].flat().includes(own.state):t.option!==undefined?own.state===String(t.option):own.state==="on");
+  }
+  _run(t){
+    if(t.off){if(this._state()?.state!=="off")this._h?.callService("climate","turn_off",{},{entity_id:this._c.entity});return;}
+    if(t.tap_action){if(t.tap_action.action!=="none")fire(this,"hass-action",{config:{entity:t.entity,tap_action:t.tap_action},action:"tap"});return;}
+    const domain=domainOf(t.entity);
+    if(t.option!==undefined)this._h?.callService(domain,"select_option",{option:String(t.option)},{entity_id:t.entity});
+    else if(["script","scene"].includes(domain))this._h?.callService(domain,"turn_on",{},{entity_id:t.entity});
+    else if(["button","input_button"].includes(domain))this._h?.callService(domain,"press",{},{entity_id:t.entity});
+    else if(["switch","input_boolean","light","fan","automation","cover","siren","humidifier"].includes(domain))this._h?.callService(domain,"toggle",{},{entity_id:t.entity});
+    else fire(this,"hass-more-info",{entityId:t.entity});
+  }
+  _createModes(){
+    const modes=this._c.modes,preferred=this._c.kind==="heating"?["komfort","eco","nacht"]:["komfort","eco","reinigen"],selected=[];
+    const name=t=>String(t.name||t.option||t.entity).toLowerCase();
+    for(const n of preferred){const t=modes.find(t=>name(t)===n);if(t&&!selected.includes(t))selected.push(t);}
+    for(const t of modes){if(selected.length>=3)break;if(!selected.includes(t))selected.push(t);}
+    // If a less common mode is active, show it in the third slot so the current mode is always highlighted.
+    const activeExtra=modes.find(t=>!selected.includes(t)&&this._active(t));
+    if(activeExtra&&selected.length===3)selected[2]=activeExtra;
+    const signature=selected.map(t=>modes.indexOf(t)).join(",");
+    if(this._modeSignature===signature)return;
+    this._modeSignature=signature;
+    const extra=modes.filter(t=>!selected.includes(t)),row=this._q(".modes"),more=this._q(".additional");
+    more.hidden=true;this._modeButtons=[];
+    const make=(t,additional=false)=>{
+      const b=document.createElement("button");b.type="button";b.className="mode";b.textContent=t.off?"Aus":t.name||t.option||t.entity;b.setAttribute("aria-pressed","false");
+      if(t.off)b.setAttribute("data-off","");
+      let held=false,timer;
+      const stop=()=>{clearTimeout(timer);timer=undefined;};
+      if(!additional&&extra.length&&!t.off){
+        b.title="Lange drücken für weitere Modi";b.setAttribute("aria-description","Lange drücken oder Umschalt+F10 für weitere Modi");
+        const reveal=e=>{e?.preventDefault?.();held=true;more.hidden=!more.hidden;};
+        b.addEventListener("pointerdown",()=>{held=false;stop();timer=setTimeout(()=>reveal(),480);});
+        for(const ev of ["pointerup","pointercancel","pointerleave"])b.addEventListener(ev,stop);
+        b.addEventListener("contextmenu",reveal);
+        b.addEventListener("keydown",e=>{if(e.shiftKey&&e.key==="F10")reveal(e);});
+      }
+      b.addEventListener("click",e=>{e.stopPropagation();if(held){held=false;return;}this._run(t);if(additional)more.hidden=true;});
+      this._modeButtons.push({t,b});return b;
+    };
+    row.replaceChildren(...selected.map(t=>make(t)),make({off:true,entity:this._c.entity}));
+    more.replaceChildren(...extra.map(t=>make(t,true)));
+  }
+  _paint(){
+    if(!this._c||!this._modeButtons)return;
+    this._createModes();
+    const st=this._state(),a=st?.attributes||{},missing=!st||["unknown","unavailable"].includes(st.state),off=missing||st.state==="off";
+    const value=a.current_temperature,available=!missing&&typeof value==="number"&&Number.isFinite(value),parts=available?value.toFixed(1).split("."):["–",""];
+    const reading=this._q(".reading");reading.toggleAttribute("data-inactive",off);
+    this._q(".reading .whole").textContent=parts[0];this._q(".reading .degree").textContent=available?"°":"";this._q(".reading .fraction").textContent=available?"."+parts[1]:"";
+    for(const {t,b} of this._modeButtons){const active=this._active(t);b.toggleAttribute("data-active",active);b.setAttribute("aria-pressed",String(active));b.disabled=missing||(!t.off&&(!this._h?.states?.[t.entity]||this._h.states[t.entity].state==="unavailable"));}
+    const text=this._q(".target span"),target=this._native("climate_value").text;
+    if(text.getAttribute("data-value")!==target){text.setAttribute("data-value",target);const m=/^(-?\d+)(?:[,.](\d))?°$/.exec(target);text.className=m?"target-number":"";
+      if(m){text.replaceChildren(...[["whole",m[1]],["degree","°"],["fraction",m[2]?"."+m[2]:""]].map(([cls,v])=>{const el=document.createElement("span");el.className=cls;el.textContent=v;return el;}));}
+      else text.textContent=target;}
+    this._q(".minus").disabled=this._native("climate_down").disabled;this._q(".plus").disabled=this._native("climate_up").disabled;
+  }
+}
+define("myhs-thermal-detail-card",MyhsThermalDetailCard);
+if(!window.customCards.some(c=>c.type==="myhs-thermal-detail-card"))window.customCards.push({type:"myhs-thermal-detail-card",name:"MYHS Temperatur & Modus",description:"Isttemperatur, Modusleiste und Solltemperatur",preview:false});
+
+class MyhsThermalLogLinkCard extends HTMLElement{
+  constructor(){super();this.attachShadow({mode:"open"});this.shadowRoot.innerHTML=`<style>
+  :host{display:block;width:100%;color:var(--primary-text-color);font-family:"MYHS Loxone Reference",var(--primary-font-family,system-ui,sans-serif);}
+  button{appearance:none;-webkit-appearance:none;width:100%;height:var(--myhs-popup-row-height,65px);box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:0 16px;border:0;border-radius:14px;background:var(--myhs-lx-popup-card-surface,var(--ha-card-background,#1c1c1c));color:inherit;font:inherit;font-size:16px;text-align:left;cursor:pointer;}
+  button:focus-visible{outline:2px solid var(--primary-color);outline-offset:2px;}button ha-icon{--mdc-icon-size:24px;width:24px;height:24px;flex:none;}button .label{flex:1;min-width:0;}button ha-icon:last-child{--mdc-icon-size:20px;width:20px;height:20px;}
+  </style><button type="button"><ha-icon icon="mdi:clock-outline"></ha-icon><span class="label">Aktivitätsprotokoll</span><ha-icon icon="mdi:chevron-right"></ha-icon></button>`;this.shadowRoot.querySelector("button").addEventListener("click",()=>{if(this._c?.navigation_path)fire(this,"hass-action",{config:{tap_action:{action:"navigate",navigation_path:this._c.navigation_path}},action:"tap"});});}
+  setConfig(c){if(!c.navigation_path)throw Error("MYHS Protokoll: navigation_path erforderlich");this._c=c;this.shadowRoot.querySelector(".label").textContent=c.name||"Aktivitätsprotokoll";}
+  getGridOptions(){return {columns:12,rows:"auto",min_columns:1};}getCardSize(){return 1;}
+}
+define("myhs-thermal-log-link-card",MyhsThermalLogLinkCard);
+if(!window.customCards.some(c=>c.type==="myhs-thermal-log-link-card"))window.customCards.push({type:"myhs-thermal-log-link-card",name:"MYHS Aktivitätsprotokoll-Link",description:"Navigiert zum vorhandenen Protokoll",preview:false});
 
 /* Configurable MYHS home-screen information pills. State comes only from Home Assistant. */
 const MYHS_PILL_WEATHER_ICONS = {
