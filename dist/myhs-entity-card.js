@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.158.8";
+const VERSION = "1.158.9";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -724,12 +724,12 @@ ha-card.player:not(.popup).media-meta .sub{min-height:1lh}
 }
 /* Room/category overview list: configurable row geometry and regular title. */
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference.lx-overview-row.row:not(.popup){
-  height:var(--myhs-overview-row-height,var(--myhs-card-row-height,72px))!important;min-height:var(--myhs-overview-row-height,var(--myhs-card-row-height,72px));
+  height:var(--myhs-overview-row-height,64px)!important;min-height:var(--myhs-overview-row-height,64px);
   border-radius:var(--myhs-card-radius,14px)!important;--k-icon-d:32px!important;--k-name-d:18px!important;
 }
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference.lx-overview-row.row:not(.popup) .content{padding:10px 0 10px 20px;gap:0}
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference.lx-overview-row.row:not(.popup) .icon{width:32px;height:40px;--mdc-icon-size:32px}
-ha-card.lx-reference.lx-reference.lx-reference.lx-reference.lx-overview-row.row:not(.popup) .info{padding:0 18px}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference.lx-overview-row.row:not(.popup) .info{padding:0 20px}
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference.lx-overview-row.row:not(.popup) .name{
   font-family:"MYHS Loxone Reference","LOXONE Sans",var(--primary-font-family,sans-serif),sans-serif!important;
   font-weight:400!important;font-size:18px!important;color:var(--myhs-lx-on-surface,var(--primary-text-color))!important;line-height:22px!important;
@@ -5836,16 +5836,23 @@ class MyhsPopupToolbar extends HTMLElement {
       :host([native-layout="true"][toolbar-layout="joined"]) .chip-container>button[data-slot="value"]{flex:2 1 54px!important;border-radius:0;background:var(--myhs-popup-toolbar-surface,var(--myhs-lx-popup-card-surface,var(--ha-card-background,var(--card-background-color,rgba(128,128,128,.1)))))}
       :host([native-layout="true"][toolbar-layout="state"]) .chip-container>button[data-slot="value"]{flex:1 1 0;background:var(--myhs-popup-toolbar-surface,var(--myhs-lx-popup-card-surface,var(--ha-card-background,var(--card-background-color,rgba(128,128,128,.1)))))}
       :host([native-layout="true"][toolbar-layout="single"]) .chip-container>button{background:var(--myhs-popup-toolbar-surface,var(--myhs-lx-popup-card-surface,var(--ha-card-background,var(--card-background-color,rgba(128,128,128,.1)))))}
-      /* Native heat target: retain the configured power/mode actions above a larger target panel. */
-      :host([temperature-layout="true"][native-layout="true"]) .chip-container{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px!important;padding:12px;background:var(--myhs-lx-popup-card-surface,var(--ha-card-background));border-radius:14px;}
+      :host([native-layout="true"]) .chip-container>button[data-slot="start"]{color:var(--myhs-popup-power-ink,var(--myhs-toolbar-ink,var(--primary-text-color)));}
+      /* Temperature target: power/mode actions above a separate +/- panel, using the existing actions only. */
+      :host([temperature-layout="true"][native-layout="true"]) .chip-container{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px!important;padding:0 12px 12px;background:transparent;border-radius:14px;position:relative;}
+      :host([temperature-layout="true"][native-layout="true"]) .chip-container::before{content:"";grid-column:1/-1;grid-row:2;background:var(--myhs-lx-popup-card-surface,var(--ha-card-background));border-radius:14px;margin:-8px -12px -12px;pointer-events:none;}
+      :host([temperature-layout="true"][native-layout="true"]) .chip-container>button{z-index:1;}
       :host([temperature-layout="true"][native-layout="true"]) .chip-container>button[data-slot="start"]{grid-column:1/4;grid-row:1;}
       :host([temperature-layout="true"][native-layout="true"]) .chip-container>button[data-slot="end"]{grid-column:4/7;grid-row:1;}
-      :host([temperature-layout="true"][native-layout="true"]) .chip-container>button:is([data-slot="start"],[data-slot="end"]){height:41px!important;width:100%!important;margin:0!important;border-radius:8px!important;background:var(--myhs-popup-button-fill)!important;}
+      :host([temperature-layout="true"][native-layout="true"]) .chip-container>button:is([data-slot="start"],[data-slot="end"]){height:41px!important;width:100%!important;margin:0!important;border-radius:8px!important;background:var(--myhs-popup-toolbar-surface,var(--myhs-lx-popup-card-surface))!important;}
       :host([temperature-layout="true"][native-layout="true"]) .chip-container>button[data-slot="decrease"]{grid-column:1/3;grid-row:2;}
       :host([temperature-layout="true"][native-layout="true"]) .chip-container>button[data-slot="value"]{grid-column:3/5;grid-row:2;font-size:32px!important;font-weight:400!important;background:transparent!important;}
       :host([temperature-layout="true"][native-layout="true"]) .chip-container>button[data-slot="increase"]{grid-column:5/7;grid-row:2;}
       :host([temperature-layout="true"][native-layout="true"]) .chip-container>button:is([data-slot="decrease"],[data-slot="value"],[data-slot="increase"]){height:64px!important;width:100%!important;border-radius:14px!important;}
       :host([temperature-layout="true"][native-layout="true"]) .chip-container>button:is([data-slot="decrease"],[data-slot="increase"]){background:var(--myhs-popup-button-fill)!important;--chip-icon-size:26px;}
+      .chip-container>button>span.temp-set-value{display:grid;grid-template-columns:max-content max-content;grid-template-rows:16px 16px;align-items:start;line-height:1;overflow:visible;font-size:32px;font-weight:400;}
+      .temp-set-value .temp-set-whole{grid-column:1;grid-row:1/3;line-height:32px;}
+      .temp-set-value .temp-set-degree{grid-column:2;grid-row:1;line-height:16px;font-size:18px;}
+      .temp-set-value .temp-set-decimal{grid-column:2;grid-row:2;font-size:16px;line-height:16px;opacity:.6;}
       .chip-container>button[data-myhs-rainbow]:not([aria-expanded="true"]):after{content:"";position:absolute;inset:auto;top:50%;left:50%;transform:translate(-50%,-50%);width:var(--myhs-popup-toolbar-color-size,24px);height:var(--myhs-popup-toolbar-color-size,24px);border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff 0%,transparent 65%),conic-gradient(#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
       /* The existing rainbow pseudo-element stays in the same toolbar slot. */
       .chip-container>button[data-myhs-colour-button]:after{content:"";position:absolute;inset:auto;top:50%;left:50%;transform:translate(-50%,-50%);width:var(--myhs-popup-toolbar-color-size,24px);height:var(--myhs-popup-toolbar-color-size,24px);border-radius:50%;background:radial-gradient(circle,#fff 0%,transparent 65%),conic-gradient(#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);pointer-events:none}
@@ -6081,7 +6088,8 @@ class MyhsPopupToolbar extends HTMLElement {
   }
   _syncCentralLayout(){this.setAttribute("central-layout",String(this._c?.toolbar_layout==="central" || (inCentralPopup(this)&&(!this._c?.toolbar_layout||this._c.toolbar_layout==="equal"))));
     const kind=this._ownPopup()?.getAttribute?.("data-myhs-popup-kind"), chips=this._c?.chips||[];
-    this.setAttribute("temperature-layout",String(kind==="heating"&&chips.length===5&&["start","decrease","value","increase","end"].every((slot,i)=>chips[i]?.slot===slot)));}
+    const slots=chips.map(c=>(c.type==="conditional"?c.chip:c)?.slot);
+    this.setAttribute("temperature-layout",String(["heating","climate"].includes(kind)&&slots.length>=5&&["start","decrease","value","increase"].every((slot,i)=>slots[i]===slot)&&slots.slice(4).every(slot=>slot==="end")));}
   _staticCSS(css){
     // Retain unconditional CSS while HA renders conditionally selected colors on the server.
     return css.replace(/\{%\s*if\b[\s\S]*?\{%\s*endif\s*%\}/g,"").replace(/\{%[\s\S]*?%\}/g,"").replace(/\{\{[\s\S]*?\}\}/g,"");
@@ -6147,7 +6155,14 @@ class MyhsPopupToolbar extends HTMLElement {
     button.disabled=!chip.native_control&&![chip.tap_action,chip.hold_action,chip.double_tap_action].some(a=>a?.action&&a.action!=="none");
     const entry={source,chip,button,text};if(!this._isTemplated(chip.appearance))this._appearance(entry,chip.appearance);return entry;
   }
-  _update(){if(!this._buttons)return;for(const [i,entry] of this._buttons.entries()){const {source,button,chip,text}=entry;button.hidden=!this._eligible(source);if(chip.native_control){const n=this._nativeState(chip);if(n.text!==undefined&&text)text.textContent=n.text;if(n.disabled!==undefined){button.disabled=n.disabled;this._appearance(entry,n.disabled?"muted":chip.appearance||"default");}}else if(this._isTemplated(chip.appearance)){const v=this._values.get("appearance"+i);if(v!==undefined)this._appearance(entry,v);}}}
+  _paintTemperatureValue(text,value,chip){
+    const match=chip.native_control==="climate_value"&&this.getAttribute("temperature-layout")==="true"&&/^(-?\d+)(?:[,.](\d))?°$/.exec(value);
+    text.className=match?"temp-set-value":"";
+    if(!match){text.textContent=value;return;}
+    if(text.getAttribute("data-temperature-value")===value&&text.children.length===3)return;
+    text.setAttribute("data-temperature-value",value);const pieces=[["temp-set-whole",match[1]],["temp-set-degree","°"],["temp-set-decimal",match[2]?"."+match[2]:""]].map(([cls,v])=>{const el=document.createElement("span");el.className=cls;el.textContent=v;return el;});text.replaceChildren(...pieces);
+  }
+  _update(){if(!this._buttons)return;for(const [i,entry] of this._buttons.entries()){const {source,button,chip,text}=entry;button.hidden=!this._eligible(source);if(chip.native_control){const n=this._nativeState(chip);if(n.text!==undefined&&text)this._paintTemperatureValue(text,n.text,chip);if(n.disabled!==undefined){button.disabled=n.disabled;this._appearance(entry,n.disabled?"muted":chip.appearance||"default");}}else if(this._isTemplated(chip.appearance)){const v=this._values.get("appearance"+i);if(v!==undefined)this._appearance(entry,v);}}}
 }
 define("myhs-popup-toolbar-card",MyhsPopupToolbar);
 if(!window.customCards.some(c=>c.type==="myhs-popup-toolbar-card"))window.customCards.push({type:"myhs-popup-toolbar-card",name:"MYHS Popup Toolbar",description:"Zentrierte eigene Buttons mit Home-Assistant-Aktionen und Templates",preview:false});
