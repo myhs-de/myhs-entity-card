@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.158.13";
+const VERSION = "1.158.14";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -781,6 +781,18 @@ ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-po
   content:"";width:8px;height:8px;border-right:1.5px solid currentColor;border-top:1.5px solid currentColor;
   transform:rotate(45deg);margin:0 22px 0 0;opacity:.7;flex:none;pointer-events:none;
 }
+/* Native reference layout replaces per-dashboard UIX. */
+ha-card.lx-match-photo:not(.row),ha-card.lx-reference.lx-reference.lx-reference.lx-reference.lx-match-photo:not(.row):not(.popup){height:var(--myhs-lx-compact-photo-height,108px)!important;min-height:var(--myhs-lx-compact-photo-height,108px)!important}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference.lx-program-card.row .name{font-weight:400!important}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-native-program.row {
+  height:190px!important;min-height:190px!important;align-items:flex-end!important;
+  --primary-text-color:#fff;--myhs-lx-on-surface:#fff;--text-color:#fff;
+  background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.82) 100%),var(--myhs-program-picture,linear-gradient(160deg,rgba(33,150,243,.22),transparent 55%)) center/cover no-repeat,#14171c!important;
+}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-native-program.row .icon{display:none!important}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-native-program.row .content{padding:0 0 12px 8px!important;align-self:flex-end}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-native-program.row .state{color:#fff!important;white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:16px!important;line-height:20px!important}
+ha-card.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-reference-popup.lx-native-program.row .name{color:#fff!important}
 /* EPG/program art: stable controls at the same 44px geometry as all detail actions.
    No image-dependent blur on the control itself; preserve contrast in light and dark themes. */
 ha-card.lx-reference-popup.lx-media-artwork.row .buttons {display:flex!important;align-self:flex-end!important;padding:0 16px 16px 0!important;gap:6px!important;flex:0 0 auto!important;}
@@ -979,7 +991,7 @@ class KachelBase extends HTMLElement {
     this._card.classList.toggle("lx-detail-link", popup && ["navigate","more-info"].includes(this._c.tap_action?.action));
     this._card.classList.toggle("lx-overview-row", enabled && this.wide && (this._raw.reference_variant === "overview" || (this._c.show_state === false && this._c.tap_action?.action === "navigate" && !String(this._c.tap_action.navigation_path || "").startsWith("#"))));
     this._card.classList.toggle("lx-central-detail", themeEnabled && popup && this._raw.reference_variant === "detail_link");
-    this._card.classList.toggle("lx-controls-hidden", /\.buttons\s*\{[^}]*display\s*:\s*none/i.test(ownStyle));
+    this._card.classList.toggle("lx-controls-hidden", this._raw.show_controls===false || /\.buttons\s*\{[^}]*display\s*:\s*none/i.test(ownStyle));
     if (this instanceof KachelLuft && this._raw.show_scale_in_row == null) this._c.show_scale_in_row=themeEnabled;
     if (this._raw.headline == null) this._c.headline = this._referenceTheme ? "below" : (this.constructor.defaults.headline || LOOK.headline);
     if (this instanceof KachelLicht && this._raw.use_toggle == null) this._c.use_toggle = this._reference || KachelLicht.defaults.use_toggle;
@@ -1335,7 +1347,15 @@ class KachelBase extends HTMLElement {
       s.setProperty("--k-bl", (1 - t ** 2.5).toFixed(3));   // hell: schwächer ausblenden, sonst verschwinden die Buttons
     }
     this._card.classList.toggle("row", this.wide);
-    this._card.classList.toggle("lx-media-artwork", this._referenceTheme && inPopup(this) && this.wide && !!c.show_picture && domainOf(c.entity)==="media_player" && /height\s*:\s*190px/i.test(String(this._raw.uix?.style||"")) && !!st && !["off","standby","unknown","unavailable"].includes(st.state));
+    const program=!!c.program_artwork&&this.wide&&domainOf(c.entity)==="media_player";
+    const programActive=program&&!!st&&!["off","standby","unknown","unavailable"].includes(st.state);
+    const programPic=programActive&&st.attributes.entity_picture&&(st.attributes.epg_bild_url||String(st.attributes.media_bild_typ||"").includes("Serienbild"))?String(st.attributes.entity_picture):"";
+    this._card.classList.toggle("lx-program-card",program);
+    this._card.classList.toggle("lx-native-program",programActive);
+    if(programPic&&/^(?:\/(?!\/)|https?:\/\/)/i.test(programPic)&&!/[\u0000-\u001f]/.test(programPic))s.setProperty("--myhs-program-picture","url("+JSON.stringify(programPic)+")");
+    else s.removeProperty("--myhs-program-picture");
+    this._card.classList.toggle("lx-match-photo",c.match_photo_height===true&&!this.wide);
+    this._card.classList.toggle("lx-media-artwork", this._referenceTheme && inPopup(this) && this.wide && !!c.show_picture && domainOf(c.entity)==="media_player" && (/height\s*:\s*190px/i.test(String(this._raw.uix?.style||""))||program) && !!st && !["off","standby","unknown","unavailable"].includes(st.state));
     this._card.classList.toggle("round", ["person", "device_tracker"].includes(domainOf(c.entity)));
     this._card.classList.toggle("tight", !!c.compact && !this.wide);
     const tappable = this._has("tap_action") || this._has("hold_action");
@@ -1383,7 +1403,7 @@ class KachelBase extends HTMLElement {
     if (rw.cover_radius != null && rw.cover_radius !== "" && Number.isFinite(coverRadius)) s.setProperty("--myhs-card-cover-radius", `${Math.max(0, Math.min(20, coverRadius))}px`);
     else s.removeProperty("--myhs-card-cover-radius");
     s.setProperty("--k-color", COLORS[key]
-      ? (this.active(st) || glow ? colorOf(key) : "var(--state-inactive-color)") : themeColor(st, colorOf(this.constructor.color)));
+      ? (this.active(st) || glow || c.always_icon_color===true ? colorOf(key) : "var(--state-inactive-color)") : themeColor(st, colorOf(this.constructor.color)));
     this._card.classList.toggle("glow", glowOn && !!glow);
     this._card.classList.toggle("rest", glowOn && !glow);
     this._card.classList.toggle("flat", !glowOn);
@@ -1574,10 +1594,11 @@ class KachelLicht extends KachelBase {
   static icons = { icon: "local:lightbulb-3", button_icon: "local:brightness" };
   static domains = ["light"];
   static color = "yellow";
-  static defaults = { state_content: ["state", "brightness"], button_icon: "mdi:brightness-6", count_on: false, mood_icon: "mdi:palette-outline", show_mood: false, use_toggle: false };
+  static defaults = { show_controls:true,state_content: ["state", "brightness"], button_icon: "mdi:brightness-6", count_on: false, mood_icon: "mdi:palette-outline", show_mood: false, use_toggle: false };
   static schema(c) {
     return [
-      { name: "use_toggle", selector: { boolean: {} } },
+      {name:"show_controls",selector:{boolean:{}}},
+      ...(c.show_controls!==false?[{ name: "use_toggle", selector: { boolean: {} } }]:[]),
       ...(c.use_toggle ? [] : [{ name: "button_icon", selector: { icon: {} } }]),
       { name: "count_on", selector: { boolean: {} } },
       { name: "mood_entity", selector: { entity: { multiple: true } } },
@@ -1605,6 +1626,7 @@ class KachelLicht extends KachelBase {
     return super.stateText(st);
   }
   buttons(st) {
+    if(this._c.show_controls===false)return [];
     const moods = (this._c.moods || []).filter((id) => this.st(id));
     return [
       this._c.use_toggle ? this.switchButton(st)          // Schalter wie bei der Toggle-Karte
@@ -3151,6 +3173,9 @@ class KachelZentral extends KachelBase {
       ...(list.length ? [{ type: "expandable", name: "", flatten: true, title: "Buttons ein- und ausblenden", icon: "mdi:gesture-tap-button", expanded: true, schema: [
         ...list.map((b, i) => ({ name: `btn__${i}`, title: `Button „${b?.label || b?.text || b?.icon || i + 1}“ anzeigen`, selector: { boolean: {} } })),
         { name: "buttons_when_active", selector: { boolean: {} } }] }] : []),
+      ...(domainOf(c.entity||"")==="cover"?[{name:"show_cover_position",selector:{boolean:{}}}]:[]),
+      ...(domainOf(c.entity||"")==="lock"&&c.layout!=="horizontal"?[{name:"match_photo_height",selector:{boolean:{}}}]:[]),
+      ...(domainOf(c.entity||"")==="media_player"&&c.layout==="horizontal"?[{name:"program_artwork",selector:{boolean:{}}}]:[]),
       { name: "entities", selector: { entity: { multiple: true } } },
       { name: "second_entity", selector: { entity: {} } },
       ...(c.second_entity?[{name:"second_prefix",selector:{text:{}}}]:[]),
@@ -3212,7 +3237,9 @@ class KachelZentral extends KachelBase {
   }
   /* second_entity: ihr Wert steht als zweite Zeile darunter (mittlere Kachel) */
   stateText(st) {
-    const two = this.st(this._c.second_entity), first = this._mainText(st);
+    const two = this.st(this._c.second_entity), text = this._mainText(st);
+    const pos=Number(st.attributes.current_position);
+    const first=this._c.show_cover_position===true&&domainOf(st.entity_id)==="cover"&&Number.isFinite(pos)&&pos>0&&!GONE.includes(st.state)?text+" · "+pos+"%":text;
     if (!two || GONE.includes(two.state)) return first;
     return `${first}${this.wide ? " · " : "\n"}${this._c.second_prefix ? `${this._c.second_prefix} ` : ""}${this._hass.formatEntityState(two)}`;
   }
@@ -3872,7 +3899,7 @@ const editorReference = (el,c) => {
   const themes=el._hass?.themes, theme=themes?.themes?.[themes.theme];
   return String(theme?.modes?.[themes.darkMode?"dark":"light"]?.["myhs-loxone-reference"] ?? theme?.["myhs-loxone-reference"] ?? "")==="1";
 };
-const LABELS = { battery_entity:"Akku (Entität)",range_entity:"Reichweite (Entität)",charging_entity:"Ladestatus (Entität)",charging_power_entity:"Ladeleistung (Entität)",lock_status_entity:"Verriegelung (Entität)",remaining_entity:"Restzeit (Entität)",program_entity:"Programm (Entität)",finish_entity:"Fertig um (Entität)",progress_entity:"Fortschritt (Entität)",power_entity:"Leistung (Entität)",room_entity:"Aktueller Raum (Entität)",area_entity:"Gereinigte Fläche (Entität)",cpu_entity:"CPU (Entität)",memory_entity:"Arbeitsspeicher (Entität)",disk_entity:"Speicher (Entität)",temperature_entity:"Temperatur (Entität)",uptime_entity:"Laufzeit (Entität)",next_date_entity:"Abholung (Entität)",days_entity:"Tage bis Abholung (Entität)",waste_type_entity:"Abfallart (Entität)",delivery_entity:"Zustellung (Entität)",carrier_entity:"Dienstleister (Entität)",tracking_entity:"Sendungsnummer (Entität)",travel_time_entity:"Fahrzeit (Entität)",distance_entity:"Entfernung (Entität)",delay_entity:"Verzögerung (Entität)",destination_entity:"Ziel (Entität)",download_entity:"Download (Entität)",upload_entity:"Upload (Entität)",latency_entity:"Latenz (Entität)",clients_entity:"Geräte (Entität)",moisture_entity:"Bodenfeuchte (Entität)",light_entity:"Licht (Entität)",primary_action:"Erste Schnellaktion",secondary_action:"Zweite Schnellaktion",primary_icon:"Symbol erste Schnellaktion",secondary_icon:"Symbol zweite Schnellaktion",show_vacuum_controls:"Native Saugrobotersteuerung",show_axis:"Min/Max und Zeitraum anzeigen",show_scale_in_row:"Qualitätsskala auch in horizontalen Zeilen", reference_variant:"Zeilentyp (leer = automatisch)", mood_names:"Zuordnung Stimmung → Name", minus_icon:"Icon Minus", plus_icon:"Icon Plus", second_prefix:"Vorsatz zweiter Wert", domain:"Alle Entitäten dieser Domain", active_states:"Aktive Zustände", inactive_states:"Inaktive Zustände", active_when:"Zusätzliche Aktiv-Bedingung", icon_active:"Aktives Icon", active_color_always:"Farbe immer anzeigen", icon_when:"Icon nach Zustand", color_when:"Farbe nach Zustand", button_place:"Tastenposition", buttons:"Bedientasten",
+const LABELS = { always_icon_color:"Symbolfarbe immer anzeigen",show_controls:"Bedientasten anzeigen",show_cover_position:"Beschattungsposition anzeigen",match_photo_height:"Höhe der Kamerakacheln übernehmen",program_artwork:"Sendungsbild groß anzeigen", battery_entity:"Akku (Entität)",range_entity:"Reichweite (Entität)",charging_entity:"Ladestatus (Entität)",charging_power_entity:"Ladeleistung (Entität)",lock_status_entity:"Verriegelung (Entität)",remaining_entity:"Restzeit (Entität)",program_entity:"Programm (Entität)",finish_entity:"Fertig um (Entität)",progress_entity:"Fortschritt (Entität)",power_entity:"Leistung (Entität)",room_entity:"Aktueller Raum (Entität)",area_entity:"Gereinigte Fläche (Entität)",cpu_entity:"CPU (Entität)",memory_entity:"Arbeitsspeicher (Entität)",disk_entity:"Speicher (Entität)",temperature_entity:"Temperatur (Entität)",uptime_entity:"Laufzeit (Entität)",next_date_entity:"Abholung (Entität)",days_entity:"Tage bis Abholung (Entität)",waste_type_entity:"Abfallart (Entität)",delivery_entity:"Zustellung (Entität)",carrier_entity:"Dienstleister (Entität)",tracking_entity:"Sendungsnummer (Entität)",travel_time_entity:"Fahrzeit (Entität)",distance_entity:"Entfernung (Entität)",delay_entity:"Verzögerung (Entität)",destination_entity:"Ziel (Entität)",download_entity:"Download (Entität)",upload_entity:"Upload (Entität)",latency_entity:"Latenz (Entität)",clients_entity:"Geräte (Entität)",moisture_entity:"Bodenfeuchte (Entität)",light_entity:"Licht (Entität)",primary_action:"Erste Schnellaktion",secondary_action:"Zweite Schnellaktion",primary_icon:"Symbol erste Schnellaktion",secondary_icon:"Symbol zweite Schnellaktion",show_vacuum_controls:"Native Saugrobotersteuerung",show_axis:"Min/Max und Zeitraum anzeigen",show_scale_in_row:"Qualitätsskala auch in horizontalen Zeilen", reference_variant:"Zeilentyp (leer = automatisch)", mood_names:"Zuordnung Stimmung → Name", minus_icon:"Icon Minus", plus_icon:"Icon Plus", second_prefix:"Vorsatz zweiter Wert", domain:"Alle Entitäten dieser Domain", active_states:"Aktive Zustände", inactive_states:"Inaktive Zustände", active_when:"Zusätzliche Aktiv-Bedingung", icon_active:"Aktives Icon", active_color_always:"Farbe immer anzeigen", icon_when:"Icon nach Zustand", color_when:"Farbe nach Zustand", button_place:"Tastenposition", buttons:"Bedientasten",
   speed_controls: "Intensität einstellen", speed_step: "Individuelle Stufengröße (0 = automatisch)",
   scenes: "Stimmungen", columns: "Kacheln pro Reihe", height: "Höhe der Kacheln",
   entities: "Diese Entitäten zählen", second_entity: "Zweite Zeile (Entität)", buttons_when_active: "Buttons nur zeigen, wenn aktiv", text_none: "Text, wenn nichts aktiv ist", text_one: "Text bei genau einem", text_many: "Text bei mehreren", text_all: "Text, wenn alle aktiv sind",
@@ -4062,6 +4089,7 @@ class KachelEditor extends HTMLElement {
         { name: "color", selector: { select: { mode: "dropdown", options: [
           { value: "auto", label: "Automatisch (Theme)" },
           ...Object.entries(COLORS).map(([value, [label]]) => ({ value, label }))] } } },
+        {name:"always_icon_color",selector:{boolean:{}}},
         { name: "state_content", selector: { ui_state_content: {} }, context: { filter_entity: "entity" } },
         { name: "state_entities", selector: { entity: { multiple: true } } },
         {type:"grid",name:"",schema:designFields([...["show_name","show_state","percent_on_change","show_area","show_picture"].map(name=>({name,selector:{boolean:{}}}))])}
@@ -4687,7 +4715,7 @@ class MyhsAudioPlayer extends HTMLElement {
     ["Gruppierung","mdi:speaker-multiple","group_entities group_switch group_switch_invert"],
     ["Quellen & Favoriten","mdi:playlist-music","favorites_sensor radio_sources playlist_sources include_sonos_playlists favorites source_order recent_limit show_source_bar"],
     ["Musiksuche","mdi:magnify","show_search spotifyplus_entity show_apple_music apple_music_country"],
-    ["Player & Bedienung","mdi:music","volume_step animate_player show_audio_quality audio_quality_sensor cover_volume_gesture radio_cover_lookup"],
+    ["Player & Bedienung","mdi:music","volume_step animate_player show_audio_quality audio_quality_sensor cover_volume_gesture radio_cover_lookup bottom_space"],
     ["Eigene Symbole","mdi:palette","queue_icon previous_icon next_icon shuffle_icon repeat_icon"]];
 
   static editorDefaults={queue_icon:"mdi:playlist-play",previous_icon:"mdi:skip-previous",next_icon:"mdi:skip-next",shuffle_icon:"mdi:shuffle",repeat_icon:"mdi:repeat",include_sonos_playlists:true,animate_player:true,discover_sonos:false,volume_step:3,recent_limit:12,show_source_bar:true,cover_volume_gesture:true,radio_cover_lookup:false,show_search:true,show_apple_music:true,apple_music_country:"DE",show_audio_quality:true,source_order:["recent","radio","playlist"]};
@@ -4807,8 +4835,8 @@ class MyhsAudioPlayer extends HTMLElement {
     {name:"entity",selector:{entity:{domain:"media_player"}}},{name:"entities",selector:{entity:{domain:"media_player",multiple:true}}},{name:"discover_sonos",selector:{boolean:{}}},{name:"group_entities",selector:{entity:{domain:"media_player",multiple:true}}},{name:"group_switch",selector:{entity:{domain:["switch","input_boolean"]}}},...(c.group_switch?[{name:"group_switch_invert",selector:{boolean:{}}}]:[]),
     {name:"favorites_sensor",selector:{entity:{domain:"sensor"}}},{name:"radio_sources",selector:sources()},{name:"playlist_sources",selector:sources()},{name:"include_sonos_playlists",selector:{boolean:{}}},{name:"favorites",selector:sources()},
     {name:"source_order",selector:{select:{multiple:true,reorder:true,mode:"dropdown",options:MYHS_AUDIO_SECTIONS}}},{name:"show_search",selector:{boolean:{}}},...(c.show_search!==false?[{name:"spotifyplus_entity",selector:{entity:{domain:"media_player",integration:"spotifyplus"}}},{name:"show_apple_music",selector:{boolean:{}}},...(c.show_apple_music!==false?[{name:"apple_music_country",selector:{text:{}}}]:[])]:[]),
-    {name:"volume_step",selector:{number:{min:1,max:10,step:1,mode:"box",unit_of_measurement:"%"}}},{name:"recent_limit",selector:{number:{min:3,max:24,step:1,mode:"box"}}},{name:"animate_player",selector:{boolean:{}}},{name:"show_source_bar",selector:{boolean:{}}},{name:"show_audio_quality",selector:{boolean:{}}},...(c.show_audio_quality!==false?[{name:"audio_quality_sensor",selector:{entity:{domain:"sensor"}}}]:[]),{name:"cover_volume_gesture",selector:{boolean:{}}},{name:"radio_cover_lookup",selector:{boolean:{}}},{name:"queue_icon",selector:{icon:{}}},{name:"previous_icon",selector:{icon:{}}},{name:"next_icon",selector:{icon:{}}},{name:"shuffle_icon",selector:{icon:{}}},{name:"repeat_icon",selector:{icon:{}}}
-  ],computeLabel:f=>({entity:"Hauptlautsprecher",entities:"Weitere Lautsprecher",discover_sonos:"Sonos automatisch erkennen",group_entities:"Lautsprecher in Gruppierung (optional)",group_switch:"Schalter für Raumlautsprecher verbinden / trennen",group_switch_invert:"Schalterlogik umkehren (Aus = verbunden)",favorites_sensor:"Sonos-Favoritensensor (optional)",radio_sources:"Sonos-Radiofavoriten (exakte Namen, optional)",playlist_sources:"Sonos-Playlistfavoriten (exakte Namen, optional)",include_sonos_playlists:"Sonos-eigene Playlists zusätzlich anzeigen (Standard: an)",favorites:"Priorität der Sonos-Favoriten",source_order:"Reihenfolge der Quellenbereiche",show_search:"Suchbutton in der Quellenansicht",spotifyplus_entity:"SpotifyPlus-Konto für Katalogsuche (optional)",show_apple_music:"Apple-Music-Suche (Standard: an)",apple_music_country:"Apple-Music-Land (z. B. DE, AT, US)",show_audio_quality:"Lossless / Dolby Atmos anzeigen (wenn gemeldet)",audio_quality_sensor:"Musikformat-Sensor des Hauptlautsprechers (optional)",volume_step:"Lautstärkeschritte",recent_limit:"Anzahl zuletzt gespielt",animate_player:"Player animiert minimieren",show_source_bar:"Quellenleiste mit Dienstlogo (Standard: an)",cover_volume_gesture:"Lautstärke per Zwei-Finger-Drehgeste über dem Cover (Standard: an)",radio_cover_lookup:"Albumcover online suchen (Radio / fehlende Musikcover; via HA wenn eingerichtet, sonst Browser; Standard: aus)",queue_icon:"Icon Wiedergabeliste",previous_icon:"Icon vorheriger Titel",next_icon:"Icon nächster Titel",shuffle_icon:"Icon Zufallswiedergabe",repeat_icon:"Icon Wiederholung"})[f.name]||f.name};}
+    {name:"bottom_space",selector:{number:{min:0,max:160,step:1,mode:"box",unit_of_measurement:"px"}}},{name:"volume_step",selector:{number:{min:1,max:10,step:1,mode:"box",unit_of_measurement:"%"}}},{name:"recent_limit",selector:{number:{min:3,max:24,step:1,mode:"box"}}},{name:"animate_player",selector:{boolean:{}}},{name:"show_source_bar",selector:{boolean:{}}},{name:"show_audio_quality",selector:{boolean:{}}},...(c.show_audio_quality!==false?[{name:"audio_quality_sensor",selector:{entity:{domain:"sensor"}}}]:[]),{name:"cover_volume_gesture",selector:{boolean:{}}},{name:"radio_cover_lookup",selector:{boolean:{}}},{name:"queue_icon",selector:{icon:{}}},{name:"previous_icon",selector:{icon:{}}},{name:"next_icon",selector:{icon:{}}},{name:"shuffle_icon",selector:{icon:{}}},{name:"repeat_icon",selector:{icon:{}}}
+  ],computeLabel:f=>({entity:"Hauptlautsprecher",entities:"Weitere Lautsprecher",discover_sonos:"Sonos automatisch erkennen",group_entities:"Lautsprecher in Gruppierung (optional)",group_switch:"Schalter für Raumlautsprecher verbinden / trennen",group_switch_invert:"Schalterlogik umkehren (Aus = verbunden)",favorites_sensor:"Sonos-Favoritensensor (optional)",radio_sources:"Sonos-Radiofavoriten (exakte Namen, optional)",playlist_sources:"Sonos-Playlistfavoriten (exakte Namen, optional)",include_sonos_playlists:"Sonos-eigene Playlists zusätzlich anzeigen (Standard: an)",favorites:"Priorität der Sonos-Favoriten",source_order:"Reihenfolge der Quellenbereiche",show_search:"Suchbutton in der Quellenansicht",spotifyplus_entity:"SpotifyPlus-Konto für Katalogsuche (optional)",show_apple_music:"Apple-Music-Suche (Standard: an)",apple_music_country:"Apple-Music-Land (z. B. DE, AT, US)",show_audio_quality:"Lossless / Dolby Atmos anzeigen (wenn gemeldet)",audio_quality_sensor:"Musikformat-Sensor des Hauptlautsprechers (optional)",bottom_space:"Platz für die Navigation unten",volume_step:"Lautstärkeschritte",recent_limit:"Anzahl zuletzt gespielt",animate_player:"Player animiert minimieren",show_source_bar:"Quellenleiste mit Dienstlogo (Standard: an)",cover_volume_gesture:"Lautstärke per Zwei-Finger-Drehgeste über dem Cover (Standard: an)",radio_cover_lookup:"Albumcover online suchen (Radio / fehlende Musikcover; via HA wenn eingerichtet, sonst Browser; Standard: aus)",queue_icon:"Icon Wiedergabeliste",previous_icon:"Icon vorheriger Titel",next_icon:"Icon nächster Titel",shuffle_icon:"Icon Zufallswiedergabe",repeat_icon:"Icon Wiederholung"})[f.name]||f.name};}
   getGridOptions(){return {columns:12,rows:"auto",min_columns:6};}getCardSize(){return 9;}
   setConfig(c){if(!c.entity&&!c.entities?.length&&!c.discover_sonos)throw Error("MYHS Audio: Lautsprecher auswählen oder Sonos-Erkennung aktivieren");this._cancelCoverVolume();this._resetSearch();this._c={...c};this._selected=c.entity||null;this._view="now";this._groupOpen=false;this._queueOpen=false;this._queueEdit=false;this._queueBusy=false;this._queueDrag=null;this._queueToken=(this._queueToken||0)+1;this._rootKey=null;this._favs=[];this._recent=[];this._sections={radio:[],playlist:[],inputs:[]};this._token++;this._signature=null;this._render();}
   set hass(h){this._h=h;if(!this._c)return;const ids=this._ids();if(!this._selected||!ids.includes(this._selected)){const next=ids.find(i=>h.states[i]?.state==="playing")||ids[0];if(next!==this._selected&&this._searchOpen)this._resetSearch();this._selected=next;}const watch=[...new Set([...ids,...this._groupDisplayIds(),this._coordinator(),this._c.group_switch,this._c.audio_quality_sensor].filter(Boolean))];const sig=JSON.stringify([this._selected,this._spotifyAccount(),this._sensorItems(),...watch.map(i=>[i,h.states[i]?.state,h.states[i]?.attributes])]);if(sig!==this._signature){this._signature=sig;this._noteAudioSource();if(this._rootKey===this._selected)this._sections=this._buildSections();const a=this.shadowRoot.activeElement;if(a?.tagName==="INPUT"&&!this._searchOpen)this._updateOutputs();else this._render();}if(this._selected&&this._rootKey!==this._selected)this._loadRoot();}
@@ -4828,7 +4856,7 @@ class MyhsAudioPlayer extends HTMLElement {
     const popup=inPopup(this);this.toggleAttribute("popup-screen",popup);
     const viewport=window.visualViewport;if(viewport?.scale&&Math.abs(viewport.scale-1)>.02)return;const viewTop=Number(viewport?.offsetTop)||0,viewBottom=viewTop+(viewport?.height||window.innerHeight||0);
     const top=Math.max(viewTop,this.getBoundingClientRect().top);
-    let bottom=viewBottom-(popup?0:Math.max(0,parseFloat(getComputedStyle(this).getPropertyValue("--myhs-audio-bottom"))||0));
+    let bottom=viewBottom-(popup?0:Math.max(0,Number(this._c?.bottom_space??parseFloat(getComputedStyle(this).getPropertyValue("--myhs-audio-bottom")))||0));
     if(popup)for(let n=this;n;n=n.parentNode||n.host)if(n.classList?.contains("bubble-pop-up-container")||n.localName==="myhs-popup-flaeche"){
       const padding=parseFloat(getComputedStyle(n).paddingBottom)||0;
       const paneBottom=n.getBoundingClientRect().bottom-padding;
