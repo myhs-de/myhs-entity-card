@@ -4038,7 +4038,7 @@ class KachelEditor extends HTMLElement {
     const overview = ref && c.layout === "horizontal" && (c.reference_variant === "overview" || (c.show_state === false && c.tap_action?.action === "navigate" && !String(c.tap_action.navigation_path || "").startsWith("#")));
     const detail = ref && c.reference_variant === "detail_link";
     const customSize = (min,max) => ref ? {number:{min,max,step:1,mode:"box",unit_of_measurement:"px"}} : px(min,max);
-    const designFields = schema => schema.filter(f => (c.show_state!==false||!["state_content","state_entities","percent_on_change","state_size"].includes(f.name)) && (c.glow||!["glow_strength","light_strength"].includes(f.name)) && (K!==KachelVerlauf||f.name!=="button_height") && (!ref || (!REF_LEGACY_FIELDS.has(f.name) && (!(overview || detail) || !REF_SIZE_FIELDS.has(f.name)))) && (!K.fixed || !["compact","percent_on_change","show_name","state_content","state_entities"].includes(f.name)));
+    const designFields = schema => schema.filter(f => (c.show_state!==false||!["state_content","state_entities","percent_on_change","state_size"].includes(f.name)) && (c.glow||!["glow_strength","light_strength"].includes(f.name)) && (K!==KachelVerlauf||f.name!=="button_height") && !REF_LEGACY_FIELDS.has(f.name) && (!ref || (!(overview || detail) || !REF_SIZE_FIELDS.has(f.name))) && (!K.fixed || !["compact","percent_on_change","show_name","state_content","state_entities"].includes(f.name)));
     const device = K.schema(c, this._hass);
     const section = (title, icon, schema) => ({type:"expandable",name:"",flatten:true,title,icon,schema});
     return [
@@ -4064,18 +4064,12 @@ class KachelEditor extends HTMLElement {
           ...Object.entries(COLORS).map(([value, [label]]) => ({ value, label }))] } } },
         { name: "state_content", selector: { ui_state_content: {} }, context: { filter_entity: "entity" } },
         { name: "state_entities", selector: { entity: { multiple: true } } },
-        {type:"grid",name:"",schema:designFields([...[...(c.layout==="horizontal"?[]:["compact"]),"show_name","show_state","percent_on_change","show_area","show_picture"].map(name=>({name,selector:{boolean:{}}}))])}
+        {type:"grid",name:"",schema:designFields([...["show_name","show_state","percent_on_change","show_area","show_picture"].map(name=>({name,selector:{boolean:{}}}))])}
       ]) },
-      ...((overview || detail) && ref ? [] : [section("Größen & Effekte (optional)","mdi:resize", designFields([
-        { name: "button_style", selector: { select: { mode: "dropdown", options: [
-          { value: "gray", label: "Grau" }, { value: "background", label: "Hintergrundfarbe" }, { value: "native", label: "Nativ (Kachelfarbe des Themes)" }] } } },
-        { name: "button_transparency", selector: { number: { min: 0, max: 100, step: 5, mode: "slider", unit_of_measurement: "%" } } },
+      ...((overview || detail) && ref ? [] : [section("Individuelle Größen","mdi:resize", designFields([
         { type: "grid", name: "", schema: designFields([
-          {name:"glow",selector:{boolean:{}}},
           { name: "icon_size", selector: customSize(20, 60) }, { name: "button_height", selector: customSize(32, 64) },
           { name: "name_size", selector: customSize(12, 24) }, { name: "state_size", selector: customSize(10, 20) },
-          { name: "glow_strength", selector: { number: { min: 0, max: 40, step: 1, mode: "slider", unit_of_measurement: "%" } } },
-          { name: "light_strength", selector: { number: { min: 0, max: 10, step: 1, mode: "slider", unit_of_measurement: "%" } } },
           { name: "border_radius", selector: customSize(0, 30) },
           ...(ref && !K.fixed && c.layout !== "horizontal" && c.show_picture !== false && (["media_player","camera","person","device_tracker"].includes(domainOf(c.entity||"")) || this._config.cover_radius!==undefined) ? [{ name: "cover_radius", selector: customSize(0, 20) }] : [])]) }] ))]),
       ...(!K.fixed && c.show_state!==false && stateList(this._hass, c.entity).length ? [{ type: "expandable", name: "", flatten: true, title: "Eigene Zustandstexte", icon: "mdi:form-textbox", schema: [
@@ -5798,7 +5792,7 @@ const MYHS_LIGHT_COLOUR_CSS = `
 
 `;
 class MyhsPopupToolbar extends HTMLElement {
-  static editorSections=[["Licht-Farbauswahl","mdi:palette","light_color_picker light_color_entity light_scene_icon"],["Erweitert (Bestand)","mdi:code-tags","toolbar_style"]];
+  static editorSections=[["Licht-Farbauswahl","mdi:palette","light_color_picker light_color_entity light_scene_icon"]];
   static editorDefaults={light_color_picker:true};
   static getStubConfig(){return {chips:[{icon:preferredMyhsIcon("mdi:power"),tap_action:{action:"none"}}]};}
   static getConfigElement(){return adaptiveEditor(this);}
@@ -5821,8 +5815,7 @@ class MyhsPopupToolbar extends HTMLElement {
       {name:"light_color_picker",selector:{boolean:{}}},
       ...(c.light_color_picker!==false?[{name:"light_color_entity",selector:{entity:{domain:"light"}}},
       {name:"light_scene_icon",selector:{icon:{}}}]:[]),
-      ...(c.toolbar_style?[{name:"toolbar_style",selector:{text:{multiline:true}}}]:[])
-    ],computeLabel:f=>({toolbar_layout:"Tastenlayout",chips:"Bedientasten",light_color_picker:"Farbauswahl im Licht-Popup (automatisch)",light_color_entity:"Licht für die Farbauswahl (optional; letzte Taste)",light_scene_icon:"Symbol zurück zu Stimmungen (optional)",toolbar_style:"Erweiterte CSS / Template-Stile"})[f.name]||f.name};
+    ],computeLabel:f=>({toolbar_layout:"Tastenlayout",chips:"Bedientasten",light_color_picker:"Farbauswahl im Licht-Popup (automatisch)",light_color_entity:"Licht für die Farbauswahl (optional; letzte Taste)",light_scene_icon:"Symbol zurück zu Stimmungen (optional)"})[f.name]||f.name};
   }
   constructor() {
     super();this.attachShadow({mode:"open"});this._subscriptions=new Map();this._values=new Map();this._colourHidden=[];
