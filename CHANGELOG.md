@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.155.0
+
+- Audio: Das Leiser-Symbol bleibt auch bei Stummschaltung unverändert (inklusive großem Player und Gruppierung). Halten schaltet weiterhin stumm beziehungsweise wieder hörbar.
+
 ## 1.154.0
 
 - Audio-Kacheln: überlange Namen und Zustandszeilen (auch kombinierter Titel/Künstler) laufen automatisch hin und zurück; in der breiten Mediaplayer-Karte können Künstler-/Senderzeile und Titel unabhängig voneinander laufen. Kurze Texte bleiben still; Größen und Abstände bleiben erhalten. Reduzierte Bewegung des Betriebssystems wird respektiert.

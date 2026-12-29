@@ -21,7 +21,7 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  const aMute=card._attrs(id),bMute=card._attrs(b),restore=[aMute.supported_features,bMute.supported_features];
  aMute.supported_features|=8;bMute.supported_features|=8;aMute.is_volume_muted=false;bMute.is_volume_muted=true;
  await card._toggleMute([id,b]);assert.equal(calls.at(-2)[2].is_volume_muted,true);assert.equal(calls.at(-1)[2].is_volume_muted,true);assert.equal(calls.at(-1)[1],"volume_mute");
- aMute.is_volume_muted=true;assert(card._allMuted([id,b]));const pill=card._volumePill(id);assert.match(pill.children[0].attributes["aria-label"],/Ton einschalten/);assert(pill.children[0].onpointerdown);
+ const unmutedIcon=card._volumePill(id).children[0].children[0].attributes.icon; aMute.is_volume_muted=true;assert(card._allMuted([id,b]));const pill=card._volumePill(id);assert.equal(pill.children[0].children[0].attributes.icon,unmutedIcon);assert.match(pill.children[0].attributes["aria-label"],/Ton einschalten/);assert(pill.children[0].onpointerdown);
  await card._toggleMute([id,b]);assert.equal(calls.at(-1)[2].is_volume_muted,false);
  aMute.supported_features=restore[0];bMute.supported_features=restore[1];delete aMute.is_volume_muted;delete bMute.is_volume_muted;
 

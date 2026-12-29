@@ -24,7 +24,7 @@ for(const card of [audio,wide]){
   h.states[a].attributes.is_volume_muted=false;
   get().tap();assert.deepEqual(calls.pop(),["media_player.volume_down",{},{entity_id:[a,b,c,d]}]);
   get().hold();assert.deepEqual(calls.pop(),["media_player.volume_mute",{is_volume_muted:true},{entity_id:[a,b]}]);
-  h.states[a].attributes.is_volume_muted=true;assert.equal(get().icon,"mdi:volume-off");
+  h.states[a].attributes.is_volume_muted=true;assert.equal(get().icon,card._c.down_icon);
   get().hold();assert.deepEqual(calls.pop(),["media_player.volume_mute",{is_volume_muted:false},{entity_id:[a,b]}]);
   assert(card.watched().includes(b));
   card._c={...card._c,entity:c,extra_entities:[d]};assert.equal(card.buttons(h.states[c]).find(x=>x?.id==="-").hold,undefined);
