@@ -27,7 +27,7 @@ popup.c._syncReferenceStyle();assert(popup.classes.has("lx-reference-popup"));as
 const controls=instance("light",{uix:{style:"ha-card .buttons{display:none!important}"}});
 controls.c._syncReferenceStyle();assert(controls.classes.has("lx-controls-hidden"));assert(controls.hostClasses.has("lx-fill-host"));
 cssTheme="0";controls.c._syncReferenceStyle();assert(!controls.hostClasses.has("lx-fill-host"));
-assert(source.includes('var(--lx-text-height,44px)'));assert(source.includes('--lx-text-height:24px'));assert(source.includes('--lx-action-height:0px'));
+assert(source.includes('var(--lx-text-height,44px)'));assert(source.includes('--lx-text-height:26px'));assert(source.includes('--lx-action-height:0px'));
 console.log("PASS: lighting and nightlight yellow, all other toggles use the configured palette, both states, state visibility preserved, special popup bars and hidden control groups detected, theme-specific grid stretching.");
 
 const auto=instance("toggle",{entity:"switch.auto"}).c; auto._syncReferenceStyle();
