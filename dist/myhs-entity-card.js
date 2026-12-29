@@ -610,7 +610,7 @@ ha-card.lx-reference.lx-reference.lx-reference.lx-reference:not(.popup) .temp{fo
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference.row:not(.popup){height:var(--myhs-card-row-height,72px)!important;min-height:var(--myhs-card-row-height,72px)}
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference.row:not(.popup) .content{padding:12px 0 12px 12px;gap:0;min-width:0}
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference.row:not(.popup) .icon{width:40px;height:48px;margin:0;--mdc-icon-size:32px}
-ha-card.lx-reference.lx-reference.lx-reference.lx-reference.row:not(.popup) .temp{font-size:26px}
+ha-card.lx-reference.lx-reference.lx-reference.lx-reference.row:not(.popup) .temp{font-size:30px}
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference.row:not(.popup) .info{margin:0;padding:0 16px}
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference.row:not(.popup) .buttons{margin:0;padding:0 12px 0 0;gap:6px}
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference.row:not(.popup) .buttons button{width:var(--k-btn);flex:none}
@@ -721,7 +721,7 @@ ha-card.player:not(.popup).media-meta .sub{min-height:1lh}
 @media(prefers-reduced-motion:reduce){
   :is(.audio-pan-line,.media-track,.media-artist) > :is(.audio-pan-text,.media-track-text){animation:none!important;transform:none!important;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 }
-/* Room/category overview list: reference cards have a 63px row, 32px icon, and regular 17px title. */
+/* Room/category overview list: configurable row geometry and regular title. */
 ha-card.lx-reference.lx-reference.lx-reference.lx-reference.lx-overview-row.row:not(.popup){
   height:var(--myhs-overview-row-height,var(--myhs-card-row-height,72px))!important;min-height:var(--myhs-overview-row-height,var(--myhs-card-row-height,72px));
   border-radius:var(--myhs-card-radius,14px)!important;--k-icon-d:32px!important;--k-name-d:18px!important;
@@ -3056,7 +3056,7 @@ class KachelKlima extends KachelBase {
     const t = st.attributes.temperature;
     if (!this._c.temperature_as_icon || typeof t !== "number" || GONE.includes(st.state) || this._isOff(st)) return undefined;
     const [a, b] = t.toFixed(1).split(".");
-    return [a, b === "0" ? "" : `.${b}`];
+    return [a, b === "0" && !this._reference ? "" : `.${b}`];
   }
   /* Heizt / kühlt gerade oder Solltemperatur erreicht */
   stateIcon(st) {
