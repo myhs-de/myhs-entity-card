@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.168.1
+
+- Audio Player, Favoriten: Die Kacheln für Spotify und Apple Music öffnen den Dienst jetzt im Player statt in der App, bei Spotify direkt die eigenen Playlists. Logos etwas kleiner, Option heißt `show_service_tiles`.
+
 ## 1.168.0
 
 - Audio Player, Favoriten: Kacheln mit Logo für Spotify und Apple Music neben der Suche öffnen die jeweilige App. Mit `show_app_links: false` ausblendbar.
