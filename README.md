@@ -202,7 +202,7 @@ buttons:
 
 Ab 1.120.0 passen Minimieren und Wiedergabeliste zur MYHS-Licht-/Klima-Bedienleiste: 66 × 54 px, 12 px Radius, zentrierte 22-px-Icons und 10 px zusätzlicher oberer Abstand im Pop-up.
 
-Der Player ersetzt eine separate Sonos-Dashboard-Karte, nicht die Home-Assistant-Sonos-Integration. Die Karte startet in der Wiedergabeansicht. Der Pfeil minimiert den Player animiert; nur die Übersicht mit **Zuletzt gespielt, Radio, Playlists und Inputs** scrollt. Mini-Player, Gruppierung und Lautstärke bleiben unten sichtbar.
+Der Player ersetzt eine separate Sonos-Dashboard-Karte, nicht die Home-Assistant-Sonos-Integration. Die Karte startet in der Wiedergabeansicht. Der Pfeil minimiert den Player animiert; nur die Übersicht mit **Zuletzt gespielt, Radio, Playlists und Eingänge** scrollt. Mini-Player, Gruppierung und Lautstärke bleiben unten sichtbar.
 
     type: custom:myhs-audio-player-card
     entity: media_player.wohnzimmer
@@ -226,7 +226,7 @@ Alle Optionen sind im visuellen Editor einstellbar. Alte start_view-Angaben werd
 
 ### 1.146.0 – Quellenreihenfolge und Spotify-Katalogsuche
 
-Im visuellen Editor können die drei Quellenbereiche „Zuletzt gespielt“, „Radio“ und „Playlists“ umsortiert werden. Inputs bleiben zuletzt. Fehlende Bereiche werden automatisch ergänzt. Die Suche links oben in der Quellenansicht ist standardmäßig sichtbar und kann deaktiviert werden.
+Im visuellen Editor können die drei Quellenbereiche „Zuletzt gespielt“, „Radio“ und „Playlists“ umsortiert werden. Eingänge bleiben zuletzt. Fehlende Bereiche werden automatisch ergänzt. Die Suche links oben in der Quellenansicht ist standardmäßig sichtbar und kann deaktiviert werden.
 
     source_order:
       - playlist
@@ -280,6 +280,8 @@ rest_command:
     headers:
       Accept: application/json
 ```
+
+**TV-Ton:** Spielt eine Sonos-Soundbar den Fernseher ab, zeigt die Karte neben dem Titel das Dolby-Symbol mit dem Format, sonst Stereo, PCM oder DTS. Grundlage ist der Sensor „Audio-Eingangsformat“ der Sonos-Integration; er wird über das Gerät automatisch gefunden. Mit `tv_format_sensor: sensor.…` lässt er sich fest vorgeben. Ohne Sensor oder Signal steht dort „TV“.
 
 **Lossless / Dolby Atmos:** Die kleinen Formatkennzeichen unter Titel/Künstler erscheinen nur bei aktivem Medium und eindeutigen Formatangaben des Sonos-Koordinators (z. B. `audio_format`, `audio_quality`, `audio_codec` bzw. deren `media_audio_...`-Varianten). Die Standard-Sonos-Integration liefert diese Angaben für Musikstreaming normalerweise nicht. Optional kann im Editor ein eigener Musikformat-Sensor des Hauptlautsprechers ausgewählt werden. Dieser muss den tatsächlichen aktuellen Formatnamen als Zustand und die zum aktuellen Titel passende `media_content_id` als Attribut liefern; ein HDMI-Audioeingangsformat genügt nicht. Bei fehlenden, unbekannten oder nicht passenden Daten bleiben die Kennzeichen ausgeblendet. Dolby Atmos allein bedeutet nicht Lossless. Mit `show_audio_quality: false` lässt sich die Anzeige deaktivieren.
 
@@ -387,6 +389,77 @@ rest_command:
 ```
 
 Falls `rest_command:` bereits vorhanden ist, nur `myhs_cover_search:` darunter ergänzen. HA-Konfiguration prüfen und neu laden bzw. neu starten. Die Karte erkennt die Aktion automatisch; keine zusätzliche Entität erforderlich. Ohne den Befehl erfolgt die Suche weiterhin im Browser. Nur Künstler und Titel (keine HA-Zugangsdaten) werden an MusicBrainz übermittelt; die Cover selbst lädt der Browser aus Cover Art Archive. Der Serverweg verhindert CORS-/Browserprobleme bei der Katalogabfrage, garantiert aber keine vollständige Coverabdeckung. Bei fehlenden Metadaten oder Bildern bleibt das Senderlogo bzw. das vorhandene HA-Bild. Bei hohen Displays liegen Fortschritt und Transport näher an Titel/Künstler, die Lautstärke bleibt unten.
+
+### 1.168.0 – Spotify und Apple Music in den Favoriten
+
+Oben links öffnen die Wellen wieder den großen Player (sie pulsieren bei Wiedergabe), ganz rechts die Suche. Dazwischen öffnen Kacheln mit Logo die App von Spotify und Apple Music; auf iPhone und iPad öffnet ein Symbol zusätzlich das AirPlay-Menü (`airplay_icon`). `show_service_tiles: false` blendet alle aus, `show_apple_music: false` nur Apple Music.
+
+### 1.166.0 – Suche über alle Quellen
+
+„Alle“ sucht gleichzeitig in Radio-Favoriten, Bibliothek, Spotify (Titel und Playlists, mit SpotifyPlus) und Apple Music (Titel). Die Treffer sind nach Quelle gruppiert, „Mehr“ öffnet die jeweilige Quelle mit demselben Suchbegriff. Treffer sind in allen Quellen gleich hoch; auf Touchgeräten schließt Scrollen die Tastatur. Im MYHS-Pop-up weicht die Kopfleiste, solange die Suche offen ist.
+
+### 1.165.0 – Neue Kopfzeile im Audio Player
+
+Links öffnet der Stern die Favoriten (Zuletzt gespielt, Radio, Playlists), in der Mitte liegt die Suche, rechts die Wiedergabeliste. Das Dienstlogo steht klein neben dem Künstler und öffnet bei Diensten mit App deren App (`show_source_bar: false` blendet es aus). Mit `show_search: false` bleibt die Mitte frei. Die Symbole lassen sich mit `favorites_icon` und `queue_icon` ändern.
+
+### 1.164.0 – Gruppieren im Audio Player
+
+Die Ansicht zeigt zuerst den Lautsprecher, von dem die Wiedergabe der Gruppe kommt, („Hauptlautsprecher“), darunter den ausgewählten (ohne Gruppe steht dieser oben), dann die unter `group_entities` festgelegten und zuletzt weitere, gerade gruppierte Lautsprecher. Alle Lautsprecher der Gruppe sind eingefärbt. Der Haken neben einem Lautsprecher löst ihn aus der Gruppe, auch beim ausgewählten. Beim Hauptlautsprecher ist das Symbol gesperrt, damit nicht versehentlich die Quelle getrennt wird. Ist der Player gruppiert, ändern Leiser, Lauter und Stumm unten rechts alle Lautsprecher der Gruppe. Die Zahl ist der Durchschnitt.
+
+### 1.162.0 – Eingebautes Ersatzbild
+
+Ohne ladbares Cover zeigen Media-, Audio- und Audio-Player-Karte ein fest eingebautes Ersatzbild. Der Browser lädt es direkt von `media.sonos.com`, seit 1.163.0 schon vorab, sobald Media Player vorhanden sind und keine eigene Datei hinterlegt ist. Ebenso werden die Cover laufender Player vorgeladen. Für ein eigenes Bild oder Betrieb ohne Internet genügt eine Datei `fallback.png`, `.webp` oder `.jpg` in `/config/www/myhs/cover/`. Die Felder dafür sind nicht mehr im Editor, YAML-Einträge wirken weiter.
+
+### 1.161.0 – Ersatzbilder ohne Karteneintrag
+
+Fehlt das Cover, suchen Media-, Audio- und Audio-Player-Karte automatisch in `/config/www/myhs/cover/`:
+
+| Datei | Wann |
+|---|---|
+| `fallback.png` | immer, wenn nichts anderes passt |
+| `spotify.png`, `apple_music.png`, `amazon_music.png`, `deezer.png`, `tidal.png`, `youtube_music.png`, `tunein.png`, `sonos_radio.png` | beim jeweiligen Dienst (optional) |
+
+Fehlende Dateien werden übersprungen. Neue Dateien erkennt die Karte nach dem Neuladen der Seite. Die Optionen `fallback_image`, `radio_fallback_image` und `service_images` in der Karte haben Vorrang.
+
+### 1.160.0 – Ersatzbild in der Media-Karte
+
+`custom:myhs-media-player-card` und `custom:myhs-audio-card` zeigen während der Wiedergabe ein Ersatzbild, wenn kein Cover geladen werden kann:
+
+```yaml
+type: custom:myhs-media-player-card
+entity: media_player.wohnzimmer
+fallback_image: /local/sonos-radio.png
+```
+
+`fallback_image` gilt für Musik und Radio, `radio_fallback_image` nur für Radio. `service_images` und `station_logo_lookup` arbeiten wie im Audio Player und haben Vorrang. Bei TV, Line-In und im Ruhezustand bleibt das Symbol.
+
+### 1.159.0 – Audio Player: Senderlogo, Dienstbild und Ersatzbild
+
+Mit `radio_fallback_image` (visueller Editor: „Ersatzbild für Radio ohne Cover“) lässt sich ein eigenes Bild hinterlegen, als `https://…`-Adresse oder lokal als `/local/…`. Es erscheint nur bei Radio und erst, wenn kein Titelcover, Online-Cover oder Senderlogo geladen werden kann. Ein REST-Befehl ist dafür nicht nötig.
+
+Mit `station_logo_lookup: true` sucht die Karte ein fehlendes Senderlogo bei [Radio Browser](https://www.radio-browser.info/). Übertragen wird nur der Sendername. Übernommen werden nur gleichnamige Sender und nur `https`-Bilder. Empfohlen ist der Weg über HA:
+
+```yaml
+rest_command:
+  myhs_station_logo:
+    url: "https://all.api.radio-browser.info/json/stations/search?name={{ name | urlencode }}&order=clickcount&reverse=true&hidebroken=true&limit=30"
+    method: GET
+    headers:
+      Accept: application/json
+      User-Agent: "MYHS-Audio-Player/1.159.0 (https://github.com/myhs-de/myhs-entity-card)"
+    timeout: 10
+```
+
+`service_images` ordnet Diensten eigene Bilder zu, für Musik und Radio. Bekannte Namen: `spotify`, `apple_music`, `amazon_music`, `deezer`, `tidal`, `youtube_music`, `tunein`, `sonos_radio`. Andere Dienste lassen sich über die Sonos-Kennung (`sid=` in `media_content_id`) als Schlüssel eintragen.
+
+```yaml
+service_images:
+  spotify: /local/spotify.png
+  sonos_radio: /local/sonos-radio.png
+  "325": /local/bbc-sounds.png
+```
+
+Reihenfolge: Titelcover, Online-Cover, HA-Bild, Senderlogo, gesuchtes Senderlogo, Dienstbild, Ersatzbild.
 
 ### 1.134.0 – Audio Player: responsive Wiedergabe und Radio-Cover
 

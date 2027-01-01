@@ -29,13 +29,13 @@ const source=fs.readFileSync(path.resolve(__dirname,'../../dist/myhs-entity-card
  assert.equal(rows[0][1].bg,rows[0][2].bg);assert.equal(rows[0][2].bg,rows[0][3].bg);
  const sizes=await page.evaluate(()=>{
    const a=window.audio;const box=sel=>{const el=a.shadowRoot.querySelector(sel),r=el.getBoundingClientRect();return [r.width,r.height,r.y]};
-   a._go('now');const left=box('.now-head .round'),source=box('.now-head .source-bar'),right=box('.now-head .round:last-child'),group=box('.group-pill');
+   a._go('now');const left=box('.now-head .round'),source=box('.now-head .home-search'),right=box('.now-head .round:last-child'),group=box('.group-pill');
    a._go('home');const search=box('.home-search'),choice=box('.choice');
    return {left,source,right,group,search,choice};
  });
  assert.equal(sizes.left[0],66);assert.equal(sizes.right[0],66);assert(sizes.group[0]>=66);
  for(const k of ['left','source','right','group','search','choice'])assert.equal(sizes[k][1],54,k);
- assert.equal(sizes.left[2],sizes.search[2]);assert.equal(sizes.search[2],sizes.choice[2]);
+ assert.equal(sizes.left[2],sizes.search[2]);assert(sizes.choice[2]>=sizes.search[2]+sizes.search[1]);
  const detailSizes=await page.evaluate(()=>{
    const a=window.audio; a.style.setProperty('--myhs-audio-available-height','560px');
    a.setAttribute('popup-screen','');

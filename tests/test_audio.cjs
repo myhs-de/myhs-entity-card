@@ -1,5 +1,5 @@
 const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict"),path=require("node:path");
-class E {constructor(tag="host"){this.tagName=tag.toUpperCase();this.children=[];this.dataset={};this.style={setProperty(k,v){this[k]=v}};this.className="";this.classList={add:(k)=>this.className+=" "+k};this.attributes={};}
+class E {constructor(tag="host"){this.tagName=tag.toUpperCase();this.children=[];this.dataset={};this.style={setProperty(k,v){this[k]=v}};this.className="";this.classList={add:(k)=>this.className+=" "+k,contains:(k)=>String(this.className).split(/\s+/).includes(k)};this.attributes={};}
   append(...x){this.children.push(...x)} prepend(...x){this.children.unshift(...x)} replaceChildren(...x){this.children=x} setAttribute(k,v){this.attributes[k]=v} addEventListener(k,v){this["on"+k]=v} remove(){} focus(){}
   querySelectorAll(s){const out=[];for(const c of this.children){if(s==="[data-scroll]"&&c.dataset?.scroll)out.push(c);if(c.querySelectorAll)out.push(...c.querySelectorAll(s));}return out}querySelector(s){for(const c of this.children){if(s.startsWith(".")&&String(c.className).split(/\s+/).includes(s.slice(1)))return c;const n=c.querySelector?.(s);if(n)return n;}return null}getElementById(id){if(id==="audio"&&!this.audio){this.audio=new E("div");this.children.push(this.audio)}if(id==="audio")return this.audio;return null;}}
 class H extends E {attachShadow(){this.shadowRoot=new E("shadow");return this.shadowRoot}}
@@ -29,7 +29,7 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  aMute.is_volume_muted=false;await card._step(id,5);assert.equal(calls.at(-1)[1],"volume_set");
  aMute.supported_features=restore[0];bMute.supported_features=restore[1];delete aMute.is_volume_muted;delete bMute.is_volume_muted;
 
- assert.equal(card._el.children[0].className,"audio-head now-head");assert.equal(card._el.children[0].children.length,3);assert.equal(card._el.children[0].children[1].className,"source-bar");assert.equal(card._el.children[0].children[2].attributes["aria-label"],"Wiedergabeliste");assert.match(card._el.children[1].className,/audio-middle/);assert.match(card._el.children[2].className,/audio-tail now-tail/);
+ assert.equal(card._el.children[0].className,"audio-head now-head");assert.equal(card._el.children[0].children.length,3);assert.equal(card._el.children[0].children[0].attributes["aria-label"],"Favoriten");assert.equal(card._el.children[0].children[1].className,"home-search");assert.equal(card._el.children[0].children[2].attributes["aria-label"],"Wiedergabeliste");assert.match(card._el.children[1].className,/audio-middle/);assert.match(card._el.children[2].className,/audio-tail now-tail/);
  // Source classification does not inspect unrelated source_list entries.
  const initialState=h.states[id];
  const sourceCases=[
@@ -66,8 +66,8 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
    h.states[id]={state:"playing",attributes:{...a,group_members:[id,b]}};
    assert.equal(card._sourceBrand(),expected,JSON.stringify(a));
    const bar=card._sourceBar();assert.equal(bar.dataset.source,expected);
-   if(expected==="spotify"||expected==="apple_music"){
-     const scheme=expected==="spotify"?"spotify://":"music://";
+   if(["spotify","apple_music","audible"].includes(expected)){
+     const scheme={spotify:"spotify://",apple_music:"music://",audible:"audible://"}[expected];
      assert.equal(bar.tagName,"A");assert.equal(bar.attributes.href,scheme);
      let opened="",stopped=false,prevented=false;
      sandbox.window.location={assign:url=>{opened=url;}};
@@ -88,7 +88,10 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  assert.equal(card._sourceBrand(),"airplay");h.states[b]=bState;
  h.states[id]={state:"idle",attributes:{media_channel:"🇮🇹 Radio Roma"}};assert.equal(card._sourceBrand(),"unknown");
  h.states[id]=initialState;
- card._c.show_source_bar=false;assert.equal(card._head().children.length,2);delete card._c.show_source_bar;
+ {const mini=()=>{const m=new E("m"),t=new E("t");m.classList={add(){}};t.classList={add(){}};card._now(m,t);return m.children.at(-1).children.at(-1).children?.find?.(x=>/source-bar/.test(x.className));};
+  const keep=h.states[id];h.states[id]={state:"playing",attributes:{...attrs,app_name:"Spotify",group_members:[id]}};assert.match(mini().className,/source-mini/);assert.equal(mini().dataset.source,"spotify");
+  card._c.show_source_bar=false;assert.equal(mini(),undefined);delete card._c.show_source_bar;h.states[id]=keep;
+  card._c.show_search=false;assert.equal(card._head().children.length,3);assert.equal(card._head().children[1].className,"head-space");delete card._c.show_search;}
  assert(C.getConfigForm().schema.some(x=>x.name==="show_source_bar"));
  assert(C.getConfigForm().schema.some(x=>x.name==="cover_volume_gesture"));
  assert.match(card.shadowRoot.innerHTML,/\.group-panel \.audio-head \.round,\.group-panel \.group-card \.round,\.group-panel \.group-actions \.round\{[^}]*width:var\(--myhs-popup-toolbar-height,54px\)/);
@@ -117,7 +120,7 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  cover.ontouchmove(evt(touch(89)));assert.equal(card._coverGesture.target,0);cover.ontouchend(evt([]));await settled();assert.equal(calls.at(-1)[2].volume_level,0);
  h.states[id]=initialState;card.hass=h;card._c.cover_volume_gesture=false;card._render();assert.equal(card.shadowRoot.querySelector(".now-cover").ontouchstart,undefined);delete card._c.cover_volume_gesture;card._render();
  console.log("PASS: cover rotation, angle wrap, clamping, HA update continuity, throttled final value, single-touch scrolling, editor option.");
- assert.match(card.shadowRoot.innerHTML,/\.now-head \.source-bar\{height:var\(--myhs-popup-toolbar-height,54px\)/);
+ assert.match(card.shadowRoot.innerHTML,/\.audio-head\.now-head \.home-search,\.now-head \.head-space\{flex:1 1 0/);
  assert.match(card.shadowRoot.innerHTML,/\.source-bar \.source-logo,\.source-bar \.source-mask\{width:min\(100%,104px\);max-width:100%;height:22px;[^}]*margin-inline:auto/);
  assert.match(card.shadowRoot.innerHTML,/\.source-bar \.source-logo\{display:block;object-fit:contain;object-position:50% 50%/);
  assert.match(card.shadowRoot.innerHTML,/\.now-cover\{width:min\(100%,100cqh\);max-width:100%;max-height:100%;[^}]*aspect-ratio:1/);
@@ -218,16 +221,53 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  art=card._currentArt();assert.equal(art.children[1].src,urls[0]);art.children[1].onerror();art.children[1].onerror();assert.equal(art.children[1].src,testRadio.entity_picture);assert.equal(retiredQueries,0);
  delete card._c.lastfm_cover_lookup;
  h.callWS=originalWS;delete h.services.rest_command;card._c.radio_cover_lookup=false;
+ {// Optional radio fallback image: last in the chain, radio only, invalid values ignored.
+  const fb="https://media.sonos.com/images/x-400x400.png?w=768&q=75&fit=clip&auto=format",ra={media_content_type:"channel",media_channel:"Sender X",media_title:"Sender X"};
+  const old=card._c.radio_fallback_image;card._artFailures?.clear();
+  const dflt=vm.runInContext("MYHS_COVER_DEFAULT",sandbox);assert(!C.getConfigForm().schema.some(x=>/fallback_image|service_images/.test(x.name)));
+  card._c.radio_fallback_image=fb;
+  assert.equal(JSON.stringify(card._radioArtCandidates(ra).urls),JSON.stringify([fb,dflt]));
+  assert.equal(JSON.stringify(card._radioArtCandidates({...ra,entity_picture:"/a.png",station_logo:"/b.png"}).urls),JSON.stringify(["/a.png","/b.png",fb,dflt]));
+  const art=card._art("/a.png","mdi:radio-tower",["/b.png",fb]),img=art.children[1];img.onerror();img.onerror();assert.equal(img.src,fb);
+  assert(!card._radioArtCandidates({media_content_type:"music",media_title:"T",media_artist:"A"}).urls.includes(fb));
+  card._c.radio_fallback_image="javascript:x";assert.equal(JSON.stringify(card._radioArtCandidates(ra).urls),JSON.stringify([dflt]));
+  card._c.radio_fallback_image=old;card._artFailures?.clear();
+ }
+ {// Service image (music and radio) and opt-in station logo lookup.
+  const keep=h.states[id].attributes,keepWS=h.callWS,svc={spotify:"/local/spotify.png",apple_music:"/local/apple.png",sonos_radio:"/local/sonos.png",325:"/local/bbc.png",tunein:"javascript:x"};
+  card._artFailures.clear();card._c.service_images=svc;
+  const last=x=>card._radioArtCandidates(x).urls.at(-2),dflt=vm.runInContext("MYHS_COVER_DEFAULT",sandbox),m={media_content_type:"music",media_title:"T",media_artist:"A"};
+  assert.equal(last({...m,media_content_id:"x-sonos-spotify:spotify%3atrack%3aabc?sid=9&flags=8224&sn=3"}),svc.spotify);
+  assert.equal(last({...m,media_content_id:"x-sonosapi-hls-static:song%3a1?sid=204&flags=8232&sn=5"}),svc.apple_music);
+  assert.equal(last({...m,media_content_id:"x-sonosapi-stream:tunein%3a9464?sid=303&flags=8232"}),svc.sonos_radio);
+  assert.equal(last({...m,media_content_id:"x-sonosapi-hls:abc?sid=325&flags=288"}),svc[325]);
+  assert.equal(last({...m,media_content_id:"x-sonosapi-stream:s1?sid=254"}),undefined);
+  assert.equal(card._radioArtCandidates({...m,entity_picture:"/a.png",media_content_id:"x-sonos-spotify:x?sid=9"}).urls[0],"/a.png");
+  const list=[{name:"Sender Y2",favicon:"https://x.test/wrong.png"},{name:"Sender Y | MP3 128k",favicon:"http://x.test/plain.png"},{name:"SENDER Y (Köln)",favicon:"https://x.test/y.png"}];
+  let n=0;h.services.rest_command={myhs_station_logo:{}};
+  h.callWS=async q=>{if(q.service==="myhs_station_logo"){n++;assert.equal(q.service_data.name,"Sender Y");return {response:{status:200,content:list}};}return keepWS(q);};
+  const y={media_content_type:"channel",media_channel:"Sender Y 99.5 (Pop) • Show",media_title:"Show",media_content_id:"x-sonosapi-stream:s1?sid=303"};
+  h.states[id].attributes=y;card._radioArtCandidates(y);assert.equal(n,0);
+  card._c.station_logo_lookup=true;card._currentArt();
+  await vm.runInContext('MYHS_STATION_LOGO_CACHE.get("ha:sender y").pending',sandbox);
+  assert.equal(JSON.stringify(card._radioArtCandidates(y).urls),JSON.stringify(["https://x.test/y.png",svc.sonos_radio,dflt]));assert.equal(n,1);
+  // A broken local picture starts the lookup as well; a working one never does.
+  const z={...y,media_channel:"Sender Z",entity_picture:"/ok.png"};h.states[id].attributes=z;card._radioArtCandidates(z);assert.equal(n,1);
+  const yb={...y,entity_picture:"/broken.png"};h.states[id].attributes=yb;let drawn=0;const render=card._render,conn=card.isConnected;card._render=()=>{drawn++};card.isConnected=true;
+  const a2=card._currentArt();a2.children[1].onerror();assert.equal(drawn,1);card._render=render;card.isConnected=conn;
+  assert.equal(card._currentArt().children[1].src,"https://x.test/y.png");
+  h.callWS=keepWS;delete h.services.rest_command;h.states[id].attributes=keep;delete card._c.service_images;delete card._c.station_logo_lookup;card._artFailures.clear();
+ }
  h.states[id]=radioOriginal;card._artFailures.clear();card._render();
  console.log("PASS: current radio song cover, exact artist/title matching, opt-in and cached requests, native/station fallback; retired provider removed.");
  card._go("home");const [head,middle,tail]=card._el.children;
- assert.equal(card._el.children.length,3);assert.equal(head.className,"audio-head home-head");assert.equal(head.children[0].attributes["aria-label"],"Quellen durchsuchen");
+ assert.equal(card._el.children.length,3);assert.equal(head.className,"audio-head home-head");assert.equal(head.children.at(-1).attributes["aria-label"],"Quellen durchsuchen");
  assert.equal(middle.className,"audio-middle");
  const sectionOrder=()=>Array.from(card.shadowRoot.querySelector(".scroll").children,e=>e.children[0].textContent);
- assert.deepEqual(sectionOrder(),["Zuletzt gespielt","Radio","Playlists","Inputs"]);
- card._c.source_order=["playlist","radio","recent","unknown","playlist"];card._render();assert.deepEqual(sectionOrder(),["Playlists","Radio","Zuletzt gespielt","Inputs"]);
- card._c.source_order=["radio"];card._render();assert.deepEqual(sectionOrder(),["Radio","Zuletzt gespielt","Playlists","Inputs"]);
- delete card._c.source_order;card._render();assert.deepEqual(sectionOrder(),["Zuletzt gespielt","Radio","Playlists","Inputs"]);
+ assert.deepEqual(sectionOrder(),["Zuletzt gespielt","Radio","Playlists","Eingänge"]);
+ card._c.source_order=["playlist","radio","recent","unknown","playlist"];card._render();assert.deepEqual(sectionOrder(),["Playlists","Radio","Zuletzt gespielt","Eingänge"]);
+ card._c.source_order=["radio"];card._render();assert.deepEqual(sectionOrder(),["Radio","Zuletzt gespielt","Playlists","Eingänge"]);
+ delete card._c.source_order;card._render();assert.deepEqual(sectionOrder(),["Zuletzt gespielt","Radio","Playlists","Eingänge"]);
  assert.equal(tail.children[0].children[0].className,"mini");assert.equal(tail.children[0].children[1].className,"volume-line");
  card.shadowRoot.querySelector(".audio-middle").scrollTop=137;card._render();assert.equal(card._el.children[1].scrollTop,137);card._go("now");assert.equal(card._el.children[1].scrollTop,0);card._go("home");assert.equal(card._group().length,2);
  assert(C.getConfigForm().schema.find(x=>x.name==="source_order").selector.select.reorder);
@@ -283,10 +323,19 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  assert.equal(card._canSearchAdd(addItem),false);const beforeAdd=calls.length;assert.equal(await card._searchAdd(addItem),false);assert.equal(calls.length,beforeAdd);
  assert(await card._openPlaylist(addItem));assert.equal(card._playlistDetail.items[0].title,"Playlist Track");assert.equal(card._playlistHead.hidden,false);const track=card._playlistDetail.items[0];assert.equal(queueButtons(card._searchResultsEl).length,1);assert(card._canSearchAdd(track));assert(await card._searchAdd(track));assert.equal(calls.at(-1)[2].enqueue,"add");assert.equal(calls.at(-1)[2].media_content_type,"track");assert.equal(calls.at(-1)[3].entity_id,id);assert(card._searchOpen);assert.match(card._searchMessage,/hinzugefügt/);
  card._closePlaylist();assert.equal(card._playlistHead.hidden,true);assert.equal(queueButtons(card._searchResultsEl).length,0);
+ assert.equal(addItem.subtitle.includes("Test User"),false);
+ {const entry=card._searchResultsEl.children.find(x=>x.className==="search-entry"),text=entry.children[0].children.find(x=>x.className==="search-text");assert.equal(text.children.length,1,"Playlists show only their name");assert.match(entry.children.at(-1).attributes["aria-label"],/ abspielen$/);}
+ {const clean=(title,slug)=>card._normalizeApplePlaylists([{title,_appleMetadata:true,media_content_type:"playlist",media_content_id:"https://music.apple.com/de/playlist/"+slug+"/pl.abc",_apple:true}])[0].title;
+  assert.equal(clean("Deep House von Max Muster","deep-house"),"Deep House");assert.equal(clean("„Today's Hits“ von Apple Music Hits auf Apple Music","todays-hits"),"Today's Hits");assert.equal(clean("Best of von Wegen Lisbeth","best-of-von-wegen-lisbeth"),"Best of von Wegen Lisbeth");}
  const countBefore=calls.length;await card._searchPlay(card._searchItems[0]);assert.equal(card._searchOpen,false);assert.equal(calls.length,countBefore+1);
  assert.equal(calls.at(-1)[0],"media_player");assert.equal(calls.at(-1)[1],"play_media");assert.equal(calls.at(-1)[2].media_content_id,"https://open.spotify.com/playlist/"+spotifyId);assert.equal(calls.at(-1)[2].enqueue,"play");assert.equal(calls.at(-1)[3].entity_id,id);
  assert.equal(card._recent[0]._spotify,true);assert.equal(card._sections.playlist.some(x=>x._spotify),false);
  assert.equal(await card._activate({_spotify:true,media_content_id:"https://evil.test/stream",media_content_type:"track",can_play:true}),false);
+ {const keepState=h.states[id],keepEntity=h.entities[id],sid="sensor.beam_audio_input_format";
+  h.states[id]={state:"playing",attributes:{...attrs,group_members:[id],source:"TV",media_title:"TV",media_content_id:"x-sonos-htastream:x"}};
+  h.entities[id]={...keepEntity,platform:"sonos",device_id:"beam"};h.entities[sid]={platform:"sonos",device_id:"beam",translation_key:"audio_input_format"};
+  for(const [state,label,icon] of [["Dolby Atmos (DD+)","Atmos","mdi:dolby"],["Dolby Digital Plus 5.1","Digital+","mdi:dolby"],["Dolby 5.1","Digital","mdi:dolby"],["Dolby Multichannel PCM 7.1","PCM","mdi:dolby"],["Stereo","Stereo","mdi:television"],["PCM 5.1","PCM 5.1","mdi:television"],["Silence","TV","mdi:television"],["unavailable","TV","mdi:television"]]){h.states[sid]={state,attributes:{}};const b=card._tvBrand();assert.equal(b.label,label,state);assert.equal(b.icon,icon,state);}
+  delete h.states[sid];delete h.entities[sid];assert.equal(card._tvBrand().label,"TV");h.states[id]=keepState;h.entities[id]=keepEntity;}
  // Native library search and append use only the selected Sonos player.
  const libraryQueries=[];
  const spotifyWS=h.callWS;
@@ -300,7 +349,39 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
    if(request.type==="media_player/browse_media"&&request.media_content_id==="SQ:1")return {children:[{title:"Track",media_content_type:"track",media_class:"track",media_content_id:"x-file-cifs://library/music.mp3",can_play:true}]};
    return spotifyWS(request);
  };
- card._openSearch();assert.deepEqual(Array.from(card._searchTabButtons.keys()),["radio","spotify","apple","library"]);
+ card._openSearch();assert.deepEqual(Array.from(card._searchTabButtons.keys()),["all","radio","spotify","apple","library"]);
+ {const tiles=()=>card._homeHead().children.filter(x=>/home-service/.test(x.className)),ev=()=>({button:0,stopPropagation(){},preventDefault(){this.stopped=true}});
+  assert.deepEqual(Array.from(tiles().map(x=>x.attributes.href)),["spotify://","music://"]);
+  // Inside the iOS app a foreign scheme only leaves the web view as a new window.
+  const opened=[],assigned=[];sandbox.window.location={assign:u=>assigned.push(u)};sandbox.window.open=(u,t)=>opened.push([u,t]);
+  let e=ev();tiles()[0].onclick(e);assert.deepEqual(assigned,["spotify://"]);assert.equal(opened.length,0);
+  sandbox.window.webkit={messageHandlers:{externalBus:{}}};e=ev();tiles()[1].onclick(e);assert.deepEqual(opened,[["music://","_blank"]]);assert(e.stopped);assert.equal(assigned.length,1);
+  delete sandbox.window.webkit;delete sandbox.window.open;delete sandbox.window.location;
+  card._c.show_apple_music=false;assert.equal(tiles().length,1);delete card._c.show_apple_music;const order=()=>Array.from(card._homeHead().children.map(x=>x.className.split(" ").find(k=>/^home-/.test(k))));
+  assert.deepEqual(order(),["home-player","home-service","home-service","home-search"]);
+  {let asked=0;sandbox.HTMLMediaElement=function(){};sandbox.HTMLMediaElement.prototype.webkitShowPlaybackTargetPicker=()=>{};const make=sandbox.document.createElement;sandbox.document.createElement=t=>{const e=make(t);if(t==="audio")e.webkitShowPlaybackTargetPicker=()=>{asked++};return e;};
+  assert.deepEqual(order(),["home-player","home-service","home-service","home-airplay","home-search"]);assert.equal(card._homeHead().children[3].children[0].className,"airplay-logo");assert.match(card._homeHead().children[3].children[0].style["--airplay-logo"],/^url\("data:image\/png;base64,/);card._c.airplay_icon="local:x";assert.equal(card._homeHead().children[3].children[1].textContent,"AirPlay");delete card._c.airplay_icon;card._homeHead().children[3].onclick({stopPropagation(){}});assert.equal(asked,1);sandbox.document.createElement=make;delete sandbox.HTMLMediaElement;}assert.equal(card._homeHead().children.at(-1).children.length,1);
+  {const w=()=>card._homeHead().children[0].children[0],keep=h.states[id];h.states[id]={state:"playing",attributes:{...attrs,group_members:[id]}};assert.match(w().className,/ playing$/);assert.equal(w().children.length,5);h.states[id]={state:"paused",attributes:{...attrs,group_members:[id]}};assert.equal(w().className,"waves");h.states[id]=keep;}
+  const view=card._view,go=card._go;let went="";card._go=v=>{went=v};card._homeHead().children[0].onclick({stopPropagation(){}});assert.equal(went,"now");card._go=go;card._view=view;
+  card._c.show_service_tiles=false;assert.deepEqual(order(),["home-player","home-search"]);assert.equal(card._homeHead().children[1].children.length,2);delete card._c.show_service_tiles;}
+ {const t=a=>Array.from(card._trackLines(a));
+  assert.deepEqual(t({media_title:"Life Is a Highway",media_artist:"Tom Cochrane",media_album_name:"Mad Mad World",media_content_type:"music"}),["Life Is a Highway","Tom Cochrane","Mad Mad World"]);
+  assert.deepEqual(t({media_title:"I ADORE YOU",media_artist:"HUGEL",media_channel:"antenne 1",media_content_type:"channel"}),["I ADORE YOU","HUGEL","antenne 1"]);
+  assert.deepEqual(t({media_title:"HUGEL - I ADORE YOU",media_channel:"antenne 1",media_content_type:"channel"}),["I ADORE YOU","HUGEL","antenne 1"]);
+  assert.deepEqual(t({media_title:"antenne 1",media_channel:"antenne 1",media_content_type:"channel"}),["antenne 1"]);assert.deepEqual(t({media_title:"Song",media_artist:"Band",media_album_name:"Song"}),["Song","Band"]);assert.deepEqual(t({}),["Keine Wiedergabe"]);}
+ {// "Alle" asks every source at once; each keeps its own state and a stale run never shows up.
+  const oldFetch=sandbox.fetch,wait=()=>new Promise(r=>setTimeout(r,5));let appleCalls=0;
+  sandbox.fetch=async url=>{appleCalls++;throw Error("offline");};vm.runInContext("myhsAppleLastRequest=0",sandbox);
+  const nS=queries.length,nL=libraryQueries.length;card._searchChange("Test","all","track",true);await wait();
+  const g=Object.fromEntries(card._allGroups("test").map(x=>[x.tab,x]));
+  assert.equal(libraryQueries.length,nL+1);assert.deepEqual(queries.slice(nS).map(x=>x.service).sort(),["search_playlists","search_tracks"]);assert.equal(appleCalls,1);
+  assert.equal(g.library.items[0].title,"Test Album");assert.deepEqual(Array.from(g.spotify.items.map(x=>x.media_content_type)),["track","playlist"]);assert.match(g.apple.error,/Apple/);assert.equal(g.library.busy,false);
+  assert(card._searchResultsEl.children.some(x=>x.className==="search-group"&&x.children[0].textContent==="Spotify"));assert(card._searchKinds.hidden);
+  const stale=card._searchAll[0];card._searchChange("","all","track",true);await wait();assert(!card._searchAll.includes(stale));assert.deepEqual(Array.from(new Set(card._searchAll.map(x=>x._searchTab))),["library"]);
+  assert(card._allGroups("").some(x=>x.tab==="radio"));
+  card._rememberSearchAll(true);card._closeSearch();assert.equal(card._searchAll.length,0);card._openSearch();assert.equal(card._searchTab,"all");card._rememberSearchAll(false);card._closeSearch();card._openSearch();assert.notEqual(card._searchTab,"all");
+  sandbox.fetch=oldFetch;vm.runInContext("myhsAppleLastRequest=0",sandbox);
+ }
  card._searchChange("Test","library","album",true);await new Promise(r=>setTimeout(r,0));
  assert.equal(libraryQueries.at(-1).entity_id,id);assert.equal(libraryQueries.at(-1).search_query,"Test");assert.equal(card._searchItems.length,1);assert.equal(card._searchItems[0].title,"Test Album");assert(card._searchKindButtons.get("own").hidden);
  assert.equal(card._canSearchAdd(card._searchItems[0]),false);assert.equal(queueButtons(card._searchResultsEl).length,0);const beforeAlbum=calls.length;assert.equal(await card._searchAdd(card._searchItems[0]),false);assert.equal(calls.length,beforeAlbum);
@@ -370,21 +451,44 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  assert.doesNotMatch(card.shadowRoot.innerHTML,/\.now-head \.round:first-child/);
  const src=card.shadowRoot.innerHTML;assert.match(src,/\.pill\{[^}]*height:var\(--myhs-popup-toolbar-height,54px\)/);assert.match(src,/\.group-pill\{[^}]*height:var\(--myhs-popup-toolbar-height,54px\)/);assert.match(src,/\.group-pill>ha-icon,\.pill button>ha-icon\{--mdc-icon-size:var\(--myhs-popup-toolbar-icon-size,22px\)/);assert.match(src,/\.now-head \.round\{[^}]*border-radius:var\(--myhs-menu-bar-radius,12px\)/);assert.match(src,/\.pill\{[^}]*border-radius:var\(--myhs-menu-bar-radius,12px\)/);assert.match(src,/\.group-pill\{border-radius:var\(--myhs-menu-bar-radius,12px\)/);assert.match(src,/\.transport \.big\{[^}]*border-radius:50%/);assert.match(src,/\.round\{[^}]*border-radius:50%/);assert.match(src,/\.transport \.active\{color:var\(--au-timeline\)\}/);assert.match(src,/--au-timeline:var\(--myhs-audio-progress-color,#00cde7\)/);assert.match(src,/\.transport \.round\{background:transparent!important;border:0/);assert.match(src,/\.transport \.big\{[^}]*border:0/);assert.match(src,/animation:myhs-player-live 3.2s ease-in-out infinite alternate/);assert.match(src,/\.audio-tail\{[^}]*background:transparent/);assert.match(src,/\.queue-panel,\.group-panel\{[^}]*background:transparent/);
  sandbox.window.customIcons={local:{}};
- assert.equal(card._icon("mdi:playlist-play").attributes.icon,"local:playlist-3");card._c.queue_icon="local:playlist-4";assert.equal(card._icon("mdi:playlist-play").attributes.icon,"local:playlist-4");delete card._c.queue_icon;
+ assert.equal(card._icon("mdi:menu").attributes.icon,"local:navigation-drawer");card._c.queue_icon="local:playlist-4";assert.equal(card._icon("mdi:menu").attributes.icon,"local:playlist-4");delete card._c.queue_icon;
+ assert.equal(card._icon("mdi:star-outline").attributes.icon,"local:star");card._c.favorites_icon="local:playlist-3";assert.equal(card._icon("mdi:star-outline").attributes.icon,"local:playlist-3");delete card._c.favorites_icon;
  assert.equal(card._icon("mdi:speaker-multiple").attributes.icon,"local:speakers");
  assert.equal(card._icon("mdi:play").attributes.icon,"local:control-play");
  assert.equal(card._icon("mdi:volume-minus").attributes.icon,"local:volume-down");
  card._c.shuffle_icon="local:my-shuffle";assert.equal(card._icon("mdi:shuffle").attributes.icon,"local:my-shuffle");
- sandbox.window.customIcons={};assert.equal(card._icon("mdi:playlist-play").attributes.icon,"mdi:playlist-play");
+ sandbox.window.customIcons={};assert.equal(card._icon("mdi:menu").attributes.icon,"mdi:menu");
  const roomSwitch="switch.raumlautsprecher";h.states[roomSwitch]={state:"off",attributes:{friendly_name:"Raumlautsprecher"}};card._c.group_switch=roomSwitch;card._c.group_entities=[b];card.hass=h;
- assert.deepEqual(Array.from(card._groupDisplayIds()),[b]);assert.equal(card._el.children[0].querySelector(".group-list").children.length,1);const tiles=card._el.children[0].querySelector(".room-switch-grid");assert.equal(tiles.children.length,2);assert.equal(tiles.children[0].attributes["aria-pressed"],"false");assert.equal(tiles.children[1].attributes["aria-pressed"],"true");
+ assert.deepEqual(Array.from(card._groupDisplayIds()),[id,b]);assert.equal(card._el.children[0].querySelector(".group-list").children.length,2);const tiles=card._el.children[0].querySelector(".room-switch-grid");assert.equal(tiles.children.length,2);assert.equal(tiles.children[0].attributes["aria-pressed"],"false");assert.equal(tiles.children[1].attributes["aria-pressed"],"true");
  await card._setRoomConnected(true);assert.deepEqual(Array.from(calls.at(-1)).slice(0,2),["switch","turn_on"]);assert.equal(calls.at(-1)[3].entity_id,roomSwitch);
  h.states[roomSwitch]={state:"on",attributes:{}};card.hass=h;assert.equal(card._el.children[0].querySelector(".room-switch-grid").children[0].attributes["aria-pressed"],"true");
  await card._setRoomConnected(false);assert.equal(calls.at(-1)[1],"turn_off");
  card._c.group_switch_invert=true;await card._setRoomConnected(true);assert.equal(calls.at(-1)[1],"turn_off");
  h.states[roomSwitch]={state:"unavailable",attributes:{}};card.hass=h;const disabled=card._roomSwitchTiles();assert(disabled.children.every(x=>x.disabled));const count=calls.length;await card._setRoomConnected(true);assert.equal(calls.length,count);
- card._c.group_entities=[];assert.equal(card._groupDisplayIds().length,0);delete card._c.group_entities;assert.equal(card._groupDisplayIds().length,2);
+ card._c.group_entities=[];assert.equal(card._groupDisplayIds().length,2);delete card._c.group_entities;assert.equal(card._groupDisplayIds().length,2);
  for(const name of ["group_entities","group_switch","group_switch_invert","queue_icon"])assert(C.getConfigForm({group_switch:"switch.group"}).schema.some(x=>x.name===name));
+ {// Group source first, own speaker next, configured ones next, foreign group members last; either side can leave.
+  const c="media_player.c",d="media_player.d",keep={...h.states},mk=(n,v,g)=>({state:"playing",attributes:{friendly_name:n,volume_level:v,supported_features:524288|4,group_members:g}});
+  const g=[c,id];h.states[id]=mk("Schreibtisch",.2,g);h.states[c]=mk("Heimkino",.4,g);h.states[b]=mk("Bad",.9,[b]);h.states[d]={...mk("Weg",.9,[d]),state:"unavailable"};h.entities[c]=h.entities[d]={platform:"sonos"};
+  card._c.group_entities=[b];card.hass=h;assert.equal(card._selected,id);assert.deepEqual(Array.from(card._groupDisplayIds()),[c,id,b]);
+  const panel=card._groupPanel(),rows=panel.querySelector(".group-list").children,txt=n=>rows[n].children[0].children[0].children[1].textContent,btn=n=>rows[n].children[0].children[1];
+  assert.match(rows[0].className,/ selected$/);assert.match(rows[1].className,/ selected$/);assert.equal(rows[2].className,"group-card");
+  assert.equal(txt(0),"Hauptlautsprecher");assert.equal(txt(1),"Ausgewählt");assert.equal(txt(2),"Nicht gruppiert");
+  assert(btn(0).disabled&&!btn(1).disabled&&!btn(2).disabled); // the source can never be separated by mistake
+  const tap=async x=>{x.onclick({stopPropagation(){}});await new Promise(r=>setTimeout(r,0));return calls.at(-1)};
+  let k=await tap(btn(1));assert.equal(k[1],"unjoin");assert.equal(k[3].entity_id,id);
+  k=await tap(btn(2));assert.equal(k[1],"join");assert.equal(k[3].entity_id,c);assert.deepEqual(Array.from(k[2].group_members),[b]);
+  let n;
+  {const own=card._selected;card._selected=c;const r=card._groupPanel().querySelector(".group-list").children,at=x=>r[card._groupDisplayIds().indexOf(x)].children[0].children[1];assert(at(c).disabled);k=await tap(at(id));assert.equal(k[1],"unjoin");assert.equal(k[3].entity_id,id);card._selected=own;}
+  // The lower right volume covers the whole group and leaves other speakers alone.
+  assert.equal(card._volume("@group"),30);const pill=card._volumeLine().children[1];assert.equal(pill.children[1].textContent,"30");
+  n=calls.length;pill.children[2].onclick({stopPropagation(){}});await new Promise(r=>setTimeout(r,0));
+  assert.deepEqual(calls.slice(n).map(x=>[x[3].entity_id,Math.round(x[2].volume_level*100)]).sort(),[[id,25],[c,45]].sort());
+  // Not grouped: only the own speaker; its separate button is inactive.
+  h.states[id]=mk("Schreibtisch",.2,[id]);h.states[c]=mk("Heimkino",.4,[c]);card.hass=h;assert.deepEqual(Array.from(card._groupDisplayIds()),[id,b]);
+  assert.equal(card._volumeLine().children[1].children[1].dataset.volume,id);{const own=card._groupPanel().querySelector(".group-list").children;assert(own[0].children[0].children[1].disabled);assert.match(own[0].className,/ selected$/);assert.equal(own[1].className,"group-card");assert.equal(own[0].children[0].children[0].children[1].textContent,"Ausgewählt");}
+  for(const x of [c,d]){delete h.states[x];delete h.entities[x];}Object.assign(h.states,keep);delete card._c.group_entities;card.hass=h;
+ }
  // Authoritative Sonos queue simulator: each mutation changes the server-side order.
  card._groupOpen=false;
  const mockTracks=()=>Array.from({length:8},(_,n)=>({media_title:"Track "+n,media_content_id:"x-sonos-http:track"+n+".mp3"}));

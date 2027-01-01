@@ -1,5 +1,234 @@
 # Änderungen – MYHS Entity Card
 
+## 1.175.2
+
+- Gruppieren: Gruppierte Lautsprecher sind wieder in der Akzentfarbe des Themes hinterlegt statt türkis; der Haken bleibt türkis.
+
+## 1.175.1
+
+- Audio Player: Kacheln und Knöpfe minimal kleiner (51 px, großer Play-Knopf 66 px).
+
+## 1.175.0
+
+- Audio Player: Kacheln und Knöpfe in Player, Favoriten, Gruppieren und Wiedergabeliste sind größer (54 px, großer Play-Knopf 68 px), ebenso Cover-Kacheln, Mini-Player und Suchfeld.
+
+## 1.174.4
+
+- Suche: Mehr Abstand über und unter der Leiste Titel, Alben, Playlists, Meine; Kacheln und Cover der Treffer sind größer.
+- Audio Player: Knöpfe wieder etwas größer (48 px, großer Play-Knopf 64 px).
+
+## 1.174.3
+
+- Suche: Der Reiter „Meine Playlists“ heißt kurz „Meine“ und passt in eine Zeile.
+
+## 1.174.2
+
+- Gruppieren: Oben rechts führt ein quadratischer Knopf zur Wiedergabeliste, damit jede Ansicht links und rechts einen Knopf hat.
+- Suche: Mehr Abstand zwischen Suchfeld und Quellen.
+
+## 1.174.1
+
+- Audio Player: Alle Knöpfe sind etwas kleiner (44 statt 50 px, großer Play-Knopf 60 statt 68 px), Cover und Listen bekommen den Platz.
+
+## 1.174.0
+
+- Audio Player: Alle Seitenwechsel sind sanft animiert. Gruppieren, Wiedergabeliste und geöffnete Playlists gleiten von rechts herein und beim Zurückgehen von links.
+- Suche: Beim Wechsel der Quelle oder des Medientyps gleitet die Liste in Richtung des gewählten Reiters, nachgeladene Treffer blenden weich ein.
+- Suche beim Tippen: Die bisherigen Treffer bleiben stehen, bis neue da sind. Gleiche Treffer behalten ihre Zeile samt Cover, neue blenden weich ein. Das Suchfeld verschiebt sich nicht mehr, der Ladezustand zeigt sich am Lupensymbol.
+- Suchfeld: Autokorrektur, Rechtschreibprüfung und automatische Großschreibung sind aus, damit Künstlernamen nicht verändert werden.
+- Scrollen: Hochziehen am Listenanfang lädt in der Home-Assistant-App nicht mehr die Seite neu (Suche, Favoriten, Gruppieren, Wiedergabeliste). Statusänderungen unterbrechen ein laufendes Scrollen nicht mehr.
+- Gruppieren: Gruppierte Lautsprecher sind dezenter eingefärbt.
+- Die vorhandene Option `animate_player: false` und „Bewegung reduzieren“ am Gerät schalten auch diese Animationen ab.
+
+## 1.173.0
+
+- TV-Ton: Läuft eine Sonos-Soundbar über den Fernseher, steht neben dem Titel das Dolby-Symbol mit dem gemeldeten Format (Atmos, Digital, Digital+, TrueHD), sonst Stereo, PCM oder DTS. Die Karte nutzt dafür den Sonos-Sensor „Audio-Eingangsformat“; optional `tv_format_sensor`.
+- Gruppieren: ein Play/Pause-Knopf und eine Lautstärke-Kachel mit Zahl; gruppierte Lautsprecher sind türkis.
+- Player: Favoriten und Wiedergabeliste sind quadratisch, die Suche ist breiter.
+- Wiedergabeliste: „Wiedergabeliste leeren“ erscheint beim Bearbeiten; Play-Symbole wie in der Suche.
+- Favoriten: „Eingänge“ statt „Inputs“ und mehr Abstand unter der oberen Leiste.
+
+## 1.172.6
+
+- Suche: Playlists zeigen nur noch ihren Namen, nicht mehr von wem sie sind (Spotify, Apple Music und Bibliothek).
+- Suche: Play, Warteschlange und Öffnen haben einen einheitlichen Symbolstil; Play steht immer ganz rechts.
+- Playlist-Ansicht: Zurück und Play sind quadratisch.
+
+## 1.172.5
+
+- Audio Player: Die Wellen in den Favoriten sind türkis wie der Fortschrittsbalken, solange Musik läuft.
+
+## 1.172.4
+
+- Audio Player: Zeilenabstand unter dem Cover liegt jetzt in der Mitte zwischen 1.172.2 und 1.172.3.
+
+## 1.172.3
+
+- Audio Player: Zeilenabstand unter dem Cover wieder wie in 1.172.1; Künstler und Album bzw. Sender bleiben gleich groß.
+
+## 1.172.2
+
+- Audio Player: Titel, Künstler und Album bzw. Sender stehen enger zusammen und wirken als ein Block, Künstler und Album sind gleich groß.
+
+## 1.172.1
+
+- Audio Player: Reihenfolge unter dem Cover ist Titel, Künstler, Album bzw. Radiosender; der Künstler ist heller und größer als die letzte Zeile.
+
+## 1.172.0
+
+- Audio Player: Unter dem Cover stehen Titel, Album und Künstler in eigenen Zeilen, bei Radio der Sender statt des Albums. Lange Titel laufen in einer Zeile langsam hin und her.
+
+## 1.171.0
+
+- Audio Player, Favoriten: Die Taste zum großen Player zeigt pulsierende Wellen, solange Musik läuft; bei Pause stehen sie still.
+
+## 1.170.3
+
+- Audio Player, Favoriten: AirPlay-Logo wirklich transparent, auch auf halbdurchsichtigen Kacheln, in der Textfarbe des Themes und ohne externes Laden.
+- Taste zum großen Player nutzt `local:play-button-2`.
+
+## 1.170.2
+
+- Audio Player, Favoriten: AirPlay-Kachel mit AirPlay-Zeichen und -Schriftzug ohne Hintergrund. Lädt das Bild nicht, bleiben Symbol und Text.
+
+## 1.170.1
+
+- Audio Player, Favoriten: AirPlay-Kachel so breit wie Spotify und Apple Music, mit Symbol und Schriftzug.
+
+## 1.170.0
+
+- Audio Player, Favoriten: statt Audible öffnet ein AirPlay-Symbol das AirPlay-Menü von iOS (iPhone, iPad, Safari; auf anderen Geräten ausgeblendet). Symbol mit `airplay_icon` änderbar.
+
+## 1.169.1
+
+- Audio Player, Favoriten: neue Reihenfolge oben. Links ein Quadrat, das den großen Player öffnet, in der Mitte Spotify, Apple Music und Audible, ganz rechts die Suche.
+
+## 1.169.0
+
+- Audio Player, Favoriten: Suche nur noch als Symbol, dazu eine dritte Kachel für Audible.
+- Das kleine Audible-Logo im Player öffnet jetzt ebenfalls die App.
+
+## 1.168.2
+
+- Audio Player: Spotify und Apple Music lassen sich aus der iPhone-App heraus wieder öffnen, über die Kacheln in den Favoriten und über das kleine Dienstlogo im Player.
+
+## 1.168.1
+
+- Audio Player, Favoriten: Die Kacheln für Spotify und Apple Music öffnen den Dienst jetzt im Player statt in der App, bei Spotify direkt die eigenen Playlists. Logos etwas kleiner, Option heißt `show_service_tiles`.
+
+## 1.168.0
+
+- Audio Player, Favoriten: Kacheln mit Logo für Spotify und Apple Music neben der Suche öffnen die jeweilige App. Mit `show_app_links: false` ausblendbar.
+
+## 1.167.0
+
+- Audio Player: Die Suchleiste gleitet beim Öffnen nach oben und beim Schließen zurück an ihren Platz, der übrige Inhalt blendet weich über. Mit `animate_player: false` oder reduzierter Bewegung am Gerät entfällt die Animation.
+
+## 1.166.6
+
+- Audio Player, Suche: gefundene Titel, Alben, Playlists und Sender wieder in voller Größe; Suchfeld, Quellen und Titel/Alben/Playlists bleiben niedrig.
+
+## 1.166.5
+
+- Audio Player, Suche: Quellen (Alle, Radio, Spotify …) wieder niedrig, Titel/Alben/Playlists bleibt in voller Höhe.
+
+## 1.166.4
+
+- Audio Player, Suche: Quellen wieder in voller Höhe wie Titel/Alben/Playlists. Im Pop-up sitzt das Suchfeld 8 px tiefer.
+
+## 1.166.3
+
+- Audio Player, Suche: Suchfeld und Quellen wieder niedriger, nur Titel/Alben/Playlists bleibt in voller Höhe.
+
+## 1.166.2
+
+- Audio Player, Suche: Quellen, Titel/Alben/Playlists und Suchfeld wieder in voller Höhe, Treffer bleiben niedrig.
+- Im MYHS-Pop-up ist die Kopfleiste ausgeblendet, solange die Suche offen ist.
+
+## 1.166.1
+
+- Audio Player, Suche: einheitliche Größe in allen Quellen, mit und ohne Tastatur. Kacheln, Quellen und Suchfeld sind generell niedriger.
+
+## 1.166.0
+
+- Audio Player, Suche auf Touchgeräten: mehr Platz für Treffer. Bei offener Tastatur sind Feld, Quellen und Zeilen kompakter; beim Scrollen und beim Wechseln der Quelle mit leerem Suchfeld schließt sich die Tastatur.
+- Neue Suche „Alle“: durchsucht Radio, Bibliothek, Spotify und Apple Music gleichzeitig, nach Quelle gruppiert. Die Auswahl „Alle“ bleibt beim nächsten Öffnen erhalten.
+
+## 1.165.1
+
+- Audio Player: Symbol der Favoriten-Taste einstellbar (`favorites_icon`, Standard: `local:star`).
+- Die Wiedergabeliste nutzt jetzt standardmäßig `local:navigation-drawer`; mit `queue_icon` weiterhin änderbar.
+
+## 1.165.0
+
+- Audio Player: Kopfzeile neu aufgeteilt. Links Favoriten (Stern) statt Pfeil, in der Mitte die Suche, rechts wie bisher die Wiedergabeliste.
+- Das Dienst- bzw. DAB-Logo steht jetzt klein neben dem Künstler und öffnet weiterhin die jeweilige App. `show_source_bar: false` blendet es aus.
+
+## 1.164.7
+
+- Audio Player: Überschrift der Gruppierungsansicht heißt „Gruppieren“ statt „Lautsprecher“.
+
+## 1.164.6
+
+- Audio Player, Gruppieren: Der Hauptlautsprecher lässt sich nicht mehr versehentlich aus der Gruppe lösen. Getrennt werden nur die mitspielenden Lautsprecher.
+
+## 1.164.5
+
+- Audio Player, Gruppieren: alle gruppierten Lautsprecher sind eingefärbt, die Quelle der Gruppe heißt „Hauptlautsprecher“.
+
+## 1.164.4
+
+- Audio Player, Gruppieren: der Quelllautsprecher der Gruppe steht ganz oben, der ausgewählte gefärbt darunter.
+
+## 1.164.3
+
+- Audio Player, Gruppieren: der ausgewählte Lautsprecher oben ist leicht in der Akzentfarbe eingefärbt.
+
+## 1.164.2
+
+- Audio Player, Gruppieren: Bezeichnungen wieder wie zuvor („Ausgewählt“, „In Gruppe“, „Nicht gruppiert“).
+
+## 1.164.1
+
+- Audio Player, Gruppieren: Taste „Gruppe trennen“ entfernt. Getrennt wird über das Symbol neben dem Lautsprecher.
+
+## 1.164.0
+
+- Audio Player, Gruppieren: Hauptlautsprecher steht oben, darunter die festgelegten und zuletzt alle weiteren gerade gruppierten Lautsprecher.
+- Gruppe lässt sich von jedem beteiligten Lautsprecher aus lösen; neue Taste „Gruppe trennen“.
+- Lautstärke unten rechts wirkt bei einer Gruppe auf alle gruppierten Lautsprecher, angezeigt wird der Durchschnitt.
+
+## 1.163.0
+
+- Cover und Ersatzbild werden im Hintergrund vorgeladen und sind beim Öffnen von Pop-ups sofort da.
+- Defekte Cover merken sich alle Karten gemeinsam; erneute Versuche laufen unsichtbar.
+- Lädt ein Cover länger als 0,25 Sekunden, überbrückt das Ersatzbild die Zeit.
+
+## 1.162.0
+
+- Media-, Audio- und Audio-Player-Karte: Ersatzbild ist fest eingebaut, keine Datei und kein Eintrag nötig. Eine eigene Datei `/config/www/myhs/cover/fallback.png` (auch `.webp`, `.jpg`) hat weiterhin Vorrang.
+- Ersatzbild auch im Ruhezustand, wenn HA ein Cover meldet, das nicht geladen werden kann.
+- Ersatzbild- und Dienstbildfelder aus den Editoren entfernt; vorhandene YAML-Einträge wirken weiter.
+
+## 1.161.0
+
+- Media-, Audio- und Audio-Player-Karte: Ersatzbilder ohne Eintrag in der Karte. Liegt `/config/www/myhs/cover/fallback.png` bzw. ein Dienstbild wie `spotify.png` vor, wird es bei fehlendem Cover automatisch verwendet.
+
+## 1.160.0
+
+- Media- und Audiokarte: ohne ladbares Cover erscheint statt des Symbols das Ersatzbild (`fallback_image`, Musik und Radio). Auch `service_images`, `station_logo_lookup` und `radio_fallback_image` gelten jetzt in diesen Karten.
+- Audio Player: `fallback_image` auch hier nutzbar.
+
+## 1.159.1
+
+- Karten mit Bild (u. a. Media Player): kein „?“ mehr, wenn ein Cover nicht geladen werden kann. Zuerst wird das zweite HA-Bild versucht, danach erscheint das Kartensymbol. Das Cover wird nach 5 und 30 Sekunden, dann alle 5 Minuten erneut versucht.
+
+## 1.159.0
+
+- Audio Player: fehlende Senderlogos optional über Radio Browser suchen (`station_logo_lookup`, Standard: aus).
+- Audio Player: eigene Bilder je Musik- und Radiodienst (`service_images`) als Ersatz für fehlende Cover.
+- Audio Player: optionales Ersatzbild für Radio (`radio_fallback_image`). Es erscheint erst, wenn weder Titelcover noch Online-Cover oder Senderlogo geladen werden können.
+
 ## 1.158.3
 
 - Heizungs- und Klimastatus: gefüllte Symbole 20 statt 16 px, Textposition unverändert.
