@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.168.0
+
+- Audio Player, Favoriten: Kacheln mit Logo für Spotify und Apple Music neben der Suche öffnen die jeweilige App. Mit `show_app_links: false` ausblendbar.
+
 ## 1.167.0
 
 - Audio Player: Die Suchleiste gleitet beim Öffnen nach oben und beim Schließen zurück an ihren Platz, der übrige Inhalt blendet weich über. Mit `animate_player: false` oder reduzierter Bewegung am Gerät entfällt die Animation.

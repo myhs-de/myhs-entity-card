@@ -341,6 +341,8 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
    return spotifyWS(request);
  };
  card._openSearch();assert.deepEqual(Array.from(card._searchTabButtons.keys()),["all","radio","spotify","apple","library"]);
+ {const tiles=()=>card._homeHead().children.filter(x=>/source-bar/.test(x.className));assert.deepEqual(Array.from(tiles().map(x=>x.attributes.href)),["spotify://","music://"]);assert(tiles().every(x=>/home-service/.test(x.className)));
+  card._c.show_apple_music=false;assert.equal(tiles().length,1);delete card._c.show_apple_music;card._c.show_app_links=false;assert.equal(tiles().length,0);delete card._c.show_app_links;}
  {// "Alle" asks every source at once; each keeps its own state and a stale run never shows up.
   const oldFetch=sandbox.fetch,wait=()=>new Promise(r=>setTimeout(r,5));let appleCalls=0;
   sandbox.fetch=async url=>{appleCalls++;throw Error("offline");};vm.runInContext("myhsAppleLastRequest=0",sandbox);
