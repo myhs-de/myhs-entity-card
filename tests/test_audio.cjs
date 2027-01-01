@@ -340,7 +340,20 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
    if(request.type==="media_player/browse_media"&&request.media_content_id==="SQ:1")return {children:[{title:"Track",media_content_type:"track",media_class:"track",media_content_id:"x-file-cifs://library/music.mp3",can_play:true}]};
    return spotifyWS(request);
  };
- card._openSearch();assert.deepEqual(Array.from(card._searchTabButtons.keys()),["radio","spotify","apple","library"]);
+ card._openSearch();assert.deepEqual(Array.from(card._searchTabButtons.keys()),["all","radio","spotify","apple","library"]);
+ {// "Alle" asks every source at once; each keeps its own state and a stale run never shows up.
+  const oldFetch=sandbox.fetch,wait=()=>new Promise(r=>setTimeout(r,5));let appleCalls=0;
+  sandbox.fetch=async url=>{appleCalls++;throw Error("offline");};vm.runInContext("myhsAppleLastRequest=0",sandbox);
+  const nS=queries.length,nL=libraryQueries.length;card._searchChange("Test","all","track",true);await wait();
+  const g=Object.fromEntries(card._allGroups("test").map(x=>[x.tab,x]));
+  assert.equal(libraryQueries.length,nL+1);assert.deepEqual(queries.slice(nS).map(x=>x.service).sort(),["search_playlists","search_tracks"]);assert.equal(appleCalls,1);
+  assert.equal(g.library.items[0].title,"Test Album");assert.deepEqual(Array.from(g.spotify.items.map(x=>x.media_content_type)),["track","playlist"]);assert.match(g.apple.error,/Apple/);assert.equal(g.library.busy,false);
+  assert(card._searchResultsEl.children.some(x=>x.className==="search-group"&&x.children[0].textContent==="Spotify"));assert(card._searchKinds.hidden);
+  const stale=card._searchAll[0];card._searchChange("","all","track",true);await wait();assert(!card._searchAll.includes(stale));assert.deepEqual(Array.from(new Set(card._searchAll.map(x=>x._searchTab))),["library"]);
+  assert(card._allGroups("").some(x=>x.tab==="radio"));
+  card._rememberSearchAll(true);card._closeSearch();assert.equal(card._searchAll.length,0);card._openSearch();assert.equal(card._searchTab,"all");card._rememberSearchAll(false);card._closeSearch();card._openSearch();assert.notEqual(card._searchTab,"all");
+  sandbox.fetch=oldFetch;vm.runInContext("myhsAppleLastRequest=0",sandbox);
+ }
  card._searchChange("Test","library","album",true);await new Promise(r=>setTimeout(r,0));
  assert.equal(libraryQueries.at(-1).entity_id,id);assert.equal(libraryQueries.at(-1).search_query,"Test");assert.equal(card._searchItems.length,1);assert.equal(card._searchItems[0].title,"Test Album");assert(card._searchKindButtons.get("own").hidden);
  assert.equal(card._canSearchAdd(card._searchItems[0]),false);assert.equal(queueButtons(card._searchResultsEl).length,0);const beforeAlbum=calls.length;assert.equal(await card._searchAdd(card._searchItems[0]),false);assert.equal(calls.length,beforeAlbum);

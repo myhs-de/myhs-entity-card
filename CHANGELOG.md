@@ -1,5 +1,10 @@
 # Änderungen – MYHS Entity Card
 
+## 1.166.0
+
+- Audio Player, Suche auf Touchgeräten: mehr Platz für Treffer. Bei offener Tastatur sind Feld, Quellen und Zeilen kompakter; beim Scrollen und beim Wechseln der Quelle mit leerem Suchfeld schließt sich die Tastatur.
+- Neue Suche „Alle“: durchsucht Radio, Bibliothek, Spotify und Apple Music gleichzeitig, nach Quelle gruppiert. Die Auswahl „Alle“ bleibt beim nächsten Öffnen erhalten.
+
 ## 1.165.1
 
 - Audio Player: Symbol der Favoriten-Taste einstellbar (`favorites_icon`, Standard: `local:star`).

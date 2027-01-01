@@ -388,6 +388,10 @@ rest_command:
 
 Falls `rest_command:` bereits vorhanden ist, nur `myhs_cover_search:` darunter ergänzen. HA-Konfiguration prüfen und neu laden bzw. neu starten. Die Karte erkennt die Aktion automatisch; keine zusätzliche Entität erforderlich. Ohne den Befehl erfolgt die Suche weiterhin im Browser. Nur Künstler und Titel (keine HA-Zugangsdaten) werden an MusicBrainz übermittelt; die Cover selbst lädt der Browser aus Cover Art Archive. Der Serverweg verhindert CORS-/Browserprobleme bei der Katalogabfrage, garantiert aber keine vollständige Coverabdeckung. Bei fehlenden Metadaten oder Bildern bleibt das Senderlogo bzw. das vorhandene HA-Bild. Bei hohen Displays liegen Fortschritt und Transport näher an Titel/Künstler, die Lautstärke bleibt unten.
 
+### 1.166.0 – Suche über alle Quellen
+
+„Alle“ sucht gleichzeitig in Radio-Favoriten, Bibliothek, Spotify (Titel und Playlists, mit SpotifyPlus) und Apple Music (Titel). Die Treffer sind nach Quelle gruppiert, „Mehr“ öffnet die jeweilige Quelle mit demselben Suchbegriff. Bei offener Tastatur ist die Ansicht auf Touchgeräten kompakter; Scrollen schließt die Tastatur.
+
 ### 1.165.0 – Neue Kopfzeile im Audio Player
 
 Links öffnet der Stern die Favoriten (Zuletzt gespielt, Radio, Playlists), in der Mitte liegt die Suche, rechts die Wiedergabeliste. Das Dienstlogo steht klein neben dem Künstler und öffnet bei Diensten mit App deren App (`show_source_bar: false` blendet es aus). Mit `show_search: false` bleibt die Mitte frei. Die Symbole lassen sich mit `favorites_icon` und `queue_icon` ändern.
