@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.172.3
+
+- Audio Player: Zeilenabstand unter dem Cover wieder wie in 1.172.1; Künstler und Album bzw. Sender bleiben gleich groß.
+
 ## 1.172.2
 
 - Audio Player: Titel, Künstler und Album bzw. Sender stehen enger zusammen und wirken als ein Block, Künstler und Album sind gleich groß.
