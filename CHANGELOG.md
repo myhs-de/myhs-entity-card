@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.166.1
+
+- Audio Player, Suche: einheitliche Größe in allen Quellen, mit und ohne Tastatur. Kacheln, Quellen und Suchfeld sind generell niedriger.
+
 ## 1.166.0
 
 - Audio Player, Suche auf Touchgeräten: mehr Platz für Treffer. Bei offener Tastatur sind Feld, Quellen und Zeilen kompakter; beim Scrollen und beim Wechseln der Quelle mit leerem Suchfeld schließt sich die Tastatur.

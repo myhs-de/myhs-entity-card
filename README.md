@@ -390,7 +390,7 @@ Falls `rest_command:` bereits vorhanden ist, nur `myhs_cover_search:` darunter e
 
 ### 1.166.0 – Suche über alle Quellen
 
-„Alle“ sucht gleichzeitig in Radio-Favoriten, Bibliothek, Spotify (Titel und Playlists, mit SpotifyPlus) und Apple Music (Titel). Die Treffer sind nach Quelle gruppiert, „Mehr“ öffnet die jeweilige Quelle mit demselben Suchbegriff. Bei offener Tastatur ist die Ansicht auf Touchgeräten kompakter; Scrollen schließt die Tastatur.
+„Alle“ sucht gleichzeitig in Radio-Favoriten, Bibliothek, Spotify (Titel und Playlists, mit SpotifyPlus) und Apple Music (Titel). Die Treffer sind nach Quelle gruppiert, „Mehr“ öffnet die jeweilige Quelle mit demselben Suchbegriff. Alle Quellen nutzen dieselbe kompakte Größe; auf Touchgeräten schließt Scrollen die Tastatur.
 
 ### 1.165.0 – Neue Kopfzeile im Audio Player
 
