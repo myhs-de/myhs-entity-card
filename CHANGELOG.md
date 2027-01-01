@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.172.5
+
+- Audio Player: Die Wellen in den Favoriten sind türkis wie der Fortschrittsbalken, solange Musik läuft.
+
 ## 1.172.4
 
 - Audio Player: Zeilenabstand unter dem Cover liegt jetzt in der Mitte zwischen 1.172.2 und 1.172.3.
