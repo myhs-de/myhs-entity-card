@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.179.1
+
+- Apple Music: Playlist-Cover füllen die ganze Kachel; der helle Rand aus Apples Teilen-Bildern wird abgeschnitten, auch bei bereits gespeicherten Playlists.
+
 ## 1.179.0
 
 - Audio Player: Haptisches Feedback bei allen Knöpfen, beim Halten, Spulen, Umsortieren der Wiedergabeliste und bei der Lautstärke-Drehgeste; bei Fehlern ein eigenes Signal. Abschaltbar im Editor („Haptisches Feedback“) oder mit `haptic: false`.
