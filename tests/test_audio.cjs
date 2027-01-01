@@ -29,7 +29,7 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  aMute.is_volume_muted=false;await card._step(id,5);assert.equal(calls.at(-1)[1],"volume_set");
  aMute.supported_features=restore[0];bMute.supported_features=restore[1];delete aMute.is_volume_muted;delete bMute.is_volume_muted;
 
- assert.equal(card._el.children[0].className,"audio-head now-head");assert.equal(card._el.children[0].children.length,3);assert.equal(card._el.children[0].children[1].className,"source-bar");assert.equal(card._el.children[0].children[2].attributes["aria-label"],"Wiedergabeliste");assert.match(card._el.children[1].className,/audio-middle/);assert.match(card._el.children[2].className,/audio-tail now-tail/);
+ assert.equal(card._el.children[0].className,"audio-head now-head");assert.equal(card._el.children[0].children.length,3);assert.equal(card._el.children[0].children[0].attributes["aria-label"],"Favoriten");assert.equal(card._el.children[0].children[1].className,"home-search");assert.equal(card._el.children[0].children[2].attributes["aria-label"],"Wiedergabeliste");assert.match(card._el.children[1].className,/audio-middle/);assert.match(card._el.children[2].className,/audio-tail now-tail/);
  // Source classification does not inspect unrelated source_list entries.
  const initialState=h.states[id];
  const sourceCases=[
@@ -88,7 +88,10 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  assert.equal(card._sourceBrand(),"airplay");h.states[b]=bState;
  h.states[id]={state:"idle",attributes:{media_channel:"🇮🇹 Radio Roma"}};assert.equal(card._sourceBrand(),"unknown");
  h.states[id]=initialState;
- card._c.show_source_bar=false;assert.equal(card._head().children.length,2);delete card._c.show_source_bar;
+ {const mini=()=>{const m=new E("m"),t=new E("t");m.classList={add(){}};t.classList={add(){}};card._now(m,t);return m.children.at(-1).children.at(-1).children?.find?.(x=>/source-bar/.test(x.className));};
+  const keep=h.states[id];h.states[id]={state:"playing",attributes:{...attrs,app_name:"Spotify",group_members:[id]}};assert.match(mini().className,/source-mini/);assert.equal(mini().dataset.source,"spotify");
+  card._c.show_source_bar=false;assert.equal(mini(),undefined);delete card._c.show_source_bar;h.states[id]=keep;
+  card._c.show_search=false;assert.equal(card._head().children.length,3);assert.equal(card._head().children[1].className,"head-space");delete card._c.show_search;}
  assert(C.getConfigForm().schema.some(x=>x.name==="show_source_bar"));
  assert(C.getConfigForm().schema.some(x=>x.name==="cover_volume_gesture"));
  assert.match(card.shadowRoot.innerHTML,/\.group-panel \.audio-head \.round,\.group-panel \.group-card \.round,\.group-panel \.group-actions \.round\{[^}]*width:var\(--myhs-popup-toolbar-height,54px\)/);
@@ -117,7 +120,7 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  cover.ontouchmove(evt(touch(89)));assert.equal(card._coverGesture.target,0);cover.ontouchend(evt([]));await settled();assert.equal(calls.at(-1)[2].volume_level,0);
  h.states[id]=initialState;card.hass=h;card._c.cover_volume_gesture=false;card._render();assert.equal(card.shadowRoot.querySelector(".now-cover").ontouchstart,undefined);delete card._c.cover_volume_gesture;card._render();
  console.log("PASS: cover rotation, angle wrap, clamping, HA update continuity, throttled final value, single-touch scrolling, editor option.");
- assert.match(card.shadowRoot.innerHTML,/\.now-head \.source-bar\{height:var\(--myhs-popup-toolbar-height,54px\)/);
+ assert.match(card.shadowRoot.innerHTML,/\.audio-head\.now-head \.home-search,\.now-head \.head-space\{flex:1 1 0/);
  assert.match(card.shadowRoot.innerHTML,/\.source-bar \.source-logo,\.source-bar \.source-mask\{width:min\(100%,104px\);max-width:100%;height:22px;[^}]*margin-inline:auto/);
  assert.match(card.shadowRoot.innerHTML,/\.source-bar \.source-logo\{display:block;object-fit:contain;object-position:50% 50%/);
  assert.match(card.shadowRoot.innerHTML,/\.now-cover\{width:min\(100%,100cqh\);max-width:100%;max-height:100%;[^}]*aspect-ratio:1/);

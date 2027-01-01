@@ -388,6 +388,10 @@ rest_command:
 
 Falls `rest_command:` bereits vorhanden ist, nur `myhs_cover_search:` darunter ergänzen. HA-Konfiguration prüfen und neu laden bzw. neu starten. Die Karte erkennt die Aktion automatisch; keine zusätzliche Entität erforderlich. Ohne den Befehl erfolgt die Suche weiterhin im Browser. Nur Künstler und Titel (keine HA-Zugangsdaten) werden an MusicBrainz übermittelt; die Cover selbst lädt der Browser aus Cover Art Archive. Der Serverweg verhindert CORS-/Browserprobleme bei der Katalogabfrage, garantiert aber keine vollständige Coverabdeckung. Bei fehlenden Metadaten oder Bildern bleibt das Senderlogo bzw. das vorhandene HA-Bild. Bei hohen Displays liegen Fortschritt und Transport näher an Titel/Künstler, die Lautstärke bleibt unten.
 
+### 1.165.0 – Neue Kopfzeile im Audio Player
+
+Links öffnet der Stern die Favoriten (Zuletzt gespielt, Radio, Playlists), in der Mitte liegt die Suche, rechts die Wiedergabeliste. Das Dienstlogo steht klein neben dem Künstler und öffnet bei Diensten mit App deren App (`show_source_bar: false` blendet es aus). Mit `show_search: false` bleibt die Mitte frei.
+
 ### 1.164.0 – Gruppieren im Audio Player
 
 Die Ansicht zeigt zuerst den Lautsprecher, von dem die Wiedergabe der Gruppe kommt, („Hauptlautsprecher“), darunter den ausgewählten (ohne Gruppe steht dieser oben), dann die unter `group_entities` festgelegten und zuletzt weitere, gerade gruppierte Lautsprecher. Alle Lautsprecher der Gruppe sind eingefärbt. Der Haken neben einem Lautsprecher löst ihn aus der Gruppe, auch beim ausgewählten. Beim Hauptlautsprecher ist das Symbol gesperrt, damit nicht versehentlich die Quelle getrennt wird. Ist der Player gruppiert, ändern Leiser, Lauter und Stumm unten rechts alle Lautsprecher der Gruppe. Die Zahl ist der Durchschnitt.

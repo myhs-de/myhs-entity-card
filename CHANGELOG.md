@@ -1,5 +1,10 @@
 # Änderungen – MYHS Entity Card
 
+## 1.165.0
+
+- Audio Player: Kopfzeile neu aufgeteilt. Links Favoriten (Stern) statt Pfeil, in der Mitte die Suche, rechts wie bisher die Wiedergabeliste.
+- Das Dienst- bzw. DAB-Logo steht jetzt klein neben dem Künstler und öffnet weiterhin die jeweilige App. `show_source_bar: false` blendet es aus.
+
 ## 1.164.7
 
 - Audio Player: Überschrift der Gruppierungsansicht heißt „Gruppieren“ statt „Lautsprecher“.
