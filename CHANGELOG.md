@@ -1,5 +1,10 @@
 # Änderungen – MYHS Entity Card
 
+## 1.169.0
+
+- Audio Player, Favoriten: Suche nur noch als Symbol, dazu eine dritte Kachel für Audible.
+- Das kleine Audible-Logo im Player öffnet jetzt ebenfalls die App.
+
 ## 1.168.2
 
 - Audio Player: Spotify und Apple Music lassen sich aus der iPhone-App heraus wieder öffnen, über die Kacheln in den Favoriten und über das kleine Dienstlogo im Player.

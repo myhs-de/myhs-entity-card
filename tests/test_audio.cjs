@@ -66,8 +66,8 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
    h.states[id]={state:"playing",attributes:{...a,group_members:[id,b]}};
    assert.equal(card._sourceBrand(),expected,JSON.stringify(a));
    const bar=card._sourceBar();assert.equal(bar.dataset.source,expected);
-   if(expected==="spotify"||expected==="apple_music"){
-     const scheme=expected==="spotify"?"spotify://":"music://";
+   if(["spotify","apple_music","audible"].includes(expected)){
+     const scheme={spotify:"spotify://",apple_music:"music://",audible:"audible://"}[expected];
      assert.equal(bar.tagName,"A");assert.equal(bar.attributes.href,scheme);
      let opened="",stopped=false,prevented=false;
      sandbox.window.location={assign:url=>{opened=url;}};
@@ -342,13 +342,13 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  };
  card._openSearch();assert.deepEqual(Array.from(card._searchTabButtons.keys()),["all","radio","spotify","apple","library"]);
  {const tiles=()=>card._homeHead().children.filter(x=>/home-service/.test(x.className)),ev=()=>({button:0,stopPropagation(){},preventDefault(){this.stopped=true}});
-  assert.deepEqual(Array.from(tiles().map(x=>x.attributes.href)),["spotify://","music://"]);
+  assert.deepEqual(Array.from(tiles().map(x=>x.attributes.href)),["spotify://","music://","audible://"]);
   // Inside the iOS app a foreign scheme only leaves the web view as a new window.
   const opened=[],assigned=[];sandbox.window.location={assign:u=>assigned.push(u)};sandbox.window.open=(u,t)=>opened.push([u,t]);
   let e=ev();tiles()[0].onclick(e);assert.deepEqual(assigned,["spotify://"]);assert.equal(opened.length,0);
   sandbox.window.webkit={messageHandlers:{externalBus:{}}};e=ev();tiles()[1].onclick(e);assert.deepEqual(opened,[["music://","_blank"]]);assert(e.stopped);assert.equal(assigned.length,1);
   delete sandbox.window.webkit;delete sandbox.window.open;delete sandbox.window.location;
-  card._c.show_apple_music=false;assert.equal(tiles().length,1);delete card._c.show_apple_music;card._c.show_service_tiles=false;assert.equal(tiles().length,0);delete card._c.show_service_tiles;}
+  card._c.show_apple_music=false;assert.equal(tiles().length,2);delete card._c.show_apple_music;assert.equal(card._homeHead().children[0].children.length,1);card._c.show_service_tiles=false;assert.equal(tiles().length,0);assert.equal(card._homeHead().children[0].children.length,2);delete card._c.show_service_tiles;}
  {// "Alle" asks every source at once; each keeps its own state and a stale run never shows up.
   const oldFetch=sandbox.fetch,wait=()=>new Promise(r=>setTimeout(r,5));let appleCalls=0;
   sandbox.fetch=async url=>{appleCalls++;throw Error("offline");};vm.runInContext("myhsAppleLastRequest=0",sandbox);
