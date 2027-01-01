@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.162.0";
+const VERSION = "1.163.0";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -994,6 +994,79 @@ function myhsStateDefault(st,K){
   return name?"local:"+name:undefined;
 }
 
+/* Gemeinsamer Bildlader: lädt unsichtbar vor und merkt sich das Ergebnis für alle Karten und Pop-ups.
+   Ein defektes Cover wird dadurch nur im Hintergrund erneut versucht, nie sichtbar. */
+const MYHS_PICS = new Map(), MYHS_PIC_GRACE = 250;
+function myhsPic(url, ready) {
+  let e = MYHS_PICS.get(url);
+  const start = () => {
+    if (typeof Image !== "function") { e.state = "ok"; return; }
+    const img = new Image();
+    e.img = img; e.busy = true;
+    const fire = () => { const list = [...e.ready]; e.ready.clear(); for (const f of list) f(); };
+    const end = (ok) => {
+      if (e.img !== img || !e.busy) return;
+      e.busy = false;
+      e.state = ok ? "ok" : "fail";
+      if (ok) e.count = 0;
+      else {
+        const wait = [5000, 30000][e.count++] || 300000;
+        e.img = null; e.until = Date.now() + wait;
+        setTimeout(() => { if (e.state === "fail" && !e.busy) fire(); }, wait + 20);   // nur noch sichtbare Karten melden sich wieder an
+      }
+      fire();
+    };
+    e.fail = () => end(false);
+    img.referrerPolicy = "no-referrer";
+    img.onload = () => end(true);
+    img.onerror = () => end(false);
+    img.src = url;
+    if (e.state === "load") setTimeout(() => { if (e.state === "load") fire(); }, MYHS_PIC_GRACE);
+  };
+  if (!e) {
+    e = { state: "load", since: Date.now(), until: 0, count: 0, busy: false, img: null, ready: new Set() };
+    MYHS_PICS.set(url, e);
+    start();
+    for (const [k, v] of MYHS_PICS) { if (MYHS_PICS.size <= 80) break; if (!v.busy && v !== e) MYHS_PICS.delete(k); }
+  } else {
+    MYHS_PICS.delete(url); MYHS_PICS.set(url, e);      // zuletzt benutzte behalten
+    if (e.state === "fail" && !e.busy && e.until <= Date.now()) start();
+  }
+  if (e.state !== "ok" && ready) e.ready.add(ready);
+  return e;
+}
+/* Bestes sofort zeigbares Bild: fertige zuerst; lädt das Cover länger, überbrückt das nächste fertige Bild */
+function myhsPickPic(urls, shown, ready) {
+  let waiting, since = 0, done;
+  for (const url of urls) {
+    const e = myhsPic(url, ready);
+    if (e.state === "ok") { done = url; break; }
+    if (e.state === "load" && !waiting) { waiting = url; since = e.since; }
+  }
+  if (!waiting) return done;
+  if (Date.now() - since < MYHS_PIC_GRACE) return shown && MYHS_PICS.get(shown)?.state === "ok" ? shown : waiting;
+  return done || waiting;
+}
+const myhsPicUrls = (list, h) => [...new Set(list.filter((v) => typeof v === "string" && v.trim()).map((v) => (v.startsWith("/") && h?.hassUrl ? h.hassUrl(v) : v)))];
+/* Cover laufender Player schon laden, bevor ein Pop-up geöffnet wird */
+let myhsPreloadNext = 0;
+function myhsPreloadCovers(h) {
+  const now = Date.now();
+  if (typeof Image !== "function" || !h?.states || now < myhsPreloadNext || document.visibilityState === "hidden") return;
+  myhsPreloadNext = now + 1000;
+  let n = 0, any = false;
+  for (const id in h.states) {
+    if (!id.startsWith("media_player.")) continue;
+    any = true;
+    const st = h.states[id], pic = st?.attributes?.entity_picture_local || st?.attributes?.entity_picture;
+    if (!pic || !["playing", "paused", "buffering"].includes(st.state)) continue;
+    myhsPic(myhsPicUrls([pic], h)[0]);
+    if (++n >= 16) break;
+  }
+  const again = () => { myhsPreloadNext = 0; myhsPreloadCovers(h); };   // sobald feststeht, ob eine eigene Datei existiert
+  if (any) for (const url of myhsSharedCovers({}, {}, false, h, again)) myhsPic(myhsPicUrls([url], h)[0]);
+}
+
 class KachelBase extends HTMLElement {
   static defaults = {};
   static domains = [];
@@ -1360,6 +1433,7 @@ class KachelBase extends HTMLElement {
   _update(force) {
     const h = this._hass, c = this._c;
     if (!h || !c) return;
+    myhsPreloadCovers(h);
     if(this._syncReferenceStyle()) force = true;
     const now = [myhsHasLocal(), h.formatEntityState, h.entities, h.areas, h.themes, ...[c.entity, ...this.watched(), ...(c.state_entities || [])].map((id) => this.st(id))];
     if (!force && this._last && now.length === this._last.length && now.every((v, i) => v === this._last[i])) return;
@@ -1487,24 +1561,23 @@ class KachelBase extends HTMLElement {
     } else e.state.textContent = small;
   }
 
-  _cardPicture(st, h) { return this._picture([st.attributes.entity_picture_local, st.attributes.entity_picture], h); }
+  _cardPicture(st, h) { return this._pickPicture(myhsPicUrls([st.attributes.entity_picture_local, st.attributes.entity_picture], h)); }
 
-  /* Erstes ladbares Bild; fehlgeschlagene Adressen pausieren, damit kein „?“ stehen bleibt */
-  _picture(list, h) {
-    const urls = [...new Set(list.filter((v) => typeof v === "string" && v.trim()).map((v) => (h?.hassUrl ? h.hassUrl(v) : v)))];
-    return urls.find((v) => !((this._picFails?.get(v)?.until || 0) > Date.now()));
+  get _pictureReady() { return this._picReady ||= () => { if (this.isConnected && this._c && this._hass) this._update(true); }; }
+
+  _pickPicture(urls) {
+    const el = this._e?.icon?.firstChild;
+    return myhsPickPic(urls, el?.localName === "img" ? el.getAttribute("src") : "", this._pictureReady);
   }
 
+  /* Sichtbares Bild lädt nicht: sofort ersetzen, damit kein „?“ stehen bleibt */
   _pictureFailed(el) {
-    const url = el.getAttribute("src"), fails = this._picFails ||= new Map();
+    const url = el.getAttribute("src");
     if (!url || this._e?.icon.firstChild !== el) return;
-    const count = (fails.get(url)?.count || 0) + 1, wait = [5000, 30000][count - 1] || 300000;
-    fails.delete(url); fails.set(url, { count, until: Date.now() + wait });
-    while (fails.size > 20) fails.delete(fails.keys().next().value);
-    this._iconKind = undefined;          // nächstes Bild bzw. Symbol in ein neues Element
+    const e = MYHS_PICS.get(url);
+    if (e?.busy) e.fail(); else if (e) { e.state = "fail"; e.until = Math.max(e.until, Date.now() + 5000); }
+    this._iconKind = undefined;
     this._update(true);
-    clearTimeout(this._picRetry);        // kurze Aussetzer (z. B. beim Titelwechsel) später erneut versuchen
-    this._picRetry = setTimeout(() => { if (this.isConnected && this._c && this._hass) this._update(true); }, wait + 50);
   }
 
   _icon(kind, props) {
@@ -2706,24 +2779,23 @@ class KachelAudio extends KachelScrollingMedia {
   }
   /* Ohne ladbares Cover: Senderlogo (optional online), Dienstbild, Ersatzbild – erst danach das Symbol */
   _cardPicture(st, h) {
-    const own = super._cardPicture(st, h), c = this._c, a = st.attributes;
-    if (own) return own;
-    // Hat HA ein Bild gemeldet, das nicht lädt, gilt das Ersatzbild in jedem Zustand.
-    const broken = !!(a.entity_picture_local || a.entity_picture);
-    if (!broken && !["playing", "paused", "buffering", "on"].includes(st.state)) return own;
-    if (!broken && (/^x-(?:sonos-htastream|rincon-stream):/i.test(myhsArtText(a.media_content_id)) || /^(?:tv|hdmi|line[ -]?in)$/i.test(myhsArtText(a.source)))) return own;
+    const c = this._c, a = st.attributes, own = myhsPicUrls([a.entity_picture_local, a.entity_picture], h);
+    // Ohne gemeldetes Bild gilt das Ersatzbild nur bei Wiedergabe und nicht für TV/Line-In.
+    if (!own.length && (!["playing", "paused", "buffering", "on"].includes(st.state) ||
+      /^x-(?:sonos-htastream|rincon-stream):/i.test(myhsArtText(a.media_content_id)) || /^(?:tv|hdmi|line[ -]?in)$/i.test(myhsArtText(a.source)))) return undefined;
+    const states = own.map((url) => myhsPic(url).state);
+    if (states.includes("ok")) return this._pickPicture(own);
     const radio = !!myhsRadioTrack(a)?.radio, name = myhsArtText(a.media_channel) || (radio ? myhsArtText(a.source) : "");
     let logos = [];
-    if (radio && name && c.station_logo_lookup === true) {
+    if (radio && name && c.station_logo_lookup === true && !states.includes("load")) {
       const entry = myhsStationLogoEntry(name, h);
       logos = entry?.urls || [];
       if (entry?.pending && this._logoPending !== entry.pending) {
         this._logoPending = entry.pending;
-        entry.pending.then(() => { if (this.isConnected && this._c && this._hass) this._update(true); });
+        entry.pending.then(() => this._pictureReady());
       }
     }
-    this._coverReady ||= () => { if (this.isConnected && this._c && this._hass) this._update(true); };
-    return this._picture([...logos, ...myhsSharedCovers(a, c, radio, h, this._coverReady)], h);
+    return this._pickPicture([...own, ...myhsPicUrls([...logos, ...myhsSharedCovers(a, c, radio, h, this._pictureReady)], h)]);
   }
   /* Bei Wiedergabe Sender (Radio) bzw. Titel statt „Wiedergabe“ */
   stateText(st) {
@@ -4746,12 +4818,9 @@ function myhsCoverFile(name,hass,done){
   if(!entry){
     entry={url:"",pending:true,callbacks:new Set()};MYHS_COVER_FILES.set(name,entry);
     const finish=url=>{entry.url=url;entry.pending=false;const list=[...entry.callbacks];entry.callbacks.clear();for(const cb of list)cb();};
-    const probe=types=>{
-      if(!types.length)return finish("");
-      const url=MYHS_COVER_ROOT+name+types[0],img=new Image();
-      img.onload=()=>finish(url);img.onerror=()=>probe(types.slice(1));img.src=hass?.hassUrl?hass.hassUrl(url):url;
-    };
-    probe([".png",".webp",".jpg"]);
+    const urls=[".png",".webp",".jpg"].map(type=>MYHS_COVER_ROOT+name+type),state=urls.map(()=>null);
+    const check=()=>{if(!entry.pending)return;const hit=state.findIndex(v=>v!==false);if(hit<0)finish("");else if(state[hit])finish(urls[hit]);};
+    urls.forEach((url,n)=>{const img=new Image();img.onload=()=>{state[n]=true;check();};img.onerror=()=>{state[n]=false;check();};img.src=hass?.hassUrl?hass.hassUrl(url):url;});
   }
   if(entry.pending&&done)entry.callbacks.add(done);
   return entry;
@@ -4994,7 +5063,7 @@ class MyhsAudioPlayer extends HTMLElement {
   ],computeLabel:f=>({entity:"Hauptlautsprecher",entities:"Weitere Lautsprecher",discover_sonos:"Sonos automatisch erkennen",group_entities:"Lautsprecher in Gruppierung (optional)",group_switch:"Schalter für Raumlautsprecher verbinden / trennen",group_switch_invert:"Schalterlogik umkehren (Aus = verbunden)",favorites_sensor:"Sonos-Favoritensensor (optional)",radio_sources:"Sonos-Radiofavoriten (exakte Namen, optional)",playlist_sources:"Sonos-Playlistfavoriten (exakte Namen, optional)",include_sonos_playlists:"Sonos-eigene Playlists zusätzlich anzeigen (Standard: an)",favorites:"Priorität der Sonos-Favoriten",source_order:"Reihenfolge der Quellenbereiche",show_search:"Suchbutton in der Quellenansicht",spotifyplus_entity:"SpotifyPlus-Konto für Katalogsuche (optional)",show_apple_music:"Apple-Music-Suche (Standard: an)",apple_music_country:"Apple-Music-Land (z. B. DE, AT, US)",show_audio_quality:"Lossless / Dolby Atmos anzeigen (wenn gemeldet)",audio_quality_sensor:"Musikformat-Sensor des Hauptlautsprechers (optional)",bottom_space:"Platz für die Navigation unten",volume_step:"Lautstärkeschritte",recent_limit:"Anzahl zuletzt gespielt",animate_player:"Player animiert minimieren",show_source_bar:"Quellenleiste mit Dienstlogo (Standard: an)",cover_volume_gesture:"Lautstärke per Zwei-Finger-Drehgeste über dem Cover (Standard: an)",radio_cover_lookup:"Albumcover online suchen (Radio / fehlende Musikcover; via HA wenn eingerichtet, sonst Browser; Standard: aus)",station_logo_lookup:"Senderlogo online suchen, wenn keines vorhanden ist (Radio Browser; Standard: aus)",queue_icon:"Icon Wiedergabeliste",previous_icon:"Icon vorheriger Titel",next_icon:"Icon nächster Titel",shuffle_icon:"Icon Zufallswiedergabe",repeat_icon:"Icon Wiederholung"})[f.name]||f.name};}
   getGridOptions(){return {columns:12,rows:"auto",min_columns:6};}getCardSize(){return 9;}
   setConfig(c){if(!c.entity&&!c.entities?.length&&!c.discover_sonos)throw Error("MYHS Audio: Lautsprecher auswählen oder Sonos-Erkennung aktivieren");this._cancelCoverVolume();this._resetSearch();this._c={...c};this._selected=c.entity||null;this._view="now";this._groupOpen=false;this._queueOpen=false;this._queueEdit=false;this._queueBusy=false;this._queueDrag=null;this._queueToken=(this._queueToken||0)+1;this._rootKey=null;this._favs=[];this._recent=[];this._sections={radio:[],playlist:[],inputs:[]};this._token++;this._signature=null;this._render();}
-  set hass(h){this._h=h;if(!this._c)return;const ids=this._ids();if(!this._selected||!ids.includes(this._selected)){const next=ids.find(i=>h.states[i]?.state==="playing")||ids[0];if(next!==this._selected&&this._searchOpen)this._resetSearch();this._selected=next;}const watch=[...new Set([...ids,...this._groupDisplayIds(),this._coordinator(),this._c.group_switch,this._c.audio_quality_sensor].filter(Boolean))];const sig=JSON.stringify([this._selected,this._spotifyAccount(),this._sensorItems(),...watch.map(i=>[i,h.states[i]?.state,h.states[i]?.attributes])]);if(sig!==this._signature){this._signature=sig;this._noteAudioSource();if(this._rootKey===this._selected)this._sections=this._buildSections();const a=this.shadowRoot.activeElement;if(a?.tagName==="INPUT"&&!this._searchOpen)this._updateOutputs();else this._render();}if(this._selected&&this._rootKey!==this._selected)this._loadRoot();}
+  set hass(h){this._h=h;if(!this._c)return;myhsPreloadCovers(h);const ids=this._ids();if(!this._selected||!ids.includes(this._selected)){const next=ids.find(i=>h.states[i]?.state==="playing")||ids[0];if(next!==this._selected&&this._searchOpen)this._resetSearch();this._selected=next;}const watch=[...new Set([...ids,...this._groupDisplayIds(),this._coordinator(),this._c.group_switch,this._c.audio_quality_sensor].filter(Boolean))];const sig=JSON.stringify([this._selected,this._spotifyAccount(),this._sensorItems(),...watch.map(i=>[i,h.states[i]?.state,h.states[i]?.attributes])]);if(sig!==this._signature){this._signature=sig;this._noteAudioSource();if(this._rootKey===this._selected)this._sections=this._buildSections();const a=this.shadowRoot.activeElement;if(a?.tagName==="INPUT"&&!this._searchOpen)this._updateOutputs();else this._render();}if(this._selected&&this._rootKey!==this._selected)this._loadRoot();}
   connectedCallback(){
     this._view="now";this._groupOpen=false;this._queueOpen=false;this._render();this._clock=setInterval(()=>this._updateTime(),1000);
     this._lastObservedWidth=null;this._resize=()=>this._queueScreenMeasure();this._resizeObserver=typeof ResizeObserver==="function"?new ResizeObserver(entries=>{
@@ -5133,8 +5202,7 @@ class MyhsAudioPlayer extends HTMLElement {
     const native=[a.media_album_art_uri,a.media_album_art_url,a.media_album_cover,a.album_art_uri,a.track_artwork_url,a.track_image_url].filter(myhsArtUrl);
     const ordinary=[a.entity_picture_local,a.entity_picture,a.media_image_url].filter(myhsArtUrl);
     if(!radio)return {radio:false,urls:[...native,...ordinary]};
-    this._coverReady||=()=>{if(this.isConnected&&!this._queueOpen&&!this._groupOpen)this._render();};
-    const shared=myhsSharedCovers(a,this._c,radio.radio,this._h,this._coverReady);
+    const shared=myhsSharedCovers(a,this._c,radio.radio,this._h,this._artReady);
     const normStation=v=>myhsArtNorm(v).replace(/^w /,"");
     const names=[a.media_channel,a.source].map(normStation).filter(Boolean);
     const station=[a.media_station_logo,a.station_logo,a.radio_station_logo,a.media_channel_logo,a.channel_logo].filter(myhsArtUrl);
@@ -5144,7 +5212,7 @@ class MyhsAudioPlayer extends HTMLElement {
     }
     // A real track-specific image from Sonos wins. When it cannot be loaded,
     // continue through the free MusicBrainz catalog and then the station image.
-    const available=v=>(this._artFailures?.get(v)||0)<=Date.now();
+    const available=v=>(this._artFailures?.get(v)||0)<=Date.now()&&MYHS_PICS.get(myhsPicUrls([v],this._h)[0])?.state!=="fail";
     let online=[];
     if(this._c?.radio_cover_lookup===true&&radio.key&&!native.some(available)&&(radio.radio||!ordinary.some(available))&&["playing","paused","buffering"].includes(this._state(this._coordinator())?.state||this._state()?.state)){
       const entry=myhsRadioArtEntry(radio,this._h);online=entry?.urls||[];
@@ -5168,13 +5236,23 @@ class MyhsAudioPlayer extends HTMLElement {
     }
     return {radio:radio.radio,urls:[...native,...online,...ordinary,...(radio.radio?[...station,...logos]:[]),...shared],catalogUrls:online};
   }
+  // Nur neu zeichnen, wenn inzwischen ein anderes Bild an der Reihe ist.
+  get _artReady(){return this._artReadyFn||=()=>{if(!this.isConnected||this._queueOpen||this._groupOpen)return;const old=this._artShown;if(this._artOrder(this._radioArtCandidates(this._currentMediaAttrs()).urls)[0]!==old)this._render();};}
+  _artOrder(urls){
+    if(typeof Image!=="function")return urls;
+    const key=v=>myhsPicUrls([v],this._h)[0],list=[...new Set(urls)];
+    const pick=myhsPickPic(list.map(key),this._artShown?key(this._artShown):"",this._artReady);
+    const first=list.find(v=>key(v)===pick)||(pick&&this._artShown&&key(this._artShown)===pick?this._artShown:"");
+    if(first&&MYHS_PICS.get(pick)?.state==="ok")this._artFailures?.delete(first);
+    return [first,...list.filter(v=>v!==first&&MYHS_PICS.get(key(v))?.state!=="fail")].filter(Boolean);
+  }
   _currentArt(){
-    const attrs=this._currentMediaAttrs(),key=myhsRadioTrack(attrs)?.key,{radio,urls,catalogUrls}=this._radioArtCandidates(attrs);
+    const attrs=this._currentMediaAttrs(),key=myhsRadioTrack(attrs)?.key,{radio,urls:all,catalogUrls}=this._radioArtCandidates(attrs),urls=this._artOrder(all);this._artShown=urls[0];
     return this._art(urls[0],radio?"mdi:radio-tower":"mdi:music-note",urls.slice(1),true,{catalogUrls,onError:()=>{
       if(!(key&&this._c?.radio_cover_lookup===true)&&!(radio&&this._c?.station_logo_lookup===true)||myhsRadioTrack(this._currentMediaAttrs())?.key!==key||this._queueOpen||this._groupOpen)return;
       const next=this._radioArtCandidates(this._currentMediaAttrs());
       // A cached cover can become eligible immediately when the native image fails.
-      if(this.isConnected&&next.urls.some(v=>!urls.includes(v)&&(this._artFailures?.get(v)||0)<=Date.now()))this._render();
+      if(this.isConnected&&next.urls.some(v=>!all.includes(v)&&(this._artFailures?.get(v)||0)<=Date.now()))this._render();
     }});
   }
   _browseCall(item={}){return this._h.callWS({type:"media_player/browse_media",entity_id:this._selected,...(item.media_content_id!==undefined?{media_content_id:item.media_content_id,media_content_type:item.media_content_type}: {})});}

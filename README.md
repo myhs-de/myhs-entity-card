@@ -390,7 +390,7 @@ Falls `rest_command:` bereits vorhanden ist, nur `myhs_cover_search:` darunter e
 
 ### 1.162.0 – Eingebautes Ersatzbild
 
-Ohne ladbares Cover zeigen Media-, Audio- und Audio-Player-Karte ein fest eingebautes Ersatzbild. Der Browser lädt es nur bei Bedarf direkt von `media.sonos.com`. Für ein eigenes Bild oder Betrieb ohne Internet genügt eine Datei `fallback.png`, `.webp` oder `.jpg` in `/config/www/myhs/cover/`. Die Felder dafür sind nicht mehr im Editor, YAML-Einträge wirken weiter.
+Ohne ladbares Cover zeigen Media-, Audio- und Audio-Player-Karte ein fest eingebautes Ersatzbild. Der Browser lädt es direkt von `media.sonos.com`, seit 1.163.0 schon vorab, sobald Media Player vorhanden sind und keine eigene Datei hinterlegt ist. Ebenso werden die Cover laufender Player vorgeladen. Für ein eigenes Bild oder Betrieb ohne Internet genügt eine Datei `fallback.png`, `.webp` oder `.jpg` in `/config/www/myhs/cover/`. Die Felder dafür sind nicht mehr im Editor, YAML-Einträge wirken weiter.
 
 ### 1.161.0 – Ersatzbilder ohne Karteneintrag
 

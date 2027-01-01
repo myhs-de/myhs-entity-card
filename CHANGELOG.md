@@ -1,5 +1,11 @@
 # Änderungen – MYHS Entity Card
 
+## 1.163.0
+
+- Cover und Ersatzbild werden im Hintergrund vorgeladen und sind beim Öffnen von Pop-ups sofort da.
+- Defekte Cover merken sich alle Karten gemeinsam; erneute Versuche laufen unsichtbar.
+- Lädt ein Cover länger als 0,25 Sekunden, überbrückt das Ersatzbild die Zeit.
+
 ## 1.162.0
 
 - Media-, Audio- und Audio-Player-Karte: Ersatzbild ist fest eingebaut, keine Datei und kein Eintrag nötig. Eine eigene Datei `/config/www/myhs/cover/fallback.png` (auch `.webp`, `.jpg`) hat weiterhin Vorrang.

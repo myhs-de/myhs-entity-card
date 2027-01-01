@@ -1,21 +1,20 @@
 const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict"),path=require("node:path");
-class N{constructor(t){this.tag=t;this.a={};this.l={};this.style={};this.children=[];}
-  get firstChild(){return this.children[0]}get src(){return this.a.src}set src(v){this.a.src=v}getAttribute(k){return this.a[k]??null}setAttribute(k,v){this.a[k]=v}
-  addEventListener(k,f){this.l[k]=f}replaceChildren(...x){this.children=x}}
-let now=1000;const timers=[],def=new Map(),D=class extends Date{static now(){return now}};
-const sb={HTMLElement:class{},Date:D,document:{createElement:t=>new N(t)},window:{addEventListener(){}},customElements:{get:k=>def.get(k),define:(k,v)=>def.set(k,v)},console:{info(){}},setTimeout:(f,ms)=>{timers.push([f,ms]);return timers.length},clearTimeout(){}};
+let now=1000;const timers=[],images=[],D=class extends Date{static now(){return now}};
+class Image{constructor(){images.push(this)}}
+const def=new Map(),sb={HTMLElement:class{},Image,Date:D,document:{},window:{addEventListener(){}},customElements:{get:k=>def.get(k),define:(k,v)=>def.set(k,v)},console:{info(){}},setTimeout:(f,ms)=>{timers.push([now+ms,f]);return timers.length},clearTimeout(){}};
 vm.createContext(sb);vm.runInContext(fs.readFileSync(path.join(__dirname,"../dist/myhs-entity-card.js"),"utf8"),sb);
-const C=def.get("myhs-media-player-card"),card=Object.create(C.prototype),h={hassUrl:v=>"http://ha"+v};
-let list=["/local.jpg","/proxy.jpg"];
-Object.assign(card,{_e:{icon:new N("div")},_c:{},_hass:h,isConnected:true});
-card._update=()=>{const p=card._picture(list,h);if(p)card._icon("img",{src:p});else card._icon("ha-icon",{icon:"mdi:music"});};
-const el=()=>card._e.icon.firstChild;
-card._update();assert.equal(el().src,"http://ha/local.jpg");
-const first=el();first.l.error();assert.equal(el().src,"http://ha/proxy.jpg");
-first.l.error();assert.equal(el().src,"http://ha/proxy.jpg");           // late event of a replaced element is ignored
-el().l.error();assert.equal(el().tag,"ha-icon");assert.equal(el().icon,"mdi:music");
-list=["/next.jpg"];card._update();assert.equal(el().src,"http://ha/next.jpg"); // new track loads at once
-list=["/local.jpg"];card._update();assert.equal(el().tag,"ha-icon");
-assert.equal(timers.at(-1)[1],5050);now+=5050;timers.at(-1)[0]();assert.equal(el().src,"http://ha/local.jpg");
-el().l.error();assert.equal(el().tag,"ha-icon");assert.equal(timers.at(-1)[1],30050);
-console.log("PASS: broken card pictures fall back to the next picture or the icon and are retried.");
+const pick=(urls,shown="",ready)=>{sb.a=[urls,shown,ready];return vm.runInContext("myhsPickPic(...a)",sb)};
+const img=u=>images.filter(x=>x.src===u).at(-1),tick=ms=>{now+=ms;for(let i=0;i<timers.length;)if(timers[i][0]<=now)timers.splice(i,1)[0][1]();else i++;};
+let calls=0;const ready=()=>{calls++};
+// Within the grace period the cover itself is used, afterwards a finished fallback bridges the gap.
+assert.equal(pick(["/c","/f"],"",ready),"/c");img("/f").onload();assert.equal(pick(["/c","/f"],"",ready),"/c");
+tick(260);assert(calls>0);assert.equal(pick(["/c","/f"],"",ready),"/f");
+calls=0;img("/c").onload();assert.equal(calls,1);assert.equal(pick(["/c","/f"]),"/c");
+// A new track keeps the finished old cover for the grace period instead of a gap.
+assert.equal(pick(["/d","/f"],"/c"),"/c");img("/d").onerror();assert.equal(pick(["/d","/f"],"/c"),"/f");
+// Another card knows about the broken cover at once; the retry is invisible.
+const n=images.length;assert.equal(pick(["/d","/f"],"",ready),"/f");assert.equal(images.length,n);
+calls=0;tick(5100);assert.equal(calls,1);assert.equal(pick(["/d","/f"],"",ready),"/f");assert.equal(images.length,n+1);
+img("/d").onload();assert.equal(pick(["/d","/f"]),"/d");
+assert.equal(pick([]),undefined);
+console.log("PASS: shared picture loader, invisible retries, fallback while a cover is slow.");
