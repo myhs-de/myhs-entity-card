@@ -1,5 +1,10 @@
 # Änderungen – MYHS Entity Card
 
+## 1.166.2
+
+- Audio Player, Suche: Quellen, Titel/Alben/Playlists und Suchfeld wieder in voller Höhe, Treffer bleiben niedrig.
+- Im MYHS-Pop-up ist die Kopfleiste ausgeblendet, solange die Suche offen ist.
+
 ## 1.166.1
 
 - Audio Player, Suche: einheitliche Größe in allen Quellen, mit und ohne Tastatur. Kacheln, Quellen und Suchfeld sind generell niedriger.
