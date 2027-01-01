@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.166.3
+
+- Audio Player, Suche: Suchfeld und Quellen wieder niedriger, nur Titel/Alben/Playlists bleibt in voller Höhe.
+
 ## 1.166.2
 
 - Audio Player, Suche: Quellen, Titel/Alben/Playlists und Suchfeld wieder in voller Höhe, Treffer bleiben niedrig.
