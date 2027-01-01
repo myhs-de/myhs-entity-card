@@ -1,5 +1,15 @@
 # Änderungen – MYHS Entity Card
 
+## 1.174.0
+
+- Audio Player: Alle Seitenwechsel sind sanft animiert. Gruppieren, Wiedergabeliste und geöffnete Playlists gleiten von rechts herein und beim Zurückgehen von links.
+- Suche: Beim Wechsel der Quelle oder des Medientyps gleitet die Liste in Richtung des gewählten Reiters, nachgeladene Treffer blenden weich ein.
+- Suche beim Tippen: Die bisherigen Treffer bleiben stehen, bis neue da sind. Gleiche Treffer behalten ihre Zeile samt Cover, neue blenden weich ein. Das Suchfeld verschiebt sich nicht mehr, der Ladezustand zeigt sich am Lupensymbol.
+- Suchfeld: Autokorrektur, Rechtschreibprüfung und automatische Großschreibung sind aus, damit Künstlernamen nicht verändert werden.
+- Scrollen: Hochziehen am Listenanfang lädt in der Home-Assistant-App nicht mehr die Seite neu (Suche, Favoriten, Gruppieren, Wiedergabeliste). Statusänderungen unterbrechen ein laufendes Scrollen nicht mehr.
+- Gruppieren: Gruppierte Lautsprecher sind dezenter eingefärbt.
+- Die vorhandene Option `animate_player: false` und „Bewegung reduzieren“ am Gerät schalten auch diese Animationen ab.
+
 ## 1.173.0
 
 - TV-Ton: Läuft eine Sonos-Soundbar über den Fernseher, steht neben dem Titel das Dolby-Symbol mit dem gemeldeten Format (Atmos, Digital, Digital+, TrueHD), sonst Stereo, PCM oder DTS. Die Karte nutzt dafür den Sonos-Sensor „Audio-Eingangsformat“; optional `tv_format_sensor`.
