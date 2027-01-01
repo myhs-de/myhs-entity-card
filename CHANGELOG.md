@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.181.0
+
+- Klima- und Heizungs-Pop-up („Temperatur & Modus“): Die große Isttemperatur steht mittig unter dem Raumnamen, alle Modus-Knöpfe sind gleich breit, Minus, Solltemperatur und Plus teilen sich die Breite zu gleichen Teilen.
+
 ## 1.180.1
 
 - Lautstärke mit zwei Fingern drehen: In einer Gruppe ändern sich alle Lautsprecher gemeinsam, das Verhältnis zwischen den Räumen bleibt erhalten. Angezeigt wird der Durchschnitt.
