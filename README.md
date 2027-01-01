@@ -388,6 +388,10 @@ rest_command:
 
 Falls `rest_command:` bereits vorhanden ist, nur `myhs_cover_search:` darunter ergänzen. HA-Konfiguration prüfen und neu laden bzw. neu starten. Die Karte erkennt die Aktion automatisch; keine zusätzliche Entität erforderlich. Ohne den Befehl erfolgt die Suche weiterhin im Browser. Nur Künstler und Titel (keine HA-Zugangsdaten) werden an MusicBrainz übermittelt; die Cover selbst lädt der Browser aus Cover Art Archive. Der Serverweg verhindert CORS-/Browserprobleme bei der Katalogabfrage, garantiert aber keine vollständige Coverabdeckung. Bei fehlenden Metadaten oder Bildern bleibt das Senderlogo bzw. das vorhandene HA-Bild. Bei hohen Displays liegen Fortschritt und Transport näher an Titel/Künstler, die Lautstärke bleibt unten.
 
+### 1.164.0 – Gruppieren im Audio Player
+
+Die Ansicht zeigt zuerst den Hauptlautsprecher, dann die unter `group_entities` festgelegten und zuletzt weitere, gerade gruppierte Lautsprecher. Der Haken löst einen einzelnen Lautsprecher, **Gruppe trennen** löst alle; der Lautsprecher, der die Wiedergabe vorgibt, spielt weiter. Ist der Player gruppiert, ändern Leiser, Lauter und Stumm unten rechts alle Lautsprecher der Gruppe. Die Zahl ist der Durchschnitt.
+
 ### 1.162.0 – Eingebautes Ersatzbild
 
 Ohne ladbares Cover zeigen Media-, Audio- und Audio-Player-Karte ein fest eingebautes Ersatzbild. Der Browser lädt es direkt von `media.sonos.com`, seit 1.163.0 schon vorab, sobald Media Player vorhanden sind und keine eigene Datei hinterlegt ist. Ebenso werden die Cover laufender Player vorgeladen. Für ein eigenes Bild oder Betrieb ohne Internet genügt eine Datei `fallback.png`, `.webp` oder `.jpg` in `/config/www/myhs/cover/`. Die Felder dafür sind nicht mehr im Editor, YAML-Einträge wirken weiter.

@@ -414,14 +414,34 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  card._c.shuffle_icon="local:my-shuffle";assert.equal(card._icon("mdi:shuffle").attributes.icon,"local:my-shuffle");
  sandbox.window.customIcons={};assert.equal(card._icon("mdi:playlist-play").attributes.icon,"mdi:playlist-play");
  const roomSwitch="switch.raumlautsprecher";h.states[roomSwitch]={state:"off",attributes:{friendly_name:"Raumlautsprecher"}};card._c.group_switch=roomSwitch;card._c.group_entities=[b];card.hass=h;
- assert.deepEqual(Array.from(card._groupDisplayIds()),[b]);assert.equal(card._el.children[0].querySelector(".group-list").children.length,1);const tiles=card._el.children[0].querySelector(".room-switch-grid");assert.equal(tiles.children.length,2);assert.equal(tiles.children[0].attributes["aria-pressed"],"false");assert.equal(tiles.children[1].attributes["aria-pressed"],"true");
+ assert.deepEqual(Array.from(card._groupDisplayIds()),[id,b]);assert.equal(card._el.children[0].querySelector(".group-list").children.length,2);const tiles=card._el.children[0].querySelector(".room-switch-grid");assert.equal(tiles.children.length,2);assert.equal(tiles.children[0].attributes["aria-pressed"],"false");assert.equal(tiles.children[1].attributes["aria-pressed"],"true");
  await card._setRoomConnected(true);assert.deepEqual(Array.from(calls.at(-1)).slice(0,2),["switch","turn_on"]);assert.equal(calls.at(-1)[3].entity_id,roomSwitch);
  h.states[roomSwitch]={state:"on",attributes:{}};card.hass=h;assert.equal(card._el.children[0].querySelector(".room-switch-grid").children[0].attributes["aria-pressed"],"true");
  await card._setRoomConnected(false);assert.equal(calls.at(-1)[1],"turn_off");
  card._c.group_switch_invert=true;await card._setRoomConnected(true);assert.equal(calls.at(-1)[1],"turn_off");
  h.states[roomSwitch]={state:"unavailable",attributes:{}};card.hass=h;const disabled=card._roomSwitchTiles();assert(disabled.children.every(x=>x.disabled));const count=calls.length;await card._setRoomConnected(true);assert.equal(calls.length,count);
- card._c.group_entities=[];assert.equal(card._groupDisplayIds().length,0);delete card._c.group_entities;assert.equal(card._groupDisplayIds().length,2);
+ card._c.group_entities=[];assert.equal(card._groupDisplayIds().length,2);delete card._c.group_entities;assert.equal(card._groupDisplayIds().length,2);
  for(const name of ["group_entities","group_switch","group_switch_invert","queue_icon"])assert(C.getConfigForm({group_switch:"switch.group"}).schema.some(x=>x.name===name));
+ {// Main speaker first, configured ones next, foreign group members last; either side can leave.
+  const c="media_player.c",d="media_player.d",keep={...h.states},mk=(n,v,g)=>({state:"playing",attributes:{friendly_name:n,volume_level:v,supported_features:524288|4,group_members:g}});
+  const g=[c,id];h.states[id]=mk("Schreibtisch",.2,g);h.states[c]=mk("Heimkino",.4,g);h.states[b]=mk("Bad",.9,[b]);h.states[d]={...mk("Weg",.9,[d]),state:"unavailable"};h.entities[c]=h.entities[d]={platform:"sonos"};
+  card._c.group_entities=[b];card.hass=h;assert.equal(card._selected,id);assert.deepEqual(Array.from(card._groupDisplayIds()),[id,b,c]);
+  const panel=card._groupPanel(),rows=panel.querySelector(".group-list").children,txt=n=>rows[n].children[0].children[0].children[1].textContent,btn=n=>rows[n].children[0].children[1];
+  assert.equal(txt(0),"Hauptlautsprecher · In Gruppe");assert.equal(txt(1),"Nicht gruppiert");assert.equal(txt(2),"Gibt die Wiedergabe vor");
+  assert(!btn(0).disabled&&!btn(1).disabled&&!btn(2).disabled);
+  const tap=async x=>{x.onclick({stopPropagation(){}});await new Promise(r=>setTimeout(r,0));return calls.at(-1)};
+  let k=await tap(btn(0));assert.equal(k[1],"unjoin");assert.equal(k[3].entity_id,id);
+  k=await tap(btn(1));assert.equal(k[1],"join");assert.equal(k[3].entity_id,c);assert.deepEqual(Array.from(k[2].group_members),[b]);
+  let n=calls.length;await card._ungroup();assert.equal(calls.length,n+1);assert.equal(calls.at(-1)[3].entity_id,id);
+  // The lower right volume covers the whole group and leaves other speakers alone.
+  assert.equal(card._volume("@group"),30);const pill=card._volumeLine().children[1];assert.equal(pill.children[1].textContent,"30");
+  n=calls.length;pill.children[2].onclick({stopPropagation(){}});await new Promise(r=>setTimeout(r,0));
+  assert.deepEqual(calls.slice(n).map(x=>[x[3].entity_id,Math.round(x[2].volume_level*100)]).sort(),[[id,25],[c,45]].sort());
+  // Not grouped: only the own speaker; its separate button is inactive.
+  h.states[id]=mk("Schreibtisch",.2,[id]);h.states[c]=mk("Heimkino",.4,[c]);card.hass=h;assert.deepEqual(Array.from(card._groupDisplayIds()),[id,b]);
+  assert.equal(card._volumeLine().children[1].children[1].dataset.volume,id);assert(card._groupPanel().querySelector(".group-list").children[0].children[0].children[1].disabled);assert(!card._groupPanel().querySelector(".group-split"));
+  for(const x of [c,d]){delete h.states[x];delete h.entities[x];}Object.assign(h.states,keep);delete card._c.group_entities;card.hass=h;
+ }
  // Authoritative Sonos queue simulator: each mutation changes the server-side order.
  card._groupOpen=false;
  const mockTracks=()=>Array.from({length:8},(_,n)=>({media_title:"Track "+n,media_content_id:"x-sonos-http:track"+n+".mp3"}));

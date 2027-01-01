@@ -1,5 +1,11 @@
 # Änderungen – MYHS Entity Card
 
+## 1.164.0
+
+- Audio Player, Gruppieren: Hauptlautsprecher steht oben, darunter die festgelegten und zuletzt alle weiteren gerade gruppierten Lautsprecher.
+- Gruppe lässt sich von jedem beteiligten Lautsprecher aus lösen; neue Taste „Gruppe trennen“.
+- Lautstärke unten rechts wirkt bei einer Gruppe auf alle gruppierten Lautsprecher, angezeigt wird der Durchschnitt.
+
 ## 1.163.0
 
 - Cover und Ersatzbild werden im Hintergrund vorgeladen und sind beim Öffnen von Pop-ups sofort da.
