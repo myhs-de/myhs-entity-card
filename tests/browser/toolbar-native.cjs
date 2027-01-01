@@ -35,7 +35,7 @@ const source=fs.readFileSync(path.resolve(__dirname,'../../dist/myhs-entity-card
  });
  assert.equal(sizes.left[0],66);assert.equal(sizes.right[0],66);assert(sizes.group[0]>=66);
  for(const k of ['left','source','right','group','search','choice'])assert.equal(sizes[k][1],54,k);
- assert.equal(sizes.left[2],sizes.search[2]);assert.equal(sizes.search[2],sizes.choice[2]);
+ assert.equal(sizes.left[2],sizes.search[2]);assert(sizes.choice[2]>=sizes.search[2]+sizes.search[1]);
  const detailSizes=await page.evaluate(()=>{
    const a=window.audio; a.style.setProperty('--myhs-audio-available-height','560px');
    a.setAttribute('popup-screen','');

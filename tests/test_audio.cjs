@@ -261,7 +261,7 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  h.states[id]=radioOriginal;card._artFailures.clear();card._render();
  console.log("PASS: current radio song cover, exact artist/title matching, opt-in and cached requests, native/station fallback; retired provider removed.");
  card._go("home");const [head,middle,tail]=card._el.children;
- assert.equal(card._el.children.length,3);assert.equal(head.className,"audio-head home-head");assert.equal(head.children[0].attributes["aria-label"],"Quellen durchsuchen");
+ assert.equal(card._el.children.length,3);assert.equal(head.className,"audio-head home-head");assert.equal(head.children.at(-1).attributes["aria-label"],"Quellen durchsuchen");
  assert.equal(middle.className,"audio-middle");
  const sectionOrder=()=>Array.from(card.shadowRoot.querySelector(".scroll").children,e=>e.children[0].textContent);
  assert.deepEqual(sectionOrder(),["Zuletzt gespielt","Radio","Playlists","Inputs"]);
@@ -348,7 +348,10 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
   let e=ev();tiles()[0].onclick(e);assert.deepEqual(assigned,["spotify://"]);assert.equal(opened.length,0);
   sandbox.window.webkit={messageHandlers:{externalBus:{}}};e=ev();tiles()[1].onclick(e);assert.deepEqual(opened,[["music://","_blank"]]);assert(e.stopped);assert.equal(assigned.length,1);
   delete sandbox.window.webkit;delete sandbox.window.open;delete sandbox.window.location;
-  card._c.show_apple_music=false;assert.equal(tiles().length,2);delete card._c.show_apple_music;assert.equal(card._homeHead().children[0].children.length,1);card._c.show_service_tiles=false;assert.equal(tiles().length,0);assert.equal(card._homeHead().children[0].children.length,2);delete card._c.show_service_tiles;}
+  card._c.show_apple_music=false;assert.equal(tiles().length,2);delete card._c.show_apple_music;const order=()=>Array.from(card._homeHead().children.map(x=>x.className.split(" ").find(k=>/^home-/.test(k))));
+  assert.deepEqual(order(),["home-player","home-service","home-service","home-service","home-search"]);assert.equal(card._homeHead().children.at(-1).children.length,1);
+  const view=card._view,go=card._go;let went="";card._go=v=>{went=v};card._homeHead().children[0].onclick({stopPropagation(){}});assert.equal(went,"now");card._go=go;card._view=view;
+  card._c.show_service_tiles=false;assert.deepEqual(order(),["home-player","home-search"]);assert.equal(card._homeHead().children[1].children.length,2);delete card._c.show_service_tiles;}
  {// "Alle" asks every source at once; each keeps its own state and a stale run never shows up.
   const oldFetch=sandbox.fetch,wait=()=>new Promise(r=>setTimeout(r,5));let appleCalls=0;
   sandbox.fetch=async url=>{appleCalls++;throw Error("offline");};vm.runInContext("myhsAppleLastRequest=0",sandbox);
