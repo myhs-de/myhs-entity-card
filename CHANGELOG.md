@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.177.0
+
+- Suche: Die Bibliothek ist nicht mehr dabei, weder als Reiter noch in „Alle“. Mit `show_library: true` im YAML lässt sie sich zurückholen.
+
 ## 1.176.0
 
 - Ersatzbild: Ohne Cover erscheint ein schlichtes Musiksymbol passend zum Design statt des Sonos-Bilds. Es ist fest eingebaut und braucht kein Internet.

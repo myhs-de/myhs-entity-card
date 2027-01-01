@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.176.0";
+const VERSION = "1.177.0";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -5523,8 +5523,10 @@ class MyhsAudioPlayer extends HTMLElement {
     return accounts.length===1?accounts[0][0]:null;
   }
   _audioSourceKey(){return "myhs-audio-source-v1:"+(this._h?.user?.id||"local")+":"+this._selected;}
+  // The Sonos library is not part of the search unless the card asks for it in YAML (show_library: true).
+  _libraryOn(){return this._c?.show_library===true;}
   _rememberAudioSource(tab,kind){
-    if(!this._selected||!["radio","spotify","apple","library"].includes(tab))return;
+    if(!this._selected||tab==="library"&&!this._libraryOn()||!["radio","spotify","apple","library"].includes(tab))return;
     const key=this._audioSourceKey();let old=myhsLastAudioSources.get(key);if(!old)try{old=JSON.parse(globalThis.localStorage?.getItem(key)||"null");}catch{}
     if(old?.tab===tab&&(!kind||old.kind===kind)){myhsLastAudioSources.set(key,old);return;}
     const value={tab,kind:kind||(old?.tab===tab&&old.kind)|| (tab==="apple"||tab==="library"?"playlist":"track")};myhsLastAudioSources.set(key,value);
@@ -5539,7 +5541,7 @@ class MyhsAudioPlayer extends HTMLElement {
   _lastAudioSource(){
     const key=this._audioSourceKey();let prev=myhsLastAudioSources.get(key);if(!prev)try{prev=JSON.parse(globalThis.localStorage?.getItem(key)||"null");}catch{}
     this._noteAudioSource();prev=myhsLastAudioSources.get(key)||prev;
-    const tab=prev?.tab;if(["radio","spotify","apple","library"].includes(tab)&&!(tab==="apple"&&this._c.show_apple_music===false))return {tab,kind:["track","album","playlist","own"].includes(prev.kind)?prev.kind:"track"};
+    const tab=prev?.tab;if(["radio","spotify","apple","library"].includes(tab)&&!(tab==="apple"&&this._c.show_apple_music===false)&&!(tab==="library"&&!this._libraryOn()))return {tab,kind:["track","album","playlist","own"].includes(prev.kind)?prev.kind:"track"};
     return {tab:this._spotifyAccount()?"spotify":"radio",kind:"track"};
   }
   _resetSearch(){
@@ -5806,7 +5808,7 @@ class MyhsAudioPlayer extends HTMLElement {
       Object.assign(sub,{_searchTab:tab,_searchKind:kind,_searchQuery:query,_searchToken:0,_searchItems:[],_searchNext:null,_searchBusy:false,_searchPending:true,_searchError:"",_searchMessage:"",_appleAbort:null,_refreshSearch:()=>{if(main._searchAll?.includes(sub))main._refreshSearch();}});
       this._searchAll.push(sub);return ()=>sub[run]();
     };
-    const jobs=[start("library",query?"all":"playlist","_librarySearch")];
+    const jobs=this._libraryOn()?[start("library",query?"all":"playlist","_librarySearch")]:[];
     if(query){
       const account=this._spotifyAccount(),has=x=>!!account&&!!this._h?.services?.spotifyplus?.[x];
       if(has("search_tracks"))jobs.push(start("spotify","track","_spotifySearch"));
@@ -5942,7 +5944,7 @@ class MyhsAudioPlayer extends HTMLElement {
       const tabs=this._make("div","search-tabs"),kinds=this._make("div","search-kinds"),results=this._make("div","search-results");
       tabs.setAttribute("role","group");tabs.setAttribute("aria-label","Suchquelle");kinds.setAttribute("role","group");kinds.setAttribute("aria-label","Spotify-Medientyp");results.setAttribute("aria-live","polite");
       this._searchTabButtons=new Map();this._searchKindButtons=new Map();
-      for(const [key,label] of [["all","Alle"],["radio","Radio"],["spotify","Spotify"],...(this._c.show_apple_music!==false?[["apple","Apple Music"]]:[]),["library","Bibliothek"]]){const b=this._button(null,label,()=>{this._rememberSearchAll(key==="all");this._searchChange(input.value,key,key==="library"?(!input.value.trim()?"playlist":["track","album","playlist"].includes(this._searchKind)?this._searchKind:"playlist"):MYHS_SPOTIFY_TYPES[this._searchKind]?this._searchKind:"track",true);});b.textContent=label;tabs.append(b);this._searchTabButtons.set(key,b);}
+      for(const [key,label] of [["all","Alle"],["radio","Radio"],["spotify","Spotify"],...(this._c.show_apple_music!==false?[["apple","Apple Music"]]:[]),...(this._libraryOn()?[["library","Bibliothek"]]:[])]){const b=this._button(null,label,()=>{this._rememberSearchAll(key==="all");this._searchChange(input.value,key,key==="library"?(!input.value.trim()?"playlist":["track","album","playlist"].includes(this._searchKind)?this._searchKind:"playlist"):MYHS_SPOTIFY_TYPES[this._searchKind]?this._searchKind:"track",true);});b.textContent=label;tabs.append(b);this._searchTabButtons.set(key,b);}
       for(const [key,[,label]] of Object.entries(MYHS_SPOTIFY_TYPES)){const b=this._button(null,key==="own"?"Meine Playlists":label,()=>this._searchChange(input.value,this._searchTab,key,true));b.textContent=label;kinds.append(b);this._searchKindButtons.set(key,b);}
       // Touch: browsing (scrolling, or switching with an empty field) closes it.
       if(this._searchTouch()){
@@ -6005,7 +6007,7 @@ class MyhsAudioPlayer extends HTMLElement {
       if(detail.next!==null&&!detail.busy&&!detail.error){const b=this._button(null,"Weitere Titel laden",()=>this._openPlaylist(detail.item,true),"search-more");b.textContent="Weitere Titel";children.push(b);}
     }else if(stale){/* earlier results stay visible; the search icon shows the progress */}
     else if(this._searchBusy||this._searchPending)children.push(this._make("div","search-status","Wird geladen …"));
-    else if(all){if(!groups.length)children.push(this._make("div","search-status",q?"Keine Ergebnisse.":"Suche in Radio, Bibliothek, Spotify und Apple Music."));}
+    else if(all){if(!groups.length)children.push(this._make("div","search-status",q?"Keine Ergebnisse.":"Suche in "+(this._libraryOn()?"Radio, Bibliothek":"Radio")+(this._c.show_apple_music!==false?", Spotify und Apple Music.":" und Spotify.")));}
     else if(!items.length&&!this._searchError&&(apple?!!q&&this._searchKind!=="playlist":library||!spotify||account&&(q||this._searchKind==="own")))children.push(this._make("div","search-status",spotify||library||apple?"Keine Ergebnisse.":"Keine passenden Radio-Favoriten."));
     if(!detail&&spotify&&this._searchNext!==null&&!this._searchBusy){const b=this._button(null,"Weitere Ergebnisse laden",()=>this._spotifySearch(true),"search-more");b.textContent="Weitere Ergebnisse";children.push(b);}
     const scroll=out.scrollTop,hadRows=!!out.querySelector?.(".search-result");const view=JSON.stringify([this._searchTab,this._searchKind,q,detail?.item?.media_content_id]),same=this._searchRowsView===view;this._searchRowsView=view;this._searchRows=rows;

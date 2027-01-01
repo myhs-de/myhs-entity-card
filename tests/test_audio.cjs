@@ -349,6 +349,11 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
    if(request.type==="media_player/browse_media"&&request.media_content_id==="SQ:1")return {children:[{title:"Track",media_content_type:"track",media_class:"track",media_content_id:"x-file-cifs://library/music.mp3",can_play:true}]};
    return spotifyWS(request);
  };
+ // The library is left out by default, in the tabs and in "Alle"; show_library: true brings it back.
+ {const before=libraryQueries.length;card._openSearch();assert.deepEqual(Array.from(card._searchTabButtons.keys()),["all","radio","spotify","apple"]);
+  card._searchChange("","all","track",true);await new Promise(r=>setTimeout(r,0));assert.equal(card._searchAll.length,0);assert.equal(card._searchPending,false);assert.equal(libraryQueries.length,before);
+  card._rememberAudioSource("library","playlist");assert.notEqual(card._lastAudioSource().tab,"library");card._resetSearch();card._rememberSearchAll(false);}
+ card._c.show_library=true;
  card._openSearch();assert.deepEqual(Array.from(card._searchTabButtons.keys()),["all","radio","spotify","apple","library"]);
  {const tiles=()=>card._homeHead().children.filter(x=>/home-service/.test(x.className)),ev=()=>({button:0,stopPropagation(){},preventDefault(){this.stopped=true}});
   assert.deepEqual(Array.from(tiles().map(x=>x.attributes.href)),["spotify://","music://"]);

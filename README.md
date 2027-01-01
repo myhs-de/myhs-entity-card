@@ -396,7 +396,9 @@ Oben links öffnen die Wellen wieder den großen Player (sie pulsieren bei Wiede
 
 ### 1.166.0 – Suche über alle Quellen
 
-„Alle“ sucht gleichzeitig in Radio-Favoriten, Bibliothek, Spotify (Titel und Playlists, mit SpotifyPlus) und Apple Music (Titel). Die Treffer sind nach Quelle gruppiert, „Mehr“ öffnet die jeweilige Quelle mit demselben Suchbegriff. Treffer sind in allen Quellen gleich hoch; auf Touchgeräten schließt Scrollen die Tastatur. Im MYHS-Pop-up weicht die Kopfleiste, solange die Suche offen ist.
+„Alle“ sucht gleichzeitig in Radio-Favoriten, Spotify (Titel und Playlists, mit SpotifyPlus) und Apple Music (Titel). Die Treffer sind nach Quelle gruppiert, „Mehr“ öffnet die jeweilige Quelle mit demselben Suchbegriff. Treffer sind in allen Quellen gleich hoch; auf Touchgeräten schließt Scrollen die Tastatur. Im MYHS-Pop-up weicht die Kopfleiste, solange die Suche offen ist.
+
+Die Sonos-Bibliothek ist seit 1.177.0 nicht mehr Teil der Suche. Mit `show_library: true` erscheint sie wieder als Reiter und in „Alle“.
 
 ### 1.165.0 – Neue Kopfzeile im Audio Player
 
