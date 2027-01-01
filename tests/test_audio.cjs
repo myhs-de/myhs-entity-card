@@ -100,7 +100,7 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  const touch=(deg=0,shift=0,radius=50)=>[{identifier:1,clientX:150+shift,clientY:150},{identifier:2,clientX:150+shift+Math.cos(deg*Math.PI/180)*radius,clientY:150+Math.sin(deg*Math.PI/180)*radius}];
  const evt=touches=>({touches,targetTouches:touches,cancelable:true,preventDefault(){this.prevented=true;}});
  const settled=()=>new Promise(r=>setTimeout(r,180));
- h.states[id]={state:"playing",attributes:{...attrs,volume_level:.5}};card.hass=h;
+ h.states[id]={state:"playing",attributes:{...attrs,group_members:[id],volume_level:.5}};card.hass=h;
  let cover=card.shadowRoot.querySelector(".now-cover");
  let single=evt(touch().slice(0,1));cover.ontouchstart(single);assert.equal(single.prevented,undefined);assert.equal(card._coverGesture,null);
  let start=evt(touch(0));cover.ontouchstart(start);assert.equal(start.prevented,true);assert.equal(card._coverGesture.target,50);assert.equal(card._coverGesture.overlay.hidden,false);
@@ -108,16 +108,23 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  cover.ontouchmove(evt(touch(0,20,90)));assert.equal(calls.length,writeCount);
  cover.ontouchmove(evt(touch(90)));assert.equal(card._coverGesture.target,75);
  // HA feedback must not replace the active cover DOM.
- h.states[id]={state:"playing",attributes:{...attrs,volume_level:.75}};card.hass=h;assert.equal(card.shadowRoot.querySelector(".now-cover"),cover);
+ h.states[id]={state:"playing",attributes:{...attrs,group_members:[id],volume_level:.75}};card.hass=h;assert.equal(card.shadowRoot.querySelector(".now-cover"),cover);
  cover.ontouchmove(evt(touch(180)));assert.equal(card._coverGesture.target,100);
  cover.ontouchmove(evt(touch(-90)));assert.equal(card._coverGesture.target,100);
  cover.ontouchmove(evt(touch(-180)));assert.equal(card._coverGesture.target,75);
  cover.ontouchend(evt(touch().slice(0,1)));assert.equal(card._coverGesture,null);await settled();
  assert.equal(calls.at(-1)[1],"volume_set");assert.equal(calls.at(-1)[2].volume_level,.75);assert.equal(calls.at(-1)[3].entity_id,id);
  assert(calls.slice(writeCount).filter(c=>c[1]==="volume_set").length<=2);
- h.states[id]={state:"playing",attributes:{...attrs,volume_level:.02}};card.hass=h;cover=card.shadowRoot.querySelector(".now-cover");
+ h.states[id]={state:"playing",attributes:{...attrs,group_members:[id],volume_level:.02}};card.hass=h;cover=card.shadowRoot.querySelector(".now-cover");
  cover.ontouchstart(evt(touch(179)));cover.ontouchmove(evt(touch(-179)));assert.equal(card._coverGesture.target,3);
  cover.ontouchmove(evt(touch(89)));assert.equal(card._coverGesture.target,0);cover.ontouchend(evt([]));await settled();assert.equal(calls.at(-1)[2].volume_level,0);
+ // Group: every speaker follows, their balance stays, and turning back restores the former levels.
+ {const old=h.states[b],g=[id,b],vol=()=>Object.fromEntries(calls.slice(mark).filter(c=>c[1]==="volume_set").map(c=>[c[3].entity_id,c[2].volume_level]));let mark=calls.length;
+  h.states[id]={state:"playing",attributes:{...attrs,group_members:g,volume_level:.4}};h.states[b]={...old,state:"playing",attributes:{...attrs,...old.attributes,supported_features:attrs.supported_features,group_members:g,volume_level:.2}};card.hass=h;cover=card.shadowRoot.querySelector(".now-cover");
+  cover.ontouchstart(evt(touch(0)));assert.equal(card._coverGesture.target,30);cover.ontouchmove(evt(touch(-54)));assert.equal(card._coverGesture.target,15);await settled();assert.deepEqual(vol(),{[id]:.2,[b]:.1});
+  cover.ontouchmove(evt(touch(0)));assert.equal(card._coverGesture.target,30);await settled();assert.deepEqual(vol(),{[id]:.4,[b]:.2},"Turning back restores the levels");
+  cover.ontouchmove(evt(touch(126)));assert.equal(card._coverGesture.target,65);cover.ontouchend(evt([]));await settled();assert.deepEqual(vol(),{[id]:.7,[b]:.6});
+  h.states[b]=old;}
  h.states[id]=initialState;card.hass=h;card._c.cover_volume_gesture=false;card._render();assert.equal(card.shadowRoot.querySelector(".now-cover").ontouchstart,undefined);delete card._c.cover_volume_gesture;card._render();
  console.log("PASS: cover rotation, angle wrap, clamping, HA update continuity, throttled final value, single-touch scrolling, editor option.");
  assert.match(card.shadowRoot.innerHTML,/\.audio-head\.now-head \.home-search,\.now-head \.head-space\{flex:1 1 0/);

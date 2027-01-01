@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.180.1
+
+- Lautstärke mit zwei Fingern drehen: In einer Gruppe ändern sich alle Lautsprecher gemeinsam, das Verhältnis zwischen den Räumen bleibt erhalten. Angezeigt wird der Durchschnitt.
+
 ## 1.180.0
 
 - „Zuletzt gespielt“ gehört jetzt zum angemeldeten Home-Assistant-Benutzer: Jeder sieht je Lautsprecher nur, was er selbst gestartet hat, auf allen seinen Geräten. Die bisherige Liste eines Geräts übernimmt der Benutzer, der sie dort zuerst öffnet.
