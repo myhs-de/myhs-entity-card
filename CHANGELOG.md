@@ -1,5 +1,10 @@
 # Änderungen – MYHS Entity Card
 
+## 1.178.0
+
+- Favoriten: Unter „Playlists“ stehen zwei neue Reihen mit den eigenen Spotify-Playlists und den gespeicherten Apple-Music-Playlists. „Alle“ öffnet die vollständige Liste in der Suche. Mit `show_service_playlists: false` lassen sie sich ausblenden.
+- Suche: Alle Reiter sind gleich breit, die Logos sind kleiner und passen zur Schrift.
+
 ## 1.177.1
 
 - Suche: Die Reiter Spotify und Apple Music zeigen dieselben Logos wie in den Favoriten.

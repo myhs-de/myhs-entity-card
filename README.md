@@ -408,6 +408,10 @@ Links öffnet der Stern die Favoriten (Zuletzt gespielt, Radio, Playlists), in d
 
 Die Ansicht zeigt zuerst den Lautsprecher, von dem die Wiedergabe der Gruppe kommt, („Hauptlautsprecher“), darunter den ausgewählten (ohne Gruppe steht dieser oben), dann die unter `group_entities` festgelegten und zuletzt weitere, gerade gruppierte Lautsprecher. Alle Lautsprecher der Gruppe sind eingefärbt. Der Haken neben einem Lautsprecher löst ihn aus der Gruppe, auch beim ausgewählten. Beim Hauptlautsprecher ist das Symbol gesperrt, damit nicht versehentlich die Quelle getrennt wird. Ist der Player gruppiert, ändern Leiser, Lauter und Stumm unten rechts alle Lautsprecher der Gruppe. Die Zahl ist der Durchschnitt.
 
+### 1.178.0 – Spotify und Apple Music in den Favoriten
+
+Unter „Playlists“ zeigen die Favoriten je eine Reihe mit den eigenen bzw. gefolgten Spotify-Playlists (über SpotifyPlus) und den in der Suche importierten Apple-Music-Playlists, jeweils höchstens 20. „Alle“ öffnet die vollständige Liste. Ohne SpotifyPlus-Konto entfällt die Spotify-Reihe, mit `show_apple_music: false` die von Apple Music, mit `show_service_playlists: false` beide.
+
 ### 1.176.0 – Eingebautes Ersatzbild
 
 Ohne ladbares Cover zeigen Media-, Audio- und Audio-Player-Karte ein schlichtes Musiksymbol auf dunklem Grund. Es ist Teil der Karte und funktioniert ohne Internet. Für ein eigenes Bild genügt eine Datei `fallback.png`, `.webp` oder `.jpg` in `/config/www/myhs/cover/`. Die Cover laufender Player werden vorgeladen. YAML-Einträge wirken weiter.

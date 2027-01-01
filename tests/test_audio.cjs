@@ -263,17 +263,18 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  card._go("home");const [head,middle,tail]=card._el.children;
  assert.equal(card._el.children.length,3);assert.equal(head.className,"audio-head home-head");assert.equal(head.children.at(-1).attributes["aria-label"],"Quellen durchsuchen");
  assert.equal(middle.className,"audio-middle");
- const sectionOrder=()=>Array.from(card.shadowRoot.querySelector(".scroll").children,e=>e.children[0].textContent);
- assert.deepEqual(sectionOrder(),["Zuletzt gespielt","Radio","Playlists","Eingänge"]);
- card._c.source_order=["playlist","radio","recent","unknown","playlist"];card._render();assert.deepEqual(sectionOrder(),["Playlists","Radio","Zuletzt gespielt","Eingänge"]);
- card._c.source_order=["radio"];card._render();assert.deepEqual(sectionOrder(),["Radio","Zuletzt gespielt","Playlists","Eingänge"]);
- delete card._c.source_order;card._render();assert.deepEqual(sectionOrder(),["Zuletzt gespielt","Radio","Playlists","Eingänge"]);
+ const sectionOrder=()=>Array.from(card.shadowRoot.querySelector(".scroll").children,e=>e.children[0].className==="section-head"?e.children[0].children[0].textContent:e.children[0].textContent);
+ assert.deepEqual(sectionOrder(),["Zuletzt gespielt","Radio","Playlists","Apple Music","Eingänge"]);
+ card._c.source_order=["playlist","radio","recent","unknown","playlist"];card._render();assert.deepEqual(sectionOrder(),["Playlists","Apple Music","Radio","Zuletzt gespielt","Eingänge"]);
+ card._c.source_order=["radio"];card._render();assert.deepEqual(sectionOrder(),["Radio","Zuletzt gespielt","Playlists","Apple Music","Eingänge"]);
+ delete card._c.source_order;card._render();assert.deepEqual(sectionOrder(),["Zuletzt gespielt","Radio","Playlists","Apple Music","Eingänge"]);
  assert.equal(tail.children[0].children[0].className,"mini");assert.equal(tail.children[0].children[1].className,"volume-line");
  card.shadowRoot.querySelector(".audio-middle").scrollTop=137;card._render();assert.equal(card._el.children[1].scrollTop,137);card._go("now");assert.equal(card._el.children[1].scrollTop,0);card._go("home");assert.equal(card._group().length,2);
  assert(C.getConfigForm().schema.find(x=>x.name==="source_order").selector.select.reorder);
  assert(C.getConfigForm().schema.some(x=>x.name==="spotifyplus_entity"));
  assert(!C.getConfigForm({show_search:false}).schema.some(x=>x.name==="spotifyplus_entity"));
  // Radio search remains restricted to Sonos favorites and works without SpotifyPlus.
+ card._c.show_service_playlists=false; // the rows have their own test below
  card._openSearch();assert.equal(card._searchTab,"radio");assert(card._searchPanel);const searchInput=card._searchInput;
  assert.equal(card._searchClear.hidden,true);
  searchInput.value="RADIO";searchInput.oninput();assert.equal(card._searchResultsEl.children.filter(x=>x.className==="search-result").length,1);
@@ -282,7 +283,7 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  assert.match(card.shadowRoot.innerHTML,/\.search-field:focus-within\{[^}]*outline:0;box-shadow:none/);
  assert.match(card.shadowRoot.innerHTML,/\.search-tabs button\[aria-pressed=true\],\.search-kinds button\[aria-pressed=true\]\{[^}]*box-shadow:none/);
  card._render();assert.equal(card._searchInput,searchInput);
- card._closeSearch();assert.equal(card._searchOpen,false);
+ card._closeSearch();assert.equal(card._searchOpen,false);await new Promise(r=>setTimeout(r,10));
  await card._step(id,5);assert.equal(calls.at(-1)[2].volume_level,1);await card._step(b,-5);assert.equal(calls.at(-1)[2].volume_level,0);
  await card._toggle(id);assert.equal(calls.at(-1)[1],"media_pause");await card._toggle(b);assert.equal(calls.at(-1)[1],"media_play");
  await card._activate(card._sections.radio[0]);assert.equal(calls.at(-1)[1],"play_media");assert.equal(card._recent.length,1);
@@ -349,6 +350,12 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
    if(request.type==="media_player/browse_media"&&request.media_content_id==="SQ:1")return {children:[{title:"Track",media_content_type:"track",media_class:"track",media_content_id:"x-file-cifs://library/music.mp3",can_play:true}]};
    return spotifyWS(request);
  };
+ // Favorites: own Spotify playlists and saved Apple Music playlists get a row each, loaded once.
+ {const wait=()=>new Promise(r=>setTimeout(r,5)),own=()=>queries.filter(x=>x.service==="get_playlist_favorites").length,n=own();
+  assert.equal(card._serviceRows().length,0);delete card._c.show_service_playlists;card._serviceRows();await wait();const first=own();assert(first<=n+1);const rows=card._serviceRows(),names=rows.map(x=>x.children[0].children[0].textContent);
+  assert.deepEqual(Array.from(names),["Spotify","Apple Music"]);assert.equal(own(),first,"The list is cached");assert.equal(card._serviceRows()[0],rows[0],"Unchanged rows keep their element");
+  const more=rows[0].children[0].children[1];assert.equal(more.attributes["aria-label"],"Spotify: alle Playlists anzeigen");card._openPlaylists("spotify","own");await wait();assert.equal(card._searchOpen,true);assert.equal(card._searchTab,"spotify");assert.equal(card._searchKind,"own");card._resetSearch();
+  card._c.show_service_playlists=false;}
  // The library is left out by default, in the tabs and in "Alle"; show_library: true brings it back.
  {const before=libraryQueries.length;card._openSearch();assert.deepEqual(Array.from(card._searchTabButtons.keys()),["all","radio","spotify","apple"]);
   card._searchChange("","all","track",true);await new Promise(r=>setTimeout(r,0));assert.equal(card._searchAll.length,0);assert.equal(card._searchPending,false);assert.equal(libraryQueries.length,before);
