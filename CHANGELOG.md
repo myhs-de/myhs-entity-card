@@ -1,5 +1,11 @@
 # Änderungen – MYHS Entity Card
 
+## 1.172.6
+
+- Suche: Playlists zeigen nur noch ihren Namen, nicht mehr von wem sie sind (Spotify, Apple Music und Bibliothek).
+- Suche: Play, Warteschlange und Öffnen haben einen einheitlichen Symbolstil; Play steht immer ganz rechts.
+- Playlist-Ansicht: Zurück und Play sind quadratisch.
+
 ## 1.172.5
 
 - Audio Player: Die Wellen in den Favoriten sind türkis wie der Fortschrittsbalken, solange Musik läuft.
