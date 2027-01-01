@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.161.0
+
+- Media-, Audio- und Audio-Player-Karte: Ersatzbilder ohne Eintrag in der Karte. Liegt `/config/www/myhs/cover/fallback.png` bzw. ein Dienstbild wie `spotify.png` vor, wird es bei fehlendem Cover automatisch verwendet.
+
 ## 1.160.0
 
 - Media- und Audiokarte: ohne ladbares Cover erscheint statt des Symbols das Ersatzbild (`fallback_image`, Musik und Radio). Auch `service_images`, `station_logo_lookup` und `radio_fallback_image` gelten jetzt in diesen Karten.

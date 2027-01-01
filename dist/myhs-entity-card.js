@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.160.0";
+const VERSION = "1.161.0";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -2719,7 +2719,8 @@ class KachelAudio extends KachelScrollingMedia {
         entry.pending.then(() => { if (this.isConnected && this._c && this._hass) this._update(true); });
       }
     }
-    return this._picture([...logos, myhsServiceImage(a, c.service_images), c.fallback_image, radio ? c.radio_fallback_image : ""].filter(myhsArtUrl), h);
+    this._coverReady ||= () => { if (this.isConnected && this._c && this._hass) this._update(true); };
+    return this._picture([...logos, ...myhsSharedCovers(a, c, radio, h, this._coverReady)], h);
   }
   /* Bei Wiedergabe Sender (Radio) bzw. Titel statt „Wiedergabe“ */
   stateText(st) {
@@ -4725,11 +4726,33 @@ function myhsStationLogoEntry(name,hass){
 }
 // Sonos puts the numeric service id (sid) into its stream URIs.
 const MYHS_SONOS_SERVICES={2:"deezer",9:"spotify",174:"tidal",201:"amazon_music",204:"apple_music",254:"tunein",284:"youtube_music",303:"sonos_radio",333:"tunein"};
+function myhsServiceId(a){
+  const uri=myhsArtText(a.media_content_id);
+  return uri.match(/[?&](?:amp;)?sid=(\d+)/i)?.[1]||(/^(x-sonos-spotify:|spotify:|https:\/\/open\.spotify\.com\/)/i.test(uri)?"9":/^https:\/\/music\.apple\.com\//i.test(uri)?"204":"");
+}
 function myhsServiceImage(a,images){
   if(!images||typeof images!=="object")return "";
-  const uri=myhsArtText(a.media_content_id),sid=uri.match(/[?&](?:amp;)?sid=(\d+)/i)?.[1]||(/^(x-sonos-spotify:|spotify:|https:\/\/open\.spotify\.com\/)/i.test(uri)?"9":/^https:\/\/music\.apple\.com\//i.test(uri)?"204":"");
-  const url=sid?myhsArtText(images[sid]||images[MYHS_SONOS_SERVICES[sid]]):"";
+  const sid=myhsServiceId(a),url=sid?myhsArtText(images[sid]||images[MYHS_SONOS_SERVICES[sid]]):"";
   return myhsArtUrl(url)?url:"";
+}
+// Shared local artwork: /config/www/myhs/cover/<service>.png and fallback.png, no card option needed.
+// Every file is probed once per page; missing files never reach a card.
+const MYHS_COVER_ROOT="/local/myhs/cover/",MYHS_COVER_FILES=new Map();
+function myhsCoverFile(name,hass,done){
+  if(typeof Image!=="function")return "";
+  const url=MYHS_COVER_ROOT+name+".png";let entry=MYHS_COVER_FILES.get(url);
+  if(!entry){
+    entry={ok:null,callbacks:new Set()};MYHS_COVER_FILES.set(url,entry);
+    const img=new Image(),finish=ok=>{entry.ok=ok;const list=[...entry.callbacks];entry.callbacks.clear();for(const cb of list)cb();};
+    img.onload=()=>finish(true);img.onerror=()=>finish(false);img.src=hass?.hassUrl?hass.hassUrl(url):url;
+  }
+  if(entry.ok===null&&done)entry.callbacks.add(done);
+  return entry.ok?url:"";
+}
+function myhsSharedCovers(a,c,radio,hass,done){
+  const service=MYHS_SONOS_SERVICES[myhsServiceId(a)],own=myhsServiceImage(a,c?.service_images);
+  const fixed=[myhsArtText(c?.fallback_image),radio?myhsArtText(c?.radio_fallback_image):""].filter(myhsArtUrl);
+  return [own||(service?myhsCoverFile(service,hass,done):""),...fixed,fixed.length?"":myhsCoverFile("fallback",hass,done)].filter(Boolean);
 }
 const MYHS_AUDIO_SECTIONS = [{value:"recent",label:"Zuletzt gespielt"},{value:"radio",label:"Radio"},{value:"playlist",label:"Playlists"}];
 const MYHS_SPOTIFY_TYPES = {track:["search_tracks","Titel"],album:["search_albums","Alben"],playlist:["search_playlists","Playlists"],own:["get_playlist_favorites","Meine Playlists"]};
@@ -5101,7 +5124,8 @@ class MyhsAudioPlayer extends HTMLElement {
     const native=[a.media_album_art_uri,a.media_album_art_url,a.media_album_cover,a.album_art_uri,a.track_artwork_url,a.track_image_url].filter(myhsArtUrl);
     const ordinary=[a.entity_picture_local,a.entity_picture,a.media_image_url].filter(myhsArtUrl);
     if(!radio)return {radio:false,urls:[...native,...ordinary]};
-    const service=myhsServiceImage(a,this._c?.service_images);
+    this._coverReady||=()=>{if(this.isConnected&&!this._queueOpen&&!this._groupOpen)this._render();};
+    const shared=myhsSharedCovers(a,this._c,radio.radio,this._h,this._coverReady);
     const normStation=v=>myhsArtNorm(v).replace(/^w /,"");
     const names=[a.media_channel,a.source].map(normStation).filter(Boolean);
     const station=[a.media_station_logo,a.station_logo,a.radio_station_logo,a.media_channel_logo,a.channel_logo].filter(myhsArtUrl);
@@ -5133,7 +5157,7 @@ class MyhsAudioPlayer extends HTMLElement {
         });
       }
     }
-    return {radio:radio.radio,urls:[...native,...online,...ordinary,...(radio.radio?[...station,...logos]:[]),...(service?[service]:[]),...(radio.radio?[myhsArtText(this._c?.radio_fallback_image)].filter(myhsArtUrl):[]),...[this._c?.fallback_image].filter(myhsArtUrl)],catalogUrls:online};
+    return {radio:radio.radio,urls:[...native,...online,...ordinary,...(radio.radio?[...station,...logos]:[]),...shared],catalogUrls:online};
   }
   _currentArt(){
     const attrs=this._currentMediaAttrs(),key=myhsRadioTrack(attrs)?.key,{radio,urls,catalogUrls}=this._radioArtCandidates(attrs);
