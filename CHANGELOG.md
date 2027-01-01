@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.175.0
+
+- Audio Player: Kacheln und Knöpfe in Player, Favoriten, Gruppieren und Wiedergabeliste sind größer (54 px, großer Play-Knopf 68 px), ebenso Cover-Kacheln, Mini-Player und Suchfeld.
+
 ## 1.174.4
 
 - Suche: Mehr Abstand über und unter der Leiste Titel, Alben, Playlists, Meine; Kacheln und Cover der Treffer sind größer.
