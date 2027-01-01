@@ -1,5 +1,10 @@
 # Änderungen – MYHS Entity Card
 
+## 1.174.2
+
+- Gruppieren: Oben rechts führt ein quadratischer Knopf zur Wiedergabeliste, damit jede Ansicht links und rechts einen Knopf hat.
+- Suche: Mehr Abstand zwischen Suchfeld und Quellen.
+
 ## 1.174.1
 
 - Audio Player: Alle Knöpfe sind etwas kleiner (44 statt 50 px, großer Play-Knopf 60 statt 68 px), Cover und Listen bekommen den Platz.
