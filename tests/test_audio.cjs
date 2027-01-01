@@ -342,14 +342,16 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  };
  card._openSearch();assert.deepEqual(Array.from(card._searchTabButtons.keys()),["all","radio","spotify","apple","library"]);
  {const tiles=()=>card._homeHead().children.filter(x=>/home-service/.test(x.className)),ev=()=>({button:0,stopPropagation(){},preventDefault(){this.stopped=true}});
-  assert.deepEqual(Array.from(tiles().map(x=>x.attributes.href)),["spotify://","music://","audible://"]);
+  assert.deepEqual(Array.from(tiles().map(x=>x.attributes.href)),["spotify://","music://"]);
   // Inside the iOS app a foreign scheme only leaves the web view as a new window.
   const opened=[],assigned=[];sandbox.window.location={assign:u=>assigned.push(u)};sandbox.window.open=(u,t)=>opened.push([u,t]);
   let e=ev();tiles()[0].onclick(e);assert.deepEqual(assigned,["spotify://"]);assert.equal(opened.length,0);
   sandbox.window.webkit={messageHandlers:{externalBus:{}}};e=ev();tiles()[1].onclick(e);assert.deepEqual(opened,[["music://","_blank"]]);assert(e.stopped);assert.equal(assigned.length,1);
   delete sandbox.window.webkit;delete sandbox.window.open;delete sandbox.window.location;
-  card._c.show_apple_music=false;assert.equal(tiles().length,2);delete card._c.show_apple_music;const order=()=>Array.from(card._homeHead().children.map(x=>x.className.split(" ").find(k=>/^home-/.test(k))));
-  assert.deepEqual(order(),["home-player","home-service","home-service","home-service","home-search"]);assert.equal(card._homeHead().children.at(-1).children.length,1);
+  card._c.show_apple_music=false;assert.equal(tiles().length,1);delete card._c.show_apple_music;const order=()=>Array.from(card._homeHead().children.map(x=>x.className.split(" ").find(k=>/^home-/.test(k))));
+  assert.deepEqual(order(),["home-player","home-service","home-service","home-search"]);
+  {let asked=0;sandbox.HTMLMediaElement=function(){};sandbox.HTMLMediaElement.prototype.webkitShowPlaybackTargetPicker=()=>{};const make=sandbox.document.createElement;sandbox.document.createElement=t=>{const e=make(t);if(t==="audio")e.webkitShowPlaybackTargetPicker=()=>{asked++};return e;};
+  assert.deepEqual(order(),["home-player","home-service","home-service","home-airplay","home-search"]);card._homeHead().children[3].onclick({stopPropagation(){}});assert.equal(asked,1);sandbox.document.createElement=make;delete sandbox.HTMLMediaElement;}assert.equal(card._homeHead().children.at(-1).children.length,1);
   const view=card._view,go=card._go;let went="";card._go=v=>{went=v};card._homeHead().children[0].onclick({stopPropagation(){}});assert.equal(went,"now");card._go=go;card._view=view;
   card._c.show_service_tiles=false;assert.deepEqual(order(),["home-player","home-search"]);assert.equal(card._homeHead().children[1].children.length,2);delete card._c.show_service_tiles;}
  {// "Alle" asks every source at once; each keeps its own state and a stale run never shows up.

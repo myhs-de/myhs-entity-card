@@ -390,7 +390,7 @@ Falls `rest_command:` bereits vorhanden ist, nur `myhs_cover_search:` darunter e
 
 ### 1.168.0 – Spotify und Apple Music in den Favoriten
 
-Oben links öffnet ein Symbol wieder den großen Player, ganz rechts die Suche. Dazwischen öffnen Kacheln mit Logo die App von Spotify, Apple Music und Audible auf dem Gerät. `show_service_tiles: false` blendet alle aus, `show_apple_music: false` nur Apple Music.
+Oben links öffnet ein Symbol wieder den großen Player, ganz rechts die Suche. Dazwischen öffnen Kacheln mit Logo die App von Spotify und Apple Music; auf iPhone und iPad öffnet ein Symbol zusätzlich das AirPlay-Menü (`airplay_icon`). `show_service_tiles: false` blendet alle aus, `show_apple_music: false` nur Apple Music.
 
 ### 1.166.0 – Suche über alle Quellen
 

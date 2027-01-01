@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.170.0
+
+- Audio Player, Favoriten: statt Audible öffnet ein AirPlay-Symbol das AirPlay-Menü von iOS (iPhone, iPad, Safari; auf anderen Geräten ausgeblendet). Symbol mit `airplay_icon` änderbar.
+
 ## 1.169.1
 
 - Audio Player, Favoriten: neue Reihenfolge oben. Links ein Quadrat, das den großen Player öffnet, in der Mitte Spotify, Apple Music und Audible, ganz rechts die Suche.
