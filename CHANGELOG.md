@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.172.1
+
+- Audio Player: Reihenfolge unter dem Cover ist Titel, Künstler, Album bzw. Radiosender; der Künstler ist heller und größer als die letzte Zeile.
+
 ## 1.172.0
 
 - Audio Player: Unter dem Cover stehen Titel, Album und Künstler in eigenen Zeilen, bei Radio der Sender statt des Albums. Lange Titel laufen in einer Zeile langsam hin und her.
