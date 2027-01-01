@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.158.20";
+const VERSION = "1.159.0";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -4649,6 +4649,46 @@ function myhsRadioArtEntry(q,hass){
   entry.pending=myhsRadioArtQueue.then(run,run).finally(()=>{entry.pending=null;});
   myhsRadioArtQueue=entry.pending.catch(()=>{});return entry;
 }
+// Station logos: opt-in lookup in the free Radio Browser catalog; only the station name is sent.
+const MYHS_STATION_LOGO_CACHE=new Map();
+const myhsStationClean=v=>myhsArtNorm(myhsArtText(v).split(/\s+[•|]\s+|\s+[-–—]\s+/)[0].replace(/\([^)]*\)|\[[^\]]*\]/g," ").replace(/\b\d{2,3}[.,]\d{1,2}\b(?:\s*(?:fm|mhz))?/gi," ").replace(/\b(?:mp3|aac\+?|\d{2,3}\s*k(?:bps|bit\/s)?|livestream)\b/gi," "));
+const myhsStationQuery=v=>myhsArtText(v).split(/\s+[•|]\s+|\s+[-–—]\s+/)[0].replace(/\([^)]*\)|\[[^\]]*\]/g," ").replace(/\b\d{2,3}[.,]\d{1,2}\b(?:\s*(?:fm|mhz))?/gi," ").replace(/\s+/g," ").trim();
+function myhsStationLogos(data,name){
+  const want=myhsStationClean(name);if(!want)return [];
+  return [...new Set((Array.isArray(data)?data:[]).filter(x=>myhsStationClean(x?.name)===want).map(x=>myhsArtText(x.favicon)).filter(v=>/^https:\/\//i.test(v)))].slice(0,4);
+}
+function myhsStationLogoEntry(name,hass){
+  const query=myhsStationQuery(name),clean=myhsStationClean(name);
+  const backend=!!hass?.services?.rest_command?.myhs_station_logo&&typeof hass?.callWS==="function";
+  if(clean.length<2||query.length>100||(!backend&&typeof fetch!=="function"))return null;
+  const key=(backend?"ha:":"web:")+clean;let entry=MYHS_STATION_LOGO_CACHE.get(key);
+  if(entry&&(entry.pending||entry.expires>Date.now()))return entry;
+  entry={urls:[],expires:0,pending:null};MYHS_STATION_LOGO_CACHE.set(key,entry);
+  for(const [k,v] of MYHS_STATION_LOGO_CACHE){if(MYHS_STATION_LOGO_CACHE.size<=100)break;if(!v.pending)MYHS_STATION_LOGO_CACHE.delete(k);}
+  const run=async()=>{
+    const controller=typeof AbortController==="function"?new AbortController():null,timer=controller?setTimeout(()=>controller.abort(),6500):null;
+    try{
+      let data;
+      if(backend){
+        const result=await hass.callWS({type:"call_service",domain:"rest_command",service:"myhs_station_logo",service_data:{name:query},return_response:true}),reply=result?.response;
+        if(Number(reply?.status)===200)data=typeof reply.content==="string"?JSON.parse(reply.content):reply.content;
+      }else{
+        const response=await fetch("https://all.api.radio-browser.info/json/stations/search?order=clickcount&reverse=true&hidebroken=true&limit=30&name="+encodeURIComponent(query),{headers:{Accept:"application/json"},credentials:"omit",referrerPolicy:"no-referrer",...(controller?{signal:controller.signal}:{})});
+        if(response.ok)data=await response.json();
+      }
+      entry.urls=myhsStationLogos(data,name);
+    }catch{}finally{if(timer!==null)clearTimeout(timer);entry.expires=Date.now()+(entry.urls.length?86400000:900000);}
+  };
+  entry.pending=run().finally(()=>{entry.pending=null;});return entry;
+}
+// Sonos puts the numeric service id (sid) into its stream URIs.
+const MYHS_SONOS_SERVICES={2:"deezer",9:"spotify",174:"tidal",201:"amazon_music",204:"apple_music",254:"tunein",284:"youtube_music",303:"sonos_radio",333:"tunein"};
+function myhsServiceImage(a,images){
+  if(!images||typeof images!=="object")return "";
+  const uri=myhsArtText(a.media_content_id),sid=uri.match(/[?&](?:amp;)?sid=(\d+)/i)?.[1]||(/^(x-sonos-spotify:|spotify:|https:\/\/open\.spotify\.com\/)/i.test(uri)?"9":/^https:\/\/music\.apple\.com\//i.test(uri)?"204":"");
+  const url=sid?myhsArtText(images[sid]||images[MYHS_SONOS_SERVICES[sid]]):"";
+  return myhsArtUrl(url)?url:"";
+}
 const MYHS_AUDIO_SECTIONS = [{value:"recent",label:"Zuletzt gespielt"},{value:"radio",label:"Radio"},{value:"playlist",label:"Playlists"}];
 const MYHS_SPOTIFY_TYPES = {track:["search_tracks","Titel"],album:["search_albums","Alben"],playlist:["search_playlists","Playlists"],own:["get_playlist_favorites","Meine Playlists"]};
 // Accept only genuine Spotify catalog identifiers, never an arbitrary media URL.
@@ -4756,10 +4796,10 @@ class MyhsAudioPlayer extends HTMLElement {
     ["Gruppierung","mdi:speaker-multiple","group_entities group_switch group_switch_invert"],
     ["Quellen & Favoriten","mdi:playlist-music","favorites_sensor radio_sources playlist_sources include_sonos_playlists favorites source_order recent_limit show_source_bar"],
     ["Musiksuche","mdi:magnify","show_search spotifyplus_entity show_apple_music apple_music_country"],
-    ["Player & Bedienung","mdi:music","volume_step animate_player show_audio_quality audio_quality_sensor cover_volume_gesture radio_cover_lookup bottom_space"],
+    ["Player & Bedienung","mdi:music","volume_step animate_player show_audio_quality audio_quality_sensor cover_volume_gesture radio_cover_lookup station_logo_lookup service_images radio_fallback_image bottom_space"],
     ["Eigene Symbole","mdi:palette","queue_icon previous_icon next_icon shuffle_icon repeat_icon"]];
 
-  static editorDefaults={queue_icon:"mdi:playlist-play",previous_icon:"mdi:skip-previous",next_icon:"mdi:skip-next",shuffle_icon:"mdi:shuffle",repeat_icon:"mdi:repeat",include_sonos_playlists:true,animate_player:true,discover_sonos:false,volume_step:3,recent_limit:12,show_source_bar:true,cover_volume_gesture:true,radio_cover_lookup:false,show_search:true,show_apple_music:true,apple_music_country:"DE",show_audio_quality:true,source_order:["recent","radio","playlist"]};
+  static editorDefaults={queue_icon:"mdi:playlist-play",previous_icon:"mdi:skip-previous",next_icon:"mdi:skip-next",shuffle_icon:"mdi:shuffle",repeat_icon:"mdi:repeat",include_sonos_playlists:true,animate_player:true,discover_sonos:false,volume_step:3,recent_limit:12,show_source_bar:true,cover_volume_gesture:true,radio_cover_lookup:false,station_logo_lookup:false,show_search:true,show_apple_music:true,apple_music_country:"DE",show_audio_quality:true,source_order:["recent","radio","playlist"]};
   constructor(){
     super();this.attachShadow({mode:"open"});
     this._view="now";this._queue=[];this._queueOpen=false;this._queueEdit=false;this._queueBusy=false;this._queueDrag=null;this._recent=[];this._favs=[];this._sections={radio:[],playlist:[],inputs:[]};this._token=0;this._historyByPlayer=new Map();this._searchToken=0;this._searchOpen=false;
@@ -4876,8 +4916,8 @@ class MyhsAudioPlayer extends HTMLElement {
     {name:"entity",selector:{entity:{domain:"media_player"}}},{name:"entities",selector:{entity:{domain:"media_player",multiple:true}}},{name:"discover_sonos",selector:{boolean:{}}},{name:"group_entities",selector:{entity:{domain:"media_player",multiple:true}}},{name:"group_switch",selector:{entity:{domain:["switch","input_boolean"]}}},...(c.group_switch?[{name:"group_switch_invert",selector:{boolean:{}}}]:[]),
     {name:"favorites_sensor",selector:{entity:{domain:"sensor"}}},{name:"radio_sources",selector:sources()},{name:"playlist_sources",selector:sources()},{name:"include_sonos_playlists",selector:{boolean:{}}},{name:"favorites",selector:sources()},
     {name:"source_order",selector:{select:{multiple:true,reorder:true,mode:"dropdown",options:MYHS_AUDIO_SECTIONS}}},{name:"show_search",selector:{boolean:{}}},...(c.show_search!==false?[{name:"spotifyplus_entity",selector:{entity:{domain:"media_player",integration:"spotifyplus"}}},{name:"show_apple_music",selector:{boolean:{}}},...(c.show_apple_music!==false?[{name:"apple_music_country",selector:{text:{}}}]:[])]:[]),
-    {name:"bottom_space",selector:{number:{min:0,max:160,step:1,mode:"box",unit_of_measurement:"px"}}},{name:"volume_step",selector:{number:{min:1,max:10,step:1,mode:"box",unit_of_measurement:"%"}}},{name:"recent_limit",selector:{number:{min:3,max:24,step:1,mode:"box"}}},{name:"animate_player",selector:{boolean:{}}},{name:"show_source_bar",selector:{boolean:{}}},{name:"show_audio_quality",selector:{boolean:{}}},...(c.show_audio_quality!==false?[{name:"audio_quality_sensor",selector:{entity:{domain:"sensor"}}}]:[]),{name:"cover_volume_gesture",selector:{boolean:{}}},{name:"radio_cover_lookup",selector:{boolean:{}}},{name:"queue_icon",selector:{icon:{}}},{name:"previous_icon",selector:{icon:{}}},{name:"next_icon",selector:{icon:{}}},{name:"shuffle_icon",selector:{icon:{}}},{name:"repeat_icon",selector:{icon:{}}}
-  ],computeLabel:f=>({entity:"Hauptlautsprecher",entities:"Weitere Lautsprecher",discover_sonos:"Sonos automatisch erkennen",group_entities:"Lautsprecher in Gruppierung (optional)",group_switch:"Schalter für Raumlautsprecher verbinden / trennen",group_switch_invert:"Schalterlogik umkehren (Aus = verbunden)",favorites_sensor:"Sonos-Favoritensensor (optional)",radio_sources:"Sonos-Radiofavoriten (exakte Namen, optional)",playlist_sources:"Sonos-Playlistfavoriten (exakte Namen, optional)",include_sonos_playlists:"Sonos-eigene Playlists zusätzlich anzeigen (Standard: an)",favorites:"Priorität der Sonos-Favoriten",source_order:"Reihenfolge der Quellenbereiche",show_search:"Suchbutton in der Quellenansicht",spotifyplus_entity:"SpotifyPlus-Konto für Katalogsuche (optional)",show_apple_music:"Apple-Music-Suche (Standard: an)",apple_music_country:"Apple-Music-Land (z. B. DE, AT, US)",show_audio_quality:"Lossless / Dolby Atmos anzeigen (wenn gemeldet)",audio_quality_sensor:"Musikformat-Sensor des Hauptlautsprechers (optional)",bottom_space:"Platz für die Navigation unten",volume_step:"Lautstärkeschritte",recent_limit:"Anzahl zuletzt gespielt",animate_player:"Player animiert minimieren",show_source_bar:"Quellenleiste mit Dienstlogo (Standard: an)",cover_volume_gesture:"Lautstärke per Zwei-Finger-Drehgeste über dem Cover (Standard: an)",radio_cover_lookup:"Albumcover online suchen (Radio / fehlende Musikcover; via HA wenn eingerichtet, sonst Browser; Standard: aus)",queue_icon:"Icon Wiedergabeliste",previous_icon:"Icon vorheriger Titel",next_icon:"Icon nächster Titel",shuffle_icon:"Icon Zufallswiedergabe",repeat_icon:"Icon Wiederholung"})[f.name]||f.name};}
+    {name:"bottom_space",selector:{number:{min:0,max:160,step:1,mode:"box",unit_of_measurement:"px"}}},{name:"volume_step",selector:{number:{min:1,max:10,step:1,mode:"box",unit_of_measurement:"%"}}},{name:"recent_limit",selector:{number:{min:3,max:24,step:1,mode:"box"}}},{name:"animate_player",selector:{boolean:{}}},{name:"show_source_bar",selector:{boolean:{}}},{name:"show_audio_quality",selector:{boolean:{}}},...(c.show_audio_quality!==false?[{name:"audio_quality_sensor",selector:{entity:{domain:"sensor"}}}]:[]),{name:"cover_volume_gesture",selector:{boolean:{}}},{name:"radio_cover_lookup",selector:{boolean:{}}},{name:"station_logo_lookup",selector:{boolean:{}}},{name:"service_images",selector:{object:{}}},{name:"radio_fallback_image",selector:{text:{}}},{name:"queue_icon",selector:{icon:{}}},{name:"previous_icon",selector:{icon:{}}},{name:"next_icon",selector:{icon:{}}},{name:"shuffle_icon",selector:{icon:{}}},{name:"repeat_icon",selector:{icon:{}}}
+  ],computeLabel:f=>({entity:"Hauptlautsprecher",entities:"Weitere Lautsprecher",discover_sonos:"Sonos automatisch erkennen",group_entities:"Lautsprecher in Gruppierung (optional)",group_switch:"Schalter für Raumlautsprecher verbinden / trennen",group_switch_invert:"Schalterlogik umkehren (Aus = verbunden)",favorites_sensor:"Sonos-Favoritensensor (optional)",radio_sources:"Sonos-Radiofavoriten (exakte Namen, optional)",playlist_sources:"Sonos-Playlistfavoriten (exakte Namen, optional)",include_sonos_playlists:"Sonos-eigene Playlists zusätzlich anzeigen (Standard: an)",favorites:"Priorität der Sonos-Favoriten",source_order:"Reihenfolge der Quellenbereiche",show_search:"Suchbutton in der Quellenansicht",spotifyplus_entity:"SpotifyPlus-Konto für Katalogsuche (optional)",show_apple_music:"Apple-Music-Suche (Standard: an)",apple_music_country:"Apple-Music-Land (z. B. DE, AT, US)",show_audio_quality:"Lossless / Dolby Atmos anzeigen (wenn gemeldet)",audio_quality_sensor:"Musikformat-Sensor des Hauptlautsprechers (optional)",bottom_space:"Platz für die Navigation unten",volume_step:"Lautstärkeschritte",recent_limit:"Anzahl zuletzt gespielt",animate_player:"Player animiert minimieren",show_source_bar:"Quellenleiste mit Dienstlogo (Standard: an)",cover_volume_gesture:"Lautstärke per Zwei-Finger-Drehgeste über dem Cover (Standard: an)",radio_cover_lookup:"Albumcover online suchen (Radio / fehlende Musikcover; via HA wenn eingerichtet, sonst Browser; Standard: aus)",station_logo_lookup:"Senderlogo online suchen, wenn keines vorhanden ist (Radio Browser; Standard: aus)",service_images:"Bilder je Musik-/Radiodienst (z. B. spotify: /local/spotify.png)",radio_fallback_image:"Ersatzbild für Radio ohne Cover (Bild-URL, optional)",queue_icon:"Icon Wiedergabeliste",previous_icon:"Icon vorheriger Titel",next_icon:"Icon nächster Titel",shuffle_icon:"Icon Zufallswiedergabe",repeat_icon:"Icon Wiederholung"})[f.name]||f.name};}
   getGridOptions(){return {columns:12,rows:"auto",min_columns:6};}getCardSize(){return 9;}
   setConfig(c){if(!c.entity&&!c.entities?.length&&!c.discover_sonos)throw Error("MYHS Audio: Lautsprecher auswählen oder Sonos-Erkennung aktivieren");this._cancelCoverVolume();this._resetSearch();this._c={...c};this._selected=c.entity||null;this._view="now";this._groupOpen=false;this._queueOpen=false;this._queueEdit=false;this._queueBusy=false;this._queueDrag=null;this._queueToken=(this._queueToken||0)+1;this._rootKey=null;this._favs=[];this._recent=[];this._sections={radio:[],playlist:[],inputs:[]};this._token++;this._signature=null;this._render();}
   set hass(h){this._h=h;if(!this._c)return;const ids=this._ids();if(!this._selected||!ids.includes(this._selected)){const next=ids.find(i=>h.states[i]?.state==="playing")||ids[0];if(next!==this._selected&&this._searchOpen)this._resetSearch();this._selected=next;}const watch=[...new Set([...ids,...this._groupDisplayIds(),this._coordinator(),this._c.group_switch,this._c.audio_quality_sensor].filter(Boolean))];const sig=JSON.stringify([this._selected,this._spotifyAccount(),this._sensorItems(),...watch.map(i=>[i,h.states[i]?.state,h.states[i]?.attributes])]);if(sig!==this._signature){this._signature=sig;this._noteAudioSource();if(this._rootKey===this._selected)this._sections=this._buildSections();const a=this.shadowRoot.activeElement;if(a?.tagName==="INPUT"&&!this._searchOpen)this._updateOutputs();else this._render();}if(this._selected&&this._rootKey!==this._selected)this._loadRoot();}
@@ -5019,6 +5059,7 @@ class MyhsAudioPlayer extends HTMLElement {
     const native=[a.media_album_art_uri,a.media_album_art_url,a.media_album_cover,a.album_art_uri,a.track_artwork_url,a.track_image_url].filter(myhsArtUrl);
     const ordinary=[a.entity_picture_local,a.entity_picture,a.media_image_url].filter(myhsArtUrl);
     if(!radio)return {radio:false,urls:[...native,...ordinary]};
+    const service=myhsServiceImage(a,this._c?.service_images);
     const normStation=v=>myhsArtNorm(v).replace(/^w /,"");
     const names=[a.media_channel,a.source].map(normStation).filter(Boolean);
     const station=[a.media_station_logo,a.station_logo,a.radio_station_logo,a.media_channel_logo,a.channel_logo].filter(myhsArtUrl);
@@ -5039,12 +5080,23 @@ class MyhsAudioPlayer extends HTMLElement {
         });
       }
     }
-    return {radio:radio.radio,urls:[...native,...online,...ordinary,...(radio.radio?station:[])],catalogUrls:online};
+    const name=myhsArtText(a.media_channel)||myhsArtText(a.source);let logos=[];
+    if(radio.radio&&name&&this._c?.station_logo_lookup===true&&![...native,...online,...ordinary,...station].some(available)&&["playing","paused","buffering"].includes(this._state(this._coordinator())?.state||this._state()?.state)){
+      const entry=myhsStationLogoEntry(name,this._h);logos=entry?.urls||[];
+      if(entry?.pending&&this._stationLogoPending!==entry.pending){
+        this._stationLogoPending=entry.pending;
+        entry.pending.then(()=>{
+          const now=this._currentMediaAttrs();
+          if(this._c?.station_logo_lookup===true&&(myhsArtText(now.media_channel)||myhsArtText(now.source))===name&&this.isConnected&&!this._queueOpen&&!this._groupOpen)this._render();
+        });
+      }
+    }
+    return {radio:radio.radio,urls:[...native,...online,...ordinary,...(radio.radio?[...station,...logos]:[]),...(service?[service]:[]),...(radio.radio?[myhsArtText(this._c?.radio_fallback_image)].filter(myhsArtUrl):[])],catalogUrls:online};
   }
   _currentArt(){
     const attrs=this._currentMediaAttrs(),key=myhsRadioTrack(attrs)?.key,{radio,urls,catalogUrls}=this._radioArtCandidates(attrs);
     return this._art(urls[0],radio?"mdi:radio-tower":"mdi:music-note",urls.slice(1),true,{catalogUrls,onError:()=>{
-      if(!key||this._c?.radio_cover_lookup!==true||myhsRadioTrack(this._currentMediaAttrs())?.key!==key||this._queueOpen||this._groupOpen)return;
+      if(!(key&&this._c?.radio_cover_lookup===true)&&!(radio&&this._c?.station_logo_lookup===true)||myhsRadioTrack(this._currentMediaAttrs())?.key!==key||this._queueOpen||this._groupOpen)return;
       const next=this._radioArtCandidates(this._currentMediaAttrs());
       // A cached cover can become eligible immediately when the native image fails.
       if(this.isConnected&&next.urls.some(v=>!urls.includes(v)&&(this._artFailures?.get(v)||0)<=Date.now()))this._render();

@@ -388,6 +388,34 @@ rest_command:
 
 Falls `rest_command:` bereits vorhanden ist, nur `myhs_cover_search:` darunter ergänzen. HA-Konfiguration prüfen und neu laden bzw. neu starten. Die Karte erkennt die Aktion automatisch; keine zusätzliche Entität erforderlich. Ohne den Befehl erfolgt die Suche weiterhin im Browser. Nur Künstler und Titel (keine HA-Zugangsdaten) werden an MusicBrainz übermittelt; die Cover selbst lädt der Browser aus Cover Art Archive. Der Serverweg verhindert CORS-/Browserprobleme bei der Katalogabfrage, garantiert aber keine vollständige Coverabdeckung. Bei fehlenden Metadaten oder Bildern bleibt das Senderlogo bzw. das vorhandene HA-Bild. Bei hohen Displays liegen Fortschritt und Transport näher an Titel/Künstler, die Lautstärke bleibt unten.
 
+### 1.159.0 – Audio Player: Senderlogo, Dienstbild und Ersatzbild
+
+Mit `radio_fallback_image` (visueller Editor: „Ersatzbild für Radio ohne Cover“) lässt sich ein eigenes Bild hinterlegen, als `https://…`-Adresse oder lokal als `/local/…`. Es erscheint nur bei Radio und erst, wenn kein Titelcover, Online-Cover oder Senderlogo geladen werden kann. Ein REST-Befehl ist dafür nicht nötig.
+
+Mit `station_logo_lookup: true` sucht die Karte ein fehlendes Senderlogo bei [Radio Browser](https://www.radio-browser.info/). Übertragen wird nur der Sendername. Übernommen werden nur gleichnamige Sender und nur `https`-Bilder. Empfohlen ist der Weg über HA:
+
+```yaml
+rest_command:
+  myhs_station_logo:
+    url: "https://all.api.radio-browser.info/json/stations/search?name={{ name | urlencode }}&order=clickcount&reverse=true&hidebroken=true&limit=30"
+    method: GET
+    headers:
+      Accept: application/json
+      User-Agent: "MYHS-Audio-Player/1.159.0 (https://github.com/myhs-de/myhs-entity-card)"
+    timeout: 10
+```
+
+`service_images` ordnet Diensten eigene Bilder zu, für Musik und Radio. Bekannte Namen: `spotify`, `apple_music`, `amazon_music`, `deezer`, `tidal`, `youtube_music`, `tunein`, `sonos_radio`. Andere Dienste lassen sich über die Sonos-Kennung (`sid=` in `media_content_id`) als Schlüssel eintragen.
+
+```yaml
+service_images:
+  spotify: /local/spotify.png
+  sonos_radio: /local/sonos-radio.png
+  "325": /local/bbc-sounds.png
+```
+
+Reihenfolge: Titelcover, Online-Cover, HA-Bild, Senderlogo, gesuchtes Senderlogo, Dienstbild, Ersatzbild.
+
 ### 1.134.0 – Audio Player: responsive Wiedergabe und Radio-Cover
 
 Bei `custom:myhs-audio-player-card` ist die Wiedergabeansicht fest: Das Cover bleibt quadratisch und wird bei wenig verfügbarer Höhe kleiner; die Transportsteuerung (inklusive Play/Pause), Fortschrittsanzeige und Lautstärkebedienung befinden sich dauerhaft in der unteren Bedienzone. Bei genügend Höhe bleibt das Cover so breit wie die obere Leiste. Home, Warteschlange und Gruppierungslisten bleiben scrollbar. Die Lautstärkeregelung in der Gruppierung verwendet dieselbe gemeinsame Fläche (Minus, Wert, Plus) wie der Hauptplayer.

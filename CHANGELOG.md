@@ -1,5 +1,11 @@
 # Änderungen – MYHS Entity Card
 
+## 1.159.0
+
+- Audio Player: fehlende Senderlogos optional über Radio Browser suchen (`station_logo_lookup`, Standard: aus).
+- Audio Player: eigene Bilder je Musik- und Radiodienst (`service_images`) als Ersatz für fehlende Cover.
+- Audio Player: optionales Ersatzbild für Radio (`radio_fallback_image`). Es erscheint erst, wenn weder Titelcover noch Online-Cover oder Senderlogo geladen werden können.
+
 ## 1.158.3
 
 - Heizungs- und Klimastatus: gefüllte Symbole 20 statt 16 px, Textposition unverändert.
