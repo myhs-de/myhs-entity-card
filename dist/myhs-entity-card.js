@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.166.6";
+const VERSION = "1.167.0";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -5442,13 +5442,14 @@ class MyhsAudioPlayer extends HTMLElement {
   }
   _resetSearch(){
     clearTimeout(this._searchDebounce);this._appleAbort?.abort();this._searchToken=(this._searchToken||0)+1;
-    this._showPopupHeader();this._cancelAllSearch();this._playlistDetail=null;this._searchOpen=false;this._searchPanel=null;this._searchInput=null;this._searchClear=null;this._searchPending=false;this._searchResultsEl=null;this._searchBusy=false;this._searchPlaying=false;this._searchItems=[];this._searchNext=null;this._searchError="";this._searchMessage="";this._searchQuery="";
+    clearTimeout(this._searchClosing);this._searchClosing=null;this._showPopupHeader();this._cancelAllSearch();this._playlistDetail=null;this._searchOpen=false;this._searchPanel=null;this._searchInput=null;this._searchClear=null;this._searchPending=false;this._searchResultsEl=null;this._searchBusy=false;this._searchPlaying=false;this._searchItems=[];this._searchNext=null;this._searchError="";this._searchMessage="";this._searchQuery="";
   }
   _openSearch(){
-    if(this._c.show_search===false)return;
+    if(this._c.show_search===false||this._searchClosing)return;
+    const from=this._searchMotionOn()?this.shadowRoot.querySelector(".home-search")?.getBoundingClientRect?.():null;
     const middle=this.shadowRoot.querySelector(".audio-middle");this._homeBeforeSearch=middle?.scrollTop||0;this._homeCarousels=new Map([...this.shadowRoot.querySelectorAll("[data-scroll]")].map(x=>[x.dataset.scroll,x.scrollLeft]));
     this._resetSearch();this._hidePopupHeader();this._searchOpen=true;const last=this._lastAudioSource();const all=this._searchAllPreferred();this._searchTab=all?"all":last.tab;this._searchKind=all?"track":last.kind;this._searchQuery="";this._error="";
-    this._render();if(all)this._searchChange("","all","track",true);else if(last.tab==="library"||last.kind==="playlist"&&last.tab==="apple"||last.tab==="spotify"&&last.kind==="own")this._searchChange("",last.tab,last.kind,true);this._searchInput?.focus?.();
+    this._render();if(all)this._searchChange("","all","track",true);else if(last.tab==="library"||last.kind==="playlist"&&last.tab==="apple"||last.tab==="spotify"&&last.kind==="own")this._searchChange("",last.tab,last.kind,true);this._searchInput?.focus?.();this._searchSlideIn(from);
   }
   // While searching, the MYHS popup header above this card makes room. The first row takes the
   // place of its buttons, 8 px lower, to keep clear of the status bar / Dynamic Island.
@@ -5460,16 +5461,50 @@ class MyhsAudioPlayer extends HTMLElement {
       const tops=[...header.querySelectorAll("*")].flatMap(x=>x.shadowRoot?[...x.shadowRoot.querySelectorAll("button,.links>*,.rechts>*,.titel")]:[]).map(x=>x.getBoundingClientRect()).filter(x=>x.width&&x.height).map(x=>x.top);
       if(!tops.length)return;
       const inset=Math.max(0,Math.round(Math.min(...tops)-header.getBoundingClientRect().top)-2);
-      this._popupHeader={header,body:n,display:header.style.display,margin:n.style.marginTop};
-      header.style.display="none";n.style.marginTop=inset+"px";this._measureScreen();return;
+      this._popupHeader={header,body:n,display:header.style.display,position:header.style.position,width:header.style.width,margin:n.style.marginTop};
+      n.style.marginTop=inset+"px";
+      if(this._searchMotionOn()){
+        // Out of the layout at once, but fading at its old place.
+        header.style.width=header.offsetWidth+"px";header.style.position="absolute";
+        const saved=this._popupHeader,done=()=>{if(this._popupHeader===saved)header.style.display="none";};
+        header.animate([{opacity:1},{opacity:0}],{duration:160,easing:"ease-out",fill:"forwards"}).finished.then(a=>{done();a.cancel();},()=>{});
+      }else header.style.display="none";
+      this._measureScreen();return;
     }
   }
   _showPopupHeader(){
     const h=this._popupHeader;if(!h)return;this._popupHeader=null;
-    h.header.style.display=h.display;h.body.style.marginTop=h.margin;if(this.isConnected)this._measureScreen();
+    for(const a of h.header.getAnimations?.()||[])a.cancel();h.header.style.display=h.display;h.header.style.position=h.position;h.header.style.width=h.width;if(this._searchMotionOn())h.header.animate([{opacity:0},{opacity:1}],{duration:200,easing:"ease-out"});h.body.style.marginTop=h.margin;if(this.isConnected)this._measureScreen();
   }
   _searchTouch(){return typeof window.matchMedia==="function"&&window.matchMedia("(pointer: coarse)").matches;}
+  // The search bar slides from its place in the player to the top and back; everything else fades.
+  _searchMotionOn(){return this._c?.animate_player!==false&&typeof Element==="function"&&typeof Element.prototype.animate==="function"&&!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;}
+  _searchSlideIn(from){
+    this._searchShift=null;const p=this._searchPanel,head=this._searchHead,field=head?.querySelector?.(".search-field");if(!from?.height||!field)return;
+    const to=field.getBoundingClientRect(),ease="cubic-bezier(.22,.8,.25,1)",shift=this._searchShift={y:from.top-to.top};
+    // Also morph the box itself; a negative right margin lets it reach over the fading "Abbrechen".
+    const box=(l,r,h)=>({marginLeft:l+"px",marginRight:r+"px",height:h+"px",minHeight:h+"px",maxHeight:h+"px"});
+    shift.start=box(from.left-to.left,to.right-from.right,from.height);shift.end=box(0,0,to.height);
+    head.animate([{transform:"translateY("+shift.y+"px)"},{transform:"none"}],{duration:320,easing:ease});
+    field.animate([shift.start,shift.end],{duration:320,easing:ease});
+    for(const x of [head.querySelector(".search-cancel"),...[...p.children].filter(x=>x!==head)])x?.animate([{opacity:0},{opacity:1}],{duration:240,delay:80,easing:"ease-out",fill:"backwards"});
+  }
   _closeSearch(){
+    const p=this._searchPanel,head=this._searchHead,shift=this._searchShift;
+    if(this._searchClosing)return;
+    if(!p||!shift||head.hidden||!this.isConnected||!this._searchMotionOn()){this._finishCloseSearch();return;}
+    // Slide first, then swap the view: the bar never leaves the card and is not clipped.
+    this._searchInput?.blur?.();p.style.pointerEvents="none";const ease="cubic-bezier(.3,.1,.25,1)",field=head.querySelector(".search-field");
+    for(const x of [head.querySelector(".search-cancel"),...[...p.children].filter(x=>x!==head)])x?.animate([{opacity:1},{opacity:0}],{duration:150,easing:"ease-out",fill:"forwards"});
+    field.animate([shift.end,shift.start],{duration:260,easing:ease,fill:"forwards"});
+    head.animate([{transform:"none"},{transform:"translateY("+shift.y+"px)"}],{duration:260,easing:ease,fill:"forwards"});
+    this._searchClosing=setTimeout(()=>{
+      this._searchClosing=null;if(!this._searchOpen||this._searchPanel!==p)return;
+      this._finishCloseSearch();
+      for(const x of this.shadowRoot.querySelectorAll(".now-head .round,.audio-middle,.audio-tail"))x.animate([{opacity:0},{opacity:1}],{duration:200,easing:"ease-out"});
+    },260);
+  }
+  _finishCloseSearch(){
     this._resetSearch();this._render();const middle=this.shadowRoot.querySelector(".audio-middle");if(middle)middle.scrollTop=this._homeBeforeSearch||0;for(const x of this.shadowRoot.querySelectorAll("[data-scroll]"))x.scrollLeft=this._homeCarousels?.get(x.dataset.scroll)||0;
   }
   _searchChange(query,tab=this._searchTab,kind=this._searchKind,immediate=false){
