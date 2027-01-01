@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.175.2
+
+- Gruppieren: Gruppierte Lautsprecher sind wieder in der Akzentfarbe des Themes hinterlegt statt türkis; der Haken bleibt türkis.
+
 ## 1.175.1
 
 - Audio Player: Kacheln und Knöpfe minimal kleiner (51 px, großer Play-Knopf 66 px).
