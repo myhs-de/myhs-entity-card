@@ -341,8 +341,13 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
    return spotifyWS(request);
  };
  card._openSearch();assert.deepEqual(Array.from(card._searchTabButtons.keys()),["all","radio","spotify","apple","library"]);
- {const tiles=()=>card._homeHead().children.filter(x=>/home-service/.test(x.className)),wait=()=>new Promise(r=>setTimeout(r,5));assert.equal(tiles().length,2);assert(tiles().every(x=>x.tagName==="BUTTON"&&!x.attributes.href&&!x.children[0].attributes.href));
-  tiles()[0].onclick({stopPropagation(){}});await wait();assert.equal(card._searchTab,"spotify");assert.equal(card._searchKind,"own");assert(card._searchItems.length);tiles()[1].onclick({stopPropagation(){}});await wait();assert.equal(card._searchTab,"apple");card._closeSearch();card._openSearch();
+ {const tiles=()=>card._homeHead().children.filter(x=>/home-service/.test(x.className)),ev=()=>({button:0,stopPropagation(){},preventDefault(){this.stopped=true}});
+  assert.deepEqual(Array.from(tiles().map(x=>x.attributes.href)),["spotify://","music://"]);
+  // Inside the iOS app a foreign scheme only leaves the web view as a new window.
+  const opened=[],assigned=[];sandbox.window.location={assign:u=>assigned.push(u)};sandbox.window.open=(u,t)=>opened.push([u,t]);
+  let e=ev();tiles()[0].onclick(e);assert.deepEqual(assigned,["spotify://"]);assert.equal(opened.length,0);
+  sandbox.window.webkit={messageHandlers:{externalBus:{}}};e=ev();tiles()[1].onclick(e);assert.deepEqual(opened,[["music://","_blank"]]);assert(e.stopped);assert.equal(assigned.length,1);
+  delete sandbox.window.webkit;delete sandbox.window.open;delete sandbox.window.location;
   card._c.show_apple_music=false;assert.equal(tiles().length,1);delete card._c.show_apple_music;card._c.show_service_tiles=false;assert.equal(tiles().length,0);delete card._c.show_service_tiles;}
  {// "Alle" asks every source at once; each keeps its own state and a stale run never shows up.
   const oldFetch=sandbox.fetch,wait=()=>new Promise(r=>setTimeout(r,5));let appleCalls=0;

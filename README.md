@@ -390,7 +390,7 @@ Falls `rest_command:` bereits vorhanden ist, nur `myhs_cover_search:` darunter e
 
 ### 1.168.0 – Spotify und Apple Music in den Favoriten
 
-Neben der Suche öffnen zwei Kacheln mit Logo Spotify bzw. Apple Music direkt im Player, bei Spotify mit den eigenen Playlists. `show_service_tiles: false` blendet beide aus, `show_apple_music: false` nur Apple Music.
+Neben der Suche öffnen zwei Kacheln mit Logo die Spotify- bzw. Apple-Music-App auf dem Gerät. `show_service_tiles: false` blendet beide aus, `show_apple_music: false` nur Apple Music.
 
 ### 1.166.0 – Suche über alle Quellen
 

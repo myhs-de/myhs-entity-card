@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.168.2
+
+- Audio Player: Spotify und Apple Music lassen sich aus der iPhone-App heraus wieder öffnen, über die Kacheln in den Favoriten und über das kleine Dienstlogo im Player.
+
 ## 1.168.1
 
 - Audio Player, Favoriten: Die Kacheln für Spotify und Apple Music öffnen den Dienst jetzt im Player statt in der App, bei Spotify direkt die eigenen Playlists. Logos etwas kleiner, Option heißt `show_service_tiles`.
