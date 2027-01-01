@@ -202,7 +202,7 @@ buttons:
 
 Ab 1.120.0 passen Minimieren und Wiedergabeliste zur MYHS-Licht-/Klima-Bedienleiste: 66 × 54 px, 12 px Radius, zentrierte 22-px-Icons und 10 px zusätzlicher oberer Abstand im Pop-up.
 
-Der Player ersetzt eine separate Sonos-Dashboard-Karte, nicht die Home-Assistant-Sonos-Integration. Die Karte startet in der Wiedergabeansicht. Der Pfeil minimiert den Player animiert; nur die Übersicht mit **Zuletzt gespielt, Radio, Playlists und Inputs** scrollt. Mini-Player, Gruppierung und Lautstärke bleiben unten sichtbar.
+Der Player ersetzt eine separate Sonos-Dashboard-Karte, nicht die Home-Assistant-Sonos-Integration. Die Karte startet in der Wiedergabeansicht. Der Pfeil minimiert den Player animiert; nur die Übersicht mit **Zuletzt gespielt, Radio, Playlists und Eingänge** scrollt. Mini-Player, Gruppierung und Lautstärke bleiben unten sichtbar.
 
     type: custom:myhs-audio-player-card
     entity: media_player.wohnzimmer
@@ -226,7 +226,7 @@ Alle Optionen sind im visuellen Editor einstellbar. Alte start_view-Angaben werd
 
 ### 1.146.0 – Quellenreihenfolge und Spotify-Katalogsuche
 
-Im visuellen Editor können die drei Quellenbereiche „Zuletzt gespielt“, „Radio“ und „Playlists“ umsortiert werden. Inputs bleiben zuletzt. Fehlende Bereiche werden automatisch ergänzt. Die Suche links oben in der Quellenansicht ist standardmäßig sichtbar und kann deaktiviert werden.
+Im visuellen Editor können die drei Quellenbereiche „Zuletzt gespielt“, „Radio“ und „Playlists“ umsortiert werden. Eingänge bleiben zuletzt. Fehlende Bereiche werden automatisch ergänzt. Die Suche links oben in der Quellenansicht ist standardmäßig sichtbar und kann deaktiviert werden.
 
     source_order:
       - playlist
@@ -280,6 +280,8 @@ rest_command:
     headers:
       Accept: application/json
 ```
+
+**TV-Ton:** Spielt eine Sonos-Soundbar den Fernseher ab, zeigt die Karte neben dem Titel das Dolby-Symbol mit dem Format, sonst Stereo, PCM oder DTS. Grundlage ist der Sensor „Audio-Eingangsformat“ der Sonos-Integration; er wird über das Gerät automatisch gefunden. Mit `tv_format_sensor: sensor.…` lässt er sich fest vorgeben. Ohne Sensor oder Signal steht dort „TV“.
 
 **Lossless / Dolby Atmos:** Die kleinen Formatkennzeichen unter Titel/Künstler erscheinen nur bei aktivem Medium und eindeutigen Formatangaben des Sonos-Koordinators (z. B. `audio_format`, `audio_quality`, `audio_codec` bzw. deren `media_audio_...`-Varianten). Die Standard-Sonos-Integration liefert diese Angaben für Musikstreaming normalerweise nicht. Optional kann im Editor ein eigener Musikformat-Sensor des Hauptlautsprechers ausgewählt werden. Dieser muss den tatsächlichen aktuellen Formatnamen als Zustand und die zum aktuellen Titel passende `media_content_id` als Attribut liefern; ein HDMI-Audioeingangsformat genügt nicht. Bei fehlenden, unbekannten oder nicht passenden Daten bleiben die Kennzeichen ausgeblendet. Dolby Atmos allein bedeutet nicht Lossless. Mit `show_audio_quality: false` lässt sich die Anzeige deaktivieren.
 

@@ -264,10 +264,10 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  assert.equal(card._el.children.length,3);assert.equal(head.className,"audio-head home-head");assert.equal(head.children.at(-1).attributes["aria-label"],"Quellen durchsuchen");
  assert.equal(middle.className,"audio-middle");
  const sectionOrder=()=>Array.from(card.shadowRoot.querySelector(".scroll").children,e=>e.children[0].textContent);
- assert.deepEqual(sectionOrder(),["Zuletzt gespielt","Radio","Playlists","Inputs"]);
- card._c.source_order=["playlist","radio","recent","unknown","playlist"];card._render();assert.deepEqual(sectionOrder(),["Playlists","Radio","Zuletzt gespielt","Inputs"]);
- card._c.source_order=["radio"];card._render();assert.deepEqual(sectionOrder(),["Radio","Zuletzt gespielt","Playlists","Inputs"]);
- delete card._c.source_order;card._render();assert.deepEqual(sectionOrder(),["Zuletzt gespielt","Radio","Playlists","Inputs"]);
+ assert.deepEqual(sectionOrder(),["Zuletzt gespielt","Radio","Playlists","Eingänge"]);
+ card._c.source_order=["playlist","radio","recent","unknown","playlist"];card._render();assert.deepEqual(sectionOrder(),["Playlists","Radio","Zuletzt gespielt","Eingänge"]);
+ card._c.source_order=["radio"];card._render();assert.deepEqual(sectionOrder(),["Radio","Zuletzt gespielt","Playlists","Eingänge"]);
+ delete card._c.source_order;card._render();assert.deepEqual(sectionOrder(),["Zuletzt gespielt","Radio","Playlists","Eingänge"]);
  assert.equal(tail.children[0].children[0].className,"mini");assert.equal(tail.children[0].children[1].className,"volume-line");
  card.shadowRoot.querySelector(".audio-middle").scrollTop=137;card._render();assert.equal(card._el.children[1].scrollTop,137);card._go("now");assert.equal(card._el.children[1].scrollTop,0);card._go("home");assert.equal(card._group().length,2);
  assert(C.getConfigForm().schema.find(x=>x.name==="source_order").selector.select.reorder);
@@ -331,6 +331,11 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  assert.equal(calls.at(-1)[0],"media_player");assert.equal(calls.at(-1)[1],"play_media");assert.equal(calls.at(-1)[2].media_content_id,"https://open.spotify.com/playlist/"+spotifyId);assert.equal(calls.at(-1)[2].enqueue,"play");assert.equal(calls.at(-1)[3].entity_id,id);
  assert.equal(card._recent[0]._spotify,true);assert.equal(card._sections.playlist.some(x=>x._spotify),false);
  assert.equal(await card._activate({_spotify:true,media_content_id:"https://evil.test/stream",media_content_type:"track",can_play:true}),false);
+ {const keepState=h.states[id],keepEntity=h.entities[id],sid="sensor.beam_audio_input_format";
+  h.states[id]={state:"playing",attributes:{...attrs,group_members:[id],source:"TV",media_title:"TV",media_content_id:"x-sonos-htastream:x"}};
+  h.entities[id]={...keepEntity,platform:"sonos",device_id:"beam"};h.entities[sid]={platform:"sonos",device_id:"beam",translation_key:"audio_input_format"};
+  for(const [state,label,icon] of [["Dolby Atmos (DD+)","Atmos","mdi:dolby"],["Dolby Digital Plus 5.1","Digital+","mdi:dolby"],["Dolby 5.1","Digital","mdi:dolby"],["Dolby Multichannel PCM 7.1","PCM","mdi:dolby"],["Stereo","Stereo","mdi:television"],["PCM 5.1","PCM 5.1","mdi:television"],["Silence","TV","mdi:television"],["unavailable","TV","mdi:television"]]){h.states[sid]={state,attributes:{}};const b=card._tvBrand();assert.equal(b.label,label,state);assert.equal(b.icon,icon,state);}
+  delete h.states[sid];delete h.entities[sid];assert.equal(card._tvBrand().label,"TV");h.states[id]=keepState;h.entities[id]=keepEntity;}
  // Native library search and append use only the selected Sonos player.
  const libraryQueries=[];
  const spotifyWS=h.callWS;

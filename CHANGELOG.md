@@ -1,5 +1,13 @@
 # Änderungen – MYHS Entity Card
 
+## 1.173.0
+
+- TV-Ton: Läuft eine Sonos-Soundbar über den Fernseher, steht neben dem Titel das Dolby-Symbol mit dem gemeldeten Format (Atmos, Digital, Digital+, TrueHD), sonst Stereo, PCM oder DTS. Die Karte nutzt dafür den Sonos-Sensor „Audio-Eingangsformat“; optional `tv_format_sensor`.
+- Gruppieren: ein Play/Pause-Knopf und eine Lautstärke-Kachel mit Zahl; gruppierte Lautsprecher sind türkis.
+- Player: Favoriten und Wiedergabeliste sind quadratisch, die Suche ist breiter.
+- Wiedergabeliste: „Wiedergabeliste leeren“ erscheint beim Bearbeiten; Play-Symbole wie in der Suche.
+- Favoriten: „Eingänge“ statt „Inputs“ und mehr Abstand unter der oberen Leiste.
+
 ## 1.172.6
 
 - Suche: Playlists zeigen nur noch ihren Namen, nicht mehr von wem sie sind (Spotify, Apple Music und Bibliothek).
