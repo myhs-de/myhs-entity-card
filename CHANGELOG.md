@@ -1,5 +1,11 @@
 # Änderungen – MYHS Entity Card
 
+## 1.180.0
+
+- „Zuletzt gespielt“ gehört jetzt zum angemeldeten Home-Assistant-Benutzer: Jeder sieht je Lautsprecher nur, was er selbst gestartet hat, auf allen seinen Geräten. Die bisherige Liste eines Geräts übernimmt der Benutzer, der sie dort zuerst öffnet.
+- Favoriten: Ein Tipp auf das Cover einer Spotify- oder Apple-Music-Playlist zeigt ihre Titel; der Play-Knopf startet weiter die ganze Playlist.
+- Apple-Music-Playlists gelten für alle Benutzer. Hinzufügen und Entfernen für alle können Administratoren; was andere Benutzer hinzufügen, sehen nur sie selbst. Bestehende Playlists eines Administrators werden beim ersten Öffnen übernommen.
+
 ## 1.179.1
 
 - Apple Music: Playlist-Cover füllen die ganze Kachel; der helle Rand aus Apples Teilen-Bildern wird abgeschnitten, auch bei bereits gespeicherten Playlists.

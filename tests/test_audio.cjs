@@ -337,6 +337,29 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
   h.entities[id]={...keepEntity,platform:"sonos",device_id:"beam"};h.entities[sid]={platform:"sonos",device_id:"beam",translation_key:"audio_input_format"};
   for(const [state,label,icon] of [["Dolby Atmos (DD+)","Atmos","mdi:dolby"],["Dolby Digital Plus 5.1","Digital+","mdi:dolby"],["Dolby 5.1","Digital","mdi:dolby"],["Dolby Multichannel PCM 7.1","PCM","mdi:dolby"],["Stereo","Stereo","mdi:television"],["PCM 5.1","PCM 5.1","mdi:television"],["Silence","TV","mdi:television"],["unavailable","TV","mdi:television"]]){h.states[sid]={state,attributes:{}};const b=card._tvBrand();assert.equal(b.label,label,state);assert.equal(b.icon,icon,state);}
   delete h.states[sid];delete h.entities[sid];assert.equal(card._tvBrand().label,"TV");h.states[id]=keepState;h.entities[id]=keepEntity;}
+ // "Zuletzt gespielt" per signed-in user: separate lists, shared between that user's devices.
+ {const wait=()=>new Promise(r=>setTimeout(r,10)),server={},keepWS=h.callWS,keepUser=h.user,keepRecent=card._recent,fav=(t)=>({title:t,_sonosFavorite:true,media_content_type:"favorite_item_id",media_content_id:"FV:"+t,can_play:true});
+  h.callWS=async q=>{const u=h.user.id;if(q.type==="frontend/get_user_data")return {value:server[u]?.[q.key]??null};if(q.type==="frontend/set_user_data"){(server[u]||(server[u]={}))[q.key]=JSON.parse(JSON.stringify(q.value));return null;}return keepWS(q);};
+  const login=u=>{h.user={id:u};card._loadRecent();},titles=()=>Array.from(card._recent,x=>x.title),newDevice=()=>{for(const k of [...storage.keys()])if(k.startsWith("myhs-sonos-recent"))storage.delete(k);card._historyByPlayer.clear();vm.runInContext("myhsRecentSync.clear()",sandbox);};
+  newDevice();storage.set("myhs-sonos-recent-v1:"+card._selected,JSON.stringify([fav("Alt")]));sandbox.localStorage.removeItem=k=>storage.delete(k);
+  login("pascal");assert.deepEqual(titles(),["Alt"]);await wait();assert(!storage.has("myhs-sonos-recent-v1:"+card._selected));
+  card._remember(fav("A"));card._remember(fav("B"));await wait();assert.deepEqual(titles(),["B","A","Alt"]);
+  login("jan");assert.deepEqual(titles(),[]);await wait();assert.deepEqual(titles(),[]);card._remember(fav("C"));await wait();assert.deepEqual(titles(),["C"]);
+  newDevice();login("pascal");await wait();assert.deepEqual(titles(),["B","A","Alt"],"The list follows the user to another device");
+  newDevice();login("jan");await wait();assert.deepEqual(titles(),["C"]);
+  h.callWS=async()=>{throw Error("offline");};card._remember(fav("D"));await wait();assert.deepEqual(titles(),["D","C"],"Without the server the device copy still works");
+  newDevice();h.callWS=keepWS;h.user=keepUser;card._recent=keepRecent;}
+ // Apple playlists are common to all users; only administrators can change the common list.
+ {const users={},keepWS=h.callWS,keepUser=h.user;let system=null;
+  const pl=n=>({title:n,_apple:true,_appleMetadata:true,thumbnail:"https://is1-ssl.mzstatic.com/image/"+n+".jpg",media_class:"playlist",media_content_type:"playlist",media_content_id:"https://music.apple.com/de/playlist/"+n.toLowerCase()+"/pl."+n.toLowerCase(),can_play:true}),copy=v=>JSON.parse(JSON.stringify(v));
+  h.callWS=async q=>{const u=h.user.id;if(q.type==="frontend/get_system_data")return {value:copy(system)};if(q.type==="frontend/set_system_data"){if(!h.user.is_admin)throw Error("unauthorized");system=copy(q.value);return null;}if(q.type==="frontend/get_user_data")return {value:copy(users[u]??null)};if(q.type==="frontend/set_user_data"){users[u]=copy(q.value);return null;}return keepWS(q);};
+  const names=()=>Array.from(card._applePlaylists(),x=>x.title),login=async(id,is_admin)=>{h.user={id,is_admin};return card._syncApplePlaylists();},add=n=>card._syncApplePlaylists(l=>[pl(n),...l]),drop=n=>card._syncApplePlaylists(l=>l.filter(i=>i.title!==n));
+  users.admin=[pl("Rock")];assert(await login("admin",true));assert.deepEqual(names(),["Rock"]);assert.equal(system.length,1);assert.equal(users.admin.length,0);
+  await add("Pop");assert.deepEqual(names(),["Pop","Rock"]);assert.equal("_appleShared" in system[0],false);
+  assert(await login("jan",false));assert.deepEqual(names(),["Pop","Rock"]);await add("Jazz");assert.deepEqual(names(),["Jazz","Pop","Rock"]);assert.equal(users.jan.length,1);assert.equal(system.length,2);
+  await drop("Jazz");await drop("Rock");assert.deepEqual(names(),["Pop","Rock"],"Other users cannot remove common playlists");
+  await login("admin",true);await drop("Rock");assert.deepEqual(names(),["Pop"]);await login("jan",false);assert.deepEqual(names(),["Pop"],"A removed playlist does not return");
+  h.callWS=keepWS;h.user=keepUser;}
  // Apple share pictures are enlarged until the cover fills the tile; plain covers stay as they are.
  {const cls=u=>card._art(u).children.find(x=>x.tagName==="IMG"||x.src).className,root="https://is1-ssl.mzstatic.com/image/thumb/Features/v4/a/b.png/";
   assert.equal(cls(root+"1200x630SC.DN02-60.jpg?l=de-DE"),"framed");assert.equal(cls(root+"1200x630wp-60.jpg"),"framed");assert.equal(cls(root+"600x600SC.DN01.jpg"),"");assert.equal(cls(root+"300x300bb.jpg"),"");assert.equal(cls("https://example.test/1200x630wp-60.jpg"),"");}
