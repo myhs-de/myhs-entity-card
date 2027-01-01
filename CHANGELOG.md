@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.177.1
+
+- Suche: Die Reiter Spotify und Apple Music zeigen dieselben Logos wie in den Favoriten.
+
 ## 1.177.0
 
 - Suche: Die Bibliothek ist nicht mehr dabei, weder als Reiter noch in „Alle“. Mit `show_library: true` im YAML lässt sie sich zurückholen.
