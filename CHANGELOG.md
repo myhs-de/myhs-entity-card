@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.174.1
+
+- Audio Player: Alle Knöpfe sind etwas kleiner (44 statt 50 px, großer Play-Knopf 60 statt 68 px), Cover und Listen bekommen den Platz.
+
 ## 1.174.0
 
 - Audio Player: Alle Seitenwechsel sind sanft animiert. Gruppieren, Wiedergabeliste und geöffnete Playlists gleiten von rechts herein und beim Zurückgehen von links.
