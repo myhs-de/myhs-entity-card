@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.172.0
+
+- Audio Player: Unter dem Cover stehen Titel, Album und Künstler in eigenen Zeilen, bei Radio der Sender statt des Albums. Lange Titel laufen in einer Zeile langsam hin und her.
+
 ## 1.171.0
 
 - Audio Player, Favoriten: Die Taste zum großen Player zeigt pulsierende Wellen, solange Musik läuft; bei Pause stehen sie still.

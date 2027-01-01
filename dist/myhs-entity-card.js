@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.171.0";
+const VERSION = "1.172.0";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -5032,10 +5032,14 @@ class MyhsAudioPlayer extends HTMLElement {
 .search-panel .search-kinds{box-sizing:border-box;height:40px;min-height:40px;max-height:40px;padding:3px}.search-panel .search-kinds button{height:34px;min-height:34px}
 /* Keep iPad geometry stable while title length, format flags and playback state change. */
 :host{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-.now-body .track{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(22px,auto);align-items:center;gap:4px 8px}
-.now-body .track>strong{grid-column:1/-1;min-height:2.5em;min-height:2lh;align-self:start}
-.now-body .track>span{min-width:0;line-height:1.35;grid-column:1}
-.now-body .track .audio-quality{grid-column:2;grid-row:2;margin-top:0;flex-wrap:nowrap}
+.now-body .track{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:28px 20px 20px;align-items:center;gap:3px 8px}
+.now-body .track>strong{grid-column:1/-1;grid-row:1;display:block;overflow:hidden;white-space:nowrap}
+.now-body .track>strong>b{display:inline-block;font-weight:inherit;max-width:none}
+.now-body .track>strong.scrolls>b{animation:myhs-title 8s ease-in-out infinite alternate}
+@keyframes myhs-title{0%,15%{transform:none}85%,100%{transform:translateX(var(--title-shift,0))}}
+@media(prefers-reduced-motion:reduce){.now-body .track>strong.scrolls>b{animation:none}.now-body .track>strong{text-overflow:ellipsis}.now-body .track>strong>b{display:inline}}
+.now-body .track>span{min-width:0;line-height:20px;grid-column:1}
+.now-body .track .audio-quality{grid-column:2;grid-row:2/4;margin-top:0;flex-wrap:nowrap}
 /* Small service logo in the artist row; the tap area is larger than the mark. */
 .audio-head.now-head .home-search,.now-head .head-space{flex:1 1 0;min-width:0}
 .track .source-mini{display:flex;align-items:center;justify-content:flex-end;gap:4px;flex:none;max-width:84px;padding:9px 0 9px 6px;margin:-9px 0;color:var(--au-muted);font-size:12px;font-weight:600;line-height:1;text-decoration:none!important;-webkit-tap-highlight-color:transparent}
@@ -5044,8 +5048,8 @@ class MyhsAudioPlayer extends HTMLElement {
 .track .source-mini .source-text{font-size:12px}
 .track .source-mini>ha-icon{--mdc-icon-size:15px;width:15px;height:15px}
 .now-body .track .audio-quality-label{white-space:nowrap;max-width:100%}
-@container myhs-audio-shell (max-height:410px){.now-body .track>strong{min-height:1.2em;min-height:1lh}.now-body .track{grid-template-rows:auto minmax(18px,auto)}}
-@container myhs-audio-shell (max-height:240px){.now-body .track{grid-template-rows:auto}.now-body .track .audio-quality{display:none}}
+@container myhs-audio-shell (max-height:410px){.now-body .track{grid-template-rows:24px 18px 18px;gap:1px 8px}.now-body .track>span{line-height:18px}}
+@container myhs-audio-shell (max-height:240px){.now-body .track{grid-template-rows:24px}.now-body .track .audio-quality{display:none}}
     /* All top-level audio controls follow the native MYHS toolbar. The central play button
    and small actions nested inside a media row are intentionally separate controls. */
 .audio-head,.search-head,.group-actions,.group-actions>div,.search-tabs{gap:var(--myhs-popup-toolbar-gap,8px)}
@@ -5948,12 +5952,28 @@ class MyhsAudioPlayer extends HTMLElement {
     if(!/\b(?:lossy|not[ -]lossless|non[ -]lossless|aac|mp3|opus)\b/.test(normalized)&&/\b(?:lossless|flac|alac|truehd)\b/.test(normalized))out.push(["Lossless","mdi:waveform"]);
     return out;
   }
+  // Title, then album (radio: the station), then artist. Nothing is shown twice.
+  _trackLines(a){
+    const text=v=>typeof v==="string"?v.trim():"",same=(x,y)=>myhsArtNorm(x)===myhsArtNorm(y),station=text(a.media_channel);
+    const radio=myhsRadioTrack(a),parsed=radio?.radio&&radio.key?radio:null;
+    const title=parsed?.title||text(a.media_title)||station||text(a.source)||"Keine Wiedergabe",lines=[title];
+    for(const x of [station||text(a.media_album_name),parsed?.artist||text(a.media_artist)])if(x&&!lines.some(y=>same(x,y)))lines.push(x);
+    return lines;
+  }
+  // A title that does not fit moves slowly back and forth; the clock keeps it steady across re-renders.
+  _scrollTitle(el){
+    if(typeof requestAnimationFrame!=="function")return;
+    requestAnimationFrame(()=>{
+      const text=el.firstElementChild,more=(text?.scrollWidth||0)-(el.clientWidth||0);if(!el.isConnected||!(more>2))return;
+      const ms=4000+more*45;el.classList.add("scrolls");text.style.setProperty("--title-shift",-more+"px");text.style.animationDuration=ms+"ms";text.style.animationDelay="-"+(Date.now()%(ms*2))+"ms";
+    });
+  }
   _now(middle,tail){
     const a=this._attrs();middle.classList.add("now-body");tail.classList.add("now-tail");
     const slot=this._make("div","now-art-slot"),art=this._currentArt();art.classList.add("now-cover");
     this._wireCoverVolume(art);slot.append(art);middle.append(slot);
     if(this._c?.show_source_bar===false&&(a.source||a.app_name))middle.append(this._make("span","now-source",a.app_name||a.source));
-    const track=this._make("div","track");track.append(this._make("strong","",a.media_title||a.media_channel||a.source||"Keine Wiedergabe"),this._make("span","",[a.media_artist,a.media_album_name].filter(Boolean).join(" · ")||a.media_channel||""));const formats=this._qualityBadges(),logo=this._c?.show_source_bar!==false&&this._sourceBrand()!=="unknown"?this._sourceBar():null;if(formats.length||logo){const badges=this._make("div","audio-quality");for(const [label,icon] of formats){const badge=this._make("span","audio-quality-label");badge.append(this._icon(icon),this._make("span","",label));badges.append(badge);}if(logo){logo.classList.add("source-mini");badges.append(logo);}track.append(badges);}middle.append(track);
+    const track=this._make("div","track"),[title,...lines]=this._trackLines(a),name=this._make("strong");name.append(this._make("b","",title));track.append(name,...lines.map(x=>this._make("span","",x)));this._scrollTitle(name);const formats=this._qualityBadges(),logo=this._c?.show_source_bar!==false&&this._sourceBrand()!=="unknown"?this._sourceBar():null;if(formats.length||logo){const badges=this._make("div","audio-quality");for(const [label,icon] of formats){const badge=this._make("span","audio-quality-label");badge.append(this._icon(icon),this._make("span","",label));badges.append(badge);}if(logo){logo.classList.add("source-mini");badges.append(logo);}track.append(badges);}middle.append(track);
     // Keep playback controls completely outside the scrollable browser area.
     const controls=this._make("div","transport");
     const add=(slot,icon,label,action,cls,disabled=false)=>{const button=this._button(icon,label,action,cls,disabled);button.dataset.slot=slot;controls.append(button);};

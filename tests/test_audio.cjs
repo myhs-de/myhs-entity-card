@@ -355,6 +355,11 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
   {const w=()=>card._homeHead().children[0].children[0],keep=h.states[id];h.states[id]={state:"playing",attributes:{...attrs,group_members:[id]}};assert.match(w().className,/ playing$/);assert.equal(w().children.length,5);h.states[id]={state:"paused",attributes:{...attrs,group_members:[id]}};assert.equal(w().className,"waves");h.states[id]=keep;}
   const view=card._view,go=card._go;let went="";card._go=v=>{went=v};card._homeHead().children[0].onclick({stopPropagation(){}});assert.equal(went,"now");card._go=go;card._view=view;
   card._c.show_service_tiles=false;assert.deepEqual(order(),["home-player","home-search"]);assert.equal(card._homeHead().children[1].children.length,2);delete card._c.show_service_tiles;}
+ {const t=a=>Array.from(card._trackLines(a));
+  assert.deepEqual(t({media_title:"Life Is a Highway",media_artist:"Tom Cochrane",media_album_name:"Mad Mad World",media_content_type:"music"}),["Life Is a Highway","Mad Mad World","Tom Cochrane"]);
+  assert.deepEqual(t({media_title:"I ADORE YOU",media_artist:"HUGEL",media_channel:"antenne 1",media_content_type:"channel"}),["I ADORE YOU","antenne 1","HUGEL"]);
+  assert.deepEqual(t({media_title:"HUGEL - I ADORE YOU",media_channel:"antenne 1",media_content_type:"channel"}),["I ADORE YOU","antenne 1","HUGEL"]);
+  assert.deepEqual(t({media_title:"antenne 1",media_channel:"antenne 1",media_content_type:"channel"}),["antenne 1"]);assert.deepEqual(t({media_title:"Song",media_artist:"Band",media_album_name:"Song"}),["Song","Band"]);assert.deepEqual(t({}),["Keine Wiedergabe"]);}
  {// "Alle" asks every source at once; each keeps its own state and a stale run never shows up.
   const oldFetch=sandbox.fetch,wait=()=>new Promise(r=>setTimeout(r,5));let appleCalls=0;
   sandbox.fetch=async url=>{appleCalls++;throw Error("offline");};vm.runInContext("myhsAppleLastRequest=0",sandbox);
