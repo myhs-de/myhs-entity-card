@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.170.2
+
+- Audio Player, Favoriten: AirPlay-Kachel mit AirPlay-Zeichen und -Schriftzug ohne Hintergrund. Lädt das Bild nicht, bleiben Symbol und Text.
+
 ## 1.170.1
 
 - Audio Player, Favoriten: AirPlay-Kachel so breit wie Spotify und Apple Music, mit Symbol und Schriftzug.
