@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.166.5
+
+- Audio Player, Suche: Quellen (Alle, Radio, Spotify …) wieder niedrig, Titel/Alben/Playlists bleibt in voller Höhe.
+
 ## 1.166.4
 
 - Audio Player, Suche: Quellen wieder in voller Höhe wie Titel/Alben/Playlists. Im Pop-up sitzt das Suchfeld 8 px tiefer.
