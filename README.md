@@ -406,9 +406,9 @@ Links öffnet der Stern die Favoriten (Zuletzt gespielt, Radio, Playlists), in d
 
 Die Ansicht zeigt zuerst den Lautsprecher, von dem die Wiedergabe der Gruppe kommt, („Hauptlautsprecher“), darunter den ausgewählten (ohne Gruppe steht dieser oben), dann die unter `group_entities` festgelegten und zuletzt weitere, gerade gruppierte Lautsprecher. Alle Lautsprecher der Gruppe sind eingefärbt. Der Haken neben einem Lautsprecher löst ihn aus der Gruppe, auch beim ausgewählten. Beim Hauptlautsprecher ist das Symbol gesperrt, damit nicht versehentlich die Quelle getrennt wird. Ist der Player gruppiert, ändern Leiser, Lauter und Stumm unten rechts alle Lautsprecher der Gruppe. Die Zahl ist der Durchschnitt.
 
-### 1.162.0 – Eingebautes Ersatzbild
+### 1.176.0 – Eingebautes Ersatzbild
 
-Ohne ladbares Cover zeigen Media-, Audio- und Audio-Player-Karte ein fest eingebautes Ersatzbild. Der Browser lädt es direkt von `media.sonos.com`, seit 1.163.0 schon vorab, sobald Media Player vorhanden sind und keine eigene Datei hinterlegt ist. Ebenso werden die Cover laufender Player vorgeladen. Für ein eigenes Bild oder Betrieb ohne Internet genügt eine Datei `fallback.png`, `.webp` oder `.jpg` in `/config/www/myhs/cover/`. Die Felder dafür sind nicht mehr im Editor, YAML-Einträge wirken weiter.
+Ohne ladbares Cover zeigen Media-, Audio- und Audio-Player-Karte ein schlichtes Musiksymbol auf dunklem Grund. Es ist Teil der Karte und funktioniert ohne Internet. Für ein eigenes Bild genügt eine Datei `fallback.png`, `.webp` oder `.jpg` in `/config/www/myhs/cover/`. Die Cover laufender Player werden vorgeladen. YAML-Einträge wirken weiter.
 
 ### 1.161.0 – Ersatzbilder ohne Karteneintrag
 
