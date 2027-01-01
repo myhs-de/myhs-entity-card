@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.164.3
+
+- Audio Player, Gruppieren: der ausgewählte Lautsprecher oben ist leicht in der Akzentfarbe eingefärbt.
+
 ## 1.164.2
 
 - Audio Player, Gruppieren: Bezeichnungen wieder wie zuvor („Ausgewählt“, „In Gruppe“, „Nicht gruppiert“).
