@@ -337,6 +337,10 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
   h.entities[id]={...keepEntity,platform:"sonos",device_id:"beam"};h.entities[sid]={platform:"sonos",device_id:"beam",translation_key:"audio_input_format"};
   for(const [state,label,icon] of [["Dolby Atmos (DD+)","Atmos","mdi:dolby"],["Dolby Digital Plus 5.1","Digital+","mdi:dolby"],["Dolby 5.1","Digital","mdi:dolby"],["Dolby Multichannel PCM 7.1","PCM","mdi:dolby"],["Stereo","Stereo","mdi:television"],["PCM 5.1","PCM 5.1","mdi:television"],["Silence","TV","mdi:television"],["unavailable","TV","mdi:television"]]){h.states[sid]={state,attributes:{}};const b=card._tvBrand();assert.equal(b.label,label,state);assert.equal(b.icon,icon,state);}
   delete h.states[sid];delete h.entities[sid];assert.equal(card._tvBrand().label,"TV");h.states[id]=keepState;h.entities[id]=keepEntity;}
+ // Haptics: one signal per tap, none when switched off.
+ {const sent=[],old=sandbox.window.dispatchEvent,oldEvent=sandbox.Event;sandbox.Event=class{constructor(t){this.type=t;}};sandbox.window.dispatchEvent=e=>{if(e.type==="haptic")sent.push(e.detail);return true;};
+  const ev={stopPropagation(){}};card._button(null,"x",()=>{}).onclick(ev);card._button(null,"x",()=>{},"",true).onclick(ev);assert.deepEqual(sent,["light"]);
+  card._c.haptic=false;card._button(null,"x",()=>{}).onclick(ev);assert.deepEqual(sent,["light"]);delete card._c.haptic;sandbox.window.dispatchEvent=old;sandbox.Event=oldEvent;}
  // Native library search and append use only the selected Sonos player.
  const libraryQueries=[];
  const spotifyWS=h.callWS;

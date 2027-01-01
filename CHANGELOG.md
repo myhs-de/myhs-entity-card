@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.179.0
+
+- Audio Player: Haptisches Feedback bei allen Knöpfen, beim Halten, Spulen, Umsortieren der Wiedergabeliste und bei der Lautstärke-Drehgeste; bei Fehlern ein eigenes Signal. Abschaltbar im Editor („Haptisches Feedback“) oder mit `haptic: false`.
+
 ## 1.178.0
 
 - Favoriten: Unter „Playlists“ stehen zwei neue Reihen mit den eigenen Spotify-Playlists und den gespeicherten Apple-Music-Playlists. „Alle“ öffnet die vollständige Liste in der Suche. Mit `show_service_playlists: false` lassen sie sich ausblenden.
