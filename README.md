@@ -390,7 +390,7 @@ Falls `rest_command:` bereits vorhanden ist, nur `myhs_cover_search:` darunter e
 
 ### 1.165.0 – Neue Kopfzeile im Audio Player
 
-Links öffnet der Stern die Favoriten (Zuletzt gespielt, Radio, Playlists), in der Mitte liegt die Suche, rechts die Wiedergabeliste. Das Dienstlogo steht klein neben dem Künstler und öffnet bei Diensten mit App deren App (`show_source_bar: false` blendet es aus). Mit `show_search: false` bleibt die Mitte frei.
+Links öffnet der Stern die Favoriten (Zuletzt gespielt, Radio, Playlists), in der Mitte liegt die Suche, rechts die Wiedergabeliste. Das Dienstlogo steht klein neben dem Künstler und öffnet bei Diensten mit App deren App (`show_source_bar: false` blendet es aus). Mit `show_search: false` bleibt die Mitte frei. Die Symbole lassen sich mit `favorites_icon` und `queue_icon` ändern.
 
 ### 1.164.0 – Gruppieren im Audio Player
 

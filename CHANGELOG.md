@@ -1,5 +1,10 @@
 # Änderungen – MYHS Entity Card
 
+## 1.165.1
+
+- Audio Player: Symbol der Favoriten-Taste einstellbar (`favorites_icon`, Standard: `local:star`).
+- Die Wiedergabeliste nutzt jetzt standardmäßig `local:navigation-drawer`; mit `queue_icon` weiterhin änderbar.
+
 ## 1.165.0
 
 - Audio Player: Kopfzeile neu aufgeteilt. Links Favoriten (Stern) statt Pfeil, in der Mitte die Suche, rechts wie bisher die Wiedergabeliste.
