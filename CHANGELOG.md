@@ -1,5 +1,10 @@
 # Änderungen – MYHS Entity Card
 
+## 1.160.0
+
+- Media- und Audiokarte: ohne ladbares Cover erscheint statt des Symbols das Ersatzbild (`fallback_image`, Musik und Radio). Auch `service_images`, `station_logo_lookup` und `radio_fallback_image` gelten jetzt in diesen Karten.
+- Audio Player: `fallback_image` auch hier nutzbar.
+
 ## 1.159.1
 
 - Karten mit Bild (u. a. Media Player): kein „?“ mehr, wenn ein Cover nicht geladen werden kann. Zuerst wird das zweite HA-Bild versucht, danach erscheint das Kartensymbol. Das Cover wird nach 5 und 30 Sekunden, dann alle 5 Minuten erneut versucht.

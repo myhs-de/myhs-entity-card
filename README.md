@@ -388,6 +388,18 @@ rest_command:
 
 Falls `rest_command:` bereits vorhanden ist, nur `myhs_cover_search:` darunter ergänzen. HA-Konfiguration prüfen und neu laden bzw. neu starten. Die Karte erkennt die Aktion automatisch; keine zusätzliche Entität erforderlich. Ohne den Befehl erfolgt die Suche weiterhin im Browser. Nur Künstler und Titel (keine HA-Zugangsdaten) werden an MusicBrainz übermittelt; die Cover selbst lädt der Browser aus Cover Art Archive. Der Serverweg verhindert CORS-/Browserprobleme bei der Katalogabfrage, garantiert aber keine vollständige Coverabdeckung. Bei fehlenden Metadaten oder Bildern bleibt das Senderlogo bzw. das vorhandene HA-Bild. Bei hohen Displays liegen Fortschritt und Transport näher an Titel/Künstler, die Lautstärke bleibt unten.
 
+### 1.160.0 – Ersatzbild in der Media-Karte
+
+`custom:myhs-media-player-card` und `custom:myhs-audio-card` zeigen während der Wiedergabe ein Ersatzbild, wenn kein Cover geladen werden kann:
+
+```yaml
+type: custom:myhs-media-player-card
+entity: media_player.wohnzimmer
+fallback_image: /local/sonos-radio.png
+```
+
+`fallback_image` gilt für Musik und Radio, `radio_fallback_image` nur für Radio. `service_images` und `station_logo_lookup` arbeiten wie im Audio Player und haben Vorrang. Bei TV, Line-In und im Ruhezustand bleibt das Symbol.
+
 ### 1.159.0 – Audio Player: Senderlogo, Dienstbild und Ersatzbild
 
 Mit `radio_fallback_image` (visueller Editor: „Ersatzbild für Radio ohne Cover“) lässt sich ein eigenes Bild hinterlegen, als `https://…`-Adresse oder lokal als `/local/…`. Es erscheint nur bei Radio und erst, wenn kein Titelcover, Online-Cover oder Senderlogo geladen werden kann. Ein REST-Befehl ist dafür nicht nötig.
