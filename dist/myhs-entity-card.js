@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.170.3";
+const VERSION = "1.171.0";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -5016,7 +5016,11 @@ class MyhsAudioPlayer extends HTMLElement {
 .home-head :is(.home-player,.home-airplay){height:var(--myhs-popup-toolbar-height,54px);min-height:var(--myhs-popup-toolbar-height,54px);border-radius:var(--myhs-menu-bar-radius,12px);background:var(--au-toolbar-surface)}
 .home-airplay>.airplay-logo{display:block;flex:none;width:64px;height:20px;background:currentColor;-webkit-mask:var(--airplay-logo) center/contain no-repeat;mask:var(--airplay-logo) center/contain no-repeat;pointer-events:none}
 .home-head .home-airplay>ha-icon{--mdc-icon-size:16px;width:16px;height:16px;display:grid;place-items:center}
-.home-head .home-player>ha-icon{--mdc-icon-size:var(--myhs-popup-toolbar-icon-size,22px);width:var(--mdc-icon-size);height:var(--mdc-icon-size);display:grid;place-items:center}
+.waves{display:flex;align-items:center;justify-content:center;gap:3px;height:24px;pointer-events:none}
+.waves>i{display:block;width:2.5px;border-radius:2px;background:currentColor;transform:scaleY(.45)}
+.waves.playing>i{animation:myhs-waves 1s ease-in-out infinite alternate}
+@keyframes myhs-waves{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.waves.playing>i{animation:none;transform:none}}
 .home-service{display:flex;align-items:center;justify-content:center;flex:1 1 0;min-width:54px;box-sizing:border-box;height:var(--myhs-popup-toolbar-height,54px);padding:0 7px;border-radius:var(--myhs-menu-bar-radius,12px);background:var(--au-toolbar-surface);color:var(--primary-text-color);text-decoration:none!important;-webkit-tap-highlight-color:transparent}
 .home-service:is(.source-bar) :is(.source-logo,.source-mask){width:min(100%,84px);height:22px;flex:0 1 84px}
 .search-group{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;min-height:28px;padding:0 2px;font-size:14px;color:var(--au-muted)}.search-group strong{font-weight:600}
@@ -5418,6 +5422,13 @@ class MyhsAudioPlayer extends HTMLElement {
     return [...new Set([...configured.filter(k=>keys.includes(k)),...keys]),"inputs"];
   }
   _searchButton(text=true){const b=this._button("mdi:magnify","Quellen durchsuchen",()=>this._openSearch(),"home-search"+(text?"":" icon-only"));if(text)b.append(this._make("span","","Suchen"));return b;}
+  // Sound waves: moving while music plays, at rest otherwise. Negative delays keep the beat
+  // running through re-renders instead of restarting it.
+  _waves(){
+    const e=this._make("span","waves"+(this._playing(this._coordinator())?" playing":"")),now=Date.now();e.setAttribute("aria-hidden","true");
+    for(const [height,ms] of [[8,1100],[14,900],[22,1250],[14,1000],[8,1150]]){const bar=this._make("i");bar.style.height=height+"px";bar.style.animationDuration=ms+"ms";bar.style.animationDelay="-"+(now%(ms*2))+"ms";e.append(bar);}
+    return e;
+  }
   // WebKit only (Safari, Home Assistant app on iPhone/iPad): a silent, never playing audio element
   // is enough to ask iOS for its own AirPlay sheet. It must be called directly from the tap.
   _airplaySupported(){return typeof HTMLMediaElement==="function"&&typeof HTMLMediaElement.prototype.webkitShowPlaybackTargetPicker==="function";}
@@ -5429,7 +5440,7 @@ class MyhsAudioPlayer extends HTMLElement {
   // Player left, services in the middle, search right; a speaker selector gets its own row.
   _homeHead(){
     const h=this._make("div","audio-head home-head"),tiles=this._c.show_service_tiles!==false;
-    h.append(this._button("mdi:play-circle-outline","Player öffnen",()=>this._go("now"),"home-player"));
+    const player=this._button(null,"Player öffnen",()=>this._go("now"),"home-player");player.append(this._waves());h.append(player);
     // Logo tiles open the service's own app.
     if(tiles)for(const key of ["spotify",...(this._c.show_apple_music!==false?["apple_music"]:[])]){const tile=this._sourceBar(key,false);tile.classList.add("home-service");h.append(tile);}
     if(tiles&&this._airplaySupported()){const b=this._button("mdi:apple-airplay","AirPlay-Menü öffnen",()=>this._openAirplay(),"home-airplay");b.append(this._make("span","","AirPlay"));if(!this._c.airplay_icon){const logo=this._make("i","airplay-logo");logo.setAttribute("aria-hidden","true");logo.style.setProperty("--airplay-logo",'url("'+MYHS_AIRPLAY_LOGO+'")');b.replaceChildren(logo);}h.append(b);}

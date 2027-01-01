@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.171.0
+
+- Audio Player, Favoriten: Die Taste zum großen Player zeigt pulsierende Wellen, solange Musik läuft; bei Pause stehen sie still.
+
 ## 1.170.3
 
 - Audio Player, Favoriten: AirPlay-Logo wirklich transparent, auch auf halbdurchsichtigen Kacheln, in der Textfarbe des Themes und ohne externes Laden.
