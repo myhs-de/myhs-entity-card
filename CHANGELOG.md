@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.159.1
+
+- Karten mit Bild (u. a. Media Player): kein „?“ mehr, wenn ein Cover nicht geladen werden kann. Zuerst wird das zweite HA-Bild versucht, danach erscheint das Kartensymbol. Das Cover wird nach 5 und 30 Sekunden, dann alle 5 Minuten erneut versucht.
+
 ## 1.159.0
 
 - Audio Player: fehlende Senderlogos optional über Radio Browser suchen (`station_logo_lookup`, Standard: aus).
