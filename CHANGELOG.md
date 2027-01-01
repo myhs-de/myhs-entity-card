@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.164.5
+
+- Audio Player, Gruppieren: alle gruppierten Lautsprecher sind eingefärbt, die Quelle der Gruppe heißt „Hauptlautsprecher“.
+
 ## 1.164.4
 
 - Audio Player, Gruppieren: der Quelllautsprecher der Gruppe steht ganz oben, der ausgewählte gefärbt darunter.

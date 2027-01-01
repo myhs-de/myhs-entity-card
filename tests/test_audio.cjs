@@ -427,8 +427,8 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
   const g=[c,id];h.states[id]=mk("Schreibtisch",.2,g);h.states[c]=mk("Heimkino",.4,g);h.states[b]=mk("Bad",.9,[b]);h.states[d]={...mk("Weg",.9,[d]),state:"unavailable"};h.entities[c]=h.entities[d]={platform:"sonos"};
   card._c.group_entities=[b];card.hass=h;assert.equal(card._selected,id);assert.deepEqual(Array.from(card._groupDisplayIds()),[c,id,b]);
   const panel=card._groupPanel(),rows=panel.querySelector(".group-list").children,txt=n=>rows[n].children[0].children[0].children[1].textContent,btn=n=>rows[n].children[0].children[1];
-  assert.match(rows[1].className,/ selected$/);assert.equal(rows[0].className,"group-card");assert.equal(rows[2].className,"group-card");
-  assert.equal(txt(0),"In Gruppe");assert.equal(txt(1),"Ausgewählt");assert.equal(txt(2),"Nicht gruppiert");
+  assert.match(rows[0].className,/ selected$/);assert.match(rows[1].className,/ selected$/);assert.equal(rows[2].className,"group-card");
+  assert.equal(txt(0),"Hauptlautsprecher");assert.equal(txt(1),"Ausgewählt");assert.equal(txt(2),"Nicht gruppiert");
   assert(!btn(0).disabled&&!btn(1).disabled&&!btn(2).disabled);
   const tap=async x=>{x.onclick({stopPropagation(){}});await new Promise(r=>setTimeout(r,0));return calls.at(-1)};
   let k=await tap(btn(1));assert.equal(k[1],"unjoin");assert.equal(k[3].entity_id,id);
@@ -440,7 +440,7 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
   assert.deepEqual(calls.slice(n).map(x=>[x[3].entity_id,Math.round(x[2].volume_level*100)]).sort(),[[id,25],[c,45]].sort());
   // Not grouped: only the own speaker; its separate button is inactive.
   h.states[id]=mk("Schreibtisch",.2,[id]);h.states[c]=mk("Heimkino",.4,[c]);card.hass=h;assert.deepEqual(Array.from(card._groupDisplayIds()),[id,b]);
-  assert.equal(card._volumeLine().children[1].children[1].dataset.volume,id);assert(card._groupPanel().querySelector(".group-list").children[0].children[0].children[1].disabled);
+  assert.equal(card._volumeLine().children[1].children[1].dataset.volume,id);{const own=card._groupPanel().querySelector(".group-list").children;assert(own[0].children[0].children[1].disabled);assert.match(own[0].className,/ selected$/);assert.equal(own[1].className,"group-card");assert.equal(own[0].children[0].children[0].children[1].textContent,"Ausgewählt");}
   for(const x of [c,d]){delete h.states[x];delete h.entities[x];}Object.assign(h.states,keep);delete card._c.group_entities;card.hass=h;
  }
  // Authoritative Sonos queue simulator: each mutation changes the server-side order.
