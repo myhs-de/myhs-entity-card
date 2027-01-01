@@ -1,5 +1,10 @@
 # Änderungen – MYHS Entity Card
 
+## 1.174.4
+
+- Suche: Mehr Abstand über und unter der Leiste Titel, Alben, Playlists, Meine; Kacheln und Cover der Treffer sind größer.
+- Audio Player: Knöpfe wieder etwas größer (48 px, großer Play-Knopf 64 px).
+
 ## 1.174.3
 
 - Suche: Der Reiter „Meine Playlists“ heißt kurz „Meine“ und passt in eine Zeile.
