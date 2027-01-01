@@ -221,19 +221,19 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
  {// Optional radio fallback image: last in the chain, radio only, invalid values ignored.
   const fb="https://media.sonos.com/images/x-400x400.png?w=768&q=75&fit=clip&auto=format",ra={media_content_type:"channel",media_channel:"Sender X",media_title:"Sender X"};
   const old=card._c.radio_fallback_image;card._artFailures?.clear();
-  assert(C.getConfigForm().schema.some(x=>x.name==="radio_fallback_image"));
+  const dflt=vm.runInContext("MYHS_COVER_DEFAULT",sandbox);assert(!C.getConfigForm().schema.some(x=>/fallback_image|service_images/.test(x.name)));
   card._c.radio_fallback_image=fb;
-  assert.equal(JSON.stringify(card._radioArtCandidates(ra).urls),JSON.stringify([fb]));
-  assert.equal(JSON.stringify(card._radioArtCandidates({...ra,entity_picture:"/a.png",station_logo:"/b.png"}).urls),JSON.stringify(["/a.png","/b.png",fb]));
+  assert.equal(JSON.stringify(card._radioArtCandidates(ra).urls),JSON.stringify([fb,dflt]));
+  assert.equal(JSON.stringify(card._radioArtCandidates({...ra,entity_picture:"/a.png",station_logo:"/b.png"}).urls),JSON.stringify(["/a.png","/b.png",fb,dflt]));
   const art=card._art("/a.png","mdi:radio-tower",["/b.png",fb]),img=art.children[1];img.onerror();img.onerror();assert.equal(img.src,fb);
   assert(!card._radioArtCandidates({media_content_type:"music",media_title:"T",media_artist:"A"}).urls.includes(fb));
-  card._c.radio_fallback_image="javascript:x";assert.equal(card._radioArtCandidates(ra).urls.length,0);
+  card._c.radio_fallback_image="javascript:x";assert.equal(JSON.stringify(card._radioArtCandidates(ra).urls),JSON.stringify([dflt]));
   card._c.radio_fallback_image=old;card._artFailures?.clear();
  }
  {// Service image (music and radio) and opt-in station logo lookup.
   const keep=h.states[id].attributes,keepWS=h.callWS,svc={spotify:"/local/spotify.png",apple_music:"/local/apple.png",sonos_radio:"/local/sonos.png",325:"/local/bbc.png",tunein:"javascript:x"};
   card._artFailures.clear();card._c.service_images=svc;
-  const last=x=>card._radioArtCandidates(x).urls.at(-1),m={media_content_type:"music",media_title:"T",media_artist:"A"};
+  const last=x=>card._radioArtCandidates(x).urls.at(-2),dflt=vm.runInContext("MYHS_COVER_DEFAULT",sandbox),m={media_content_type:"music",media_title:"T",media_artist:"A"};
   assert.equal(last({...m,media_content_id:"x-sonos-spotify:spotify%3atrack%3aabc?sid=9&flags=8224&sn=3"}),svc.spotify);
   assert.equal(last({...m,media_content_id:"x-sonosapi-hls-static:song%3a1?sid=204&flags=8232&sn=5"}),svc.apple_music);
   assert.equal(last({...m,media_content_id:"x-sonosapi-stream:tunein%3a9464?sid=303&flags=8232"}),svc.sonos_radio);
@@ -247,7 +247,7 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
   h.states[id].attributes=y;card._radioArtCandidates(y);assert.equal(n,0);
   card._c.station_logo_lookup=true;card._currentArt();
   await vm.runInContext('MYHS_STATION_LOGO_CACHE.get("ha:sender y").pending',sandbox);
-  assert.equal(JSON.stringify(card._radioArtCandidates(y).urls),JSON.stringify(["https://x.test/y.png",svc.sonos_radio]));assert.equal(n,1);
+  assert.equal(JSON.stringify(card._radioArtCandidates(y).urls),JSON.stringify(["https://x.test/y.png",svc.sonos_radio,dflt]));assert.equal(n,1);
   // A broken local picture starts the lookup as well; a working one never does.
   const z={...y,media_channel:"Sender Z",entity_picture:"/ok.png"};h.states[id].attributes=z;card._radioArtCandidates(z);assert.equal(n,1);
   const yb={...y,entity_picture:"/broken.png"};h.states[id].attributes=yb;let drawn=0;const render=card._render,conn=card.isConnected;card._render=()=>{drawn++};card.isConnected=true;

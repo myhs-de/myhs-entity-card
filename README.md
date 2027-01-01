@@ -388,6 +388,10 @@ rest_command:
 
 Falls `rest_command:` bereits vorhanden ist, nur `myhs_cover_search:` darunter ergänzen. HA-Konfiguration prüfen und neu laden bzw. neu starten. Die Karte erkennt die Aktion automatisch; keine zusätzliche Entität erforderlich. Ohne den Befehl erfolgt die Suche weiterhin im Browser. Nur Künstler und Titel (keine HA-Zugangsdaten) werden an MusicBrainz übermittelt; die Cover selbst lädt der Browser aus Cover Art Archive. Der Serverweg verhindert CORS-/Browserprobleme bei der Katalogabfrage, garantiert aber keine vollständige Coverabdeckung. Bei fehlenden Metadaten oder Bildern bleibt das Senderlogo bzw. das vorhandene HA-Bild. Bei hohen Displays liegen Fortschritt und Transport näher an Titel/Künstler, die Lautstärke bleibt unten.
 
+### 1.162.0 – Eingebautes Ersatzbild
+
+Ohne ladbares Cover zeigen Media-, Audio- und Audio-Player-Karte ein fest eingebautes Ersatzbild. Der Browser lädt es nur bei Bedarf direkt von `media.sonos.com`. Für ein eigenes Bild oder Betrieb ohne Internet genügt eine Datei `fallback.png`, `.webp` oder `.jpg` in `/config/www/myhs/cover/`. Die Felder dafür sind nicht mehr im Editor, YAML-Einträge wirken weiter.
+
 ### 1.161.0 – Ersatzbilder ohne Karteneintrag
 
 Fehlt das Cover, suchen Media-, Audio- und Audio-Player-Karte automatisch in `/config/www/myhs/cover/`:
