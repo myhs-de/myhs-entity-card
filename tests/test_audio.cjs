@@ -429,11 +429,12 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
   const panel=card._groupPanel(),rows=panel.querySelector(".group-list").children,txt=n=>rows[n].children[0].children[0].children[1].textContent,btn=n=>rows[n].children[0].children[1];
   assert.match(rows[0].className,/ selected$/);assert.match(rows[1].className,/ selected$/);assert.equal(rows[2].className,"group-card");
   assert.equal(txt(0),"Hauptlautsprecher");assert.equal(txt(1),"Ausgewählt");assert.equal(txt(2),"Nicht gruppiert");
-  assert(!btn(0).disabled&&!btn(1).disabled&&!btn(2).disabled);
+  assert(btn(0).disabled&&!btn(1).disabled&&!btn(2).disabled); // the source can never be separated by mistake
   const tap=async x=>{x.onclick({stopPropagation(){}});await new Promise(r=>setTimeout(r,0));return calls.at(-1)};
   let k=await tap(btn(1));assert.equal(k[1],"unjoin");assert.equal(k[3].entity_id,id);
   k=await tap(btn(2));assert.equal(k[1],"join");assert.equal(k[3].entity_id,c);assert.deepEqual(Array.from(k[2].group_members),[b]);
-  k=await tap(btn(0));assert.equal(k[1],"unjoin");assert.equal(k[3].entity_id,c);let n;
+  let n;
+  {const own=card._selected;card._selected=c;const r=card._groupPanel().querySelector(".group-list").children,at=x=>r[card._groupDisplayIds().indexOf(x)].children[0].children[1];assert(at(c).disabled);k=await tap(at(id));assert.equal(k[1],"unjoin");assert.equal(k[3].entity_id,id);card._selected=own;}
   // The lower right volume covers the whole group and leaves other speakers alone.
   assert.equal(card._volume("@group"),30);const pill=card._volumeLine().children[1];assert.equal(pill.children[1].textContent,"30");
   n=calls.length;pill.children[2].onclick({stopPropagation(){}});await new Promise(r=>setTimeout(r,0));
