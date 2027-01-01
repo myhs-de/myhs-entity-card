@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.164.1
+
+- Audio Player, Gruppieren: Taste „Gruppe trennen“ entfernt. Getrennt wird über das Symbol neben dem Lautsprecher.
+
 ## 1.164.0
 
 - Audio Player, Gruppieren: Hauptlautsprecher steht oben, darunter die festgelegten und zuletzt alle weiteren gerade gruppierten Lautsprecher.

@@ -390,7 +390,7 @@ Falls `rest_command:` bereits vorhanden ist, nur `myhs_cover_search:` darunter e
 
 ### 1.164.0 – Gruppieren im Audio Player
 
-Die Ansicht zeigt zuerst den Hauptlautsprecher, dann die unter `group_entities` festgelegten und zuletzt weitere, gerade gruppierte Lautsprecher. Der Haken löst einen einzelnen Lautsprecher, **Gruppe trennen** löst alle; der Lautsprecher, der die Wiedergabe vorgibt, spielt weiter. Ist der Player gruppiert, ändern Leiser, Lauter und Stumm unten rechts alle Lautsprecher der Gruppe. Die Zahl ist der Durchschnitt.
+Die Ansicht zeigt zuerst den Hauptlautsprecher, dann die unter `group_entities` festgelegten und zuletzt weitere, gerade gruppierte Lautsprecher. Der Haken neben einem Lautsprecher löst ihn aus der Gruppe, auch beim Hauptlautsprecher. Ist der Player gruppiert, ändern Leiser, Lauter und Stumm unten rechts alle Lautsprecher der Gruppe. Die Zahl ist der Durchschnitt.
 
 ### 1.162.0 – Eingebautes Ersatzbild
 

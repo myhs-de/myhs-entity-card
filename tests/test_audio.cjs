@@ -432,14 +432,14 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
   const tap=async x=>{x.onclick({stopPropagation(){}});await new Promise(r=>setTimeout(r,0));return calls.at(-1)};
   let k=await tap(btn(0));assert.equal(k[1],"unjoin");assert.equal(k[3].entity_id,id);
   k=await tap(btn(1));assert.equal(k[1],"join");assert.equal(k[3].entity_id,c);assert.deepEqual(Array.from(k[2].group_members),[b]);
-  let n=calls.length;await card._ungroup();assert.equal(calls.length,n+1);assert.equal(calls.at(-1)[3].entity_id,id);
+  k=await tap(btn(2));assert.equal(k[1],"unjoin");assert.equal(k[3].entity_id,c);let n;
   // The lower right volume covers the whole group and leaves other speakers alone.
   assert.equal(card._volume("@group"),30);const pill=card._volumeLine().children[1];assert.equal(pill.children[1].textContent,"30");
   n=calls.length;pill.children[2].onclick({stopPropagation(){}});await new Promise(r=>setTimeout(r,0));
   assert.deepEqual(calls.slice(n).map(x=>[x[3].entity_id,Math.round(x[2].volume_level*100)]).sort(),[[id,25],[c,45]].sort());
   // Not grouped: only the own speaker; its separate button is inactive.
   h.states[id]=mk("Schreibtisch",.2,[id]);h.states[c]=mk("Heimkino",.4,[c]);card.hass=h;assert.deepEqual(Array.from(card._groupDisplayIds()),[id,b]);
-  assert.equal(card._volumeLine().children[1].children[1].dataset.volume,id);assert(card._groupPanel().querySelector(".group-list").children[0].children[0].children[1].disabled);assert(!card._groupPanel().querySelector(".group-split"));
+  assert.equal(card._volumeLine().children[1].children[1].dataset.volume,id);assert(card._groupPanel().querySelector(".group-list").children[0].children[0].children[1].disabled);
   for(const x of [c,d]){delete h.states[x];delete h.entities[x];}Object.assign(h.states,keep);delete card._c.group_entities;card.hass=h;
  }
  // Authoritative Sonos queue simulator: each mutation changes the server-side order.
