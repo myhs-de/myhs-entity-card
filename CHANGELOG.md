@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.181.1
+
+- Temperatur & Modus: Die Isttemperatur steht wieder links, der Raumname bündig darüber.
+
 ## 1.181.0
 
 - Klima- und Heizungs-Pop-up („Temperatur & Modus“): Die große Isttemperatur steht mittig unter dem Raumnamen, alle Modus-Knöpfe sind gleich breit, Minus, Solltemperatur und Plus teilen sich die Breite zu gleichen Teilen.
