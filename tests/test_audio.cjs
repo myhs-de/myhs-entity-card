@@ -427,7 +427,7 @@ const h={states:{[id]:{state:"playing",attributes:attrs},[b]:{state:"paused",att
   const g=[c,id];h.states[id]=mk("Schreibtisch",.2,g);h.states[c]=mk("Heimkino",.4,g);h.states[b]=mk("Bad",.9,[b]);h.states[d]={...mk("Weg",.9,[d]),state:"unavailable"};h.entities[c]=h.entities[d]={platform:"sonos"};
   card._c.group_entities=[b];card.hass=h;assert.equal(card._selected,id);assert.deepEqual(Array.from(card._groupDisplayIds()),[id,b,c]);
   const panel=card._groupPanel(),rows=panel.querySelector(".group-list").children,txt=n=>rows[n].children[0].children[0].children[1].textContent,btn=n=>rows[n].children[0].children[1];
-  assert.equal(txt(0),"Hauptlautsprecher · In Gruppe");assert.equal(txt(1),"Nicht gruppiert");assert.equal(txt(2),"Gibt die Wiedergabe vor");
+  assert.equal(txt(0),"Ausgewählt");assert.equal(txt(1),"Nicht gruppiert");assert.equal(txt(2),"In Gruppe");
   assert(!btn(0).disabled&&!btn(1).disabled&&!btn(2).disabled);
   const tap=async x=>{x.onclick({stopPropagation(){}});await new Promise(r=>setTimeout(r,0));return calls.at(-1)};
   let k=await tap(btn(0));assert.equal(k[1],"unjoin");assert.equal(k[3].entity_id,id);
