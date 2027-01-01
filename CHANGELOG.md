@@ -1,5 +1,10 @@
 # Änderungen – MYHS Entity Card
 
+## 1.170.3
+
+- Audio Player, Favoriten: AirPlay-Logo wirklich transparent, auch auf halbdurchsichtigen Kacheln, in der Textfarbe des Themes und ohne externes Laden.
+- Taste zum großen Player nutzt `local:play-button-2`.
+
 ## 1.170.2
 
 - Audio Player, Favoriten: AirPlay-Kachel mit AirPlay-Zeichen und -Schriftzug ohne Hintergrund. Lädt das Bild nicht, bleiben Symbol und Text.
