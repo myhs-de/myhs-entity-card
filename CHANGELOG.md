@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.164.7
+
+- Audio Player: Überschrift der Gruppierungsansicht heißt „Gruppieren“ statt „Lautsprecher“.
+
 ## 1.164.6
 
 - Audio Player, Gruppieren: Der Hauptlautsprecher lässt sich nicht mehr versehentlich aus der Gruppe lösen. Getrennt werden nur die mitspielenden Lautsprecher.
