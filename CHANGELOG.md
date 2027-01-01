@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.174.3
+
+- Suche: Der Reiter „Meine Playlists“ heißt kurz „Meine“ und passt in eine Zeile.
+
 ## 1.174.2
 
 - Gruppieren: Oben rechts führt ein quadratischer Knopf zur Wiedergabeliste, damit jede Ansicht links und rechts einen Knopf hat.
