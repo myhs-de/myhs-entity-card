@@ -1,5 +1,10 @@
 # Änderungen – MYHS Entity Card
 
+## 1.182.0
+
+- Neu: `name_from` setzt den Namen selbst aus Home Assistant zusammen: `device_area` (Gerät + Raum), `device` (nur Gerät), `area` (nur Raum) oder `entity`. Umbenennen in Home Assistant wirkt sofort auf allen Karten. Ein eigener `name` geht vor, bestehende Karten bleiben unverändert.
+- Lautsprecher, die nur wie ihr Raum heißen, zeigen den Hersteller, zum Beispiel „Sonos Küche“ statt „Küche Küche“.
+
 ## 1.181.1
 
 - Temperatur & Modus: Die Isttemperatur steht wieder links, der Raumname bündig darüber.
