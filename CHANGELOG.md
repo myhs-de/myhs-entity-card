@@ -1,5 +1,10 @@
 # Änderungen – MYHS Entity Card
 
+## 1.184.0
+
+- Szenen-Karte: Der Knopf kann mit `button_action` etwas Eigenes ausführen, auch mit Rückfrage.
+- TV-Karte: Bei `remote_device` geht jetzt auch die Entität der Fernbedienung, zum Beispiel `remote.wohnzimmer`.
+
 ## 1.183.0
 
 - Klima und Heizung: Ist die Modus-Auswahl ein `select` einer Integration, schalten − und + direkt diese Auswahl, auch auf „Aus“. Skripte sind dafür nicht mehr nötig.
