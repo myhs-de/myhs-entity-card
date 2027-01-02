@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.183.0
+
+- Klima und Heizung: Ist die Modus-Auswahl ein `select` einer Integration, schalten − und + direkt diese Auswahl, auch auf „Aus“. Skripte sind dafür nicht mehr nötig.
+
 ## 1.182.0
 
 - Neu: `name_from` setzt den Namen selbst aus Home Assistant zusammen: `device_area` (Gerät + Raum), `device` (nur Gerät), `area` (nur Raum) oder `entity`. Umbenennen in Home Assistant wirkt sofort auf allen Karten. Ein eigener `name` geht vor, bestehende Karten bleiben unverändert.
