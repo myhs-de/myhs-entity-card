@@ -10,7 +10,7 @@
  *   custom:myhs-logbook-card (Schaltzeiten als Liste)
  *   custom:myhs-central-card   custom:kachel-stimmungen (mit Plus zum Dazumischen)
  */
-const VERSION = "1.158.3";
+const VERSION = "1.159.0";
 const LX_ASSET_ROOT = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/,"");
 const LX_ICON_FILES = {"local:add-1": "aurora-add-1.svg", "local:arrow-down-2": "config-arrow-down-2.svg", "local:arrow-down-small": "aurora-arrow-down-small.svg", "local:arrow-up-2": "config-arrow-up-2.svg", "local:arrow-up-small": "aurora-arrow-up-small.svg", "local:automatic": "aurora-automatic.svg", "local:away-mode": "config-away-mode.svg", "local:blinds-shading-2": "config-blinds-shading-2.svg", "local:blinds5-1": "aurora-blinds5-1.svg", "local:blinds5-3": "aurora-blinds5-3.svg", "local:blinds5-5": "aurora-blinds5-5.svg", "local:brightness": "config-brightness.svg", "local:check-circle-filled": "auroraSolid-check-circle-filled.svg", "local:control-pause": "config-control-pause.svg", "local:control-play": "config-control-play.svg", "local:door-lock": "config-door-lock.svg", "local:fan-1": "aurora-fan-1.svg", "local:home": "aurora-home.svg", "local:home-2": "aurora-home-2.svg", "local:home-3": "aurora-home-3.svg", "local:lightbulb-3": "auroraSolid-lightbulb-3.svg", "local:lightbulb-3-off": "aurora-lightbulb-3-off.svg", "local:lightbulb-3-on": "aurora-lightbulb-3-on.svg", "local:lock-close-1": "aurora-lock-close-1.svg", "local:lock-open-1": "aurora-lock-open-1.svg", "local:music-note": "aurora-music-note.svg", "local:night-mode": "aurora-night-mode.svg", "local:onnoff": "config-onnoff.svg", "local:presence": "aurora-presence.svg", "local:shield-frost": "config-shield-frost.svg", "local:shield-storm": "config-shield-storm.svg", "local:substract-1": "config-substract-1.svg", "local:trigger": "config-trigger.svg", "local:tv-screen-1": "aurora-tv-screen-1.svg", "local:volume-down": "aurora-volume-down.svg", "local:volume-up": "aurora-volume-up.svg", "mdi:arrow-down": "config-arrow-down-2.svg", "mdi:arrow-up": "config-arrow-up-2.svg", "mdi:brightness-6": "config-brightness.svg", "mdi:check-circle": "auroraSolid-check-circle-filled.svg", "mdi:chevron-down": "aurora-arrow-down-small.svg", "mdi:chevron-up": "aurora-arrow-up-small.svg", "mdi:fan": "aurora-fan-1.svg", "mdi:home": "aurora-home.svg", "mdi:home-outline": "aurora-home.svg", "mdi:lightbulb": "auroraSolid-lightbulb-3.svg", "mdi:lightbulb-outline": "aurora-lightbulb-3-off.svg", "mdi:lock": "aurora-lock-close-1.svg", "mdi:lock-open": "aurora-lock-open-1.svg", "mdi:minus": "config-substract-1.svg", "mdi:motion-sensor": "aurora-presence.svg", "mdi:music": "aurora-music-note.svg", "mdi:music-note": "aurora-music-note.svg", "mdi:pause": "aurora-button-pause.svg", "mdi:play": "aurora-button-play.svg", "mdi:plus": "aurora-add-1.svg", "mdi:power": "config-onnoff.svg", "mdi:shield-snowflake": "config-shield-frost.svg", "mdi:shield-wind": "config-shield-storm.svg", "mdi:television": "aurora-tv-screen-1.svg", "mdi:volume-high": "aurora-volume-up.svg", "mdi:volume-low": "aurora-volume-down.svg", "mdi:weather-night": "aurora-night-mode.svg", "mdi:window-shutter": "aurora-blinds5-5.svg", "mdi:window-shutter-open": "aurora-blinds5-1.svg"};
 const LX_ASSET_STATUS = new Map();
@@ -919,6 +919,26 @@ function myhsStateDefault(st,K){
   return name?"local:"+name:undefined;
 }
 
+/* Name aus Home Assistant (name_from): Gerät, Raum oder beides. Umbenennen in Home Assistant wirkt dadurch sofort auf jeder Karte. */
+const NAME_FROM = [["device_area", "Gerät + Raum"], ["device", "Nur Gerät"], ["area", "Nur Raum"], ["entity", "Name der Entität"]];
+const words = (s) => String(s || "").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+function autoName(h, st, how) {
+  const id = st.entity_id, reg = h?.entities?.[id], dev = h?.devices?.[reg?.device_id];
+  const area = h?.areas?.[reg?.area_id || dev?.area_id]?.name || "";
+  const friendly = st.attributes.friendly_name || "";
+  const own = reg?.name || (dev ? "" : friendly);                                   // eigener Name der Entität, ohne Gerät
+  let device = String(dev ? dev.name_by_user || dev.name || "" : own || friendly).trim();
+  // Das Gerät heißt nur wie sein Raum (Sonos „Küche“): dann zählt der Hersteller, sonst stünde der Raum doppelt da
+  const room = words(area), left = words(device).filter((w) => !room.includes(w) && w !== "zimmer");
+  if (dev && area && !left.length) device = dev.manufacturer || own || device;
+  if (how === "entity") return own || device || friendly;
+  if (how === "area") return area || device || friendly;
+  if (how === "device") return device || friendly;
+  if (how !== "device_area") return "";
+  const has = words(device);
+  return !area || (room.length && room.every((w) => has.includes(w))) ? device || friendly : `${device} ${area}`.trim();
+}
+
 class KachelBase extends HTMLElement {
   static defaults = {};
   static domains = [];
@@ -1186,7 +1206,7 @@ class KachelBase extends HTMLElement {
     const [big, small] = c.headline === "state" && state ? [state, name] : [name, state];
     return [big, [small, room && !name.includes(room) && room !== small ? room : ""].filter(Boolean).join(" · ")];
   }
-  _name(st) { return this._c.name || st.attributes.friendly_name || st.entity_id; }
+  _name(st) { return this._c.name || (this._c.name_from && autoName(this._hass, st, this._c.name_from)) || st.attributes.friendly_name || st.entity_id; }
 
   /* --- Aufbau (einmalig) --- */
   _build() {
@@ -1286,7 +1306,7 @@ class KachelBase extends HTMLElement {
     const h = this._hass, c = this._c;
     if (!h || !c) return;
     if(this._syncReferenceStyle()) force = true;
-    const now = [myhsHasLocal(), h.formatEntityState, h.entities, h.areas, h.themes, ...[c.entity, ...this.watched(), ...(c.state_entities || [])].map((id) => this.st(id))];
+    const now = [myhsHasLocal(), h.formatEntityState, h.entities, this._c.name_from && h.devices, h.areas, h.themes, ...[c.entity, ...this.watched(), ...(c.state_entities || [])].map((id) => this.st(id))];
     if (!force && this._last && now.length === this._last.length && now.every((v, i) => v === this._last[i])) return;
     this._last = now;
 
@@ -3866,7 +3886,7 @@ const LABELS = { battery_entity:"Akku (Entität)",range_entity:"Reichweite (Enti
   headline: "Textaufbau", show_area: "Raum anzeigen", count_on: "Anzahl eingeschalteter Lichter zeigen",
   moods: "Stimmungen (Szenen/Skripte)", mood_icon: "Symbol Stimmungen", show_mood: "Aktive Stimmung im Zustand zeigen", use_toggle: "Schalter statt Ein/Aus-Button", show_title: "Bei Wiedergabe Sender bzw. Titel statt Zustand", percent_on_change: "Prozente nur beim Ändern zeigen", show_name: "Name anzeigen", state_entities: "Weitere Werte im Zustand", previous_icon: "Symbol Zurück", next_icon: "Symbol Weiter",
   layout: "Anordnung", show_volume: "Leiser/Lauter anzeigen",
-  entity: "Entität", name: "Name", icon: "Symbol", color: "Farbe", state_content: "Zustandsanzeige",
+  entity: "Entität", name: "Name", name_from: "Name aus Home Assistant", icon: "Symbol", color: "Farbe", state_content: "Zustandsanzeige",
   tap_action: "Beim Antippen", hold_action: "Beim Gedrückthalten",
   show_picture: "Bild statt Symbol (falls vorhanden)", show_state: "Zustand anzeigen", glow: "Farbverlauf (optional)",
   haptic: "Haptisches Feedback", icon_size: "Symbolgröße", name_size: "Schriftgröße Name",
@@ -3887,6 +3907,7 @@ const LABELS = { battery_entity:"Akku (Entität)",range_entity:"Reichweite (Enti
   minus_icon: "Symbol −", plus_icon: "Symbol +",
 };
 const HELP = {
+  name_from: "Setzt den Namen selbst aus Gerät und Raum zusammen. Gilt nur, solange das Feld „Name“ leer ist.",
   icon_size: "Leer = Standard des Designs. Optional individuell überschreiben.",
   name_size: "Leer = Standardgröße. Bei „Zustand unten groß“ ist dies die große Zustandszeile.",
   state_size: "Leer = Standardgröße der kleinen Textzeile.",
@@ -4007,6 +4028,7 @@ class KachelEditor extends HTMLElement {
     return [
       { name: "entity", required: true, selector: { entity: K.anyEntity ? {} : { domain: K.domains } } },
       { type: "grid", name: "", schema: [{ name: "name", selector: { text: {} } }, { name: "icon", selector: { icon: {} } }] },
+      ...(c.name ? [] : [{ name: "name_from", selector: { select: { mode: "dropdown", options: NAME_FROM.map(([value, label]) => ({ value, label })) } } }]),
       ...(K.fixed ? [] : [{ name: "headline", selector: { select: { mode: "box", options: [
         { value: "name", label: "Name groß" }, { value: "state", label: "Zustand groß" }, { value: "below", label: "Zustand unten groß" }] } } },
       ...(K.noRow ? [] : [{ name: "layout", selector: { select: { mode: "box", options: [

@@ -114,6 +114,23 @@ tap_action:
 
 Farben kommen aus den Theme-Variablen `--custom_<farbe>` und `--custom_rgb_<farbe>`, falls vorhanden, sonst aus eingebauten Ersatzwerten.
 
+### Name aus Home Assistant (ab 1.159.0)
+
+Lass `name` leer und wähle `name_from`. Die Karte holt sich den Namen dann aus Gerät und Bereich:
+
+| `name_from` | Ergebnis |
+|---|---|
+| `device_area` | Licht Küche |
+| `device` | Licht |
+| `area` | Küche |
+| `entity` | Name der Entität ohne Gerät |
+
+```yaml
+type: custom:myhs-toggle-card
+entity: light.kuche_licht
+name_from: device_area
+```
+
 ### Farbstil
 
 `button_style` (im Editor: Aussehen → Farbstil) kennt drei Varianten:
