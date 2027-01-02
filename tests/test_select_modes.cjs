@@ -11,4 +11,7 @@ const k=new (defs.get("myhs-climate-card"))();k._hass=hass;k._c={entity:"climate
 k.call=(s,d,t)=>calls.push([s,d.option,t?.entity_id]);
 k._run("Aus");k._run("Eco");assert.deepEqual(JSON.parse(JSON.stringify(calls)),[["select.select_option","Aus","select.raumklima_bad_stufe"],["select.select_option","Eco","select.raumklima_bad_stufe"]]);
 calls.length=0;k._c={...k._c,scripts:{Eco:"script.bad_heizung_eco"}};k._run("Eco");assert.equal(calls[0][0],"script.bad_heizung_eco");
+const l=new (defs.get("myhs-light-card"))(),lamp={entity_id:"light.a",state:"on",attributes:{}};l._hass={states:{}};
+const mood=(a,b)=>{l._hass.states=Object.fromEntries([st("select.m",a),st("sensor.s",b)]);return l.moodName(lamp);};l._c={mood_entity:["select.m","sensor.s"]};
+assert.equal(mood("Eigene","Entspannen"),"Entspannen");assert.equal(mood("Eigene","Keine"),"Eigene");assert.equal(mood("Tageslicht","Keine"),"Tageslicht");assert.equal(mood("unavailable","Keine"),"");
 console.log("PASS: integration selects switch all modes, own scripts still win.");

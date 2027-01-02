@@ -1,5 +1,9 @@
 # Änderungen – MYHS Entity Card
 
+## 1.185.0
+
+- Licht-Karte: Steht die Stimmung auf „Eigene“, zeigt die Karte den Namen der aktiven Hue-Szene, wenn bei `mood_entity` zusätzlich der Sensor „Aktive Szene“ steht.
+
 ## 1.184.0
 
 - Szenen-Karte: Der Knopf kann mit `button_action` etwas Eigenes ausführen, auch mit Rückfrage.
